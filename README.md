@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które ścigają Ostrego, bo ten porwał urodzinowy tort. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Na razie działają poziomy 1 i 2, a pozostałe poziomy, boss i finał są w planach (patrz [SPEC.md](SPEC.md)).
+Gra jest w trakcie powstawania. Działają poziomy 1 i 2, a po nich **walka z Ostrym i finał „Sto lat”** (tymczasowo jako poziom 3, żeby dało się je od razu przetestować). Poziomy 3–10 w docelowych światach, mapa-tort, muzyka adaptacyjna i tryb dotyku są w planach (patrz [SPEC.md](SPEC.md) i [HANDOFF.md](HANDOFF.md)).
 
 ## Jak zagrać
 
@@ -51,10 +51,11 @@ Pozostałe klawisze:
 
 - **Obie małpy** rzucają bananem-bumerangiem, który wraca (lewy Shift dla P1, prawy Shift dla P2). Tylko banan pokonuje wrogów.
 - **Curly** ma ogon do huśtania. W powietrzu trzymaj **Spacja** blisko haczyka, a ogon się zaczepi i pozwoli się huśtać. Puść Spację albo skocz, żeby wylecieć z pędem.
-- **Prosty** robi krótki dash w powietrzu (Enter).
+- **Prosty** robi krótki dash (Enter), a w powietrzu blisko liany Enter łapie się jej.
 - Skakanie po wrogach ich **nie** pokonuje, a dotyk boli. Trzeba trafić bananem.
-- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się **Spacja** (Curly ogonem, Prosty rękami).
+- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się w powietrzu, trzymając przycisk specjalny: **Spacja** (Curly, ogonem) albo **Enter** (Prosty, rękami). Puść albo skocz, żeby się wyrwać.
 - **Automaty na poziomie 2:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (lewy Shift / prawy Shift). Zwycięzca dostaje pełny tort.
+- **Walka z Ostrym** (poziom 3): Ostry rzuca prezentami, a od drugiego śmiechu także niebieskimi kulkami i robi mega-skoki. Rozśmieszasz go **bananem** albo **skokiem na głowę**. Trzy śmiechy kończą walkę i zaczyna się finał: „Sto lat”, dmuchanie 11 świeczek (W / ↑ / Spacja, może pomagać każdy gracz) i fajerwerki, tym gęstsze, im więcej zebranych prezentów.
 - Masz **3 kawałki tortu** zdrowia, a po drodze można zdobyć kolejne, do **5**. Gdy stracą je wszyscy gracze, jest GAME OVER i poziom zaczyna się od nowa.
 - W trybie dwóch graczy ten, kto odpadnie, odradza się przy partnerze.
 

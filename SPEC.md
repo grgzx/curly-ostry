@@ -1,9 +1,9 @@
-# Curly Ostry — specyfikacja gry (v0.4)
+# Curly Ostry — specyfikacja gry (v0.5)
 
 > Kodowa nazwa projektu: **Curly Ostry** · Tytuł gry: **Curly Monkey: Akcja u Ostrego**
 > Powód powstania: **11. urodziny Ostrego** 🎂
 > Budżet produkcji: **~3 wieczory**
-> Status: decyzje zapadły, speca traktujemy jako plan produkcji. v0.4 zbiera zmiany z testów i rozmów po pierwszym wydaniu (patrz §18). Gra jest hostowana na GitHub Pages.
+> Status: decyzje zapadły, speca traktujemy jako plan produkcji. v0.4 zebrała zmiany z testów po pierwszym wydaniu, v0.5 dopisuje stan po poziomach 1–2, automatach, bossie i finale (patrz §18). Bieżący stan prac i lista kroków: `HANDOFF.md`. Gra jest hostowana na GitHub Pages.
 
 ---
 
@@ -96,7 +96,7 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 
 ### Zdrowie i porażki
 - **Kawałki tortu (zdrowie):** na starcie **3**, maksimum **5**. Wrogowie, kolce i przepaści zabierają kawałek. Gdy jeden gracz straci wszystkie, a drugi żyje, ten drugi go ratuje (odrodzenie przy partnerze).
-- **Złoty kawałek tortu** — ukryty na poziomach 3 i 6 (+1 do maksimum dla obu graczy, na stałe, zapisywane). Daje 5 kawałków od poziomu 7.
+- **Złoty kawałek tortu** (w kodzie: `cake`) — ukryty na poziomach 3 i 6 (+1 do maksimum dla obu graczy, na stałe, zapisywane). Daje 5 kawałków od poziomu 7. *Mechanika w kodzie jest, ale na żadnym poziomie jeszcze go nie ma — do rozstawienia przy poziomach 3–10.*
 - **Game over** — gdy wszyscy gracze stracą kawałki tortu. Ekran pokazuje czas; Spacja zaczyna poziom od nowa, Esc wraca do menu.
 - **Czas poziomu** — licznik na górze ekranu (m:ss.cc). Rekord i 5 ostatnich wyników każdego poziomu są w zapisie i widać je na ekranie po zaliczeniu poziomu.
 - W trybie 2P: gracz, który „zginął", odradza się przy partnerze po 2 s. Kamera trzyma obu; jak ktoś zostaje daleko w tyle — gumka do partnera.
@@ -105,10 +105,10 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 - **Kawałki tortu na trasie** (w kodzie: `heart`) — podniesienie odnawia 1 kawałek (do aktualnego maksimum, 3–5). Wyglądają jak kawałek tortu, nie jak serce.
 - **Banany to broń** (pocisk-bumerang), **nie znajdźki** — nie ma ich na trasie ani w liczniku.
 - **Świece (11)** — cel fabularny, po jednej na koniec poziomu.
-- **Prezenty (3 × 11 = 33)** — ukryte; 100% odblokowuje fajerwerki w finale.
+- **Prezenty** — ukryte; im więcej zebranych w całej grze, tym mocniejsze fajerwerki w finale (suma z zapisu). Plan to 3 × 11 = 33, a obecnie poziomy 1 i 2 mają po 5, więc docelową liczbę ustalimy po zrobieniu wszystkich poziomów.
 
 ### Power-up (jeden, żeby nie rozdmuchiwać zakresu)
-- **Balon** — trzymanie skoku = podwójny skok na baloniku; balon pęka z komicznym „POP!".
+- **Balon** — trzymanie skoku = podwójny skok na baloniku; balon pęka z komicznym „POP!". *Kod i sprite są, ale balonów nie ma jeszcze na żadnym poziomie.*
 
 ### Sterowanie
 
@@ -149,7 +149,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | # | Nazwa robocza | Tileset | Wprowadza |
 | --- | --- | --- | --- |
 | 1 | Dżungla: Prosta Ścieżka | dżungla | ruch, skok, banan, jamnik, liany, kłody, wodospady, ruchome platformy |
-| 2 | Dżungla: Ogonowe Huśtawki | dżungla | graplin (P1) i dash (P2), **automat „jednoręki bandyta” (easter egg)** |
+| 2 | Dżungla: Ogonowe Huśtawki | dżungla | huśtanie na lianach i ogonie, dash (P2), **automaty „jednoręki bandyta” (easter egg)** |
 | 3 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż |
 | 4 | Plaża: Bananowa Zatoka | plaża | żaba |
 | 5 | Plaża: Fala za Falą | plaża | żaba + jamnik na przewrotkach |
@@ -160,7 +160,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | 10 | Wieża: Schody Torteśki | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
 | 11 | Wieża: Szczyt | wieża tortu | **BOSS: OSTRO** |
 
-Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma 260 kafli szerokości i **32 wiersze wysokości** (kilka pięter, wspinaczka po kłodach i lianach); poziom 2 ma 232 kafle. Poziomy mogą mieć własną wysokość (`h`).
+Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma 260 kafli szerokości i **32 wiersze wysokości** (kilka pięter, wspinaczka po kłodach i lianach); poziom 2 ma 240 × 32. Poziomy mogą mieć własną wysokość (`h`).
 
 ### Poziom 1 — wzbogacenie grafiki i elementów (zrobione)
 - **Drzewa z liśćmi:** pnie w dwóch kolorach z sękami i gałęziami, korona z dużych, wielowarstwowych liści, ciemne wzgórza; wszystko rysowane w kodzie (`js/world.js`, warstwy tła z paralaksą).
@@ -170,39 +170,42 @@ Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co 
 - **Wodospady** — animowane kafle wody spadające z klifów.
 
 ### Poziom 2 — easter egg: automaty „jednoręki bandyta” (zrobione)
-Na platformie w górnej części poziomu 2 (ok. 105. kafla) stoją **automaty z małpami**:
+Na platformie na środkowym piętrze poziomu 2 (kafle 84 i 89, wiersz 12) stoją **automaty z małpami**:
 - **Tryb 2P:** dwa automaty (czerwony dla Curly'ego, niebieski dla Prostego). Wystarczy, że **którykolwiek** gracz podejdzie i wciśnie ↓ / S, a gra przechodzi na ekran automatów dla **obu** graczy naraz — to **PvP: kto wyciągnie więcej małp**.
 - **Tryb 1P:** jeden automat. Do nagrody trzeba wyciągnąć co najmniej 8 małp.
 - **Zasady rundy:** każdy gracz ma **10 ciągnięć** (lewy Shift lub Spacja dla P1, prawy Shift lub Enter dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
 - Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
 
-## 10. Boss: Ostry (poziom 11)
+## 10. Boss: Ostry (poziom 11; tymczasowo poziom 3 w kodzie)
 
 **Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
 
-**Arena:** szczyt Wieży Torteśki — płaski dach tortu, za nim niebo z gwiazdami.
+**Arena:** szczyt Wieży Torteśki — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to `LEVELS[2]` z flagą `boss: true`; po dojściu poziomów 3–10 trzeba go przesunąć na koniec listy.
 
 **Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Wskok na głowę = Ostry parska śmiechem (1 z 3). Trzecie depnięcie = śmieje się do łez, siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**.
 
 > **Zrobione:** boss rozśmiesza się od **banana albo wskoku na głowę** (wyjątek od zasady, że skok nie zabija zwykłych wrogów). Po każdym śmiechu chwila nietykalności. Do potwierdzenia przez testerów.
 
-- **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze dwa kroki, rzuca, skacze…
-- **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey), krótkie „mega-skoki" przez arenę.
+- **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze, rzuca, skacze… Po każdym śmiechu ma ok. 1,5 s nietykalności.
+- **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey) i robi „mega-skoki” na gracza z drżeniem ekranu.
+- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/boss.js` (stany `walk`, `throw`, `mega`, `laugh`, `done`).
 
 W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany pod dwie osoby.
 
-**Finał (po wygranej):** tort wraca na stół, wszystkie postaci z gry wchodzą na scenę, „Sto lat" (chiptune, śpiewane), Ostry dmucha w świece — każdy gracz może „pomóc" przyciśnięciem klawisza skoku. Fajerwerki (mocniejsze, jeśli zebrane prezenty), napis: **„Wszystkiego najlepszego, Ostry!"** + „Specjalne podziękowania dla szefa produkcji: Ostrego".
+**Finał (zrobiony, `js/finale.js`):** tort stoi na scenie, wchodzą Curly, Prosty, jamnik, Jack Russell, żaba, jeż i papuga. Gra „Sto lat” chiptune'em (melodia G E G E G A G F E F / F D F D F G F E D E / jeszcze raz… / Niech żyje nam!), sylaby podświetlają się na dole. Potem 11 świeczek do zdmuchnięcia — każdy gracz może „pomóc” klawiszem skoku (albo Spacja / Enter); po 5 s bezczynności gasną same. Fajerwerki są tym gęstsze, im więcej prezentów w całym zapisie. Napis: **„Wszystkiego najlepszego, Ostry!”** + „Specjalne podziękowania dla szefa produkcji: Ostrego”. Esc przewija śpiew. Spacja wraca do menu.
+
+*Do sprawdzenia przez słuch:* trzecia linia melodii („Jeszcze raz…”) jest zapisana z nut literowych znalezionych w sieci i mogła wyjść niedokładnie.
 
 ## 11. Mapa-tort i ekrany
 
-1. **Ekran tytułowy** — logo „Curly Monkey: Akcja u Ostrego", Curly macha ogonem, wybór 1 lub 2 graczy, podpowiedź sterowania, reset zapisu pod R (potwierdzenie T/Enter). **Do przerobienia** na wzór ekranu startowego oryginału (zrzut od testera): tytuł „CURLY” złotymi literami wśród pni, pod nim kolorowe „Monkey” nad wodą. Docelowo przycisk „zacznij od nowa” przeniesie się na mapę-tort.
+1. **Ekran tytułowy** (zrobiony w stylu oryginału) — złote „CURLY” wśród pni, kolorowe „Monkey” nad animowaną wodą, małpy po bokach, wybór 1 lub 2 graczy, podpowiedź sterowania, reset zapisu pod R (potwierdzenie T/Enter). Docelowo przycisk „zacznij od nowa” przeniesie się na mapę-tort.
 2. **Intro** (raz na zapis, Spacja/Enter dalej, Esc pomija; tekst pojawia się po literce) — 4 sceny:
    1. „Dzień urodzin Ostrego! Na gości czeka już tort z 11 świeczkami.”
    2. „Ale Ostry nagle zrobił się głodny i nie jest sobą! Tort będzie TYLKO JEGO!”
    3. „Ucieka na szczyt Wieży Torteśki, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, Ostry z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
    4. „Curly i Prosty ruszają w pościg. Odzyskajcie wszystkie świeczki!” (tekst roboczy, do zatwierdzenia).
-3. **Mapa-tort** — wielki tort z 11 świeczkami; zaliczony poziom = świecąca świeca. Hover/tap: nazwa poziomu, banany, prezenty.
+3. **Mapa-tort** *(do zrobienia)* — wielki tort z 11 świeczkami; zaliczony poziom = świecąca świeca. Hover/tap: nazwa poziomu, rekord czasu, prezenty.
 4. **HUD** — kawałki tortu (3–5) po bokach, czas poziomu na środku, licznik prezentów; MUTE, gdy dźwięk wyłączony. Bez licznika bananów.
    - **Pauza (Esc)** pokazuje: Esc = wróć, Q = wyjdź do menu, M = dźwięk.
    - **Ekran końca poziomu:** czas, rekord („NOWY REKORD!”), prezenty i 5 ostatnich wyników.
@@ -226,21 +229,21 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 - Chiptune WebAudio, melodie wpisane w kod (zero plików):
   - loop „dżungla" (poziomy 1–5), loop „miasto/jaskinia" (6–9), loop „wieża" (10–11),
   - **„Sto lat"** w finale (utwór tradycyjny = zero praw autorskich).
-- SFX: skok, lot bumerangu + powrót, „pop" balona, trafienie wroga bananem („plum" + konfetti), zapalenie świeczki („fisz"), śmiech bossa.
+- SFX (w kodzie): skok, rzut i złapanie bumerangu, trafienie, hurt, serce, graplin, dash, checkpoint, świeczka, prezent, ciągnięcie i zatrzymanie bębna, śmiech bossa, wystrzał fajerwerku, dmuchnięcie. Brakuje osobnego „pop” balona.
 - Przycisk mute w rogu — na imprezie bywa głośno.
 
 ## 14. Technologia
 
-- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/engine.js` (pętla, input, fizyka), `js/save.js`, `js/sprites.js`, `js/level.js`, `js/world.js` (ruchome platformy, liany, wodospady, tła dżungli), `js/render.js` (kamera, HUD, kafle), `js/audio.js`, `js/entities.js` (gracze, banan), `js/enemies.js`, `js/intro.js`, `js/game.js` (stany: title, intro, play, done, gameover), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
-- Poziomy jako **tablice znaków w kodzie** (`#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `^` kolce, `~` woda) plus obiekty (`L.add(...)`). Ekran logiczny 14 wierszy.
-- Zapis postępu: `localStorage` + ciasteczko `curly-ostry-save` (kopia zapasowa). Pola: `maxHp`, `l<N>` (done, prezenty, `best`, `history`), `mute`, `introSeen`. Reset zapisu: R na tytule (potwierdzenie T/Enter).
+- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/engine.js` (pętla, input, fizyka), `js/save.js`, `js/sprites.js`, `js/level.js`, `js/world.js` (ruchome platformy, liany, wodospady, tła dżungli), `js/render.js` (kamera, HUD, kafle, tło wieży, ekran tytułowy), `js/audio.js`, `js/entities.js` (gracze, banan), `js/enemies.js`, `js/intro.js`, `js/slots.js` (automaty), `js/boss.js`, `js/finale.js`, `js/game.js` (stany: title, intro, play, slots, done, gameover, finale), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
+- Poziomy jako **tablice znaków w kodzie** (`#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `L` kłoda (też jednokierunkowa), `W` wodospad, `^` kolce, `~` woda) plus obiekty (`L.add(...)`: `vine`, `mplat`, `slot1`/`slot2`, `checkpoint`, `heart`, `gift`, `candle`, wrogowie). Poziom ma własną wysokość `h` (domyślnie 14 wierszy, poziomy 1–2 mają 32) i opcjonalną flagę `boss`.
+- Zapis postępu: `localStorage` + ciasteczko `curly-ostry-save` (kopia zapasowa). Pola: `maxHp`, `l<N>` (done, prezenty, `best`, `history`; `N` to indeks poziomu od 0), `mute`, `introSeen`. Reset zapisu: R na tytule (potwierdzenie T/Enter).
 - **Offline:** service worker `sw.js` z ręczną listą plików; przy dodaniu pliku JS dopisać go do `FILES` i podbić `CACHE`.
 - **Testy:** prawdziwy Chrome przez `playwright-core` (`npm test`, katalog `tests/`; zrzuty w `tests/out/`, poza gitem). Opis procesu w `DEVELOPMENT.md`.
 - **Hosting:** GitHub Pages, repo `grgzx/curly-ostry`, gałąź `master`.
 - 60 FPS na laptopie z 2015; skalowanie pod telefon (portrait OK).
 - Działa offline (jeden folder, można rzucić na pendrive).
 
-## 15. Plan: 3 wieczory
+## 15. Plan: 3 wieczory (historyczny — zakres jest już pełny, kolejność prac w `HANDOFF.md`)
 
 **Wieczór 1 — „Ruch i dżungla"**
 Engine (pętla, fizyka z coyote time, tilemapa JSON, render), Curly + Prosty (bieg, skok, bumerang, graplin/dash), input 2 graczy na jednej klawiaturze, poziomy 1–3 w brudnej grafice (prostokąty). **Test dnia: czy huśtawka na ogonie „czuje się" dobrze — to serce gry.**
@@ -294,7 +297,6 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Muzyka chiptune w stylu lat 80., tylko w trakcie gry |
 | ✔ | Pauza: wyjście do menu (Q) |
 | ✔ | Intro: nowe teksty scen 1–3, scena 3 jako mapa 11 światów z dokładnie 11 świeczkami |
-| ✔ | Poziom 2 (232 kafle, liany, ruchome elementy, jamniki) zapisany w `level.js` |
 | ✔ | Poziom 1 przebudowany: tło dżungli z pniami i liśćmi, liany (haczyki dla obu małp), kłody, ruchome platformy, wodospady |
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
@@ -302,12 +304,14 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Boss Ostry (testowo jako poziom 3, `js/boss.js`): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
 | ✔ | Finał „Sto lat” (`js/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
-| ○ | Kolejne poziomy 3–11 (dłuższe, wielopiętrowe, trudniejsze) |
+| ○ | Poziomy 3–10 w docelowych światach (plaża, miasto, jaskinia, wieża), dłuższe i wielopiętrowe; boss przesunąć na koniec jako poziom 11 |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
-| ○ | Ekran startowy w klimacie oryginału (tytuł CURLY wśród pni, „Monkey” nad wodą) |
-| ○ | Mapa-tort, boss Ostry, finał „Sto lat” |
+| ○ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) |
+| ○ | Tryb dotyku (wirtualne przyciski, tylko 1P) |
+| ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
+| ○ | Kartki ze zdaniem zwierzaka między poziomami |
 
 Sprzeczności z wcześniejszymi wersjami speca rozstrzygnięte w v0.4: **game over i timer jednak są** (wcześniej „zero game over, brak timera”); **depnięcie wroga już nie zabija**; **Prosty ma banan**, więc jego „deptanie” przestało być unikatem; **poziomy mają być dłuższe niż 1–3 min**.
 
-Brak otwartych pytań — spec jest kompletny. Kolejne rozstrzygnięcia robimy przy prototypie („czy huśtawka na ogonie dobrze czuje się w dłoni").
+Otwarte pytania (do testerów): czy poziomy 1–2 są wykonalne i uczciwie trudne, czy walka z bossem jest sprawiedliwa (prezenty da się unikać), czy huśtawka na ogonie i lianach dobrze czuje się w dłoni, czy wskok na głowę bossa zostaje jako druga opcja obok banana, czy melodia „Sto lat” brzmi dobrze. Szczegóły i kolejność prac: `HANDOFF.md`.

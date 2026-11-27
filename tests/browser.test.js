@@ -300,7 +300,6 @@ test('boss Ostry: trzy śmiechy (banan i wskok) prowadzą do finału "Sto lat"',
   await g.page.evaluate(() => { Game.boss.doneT = 2; });
   await g.wait(300);
   assert.equal((await g.state()).state, 'finale');
-  await g.page.evaluate(() => { Finale.skip && Finale.skip(); });
   await g.tap('Escape');
   await g.wait(200);
   assert.equal(await g.page.evaluate(() => Finale.stage), 'blow');

@@ -245,7 +245,6 @@ const Game = {
       if (o.winners.includes(p.id)) { p.hp = this.maxHp; p.dead = false; }
     }
     if (o.gift) { this.gifts++; Audio_.play('gift'); }
-    Engine.clear && Engine.clear();
     this.state = 'play';
   },
 
