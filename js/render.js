@@ -14,6 +14,7 @@ function updateCamera(level, targets) {
 }
 
 function drawBackground(ctx, level) {
+  if (Game.bg) return drawJungleBackground(ctx, Game.bg);
   const t = TILESETS[level.tileset];
   ctx.fillStyle = t.sky;
   ctx.fillRect(0, 0, W, H);
@@ -40,9 +41,11 @@ function drawTiles(ctx, level) {
       else if (c === 'B') img = tiles.block;
       else if (c === '~') img = tiles.water;
       else if (c === '^') img = Sprites.spike;
-      if (!img) continue;
       const px = Math.round(tx * TS - Camera.x);
       const py = Math.round(ty * TS - Camera.y) + (c === '^' ? TS - 4 : 0);
+      if (c === 'L') { drawLogTile(ctx, px, py, level.get(tx - 1, ty) !== 'L', level.get(tx + 1, ty) !== 'L'); continue; }
+      if (c === 'W') { drawWaterfallTile(ctx, px, py, (Math.floor(Date.now() / 90) + ty) % 4); continue; }
+      if (!img) continue;
       ctx.drawImage(img, px, py);
     }
   }

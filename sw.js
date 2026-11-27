@@ -1,4 +1,4 @@
-const CACHE = 'curly-ostry-v4';
+const CACHE = 'curly-ostry-v5';
 const FILES = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const FILES = [
   './js/sprites.js',
   './js/level.js',
   './js/render.js',
+  './js/world.js',
   './js/audio.js',
   './js/entities.js',
   './js/enemies.js',

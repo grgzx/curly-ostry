@@ -107,7 +107,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v4')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v5')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -209,5 +209,34 @@ test('z pauzy da się wyjść do menu', async (t) => {
   assert.equal(s.paused, false);
   await g.tap('Digit2');
   assert.equal((await g.state()).state, 'play', 'nową grę da się zacząć po wyjściu');
+  assert.deepEqual(g.errors, []);
+});
+
+test('poziom 1: samo bieganie i skakanie w prawo nie wystarcza', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; });
+  await g.hold('KeyD');
+  for (let i = 0; i < 40; i++) { await g.tap('KeyW', 80); await g.wait(220); }
+  await g.release('KeyD');
+  const s = await g.state();
+  assert.notEqual(s.state, 'done', 'poziom nie powinien się dać przejść biegnąc w prawo');
+  assert.ok(await g.page.evaluate(() => Game.level.h) > 14, 'poziom ma kilka pięter');
+  assert.ok(s.players[0].x < 40 * 16 + 40, 'gracz utknął przed pierwszą ścianą');
+  assert.deepEqual(g.errors, []);
+});
+
+test('po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => { Game.state = 'done'; Game.doneT = 0; });
+  await g.wait(100);
+  await g.tap('Space');
+  await g.wait(200);
+  const s = await g.state();
+  assert.equal(s.state, 'play');
+  assert.equal(s.level, 1);
   assert.deepEqual(g.errors, []);
 });

@@ -36,10 +36,10 @@ class MovingPlatform {
 }
 
 function drawVine(ctx, t, players, time) {
-  let ex = t.x + 8 + Math.sin(time / 50 + t.x) * 2, ey = t.y + t.len;
-  const p = players.find(q => q.hook && q.hook.vine === t && !q.dead);
+  const sx = t.x + 4, sy = t.y + 4;
+  let ex = sx + Math.sin(time / 40 + t.x) * 2, ey = sy + t.len;
+  const p = players.find(q => q.hook && q.hook.ref === t && !q.dead);
   if (p) { ex = p.cx; ey = p.y + 3; }
-  const sx = t.x + 8, sy = t.y;
   const n = Math.max(1, Math.floor(Math.hypot(ex - sx, ey - sy) / 2));
   for (let i = 0; i <= n; i++) {
     const f = i / n;
@@ -64,6 +64,17 @@ function drawWaterfallTile(ctx, px, py, fr) {
     for (let x = (k % 2) * 4; x < TS; x += 8) ctx.fillRect(px + x, py + y + 2, 3, 2);
   }
   ctx.fillStyle = '#1f3a9c'; ctx.fillRect(px, py, 1, TS); ctx.fillRect(px + TS - 1, py, 1, TS);
+}
+
+function drawLogTile(ctx, px, py, first, last) {
+  ctx.fillStyle = '#3a2810'; ctx.fillRect(px, py, TS, 11);
+  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(px, py + 1, TS, 9);
+  ctx.fillStyle = '#b8843f'; ctx.fillRect(px, py + 1, TS, 2);
+  ctx.fillStyle = '#5a3a1a'; ctx.fillRect(px, py + 7, TS, 3);
+  ctx.fillStyle = '#6a4420'; ctx.fillRect(px + 3, py + 4, 5, 1); ctx.fillRect(px + 10, py + 5, 4, 1);
+  if (first) { ctx.fillStyle = '#e0c890'; ctx.fillRect(px, py + 1, 4, 9); ctx.fillStyle = '#b8945a'; ctx.fillRect(px + 1, py + 3, 2, 4); }
+  if (last) { ctx.fillStyle = '#e0c890'; ctx.fillRect(px + TS - 4, py + 1, 4, 9); ctx.fillStyle = '#b8945a'; ctx.fillRect(px + TS - 3, py + 3, 2, 4); }
+  ctx.fillStyle = '#4cd23c'; ctx.fillRect(px + 6, py - 1, 3, 1);
 }
 
 function mkCanvas(w, h) {
@@ -120,6 +131,18 @@ function buildBackground(name) {
     hg.fillStyle = '#2e8a4a'; hg.fillRect(x, 110 - h2, 1, 2);
   }
 
+  const sky = mkCanvas(W, H);
+  const sg = sky.getContext('2d');
+  const bands = ['#1f3fe0', '#2f5ff0', '#4f86f5', '#7fb0ff', '#a8d0ff'];
+  const bh = 36;
+  bands.forEach((c, i) => { sg.fillStyle = c; sg.fillRect(0, i * bh, W, i === bands.length - 1 ? H : bh); });
+  for (let i = 1; i < bands.length; i++) {
+    for (let y = i * bh - 6; y < i * bh + 6; y += 2) for (let x = 0; x < W; x += 2) {
+      sg.fillStyle = ((x >> 1) + (y >> 1)) % 2 ? bands[i] : bands[i - 1];
+      sg.fillRect(x, y, 2, 2);
+    }
+  }
+
   const trunks = mkCanvas(256, H);
   const tg = trunks.getContext('2d');
   for (const t of TRUNKS) {
@@ -158,10 +181,11 @@ function buildBackground(name) {
     }
   });
 
-  return { hills, trunks, canopy };
+  return { sky, hills, trunks, canopy };
 }
 
 function drawJungleBackground(ctx, bg) {
+  ctx.drawImage(bg.sky, 0, 0);
   const lay = (img, par, y) => {
     const off = -(Math.floor(Camera.x * par) % 256);
     for (let x = off; x < W; x += 256) ctx.drawImage(img, x, y);

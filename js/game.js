@@ -9,6 +9,9 @@ const Game = {
   shots: [],
   boomerangs: [],
   fx: [],
+  platforms: [],
+  bg: null,
+  bgCache: {},
   time: 0,
   deadT: 0,
   overT: 0,
@@ -43,6 +46,9 @@ const Game = {
     this.levelIndex = i;
     this.level = loadLevel(i);
     Sprites.tiles = buildTiles(this.level.tileset);
+    const ts = this.level.tileset;
+    if (!(ts in this.bgCache)) this.bgCache[ts] = buildBackground(ts);
+    this.bg = this.bgCache[ts];
     this.twoPlayers = twoPlayers;
     this.time = 0; this.deadT = 0; this.gifts = 0; this.result = null;
     this.checkpointX = null;
@@ -50,8 +56,10 @@ const Game = {
     const s = this.level.start;
     this.players = [new Player('p1', 'curly', s.x * TS, s.y * TS)];
     if (twoPlayers) this.players.push(new Player('p2', 'prosty', s.x * TS + 16, s.y * TS));
+    this.platforms = [];
     for (const t of this.level.things) {
       if (ENEMY_DEFS[t.type]) this.enemies.push(new Enemy(t.type, t.x, t.y));
+      if (t.type === 'mplat') this.platforms.push(new MovingPlatform(t));
       t.taken = false;
     }
     Camera.x = 0; Camera.y = 0;
@@ -88,7 +96,12 @@ const Game = {
     }
     if (this.state === 'intro') { Intro.update(); return; }
     if (this.state === 'done') {
-      if (--this.doneT <= 0 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) this.state = 'title';
+      if (--this.doneT <= 0) {
+        if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
+          if (this.levelIndex + 1 < LEVELS.length) this.start(this.levelIndex + 1, this.twoPlayers);
+          else this.state = 'title';
+        } else if (Engine.keyHit('Escape')) this.state = 'title';
+      }
       return;
     }
     if (this.state === 'gameover') {
@@ -107,12 +120,16 @@ const Game = {
 
     const L = this.level;
     this.time++;
+    for (const m of this.platforms) m.update();
     for (const p of this.players) {
       if (p.dead) {
         if (this.players.some(q => !q.dead) && --p.respawnT <= 0) this.respawn(p);
         continue;
       }
+      if (p.riding) { p.x += p.riding.dx; p.y += p.riding.dy; p.riding = null; }
+      p.prevFeet = p.y + p.h;
       p.update(L, this);
+      this.ridePlatforms(p);
       if (p.fall) {
         p.fall = false;
         p.hp--;
@@ -142,6 +159,17 @@ const Game = {
     const alive = this.players.filter(p => !p.dead);
     updateCamera(L, alive);
     this.tetherPlayers(alive);
+  },
+
+  ridePlatforms(p) {
+    if (p.hook || p.vy < 0) return;
+    const feet = p.y + p.h;
+    for (const m of this.platforms) {
+      if (p.x + p.w > m.x && p.x < m.x + m.w && feet >= m.y && p.prevFeet <= m.y + 3 && feet <= m.y + 10) {
+        p.y = m.y - p.h; p.vy = 0; p.onGround = true; p.riding = m;
+        return;
+      }
+    }
   },
 
   tetherPlayers(alive) {
@@ -257,8 +285,10 @@ const Game = {
     const L = this.level;
     drawBackground(ctx, L);
     drawTiles(ctx, L);
+    for (const m of this.platforms) m.draw(ctx);
     for (const t of L.things) {
       if (t.taken || ENEMY_DEFS[t.type]) continue;
+      if (t.type === 'vine') { drawVine(ctx, t, this.players, Date.now() / 10); continue; }
       const img = Sprites[t.type];
       if (t.type === 'checkpoint') { this.drawSign(ctx, t); continue; }
       if (!img) continue;
@@ -302,7 +332,10 @@ const Game = {
         drawText(ctx, 'Ostatnie wyniki:', W / 2, 110, 8, '#aaa', 'center');
         r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, 124 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
       }
-      if (this.doneT <= 0) drawText(ctx, 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
+      if (this.doneT <= 0) {
+        const more = this.levelIndex + 1 < LEVELS.length;
+        drawText(ctx, more ? 'Spacja - następny poziom   Esc - menu' : 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
+      }
     }
   },
 
@@ -311,7 +344,7 @@ const Game = {
     ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x, y + 6, 2, 10);
     ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y, 10, 8);
     ctx.fillStyle = '#e0392b'; ctx.fillRect(x - 3, y + 1, 8, 6);
-    drawText(ctx, '1', x + 1, y, 7, '#fff', 'center');
+    drawText(ctx, String(t.n || 1), x + 1, y, 7, '#fff', 'center');
   },
 
   drawTitle(ctx) {

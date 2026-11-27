@@ -32,14 +32,14 @@ class Player {
     }
   }
 
-  findHook(level) {
+  findHook(level, vinesOnly) {
     let best = null, bd = GRAPPLE_RANGE;
     for (const t of level.things) {
-      if (t.type !== 'hook') continue;
+      if (t.type !== 'vine' && (t.type !== 'hook' || vinesOnly)) continue;
       const hx = t.x + 4, hy = t.y + 4;
       const d = Math.hypot(hx - this.cx, hy - this.cy);
       if (hy > this.cy + 4) continue;
-      if (d < bd) { bd = d; best = { x: hx, y: hy, d }; }
+      if (d < bd) { bd = d; best = { x: hx, y: hy, d, ref: t }; }
     }
     return best;
   }
@@ -113,12 +113,11 @@ class Player {
       game.boomerangs.push(this.boom);
       Audio_.play('throw');
     }
-    if (this.kind === 'curly') {
-      if (Engine.held(id, 'special') && !this.onGround) {
-        const h = this.findHook(level);
-        if (h) this.attach(h);
-      }
-    } else if (Engine.hit(id, 'special') && this.canDash && this.dashT <= 0) {
+    if (Engine.held(id, 'special') && !this.onGround) {
+      const h = this.findHook(level, this.kind !== 'curly');
+      if (h) this.attach(h);
+    }
+    if (this.kind !== 'curly' && !this.hook && Engine.hit(id, 'special') && this.canDash && this.dashT <= 0) {
       this.dashT = 10; this.vx = 4.2 * this.facing; this.canDash = false;
       Audio_.play('dash');
     }
@@ -182,7 +181,7 @@ class Player {
   }
 
   drawTail(ctx) {
-    if (!this.hook || this.dead) return;
+    if (!this.hook || this.dead || this.hook.ref.type === 'vine') return;
     ctx.strokeStyle = '#9c1f26'; ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(Math.round(this.hook.x - Camera.x), Math.round(this.hook.y - Camera.y));
