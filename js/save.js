@@ -19,15 +19,34 @@ const Save = (() => {
     } catch (e) { /* ciasteczka niedostępne */ }
   }
 
+  const VERSION = 2;
+  const OLD_LEVELS = ['jungle-1', 'jungle-2', 'boss'];
+
+  function migrate(data) {
+    if (!data || typeof data !== 'object' || data.v === VERSION) return data || {};
+    const legacy = Object.keys(data).filter(k => /^l\d+$/.test(k));
+    if (!legacy.length) return data;
+    const lv = data.lv || {};
+    for (const k of legacy) {
+      const id = OLD_LEVELS[Number(k.slice(1))];
+      if (id && !lv[id]) lv[id] = data[k];
+      delete data[k];
+    }
+    data.lv = lv;
+    data.v = VERSION;
+    return data;
+  }
+
   function read() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return migrate(JSON.parse(raw));
     } catch (e) { /* przejdź do ciasteczka */ }
-    return readCookie() || {};
+    return migrate(readCookie() || {});
   }
 
   function write(data) {
+    data.v = VERSION;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* tylko ciasteczko */ }
     writeCookie(data);
   }

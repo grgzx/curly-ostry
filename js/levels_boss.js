@@ -1,4 +1,5 @@
-LEVELS.push({
+defineLevel({
+  id: 'boss',
   name: 'Wieża: Szczyt',
   tileset: 'tower',
   w: 24,

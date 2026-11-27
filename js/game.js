@@ -1,3 +1,5 @@
+finalizeLevels();
+
 const Game = {
   maxHp: 3,
   confirmReset: false,
@@ -254,7 +256,7 @@ const Game = {
     this.recordTime();
     const s = Save.read();
     let total = this.gifts;
-    for (const k of Object.keys(s)) if (/^l\d+$/.test(k) && Number(k.slice(1)) !== this.levelIndex) total += s[k].gifts || 0;
+    for (const [id, v] of Object.entries(s.lv || {})) if (id !== this.level.id) total += v.gifts || 0;
     this.state = 'finale';
     Finale.start(total, () => { this.state = 'title'; });
   },
@@ -270,10 +272,10 @@ const Game = {
 
   saveProgress() {
     Save.update(s => {
-      const key = 'l' + this.levelIndex;
-      const prev = s[key] || {};
+      const lv = s.lv = s.lv || {};
+      const prev = lv[this.level.id] || {};
       s.maxHp = this.maxHp;
-      s[key] = { done: true, gifts: Math.max(this.gifts, prev.gifts || 0) };
+      lv[this.level.id] = Object.assign(prev, { done: true, gifts: Math.max(this.gifts, prev.gifts || 0) });
     });
   },
 
@@ -281,11 +283,11 @@ const Game = {
     const ms = Math.round(this.time * 1000 / 60);
     let best = ms, history = [];
     Save.update(s => {
-      const key = 'l' + this.levelIndex;
-      const prev = s[key] || {};
+      const lv = s.lv = s.lv || {};
+      const prev = lv[this.level.id] || {};
       history = (prev.history || []).concat(ms).slice(-5);
       best = Math.min(ms, prev.best || ms);
-      s[key] = Object.assign(prev, { done: true, best, history });
+      lv[this.level.id] = Object.assign(prev, { done: true, best, history });
     });
     this.result = { ms, best, history };
   },
@@ -415,8 +417,8 @@ const Game = {
     drawText(ctx, '1 / Spacja - jeden gracz', W / 2, 138, 8, '#fff', 'center');
     drawText(ctx, '2 - dwóch graczy', W / 2, 150, 8, '#fff', 'center');
     const save = Save.read();
-    const done = Object.keys(save).filter(k => /^l\d+$/.test(k) && save[k].done).length;
-    drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/11, tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 166, 8, '#ffd23f', 'center');
+    const done = Object.values(save.lv || {}).filter(v => v.done).length;
+    drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/' + LEVEL_ORDER.length + ', tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 166, 8, '#ffd23f', 'center');
     drawText(ctx, 'R - zacznij od nowa', W / 2, 178, 8, '#ff7fb0', 'center');
     drawText(ctx, 'P1: A D W S, lewy Shift - banan, ` - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
     drawText(ctx, 'P2: strzałki, . - banan, / - huśtawka i dash', W / 2, H - 12, 8, '#fff', 'center');

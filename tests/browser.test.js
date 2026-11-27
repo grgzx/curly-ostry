@@ -128,7 +128,7 @@ test('huśtawka: ` łapie lianę P1, a / łapie lianę P2', async (t) => {
 test('zapis i reset postępu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.page.evaluate(() => Save.update(s => { s.maxHp = 4; s.l0 = { done: true, gifts: 2, bananas: 5 }; }));
+  await g.page.evaluate(() => Save.update(s => { s.maxHp = 4; s.lv = { 'jungle-1': { done: true, gifts: 2, bananas: 5 } }; }));
   await g.page.reload();
   await g.page.waitForFunction(() => typeof Game !== 'undefined');
   assert.equal(await g.page.evaluate(() => Save.read().maxHp), 4, 'zapis przeżywa przeładowanie');
@@ -148,8 +148,9 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v11')).keys()).map(r => new URL(r.url).pathname));
-  for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
+  const cacheName = /const CACHE = '([^']+)'/.exec(require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8'))[1];
+  const cached = await g.page.evaluate(async (n) => (await (await caches.open(n)).keys()).map(r => new URL(r.url).pathname), cacheName);
+  for (const f of ['/index.html', '/js/files.js', '/js/game.js', '/js/save.js', '/js/levels_boss.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
 test('intro pokazuje się raz i da się je pominąć', async (t) => {
@@ -210,7 +211,7 @@ test('czas poziomu i historia wyników', async (t) => {
   for (const frames of [3000, 2000]) {
     await g.page.evaluate(f => { Game.time = f; Game.recordTime(); }, frames);
   }
-  const l0 = await g.page.evaluate(() => Save.read().l0);
+  const l0 = await g.page.evaluate(() => Save.read().lv['jungle-1']);
   assert.equal(l0.best, 33333, 'najlepszy czas to krótszy z dwóch');
   assert.equal(l0.history.length, 2);
   assert.deepEqual(g.errors, []);

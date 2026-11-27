@@ -2,6 +2,7 @@ const ROWS = 14;
 
 class Level {
   constructor(def) {
+    this.id = def.id;
     this.name = def.name;
     this.tileset = def.tileset;
     this.w = def.w;
@@ -45,9 +46,23 @@ class Level {
   row(type, x0, n, y, step) { for (let i = 0; i < n; i++) this.add(type, x0 + i * (step || 1), y); }
 }
 
+const LEVEL_ORDER = ['jungle-1', 'jungle-2', 'jungle-3', 'beach-1', 'beach-2', 'city-1', 'city-2', 'cave-1', 'cave-2', 'tower-1', 'boss'];
+const LEVEL_DEFS = {};
 const LEVELS = [];
 
-LEVELS.push({
+function defineLevel(def) {
+  if (!def.id || LEVEL_DEFS[def.id]) throw new Error('Poziom bez id albo z powtórzonym id: ' + def.id);
+  LEVEL_DEFS[def.id] = def;
+}
+
+function finalizeLevels() {
+  for (const id of Object.keys(LEVEL_DEFS)) if (!LEVEL_ORDER.includes(id)) throw new Error('Poziom spoza LEVEL_ORDER: ' + id);
+  LEVELS.length = 0;
+  for (const id of LEVEL_ORDER) if (LEVEL_DEFS[id]) LEVELS.push(LEVEL_DEFS[id]);
+}
+
+defineLevel({
+  id: 'jungle-1',
   name: 'Dżungla: Prosta Ścieżka',
   tileset: 'jungle',
   w: 260,
@@ -126,7 +141,8 @@ LEVELS.push({
   },
 });
 
-LEVELS.push({
+defineLevel({
+  id: 'jungle-2',
   name: 'Dżungla: Ogonowe Huśtawki',
   tileset: 'jungle',
   w: 240,

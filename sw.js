@@ -1,30 +1,6 @@
-const CACHE = 'curly-ostry-v11';
-const FILES = [
-  './',
-  './index.html',
-  './js/engine.js',
-  './js/save.js',
-  './js/sprites.js',
-  './js/level.js',
-  './js/render.js',
-  './js/world.js',
-  './js/bg_beach.js',
-  './js/bg_starry.js',
-  './js/bg_city.js',
-  './js/bg_cave.js',
-  './js/bg_tower.js',
-  './js/audio.js',
-  './js/entities.js',
-  './js/enemies.js',
-  './js/intro.js',
-  './js/slots.js',
-  './js/boss.js',
-  './js/finale.js',
-  './js/levels_a.js',
-  './js/levels_b.js',
-  './js/levels_boss.js',
-  './js/game.js',
-];
+const CACHE = 'curly-ostry-v12';
+importScripts('js/files.js');
+const FILES = ['./', './index.html', './js/files.js'].concat(GAME_FILES.map(f => './' + f));
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -43,8 +19,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return res;
       })
       .catch(() => caches.match(e.request))
