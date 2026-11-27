@@ -107,7 +107,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v5')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v6')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -238,5 +238,42 @@ test('po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2', async (t) => {
   const s = await g.state();
   assert.equal(s.state, 'play');
   assert.equal(s.level, 1);
+  assert.deepEqual(g.errors, []);
+});
+
+test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  await g.page.evaluate(() => { Game.start(1, true); Game.enemies.forEach(e => e.dead = true); });
+  const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
+  assert.equal(n, 2, 'dwa automaty w 2P');
+  await g.page.evaluate(() => { const p = Game.players[0]; p.x = 105 * 16 + 4; p.y = 4 * 16 - 8; p.vy = 0; const q = Game.players[1]; q.x = 107 * 16; q.y = 4 * 16 - 8; q.vy = 0; Camera.x = 105 * 16 - 190; Camera.y = 0; });
+  await g.wait(250);
+  await g.tap('KeyS');
+  await g.wait(100);
+  assert.equal((await g.state()).state, 'slots', 'jeden gracz uruchamia grę dla obu');
+  await g.shot('08-automat');
+  await g.page.evaluate(() => { Math.random = () => 0.1; });
+  for (let i = 0; i < 10; i++) { await g.tap('ShiftLeft'); await g.wait(700); }
+  await g.page.evaluate(() => { Math.random = () => 0.9; });
+  for (let i = 0; i < 10; i++) { await g.tap('ShiftRight'); await g.wait(700); }
+  await g.wait(1200);
+  const sc = await g.page.evaluate(() => Slots.machines.map(m => m.score));
+  assert.deepEqual(sc, [30, 0], 'P1 trafił same małpy, P2 żadnej');
+  await g.shot('09-automat-wynik');
+  await g.tap('Space');
+  await g.wait(100);
+  assert.equal((await g.state()).state, 'play', 'powrót do gry');
+  assert.deepEqual(g.errors, []);
+});
+
+test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => Game.start(1, false));
+  const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
+  assert.equal(n, 1);
   assert.deepEqual(g.errors, []);
 });

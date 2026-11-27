@@ -60,7 +60,8 @@ const Game = {
     for (const t of this.level.things) {
       if (ENEMY_DEFS[t.type]) this.enemies.push(new Enemy(t.type, t.x, t.y));
       if (t.type === 'mplat') this.platforms.push(new MovingPlatform(t));
-      t.taken = false;
+      t.taken = false; t.used = false;
+      if (t.type === 'slot2' && !twoPlayers) t.taken = true;
     }
     Camera.x = 0; Camera.y = 0;
     this.state = 'play';
@@ -95,6 +96,7 @@ const Game = {
       return;
     }
     if (this.state === 'intro') { Intro.update(); return; }
+    if (this.state === 'slots') { Slots.update(); return; }
     if (this.state === 'done') {
       if (--this.doneT <= 0) {
         if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
@@ -196,6 +198,7 @@ const Game = {
   checkThings(p) {
     for (const t of this.level.things) {
       if (t.taken || ENEMY_DEFS[t.type]) continue;
+      if (t.type === 'slot1' || t.type === 'slot2') { this.checkSlot(p, t); continue; }
       const box = { x: t.x, y: t.y, w: 12, h: 14 };
       if (!aabb(p, box)) continue;
       if (t.type === 'heart') { if (p.hp < Game.maxHp) { t.taken = true; p.hp++; Audio_.play('heart'); } }
@@ -218,6 +221,25 @@ const Game = {
         this.recordTime();
       }
     }
+  },
+
+  checkSlot(p, t) {
+    if (t.used || !aabb(p, { x: t.x - 6, y: t.y, w: 36, h: 32 })) return;
+    t.nearT = 2;
+    if (!Engine.hit(p.id, 'down')) return;
+    for (const q of this.level.things) if (q.type === 'slot1' || q.type === 'slot2') q.used = true;
+    Audio_.play('spin');
+    this.state = 'slots';
+    Slots.start(this.players, o => this.finishSlots(o));
+  },
+
+  finishSlots(o) {
+    for (const p of this.players) {
+      if (o.winners.includes(p.id)) { p.hp = this.maxHp; p.dead = false; }
+    }
+    if (o.gift) { this.gifts++; Audio_.play('gift'); }
+    Engine.clear && Engine.clear();
+    this.state = 'play';
   },
 
   resetProgress() {
@@ -281,6 +303,7 @@ const Game = {
 
   draw(ctx) {
     if (this.state === 'intro') return Intro.draw(ctx);
+    if (this.state === 'slots') return Slots.draw(ctx);
     if (this.state === 'title') return this.drawTitle(ctx);
     const L = this.level;
     drawBackground(ctx, L);
@@ -289,6 +312,13 @@ const Game = {
     for (const t of L.things) {
       if (t.taken || ENEMY_DEFS[t.type]) continue;
       if (t.type === 'vine') { drawVine(ctx, t, this.players, Date.now() / 10); continue; }
+      if (t.type === 'slot1' || t.type === 'slot2') {
+        ctx.globalAlpha = t.used ? 0.45 : 1;
+        drawSprite(ctx, Sprites[t.type], t.x, t.y);
+        ctx.globalAlpha = 1;
+        if (!t.used && t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - zagraj', Math.round(t.x + 12 - Camera.x), Math.round(t.y - 12 - Camera.y), 8, '#ffd23f', 'center'); }
+        continue;
+      }
       const img = Sprites[t.type];
       if (t.type === 'checkpoint') { this.drawSign(ctx, t); continue; }
       if (!img) continue;

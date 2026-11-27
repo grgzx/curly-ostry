@@ -183,7 +183,8 @@ LEVELS.push({
     L.add('gift', 180, 6);
     L.add('heart', 72, 6);
     L.add('heart', 142, 7);
-    L.add('slot', 108, 3);
+    L.add('slot1', 105, 3);
+    L.add('slot2', 110, 3);
     L.add('checkpoint', 92, 9);
     L.add('checkpoint', 165, 8);
     L.add('candle', 228, 9);

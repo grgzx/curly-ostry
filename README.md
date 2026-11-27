@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które ścigają Ostrego, bo ten porwał urodzinowy tort. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Na razie działa poziom 1, a pozostałe poziomy, boss i finał są w planach (patrz [SPEC.md](SPEC.md)).
+Gra jest w trakcie powstawania. Na razie działają poziomy 1 i 2, a pozostałe poziomy, boss i finał są w planach (patrz [SPEC.md](SPEC.md)).
 
 ## Jak zagrać
 
@@ -53,7 +53,8 @@ Pozostałe klawisze:
 - **Curly** ma ogon do huśtania. W powietrzu trzymaj **Spacja** blisko haczyka, a ogon się zaczepi i pozwoli się huśtać. Puść Spację albo skocz, żeby wylecieć z pędem.
 - **Prosty** robi krótki dash w powietrzu (Enter).
 - Skakanie po wrogach ich **nie** pokonuje, a dotyk boli. Trzeba trafić bananem.
-- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**.
+- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się **Spacja** (Curly ogonem, Prosty rękami).
+- **Automaty na poziomie 2:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (lewy Shift / prawy Shift). Zwycięzca dostaje pełny tort.
 - Masz **3 kawałki tortu** zdrowia, a po drodze można zdobyć kolejne, do **5**. Gdy stracą je wszyscy gracze, jest GAME OVER i poziom zaczyna się od nowa.
 - W trybie dwóch graczy ten, kto odpadnie, odradza się przy partnerze.
 

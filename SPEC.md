@@ -160,17 +160,22 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | 10 | Wieża: Schody Torteśki | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
 | 11 | Wieża: Szczyt | wieża tortu | **BOSS: OSTRO** |
 
-Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma mieć ok. 250 kafli szerokości, więcej wrogów, przepaści i kolców; poziom 2 ma 232 kafle.
+Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma 260 kafli szerokości i **32 wiersze wysokości** (kilka pięter, wspinaczka po kłodach i lianach); poziom 2 ma 232 kafle. Poziomy mogą mieć własną wysokość (`h`).
 
-### Poziom 1 — wzbogacenie grafiki i elementów (w toku)
+### Poziom 1 — wzbogacenie grafiki i elementów (zrobione)
 - **Drzewa z liśćmi:** pnie w dwóch kolorach z sękami i gałęziami, korona z dużych, wielowarstwowych liści, ciemne wzgórza; wszystko rysowane w kodzie (`js/world.js`, warstwy tła z paralaksą).
 - **Liany podwieszone** — haczyki, za które łapią się Curly (ogonem) i Prosty (rękami); wyglądają jak zwisające liany z liśćmi i bujają się.
 - **Kłody drzew** — poziome pnie jako platformy i przeszkody.
 - **Ruchome platformy** — drewniane belki jeżdżące poziomo lub pionowo, gracz jedzie razem z nimi.
 - **Wodospady** — animowane kafle wody spadające z klifów.
 
-### Poziom 2 — easter egg: automat
-Na poziomie 2 stoi **automat typu „jednoręki bandyta”** (kafelek `slot`, ok. 108. kafla). Zbliżenie i akcja gracza **P1** zmienia widok na ekran automatu (bębny z małpkami); P1 może „wyciągać” z niego małpy. To ukryta zabawa, nie wpływa na ukończenie poziomu. Szczegóły (czy wygrana daje prezent, ile małp, powrót do gry) do ustalenia przy implementacji.
+### Poziom 2 — easter egg: automaty „jednoręki bandyta” (zrobione)
+Na platformie w górnej części poziomu 2 (ok. 105. kafla) stoją **automaty z małpami**:
+- **Tryb 2P:** dwa automaty (czerwony dla Curly'ego, niebieski dla Prostego). Wystarczy, że **którykolwiek** gracz podejdzie i wciśnie ↓ / S, a gra przechodzi na ekran automatów dla **obu** graczy naraz — to **PvP: kto wyciągnie więcej małp**.
+- **Tryb 1P:** jeden automat. Do nagrody trzeba wyciągnąć co najmniej 8 małp.
+- **Zasady rundy:** każdy gracz ma **10 ciągnięć** (lewy Shift lub Spacja dla P1, prawy Shift lub Enter dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
+- **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
+- Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
 
 ## 10. Boss: Ostry (poziom 11)
 
@@ -290,9 +295,11 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Pauza: wyjście do menu (Q) |
 | ✔ | Intro: nowe teksty scen 1–3, scena 3 jako mapa 11 światów z dokładnie 11 świeczkami |
 | ✔ | Poziom 2 (232 kafle, liany, ruchome elementy, jamniki) zapisany w `level.js` |
-| ◐ | Poziom 1: ładniejsze drzewa z liśćmi, liany, kłody, ruchome platformy, wodospady (kod w `js/world.js`, jeszcze niepodpięty do gry) |
-| ○ | Poziom 1 dłuższy (cel ok. 250 kafli) i trudniejszy; kolejne poziomy 3–11 |
-| ○ | Automat „jednoręki bandyta” na poziomie 2 — widok automatu, P1 wyciąga małpy |
+| ✔ | Poziom 1 przebudowany: tło dżungli z pniami i liśćmi, liany (haczyki dla obu małp), kłody, ruchome platformy, wodospady |
+| ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
+| ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
+| ○ | Kolejne poziomy 3–11 (dłuższe, wielopiętrowe, trudniejsze) |
+| ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
 | ○ | Ekran startowy w klimacie oryginału (tytuł CURLY wśród pni, „Monkey” nad wodą) |
 | ○ | Mapa-tort, boss Ostry, finał „Sto lat” |
