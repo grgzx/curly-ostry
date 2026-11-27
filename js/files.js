@@ -10,6 +10,7 @@ var GAME_FILES = [
   'js/backgrounds/bg_city.js',
   'js/backgrounds/bg_cave.js',
   'js/backgrounds/bg_tower.js',
+  'js/backgrounds/bg_cubist.js',
   'js/core/audio.js',
   'js/actors/entities.js',
   'js/actors/enemies.js',
@@ -24,6 +25,10 @@ var GAME_FILES = [
   'js/levels/level_04_beach.js',
   'js/levels/level_05_beach.js',
   'js/levels/level_06_starry.js',
+  'js/levels/level_07_city.js',
+  'js/levels/level_08_cave.js',
+  'js/levels/level_09_cubist.js',
+  'js/levels/level_10_tower.js',
   'js/levels/level_11_tower.js',
   'js/game.js',
 ];
