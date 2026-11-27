@@ -8,7 +8,7 @@ Gra jest w trakcie powstawania. Działają poziomy 1 i 2, a po nich **walka z Os
 
 Otwórz w przeglądarce (laptop, Chrome, Firefox lub Safari):
 
-**https://grgzx.github.io/curly-ostry/**
+**<https://grgzx.github.io/curly-ostry/>**
 
 Nic nie trzeba instalować. Po pierwszym wejściu gra działa też bez internetu, bo przeglądarka zapamiętuje jej pliki. Postęp zapisuje się w przeglądarce, więc wracaj na tym samym urządzeniu i w tej samej przeglądarce.
 

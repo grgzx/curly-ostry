@@ -6,7 +6,7 @@ Jedyny dokument dla osoby (lub sesji), która przejmuje projekt. Opis gry i ster
 
 - **Co:** przeglądarkowa platformówka 2D (1–2 graczy, vanilla JS + Canvas, zero zależności i builda) „Curly Monkey: Akcja u Ostrego”. Prezent na **11. urodziny Ostrego**.
 - **Ludzie:** użytkownik to „Główny Tester” (Greg). Testuje wypchnięte wersje na Pages i zgłasza uwagi. Wszystko po polsku: spec, UI, rozmowa.
-- **Repo:** https://github.com/grgzx/curly-ostry, gałąź `master`. Gra: https://grgzx.github.io/curly-ostry/ (wdraża się sam po pushu, ok. minuty).
+- **Repo:** <https://github.com/grgzx/curly-ostry>, gałąź `master`. Gra: <https://grgzx.github.io/curly-ostry/> (wdraża się sam po pushu, ok. minuty).
 - **Zasada naczelna od użytkownika:** *„Nic nie będziemy obcinać, jedziemy na maxa”*. Pełny zakres, w tym tryb dotyku. Podział na „wieczory” w specu jest tylko historyczny.
 
 ## Zasady
@@ -50,7 +50,7 @@ Jedyny dokument dla osoby (lub sesji), która przejmuje projekt. Opis gry i ster
 5. Obejrzyj zrzuty z `tests/out/` i **sam zagraj** przynajmniej jeden poziom. Testy łapią błędy i regresje, ale nie powiedzą, czy gra się dobrze czuje.
 6. Zaktualizuj `SPEC.md` (§18), `README.md` i tabelę „Stan prac” poniżej.
 7. Commit i push na `master`. GitHub Pages wdraża się sam po około minucie.
-8. Po wdrożeniu otwórz https://grgzx.github.io/curly-ostry/ i sprawdź, czy działa.
+8. Po wdrożeniu otwórz <https://grgzx.github.io/curly-ostry/> i sprawdź, czy działa.
 
 **Commity:** krótkie, opisowe komunikaty po polsku, jedna sprawa na commit.
 
@@ -77,7 +77,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- Service worker (`sw.js`) ma **ręczną listę plików** (`FILES`). Przy nowym pliku JS: dopisz go do `index.html` (przed `game.js`) i do `FILES`, **podbij `CACHE`** (teraz `curly-ostry-v10`) i zmień **tę samą nazwę w teście service workera** (`tests/browser.test.js`). Inaczej gra offline użyje starej wersji albo wystąpi 404.
+- Service worker (`sw.js`) ma **ręczną listę plików** (`FILES`). Przy nowym pliku JS: dopisz go do `index.html` (przed `game.js`) i do `FILES`, **podbij `CACHE`** (teraz `curly-ostry-v11`) i zmień **tę samą nazwę w teście service workera** (`tests/browser.test.js`). Inaczej gra offline użyje starej wersji albo wystąpi 404.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `maxHp`, `l<N>` (`done`, `gifts`, `best`, `history`, N od 0), `mute`, `introSeen`. Reset (R na tytule) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac

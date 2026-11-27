@@ -10,6 +10,18 @@ const Finale = (() => {
     { text: 'Niech żyje nam!', syl: ['Niech', 'ży-', 'je', 'nam!'],
       n: [[67, 2], [65, 2], [62, 2], [60, 8]], chord: [48, 64] },
   ];
+  const CH = {
+    C:  { root: 36, fifth: 43, tri: [60, 64, 67], pad: [48, 52, 55] },
+    F:  { root: 41, fifth: 48, tri: [57, 60, 65], pad: [45, 48, 53] },
+    G7: { root: 43, fifth: 38, tri: [59, 62, 65], pad: [47, 50, 53] },
+    E7: { root: 40, fifth: 47, tri: [56, 59, 62], pad: [44, 47, 50] },
+  };
+  const HARMONY = [
+    ['C', 'C', 'C', 'C', 'C', 'C', 'G7', 'G7', 'G7', 'G7'],
+    ['G7', 'G7', 'G7', 'G7', 'G7', 'G7', 'C', 'C', 'C', 'C'],
+    ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'E7', 'E7', 'E7', 'E7'],
+    ['G7', 'G7', 'G7', 'C'],
+  ];
   const STAGE = ['intro', 'sing', 'blow', 'fire'];
   let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, done, total, cast, onEnd;
 
@@ -30,6 +42,33 @@ const Finale = (() => {
     ];
   }
 
+  function accompany(n, i, dur) {
+    const c = CH[HARMONY[n.li][n.ni]];
+    const last = n.d > 2;
+    if (n.ni === 0 && n.li === 0 && i === 0) Audio_.hit('crash', 0.8);
+    if (last) {
+      Audio_.bass(c.root, dur);
+      Audio_.pad(c.pad, dur * 1.1);
+      Audio_.stab(c.tri, dur * 0.5);
+      Audio_.hit('kick');
+      if (n.li === LINES.length - 1) Audio_.hit('crash');
+      return;
+    }
+    if (n.ni % 2 === 0) {
+      Audio_.bass(n.ni % 4 === 0 ? c.root : c.fifth, dur * 0.8);
+      Audio_.hit('kick', 0.9);
+    } else {
+      Audio_.stab(c.tri, dur * 0.55);
+      Audio_.hit('snare', 0.8);
+    }
+    Audio_.hit('hat', 0.6);
+  }
+
+  function fanfare() {
+    [[67, 0], [67, 0.14], [72, 0.28]].forEach(([m, d]) => setTimeout(() => { Audio_.note(m, 0.18); Audio_.bass(m - 24, 0.2); }, d * 1000));
+    setTimeout(() => { Audio_.stab([60, 64, 67, 72], 0.5); Audio_.pad([48, 55, 64], 0.6); Audio_.hit('crash'); }, 460);
+  }
+
   function burst(x, y, n, big) {
     const cols = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#7fff9a', '#ffffff', '#ff9f43'];
     const c = cols[Math.floor(Math.random() * cols.length)];
@@ -45,7 +84,7 @@ const Finale = (() => {
     lit--;
     Audio_.play('puff');
     blowIdle = 0;
-    if (lit === 0) { stage = 3; t = 0; }
+    if (lit === 0) { stage = 3; t = 0; fanfare(); }
   }
 
   function update() {
@@ -56,10 +95,15 @@ const Finale = (() => {
       if (Math.abs(c.x - c.tx) > sp) c.x += Math.sign(c.tx - c.x) * sp; else c.x = c.tx;
     }
     if (stage === 0) {
+      if (t === 5) fanfare();
       if (t > 150) { stage = 1; t = 0; noteI = 0; noteT = 0; }
     } else if (stage === 1) {
       const n = seq[noteI];
-      if (noteT === 0) Audio_.note(n.m, n.d * UNIT / 60 * 0.95, noteI === 0 || seq[noteI - 1].li !== n.li ? LINES[n.li].chord : null);
+      if (noteT === 0) {
+        const dur = n.d * UNIT / 60;
+        Audio_.note(n.m, dur * 0.95, null);
+        accompany(n, noteI, dur);
+      }
       line = n.li;
       if (++noteT >= n.d * UNIT) {
         noteT = 0; noteI++;

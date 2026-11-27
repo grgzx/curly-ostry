@@ -124,9 +124,34 @@ const Audio_ = (() => {
     if (chord) { tone(hz(chord[0]), dur * 2, 'triangle', 0.09); tone(hz(chord[1]), dur * 2, 'square', 0.02); }
   }
 
+  let hitBuf = null;
+  function hit(kind, vol) {
+    if (muted) return;
+    const a = ctx();
+    if (!a) return;
+    if (kind === 'kick') { tone(150, 0.13, 'sine', 0.24 * (vol || 1), 40); return; }
+    if (!hitBuf) {
+      hitBuf = a.createBuffer(1, a.sampleRate * 0.6, a.sampleRate);
+      const d = hitBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const cfg = { snare: [0.11, 0.13, 1500], hat: [0.04, 0.05, 7000], crash: [0.55, 0.1, 4000] }[kind];
+    if (!cfg) return;
+    const s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+    const t0 = a.currentTime;
+    s.buffer = hitBuf; f.type = 'highpass'; f.frequency.value = cfg[2];
+    g.gain.setValueAtTime(cfg[1] * (vol || 1), t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + cfg[0]);
+    s.connect(f); f.connect(g); g.connect(a.destination);
+    s.start(t0); s.stop(t0 + cfg[0] + 0.02);
+  }
+  function bass(m, dur) { tone(hz(m), dur, 'triangle', 0.17); tone(hz(m + 12), dur, 'square', 0.012); }
+  function stab(chord, dur) { chord.forEach(m => tone(hz(m), dur, 'square', 0.022)); }
+  function pad(chord, dur) { chord.forEach(m => tone(hz(m), dur, 'triangle', 0.035)); }
+
   function play(name) { if (sfx[name]) sfx[name](); }
   function toggleMute() { muted = !muted; Save.update(s => { s.mute = muted; }); return muted; }
   function isMuted() { return muted; }
 
-  return { play, note, toggleMute, isMuted, music, get musicOn() { return musicOn; }, get musicStep() { return step; } };
+  return { play, note, hit, bass, stab, pad, toggleMute, isMuted, music, get musicOn() { return musicOn; }, get musicStep() { return step; } };
 })();

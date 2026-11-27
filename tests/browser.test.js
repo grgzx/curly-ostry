@@ -148,7 +148,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v10')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v11')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -350,5 +350,32 @@ test('boss Ostry: trzy śmiechy (banan i wskok) prowadzą do finału "Sto lat"',
   assert.equal(await g.page.evaluate(() => Finale.stage), 'fire');
   await g.wait(1200);
   await g.shot('13-finale-fajerwerki');
+  assert.deepEqual(g.errors, []);
+});
+
+test('finał: "Sto lat" ma akompaniament (bas, akordy, perkusja) do każdej nuty', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => {
+    window.__snd = { note: 0, bass: 0, stab: 0, pad: 0, kick: 0, snare: 0, hat: 0, crash: 0 };
+    for (const k of ['note', 'bass', 'stab', 'pad']) { const o = Audio_[k]; Audio_[k] = (...a) => { __snd[k]++; return o(...a); }; }
+    const h = Audio_.hit; Audio_.hit = (k, v) => { __snd[k]++; return h(k, v); };
+    Game.start(LEVELS.findIndex(l => l.boss), false);
+    Game.beatBoss && Game.beatBoss();
+  });
+  await g.wait(400);
+  assert.equal((await g.state()).state, 'finale');
+  await g.page.waitForFunction(() => Finale.stage === 'sing', null, { timeout: 8000 });
+  await g.page.waitForFunction(() => Finale.stage === 'blow', null, { timeout: 40000 });
+  const n = await g.page.evaluate(() => __snd);
+  assert.equal(n.note, 36 + 3, 'melodia: 36 nut i 3 dźwięki fanfary');
+  assert.equal(n.bass, 22 + 3, 'bas na parzystych nutach i na końcówkach, plus fanfara');
+  assert.equal(n.stab, 18 + 1, 'akordy na nieparzystych nutach i końcówkach, plus fanfara');
+  assert.equal(n.pad, 4 + 1, 'pad pod 4 długimi końcówkami, plus fanfara');
+  assert.equal(n.kick, 22, 'stopa');
+  assert.equal(n.snare, 14, 'werbel');
+  assert.equal(n.hat, 32, 'hi-hat');
+  assert.equal(n.crash, 3, 'talerz: start, ostatnia nuta, fanfara');
   assert.deepEqual(g.errors, []);
 });
