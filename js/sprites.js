@@ -296,7 +296,7 @@ function buildSprites() {
 
 const TILESETS = {
   jungle: { kind: 'jungle', scaleA: '#c8a96a', scaleB: '#9a7a3c', outline: '#3a2810', grass: '#4cd23c', grassDark: '#1f7a2a', sky: '#1f3fe0' },
-  beach:  { kind: 'sky', scaleA: '#b9a5d6', scaleB: '#8a74b0', outline: '#3a2a55', grass: '#4cd23c', grassDark: '#1f7a2a', sky: '#6fb8ff' },
+  beach:  { kind: 'sky', scaleA: '#e8d5a0', scaleB: '#c9ae72', outline: '#8a7448', grass: '#e8e0b0', grassDark: '#b0a470', sky: '#6fb8ff' },
   city:   { kind: 'purple', scaleA: '#e8a850', scaleB: '#c07a2a', outline: '#5a3410', grass: '#3fa34d', grassDark: '#1f6b3a', sky: '#a58cf0' },
   cave:   { kind: 'dark', scaleA: '#6a5a8a', scaleB: '#4a3a66', outline: '#1a1030', grass: '#8d5bd1', grassDark: '#5a3394', sky: '#150c24' },
   tower:  { kind: 'dark', scaleA: '#f6c9d9', scaleB: '#d9a0b8', outline: '#7a3a5a', grass: '#ff9fc4', grassDark: '#d9648f', sky: '#2a1a5a' },
