@@ -126,23 +126,23 @@ function drawTitleWater(ctx, now) {
 }
 
 function drawTitleLogo(ctx, now) {
-  ctx.font = 'bold 54px monospace'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-  const word = 'CURLY', cw = 36, x0 = Math.round(W / 2 - word.length * cw / 2);
-  const g = ctx.createLinearGradient(0, 4, 0, 60);
+  ctx.font = 'bold 40px monospace'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const word = 'CURLY', cw = 27, x0 = Math.round(W / 2 - word.length * cw / 2);
+  const g = ctx.createLinearGradient(0, 4, 0, 46);
   g.addColorStop(0, '#fff6b0'); g.addColorStop(0.5, '#ffd23f'); g.addColorStop(1, '#d9890f');
   [...word].forEach((ch, i) => {
     const x = x0 + i * cw, y = 6 + Math.round(Math.sin(now / 400 + i) * 1.5);
-    ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = '#2a1a0a'; ctx.strokeText(ch, x, y);
-    ctx.lineWidth = 4; ctx.strokeStyle = '#7a4a10'; ctx.strokeText(ch, x, y);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#2a1a0a'; ctx.strokeText(ch, x, y);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#7a4a10'; ctx.strokeText(ch, x, y);
     ctx.fillStyle = g; ctx.fillText(ch, x, y);
   });
-  ctx.font = 'bold 30px monospace';
-  const cols = ['#ff5a5a', '#ff9f43', '#ffd23f', '#7fff9a', '#4fc3ff', '#c77dff'], m = 'Monkey', mw = 22;
+  ctx.font = 'bold 22px monospace';
+  const cols = ['#ff5a5a', '#ff9f43', '#ffd23f', '#7fff9a', '#4fc3ff', '#c77dff'], m = 'Monkey', mw = 16;
   const mx = Math.round(W / 2 - m.length * mw / 2);
   [...m].forEach((ch, i) => {
-    const y = 66 + Math.round(Math.sin(now / 300 + i * 0.9) * 3);
-    ctx.lineWidth = 6; ctx.strokeStyle = '#102a60'; ctx.strokeText(ch, mx + i * mw, y);
+    const y = 50 + Math.round(Math.sin(now / 300 + i * 0.9) * 2);
+    ctx.lineWidth = 5; ctx.strokeStyle = '#102a60'; ctx.strokeText(ch, mx + i * mw, y);
     ctx.fillStyle = cols[i]; ctx.fillText(ch, mx + i * mw, y);
   });
-  drawText(ctx, 'Akcja u Ostrego', W / 2, 100, 8, '#fff', 'center');
+  drawText(ctx, 'Akcja u Ostrego', W / 2, 90, 16, '#fff', 'center');
 }
