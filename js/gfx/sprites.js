@@ -285,11 +285,16 @@ function buildSprites() {
   ], 8, 8);
 
   Sprites.spike = makeSprite([
-    '..s..s..',
-    '.sSs.sSs',
-    'sSSSsSSS',
-    'SSSSSSSS',
-  ].map(r => r.slice(0, 8)), 8, 4);
+    '...oo......oo...',
+    '..owso....owso..',
+    '..owso....owso..',
+    '.owwsso..owwsso.',
+    '.owwsso..owwsso.',
+    'owwwsssoowwwssso',
+    'owwwsssoowwwssso',
+    'owwwsssoowwwssso',
+    'orrrrrroorrrrrro',
+  ], 16, 9, { o: '#14141e', w: '#f4f6fa', s: '#aab2c0', r: '#d83a3a' });
 
   Sprites.tiles = buildTiles('jungle');
 }

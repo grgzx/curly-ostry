@@ -46,7 +46,7 @@ function drawTiles(ctx, level) {
       else if (c === '~') img = tiles.water;
       else if (c === '^') img = Sprites.spike;
       const px = Math.round(tx * TS - Camera.x);
-      const py = Math.round(ty * TS - Camera.y) + (c === '^' ? TS - 4 : 0);
+      const py = Math.round(ty * TS - Camera.y) + (c === '^' ? TS - 9 : 0);
       if (c === 'L') { drawLogTile(ctx, px, py, level.get(tx - 1, ty) !== 'L', level.get(tx + 1, ty) !== 'L'); continue; }
       if (c === 'W') { drawWaterfallTile(ctx, px, py, (Math.floor(Date.now() / 90) + ty) % 4); continue; }
       if (!img) continue;

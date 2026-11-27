@@ -3,6 +3,7 @@ finalizeLevels();
 const Game = {
   maxHp: 3,
   confirmReset: false,
+  menu: { step: 'main', sel: 0, newGame: false },
   state: 'title',
   level: null,
   levelIndex: 0,
@@ -35,13 +36,56 @@ const Game = {
     }
   },
 
-  begin(twoPlayers) {
-    if (Save.read().introSeen) return this.start(0, twoPlayers);
+  begin(twoPlayers, index = 0) {
+    if (Save.read().introSeen) return this.start(index, twoPlayers);
     this.state = 'intro';
     Intro.start(() => {
       Save.update(s => { s.introSeen = true; });
-      this.start(0, twoPlayers);
+      this.start(index, twoPlayers);
     });
+  },
+
+  hasProgress() {
+    const s = Save.read();
+    return Object.values(s.lv || {}).some(v => v.done) || (s.maxHp || 3) > 3;
+  },
+
+  continueIndex() {
+    const lv = Save.read().lv || {};
+    const i = LEVELS.findIndex(l => !(lv[l.id] && lv[l.id].done));
+    return i < 0 ? LEVELS.length - 1 : i;
+  },
+
+  updateTitle() {
+    const m = this.menu;
+    if (this.confirmReset) {
+      if (Engine.keyHit('KeyT') || Engine.keyHit('KeyY') || Engine.keyHit('Enter') || Engine.keyHit('Space')) {
+        this.resetProgress();
+        m.step = 'players'; m.sel = 0; m.newGame = true; m.moved = true;
+      } else if (Engine.keyHit('KeyN') || Engine.keyHit('Escape')) this.confirmReset = false;
+      return;
+    }
+    const can = this.hasProgress();
+    if (m.step === 'main' && !m.moved) m.sel = can ? 0 : 1;
+    const up = Engine.keyHit('ArrowUp') || Engine.keyHit('KeyW');
+    const down = Engine.keyHit('ArrowDown') || Engine.keyHit('KeyS');
+    if (up || down) {
+      m.sel = 1 - m.sel; m.moved = true;
+      if (m.step === 'main' && m.sel === 0 && !can) m.sel = 1;
+      Audio_.play('checkpoint');
+    }
+    const ok = Engine.keyHit('Enter') || Engine.keyHit('Space');
+    const idx = () => m.newGame || !can ? 0 : this.continueIndex();
+    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) { this.begin(Engine.keyHit('Digit2'), can ? this.continueIndex() : 0); return; }
+    if (m.step === 'main') {
+      if (!ok) return;
+      if (m.sel === 0) { m.newGame = false; m.step = 'players'; m.sel = 0; m.moved = true; }
+      else if (can) this.confirmReset = true;
+      else { m.newGame = true; m.step = 'players'; m.sel = 0; m.moved = true; }
+    } else {
+      if (Engine.keyHit('Escape')) { m.step = 'main'; m.sel = can ? 0 : 1; m.moved = false; return; }
+      if (ok) this.begin(m.sel === 1, idx());
+    }
   },
 
   start(i, twoPlayers) {
@@ -75,6 +119,18 @@ const Game = {
     this.paused = false;
   },
 
+  retry() {
+    const keep = { cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, time: this.time, taken: this.level.things.map(t => t.taken) };
+    this.start(this.levelIndex, this.twoPlayers);
+    if (keep.cx === null) return;
+    this.checkpointX = keep.cx; this.checkpointY = keep.cy;
+    this.gifts = keep.gifts; this.time = keep.time;
+    this.level.things.forEach((t, i) => { if (keep.taken[i]) t.taken = true; });
+    for (const p of this.players) { p.x = keep.cx; p.y = keep.cy; p.invuln = 120; }
+    Camera.x = Math.max(0, Math.min(this.level.w * TS - W, keep.cx - W / 2));
+    Camera.y = Math.max(0, Math.min(this.level.h * TS - H, keep.cy - H / 2));
+  },
+
   respawn(p, fromFall) {
     const partner = !fromFall && this.players.find(q => q !== p && !q.dead && q.onGround);
     let x, y;
@@ -92,14 +148,7 @@ const Game = {
   update() {
     Audio_.music(this.state === 'play' && !this.paused);
     if (this.state === 'title') {
-      if (this.confirmReset) {
-        if (Engine.keyHit('KeyT') || Engine.keyHit('KeyY') || Engine.keyHit('Enter')) this.resetProgress();
-        else if (Engine.keyHit('KeyN') || Engine.keyHit('Escape')) this.confirmReset = false;
-        return;
-      }
-      if (Engine.keyHit('KeyR')) { this.confirmReset = true; return; }
-      if (Engine.keyHit('Digit1') || Engine.keyHit('Space') || Engine.keyHit('Enter')) this.begin(false);
-      if (Engine.keyHit('Digit2')) this.begin(true);
+      this.updateTitle();
       return;
     }
     if (this.state === 'intro') { Intro.update(); return; }
@@ -116,7 +165,7 @@ const Game = {
     }
     if (this.state === 'gameover') {
       if (--this.overT <= 0) {
-        if (Engine.keyHit('Space') || Engine.keyHit('Enter')) this.start(this.levelIndex, this.twoPlayers);
+        if (Engine.keyHit('Space') || Engine.keyHit('Enter')) this.retry();
         else if (Engine.keyHit('Escape')) this.state = 'title';
       }
       return;
@@ -199,7 +248,7 @@ const Game = {
     const y0 = Math.floor(p.y / TS), y1 = Math.floor((p.y + p.h - 1) / TS);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       if (L.hazard(tx, ty)) {
-        const top = ty * TS + TS - 4;
+        const top = ty * TS + TS - 6;
         if (p.y + p.h > top) p.hurt(this, 0);
       }
     }
@@ -373,7 +422,7 @@ const Game = {
       drawText(ctx, 'GAME OVER', W / 2, 70, 24, '#ff5a5a', 'center');
       drawText(ctx, 'Czas: ' + this.fmtTime(Math.round(this.time * 1000 / 60)), W / 2, 104, 8, '#fff', 'center');
       if (this.overT <= 0) {
-        drawText(ctx, 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
+        drawText(ctx, this.checkpointX !== null ? 'Spacja - od ostatniego checkpointu' : 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
         drawText(ctx, 'Esc - menu', W / 2, 142, 8, '#ccc', 'center');
       }
     }
@@ -414,18 +463,34 @@ const Game = {
     const t = now / 300;
     ctx.drawImage(Sprites.curly[(Math.floor(t) % 2 ? 'run1' : 'run2') + 'R'], 46, 28, 20, 24);
     ctx.drawImage(Sprites.prosty.standL, W - 66, 28, 20, 24);
-    drawText(ctx, '1 / Spacja - jeden gracz', W / 2, 138, 8, '#fff', 'center');
-    drawText(ctx, '2 - dwóch graczy', W / 2, 150, 8, '#fff', 'center');
+    const m = this.menu, can = this.hasProgress();
+    const rows = m.step === 'main'
+      ? [{ t: 'Kontynuuj grę', off: !can }, { t: 'Nowa gra' }]
+      : [{ t: 'Jeden gracz' }, { t: 'Dwóch graczy' }];
+    if (!this.confirmReset) rows.forEach((r, i) => {
+      const y = 132 + i * 14, sel = i === m.sel && !r.off;
+      const col = r.off ? '#777' : sel ? '#ffd23f' : '#fff';
+      if (sel) {
+        const bob = Math.floor(now / 250) % 2;
+        drawText(ctx, '>', W / 2 - 62 + bob, y, 8, col, 'center');
+        drawText(ctx, '<', W / 2 + 62 - bob, y, 8, col, 'center');
+      }
+      drawText(ctx, r.t, W / 2, y, 8, col, 'center');
+    });
     const save = Save.read();
     const done = Object.values(save.lv || {}).filter(v => v.done).length;
-    drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/' + LEVEL_ORDER.length + ', tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 166, 8, '#ffd23f', 'center');
-    drawText(ctx, 'R - zacznij od nowa', W / 2, 178, 8, '#ff7fb0', 'center');
+    let info = 'Esc - wstecz';
+    if (m.step === 'main') {
+      info = can ? 'Postęp: poziomy ' + done + '/' + LEVEL_ORDER.length + ', tort ' + (save.maxHp || 3) + '/5' : 'Brak zapisu - zacznij nową grę';
+    } else if (!m.newGame && can) info = 'Poziom ' + (this.continueIndex() + 1) + ': ' + LEVELS[this.continueIndex()].name;
+    if (!this.confirmReset) drawText(ctx, info, W / 2, 164, 8, '#ffd23f', 'center');
+    if (!this.confirmReset) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
     drawText(ctx, 'P1: A D W S, lewy Shift - banan, ` - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
     drawText(ctx, 'P2: strzałki, . - banan, / - huśtawka i dash', W / 2, H - 12, 8, '#fff', 'center');
     if (this.confirmReset) {
-      ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(40, 70, W - 80, 76);
+      ctx.fillStyle = 'rgba(0,0,0,0.92)'; ctx.fillRect(40, 70, W - 80, 76);
       drawText(ctx, 'Skasować cały postęp?', W / 2, 84, 16, '#fff', 'center');
-      drawText(ctx, 'T / Enter - tak, zacznij od nowa', W / 2, 112, 8, '#ff7fb0', 'center');
+      drawText(ctx, 'T / Enter - tak, zacznij nową grę', W / 2, 112, 8, '#ff7fb0', 'center');
       drawText(ctx, 'N / Esc - nie, wróć', W / 2, 126, 8, '#ccc', 'center');
     }
   },

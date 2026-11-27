@@ -176,19 +176,22 @@ function buildBackground(name) {
     tg.fillStyle = hi; tg.fillRect(x + w + 6, sy, 2, 5);
   }
 
-  const canopy = mkCanvas(256, 46);
+  const canopy = mkCanvas(256, 64);
   const cg = canopy.getContext('2d');
-  cg.fillStyle = '#1f6b3a'; cg.fillRect(0, 0, 256, 14);
+  cg.fillStyle = '#14501c'; cg.fillRect(0, 0, 256, 18);
   const rows = [
-    { cy: 10, pal: { hi: '#2e9a3a', mid: '#1f7a2a', edge: '#14501c' }, rx: [13, 17], ry: [4, 5] },
-    { cy: 22, pal: { hi: '#7be85a', mid: '#4cd23c', edge: '#1f7a2a' }, rx: [12, 16], ry: [4, 5] },
-    { cy: 34, pal: { hi: '#4cd23c', mid: '#2e9a3a', edge: '#145018' }, rx: [11, 15], ry: [4, 5] },
+    { cy: 8, pal: { hi: '#2e9a3a', mid: '#1f7a2a', edge: '#0f3a14' }, rx: [13, 17], ry: [4, 5] },
+    { cy: 18, pal: { hi: '#4cd23c', mid: '#2e9a3a', edge: '#145018' }, rx: [12, 16], ry: [4, 5] },
+    { cy: 28, pal: { hi: '#7be85a', mid: '#4cd23c', edge: '#1f7a2a' }, rx: [12, 16], ry: [4, 5] },
+    { cy: 38, pal: { hi: '#4cd23c', mid: '#2e9a3a', edge: '#145018' }, rx: [11, 15], ry: [4, 5] },
+    { cy: 48, pal: { hi: '#7be85a', mid: '#4cd23c', edge: '#1f7a2a' }, rx: [10, 14], ry: [3, 5] },
+    { cy: 57, pal: { hi: '#4cd23c', mid: '#2e9a3a', edge: '#145018' }, rx: [9, 13], ry: [3, 4] },
   ];
   rows.forEach((row, ri) => {
-    for (let x = ri * 9; x < 256 + 20; x += 21) {
+    for (let x = (ri * 5) % 16; x < 256 + 20; x += 11) {
       const cx = x + Math.floor(r() * 6) - 3, cy = row.cy + Math.floor(r() * 5) - 2;
       const rx = row.rx[0] + Math.floor(r() * (row.rx[1] - row.rx[0])), ry = row.ry[0] + Math.floor(r() * (row.ry[1] - row.ry[0]));
-      const ang = (0.55 + r() * 0.55) * ((x / 21 + ri) % 2 ? 1 : -1);
+      const ang = (0.55 + r() * 0.55) * ((((x / 11) | 0) + ri) % 2 ? 1 : -1);
       for (const off of [0, -256, 256]) leafShape(cg, cx + off, cy, rx, ry, row.pal, ang);
     }
   });
@@ -204,5 +207,5 @@ function drawJungleBackground(ctx, bg) {
   };
   lay(bg.hills, 0.2, 90);
   lay(bg.trunks, 0.45, 0);
-  lay(bg.canopy, 0.65, 0);
+  lay(bg.canopy, 0.45, 0);
 }

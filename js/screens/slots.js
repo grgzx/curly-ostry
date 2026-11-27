@@ -1,7 +1,8 @@
 const Slots = (() => {
   const PULLS = 10, SPIN = 36, STOP_AT = [24, 12, 0], WIN_MIN = 8;
   const SYMS = ['monkey', 'banana', 'cake', 'gift', 'candle'];
-  let machines = [], onDone = null, t = 0, endT = 0;
+  const JACKPOT = 0.1;
+  let machines = [], onDone = null, t = 0, endT = 0, firstId = null;
 
   function worldSprite(body, trim) {
     const c = document.createElement('canvas');
@@ -30,8 +31,15 @@ const Slots = (() => {
     return 1 + Math.min(3, Math.floor((r - 0.3) / 0.7 * 4));
   }
 
+  function rollTriple() {
+    if (Math.random() < JACKPOT) return [0, 0, 0];
+    const res = [roll(), roll(), roll()];
+    if (res.every(s => s === 0)) res[Math.floor(Math.random() * 3) % 3] = 1 + Math.floor(Math.random() * 4) % 4;
+    return res;
+  }
+
   function start(players, done) {
-    onDone = done; t = 0; endT = 0;
+    onDone = done; t = 0; endT = 0; firstId = null;
     machines = players.map(p => ({
       id: p.id, kind: p.kind, name: p.kind === 'curly' ? 'CURLY' : 'PROSTY',
       res: [0, 1, 2], spin: 0, pulls: 0, score: 0, flash: 0, lever: 0, last: 0,
@@ -64,9 +72,10 @@ const Slots = (() => {
           m.score += m.last;
           m.flash = m.last ? 40 : 0;
           if (m.last) Audio_.play(m.last === 3 ? 'candle' : 'gift');
+          if (m.last === 3 && !firstId) { firstId = m.id; Audio_.play('jump'); }
         }
       } else if (m.pulls < PULLS && (Engine.hit(m.id, 'action') || Engine.hit(m.id, 'special'))) {
-        m.res = [roll(), roll(), roll()];
+        m.res = rollTriple();
         m.spin = SPIN; m.pulls++; m.lever = 12; m.last = 0;
         Audio_.play('spin');
       }
@@ -130,6 +139,14 @@ const Slots = (() => {
     else drawText(ctx, 'Gotowe!', cx, 192, 8, '#7fff9a', 'center');
   }
 
+  function drawCheer(ctx, m, x) {
+    const sprites = m.kind === 'curly' ? Sprites.curly : Sprites.prosty;
+    const phase = (t % 28) / 28, hop = Math.abs(Math.sin(phase * Math.PI)) * 34;
+    const img = hop > 3 ? sprites.jumpR : sprites.standR;
+    ctx.drawImage(img, x, Math.round(150 - hop), 20, 24);
+    if (Math.floor(t / 10) % 2) drawText(ctx, 'HURRA!', x + 10, 118 - Math.round(hop / 2), 8, '#ffd23f', 'center');
+  }
+
   function draw(ctx) {
     ctx.fillStyle = '#150c24'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
@@ -138,6 +155,8 @@ const Slots = (() => {
     const xs = machines.length > 1 ? [W * 0.27, W * 0.73] : [W / 2];
     machines.forEach((m, i) => drawMachine(ctx, m, Math.round(xs[i]), machines.length > 1));
     if (machines.length > 1) drawText(ctx, 'VS', W / 2, 90, 16, '#ffd23f', 'center');
+    const champ = machines.find(m => m.id === firstId);
+    if (champ) drawCheer(ctx, champ, machines.length > 1 && champ.id === 'p2' ? Math.round(W * 0.73) + 66 : Math.round(machines.length > 1 ? W * 0.27 : W / 2) - 92);
     if (endT > 0) {
       const o = outcome();
       ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(40, 56, W - 80, 104);
@@ -157,5 +176,5 @@ const Slots = (() => {
     }
   }
 
-  return { start, update, draw, PULLS, get machines() { return machines; } };
+  return { start, update, draw, rollTriple, PULLS, get firstId() { return firstId; }, get machines() { return machines; } };
 })();

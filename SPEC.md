@@ -414,6 +414,11 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
 | ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels/level_11_tower.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |
 | ✔ | Poziomy 3–6: Dżungla (papugi, jeże), Plaża ×2 (żaby, szybkie jamniki `rolldog`), Miasto: Dachy z tłem „Gwiaździsta noc” (`js/levels/level_03_jungle.js` … `level_06_starry.js`, `js/backgrounds/bg_beach.js`, `bg_starry.js`) |
+| ✔ | Ekran startowy: menu „Kontynuuj grę” / „Nowa gra” (W S lub strzałki, Enter; potem jeden/dwóch graczy), skróty 1 i 2; Kontynuuj wznawia od pierwszego niezaliczonego poziomu, Nowa gra pyta o skasowanie postępu |
+| ✔ | Po game over Spacja wraca do ostatniego checkpointu (prezenty i czas zachowane); bez checkpointu poziom startuje od początku |
+| ✔ | Automat: trzy małpy wypadają w 10% ciągnięć, pierwszy gracz z trójką skacze z radości |
+| ✔ | Korona liści w dżungli gęstsza i przesuwa się razem z pniami |
+| ✔ | Kolce większe i widoczne (białe z czerwoną podstawą, 16 × 9 px) |
 | ○ | Poziomy 7–10 (miasto nocą, dwie jaskinie, wieża) |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |

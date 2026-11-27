@@ -135,7 +135,8 @@ test('zapis i reset postępu', async (t) => {
   await g.tap('Digit1');
   assert.equal((await g.state()).maxHp, 4, 'gra czyta zapisane zdrowie');
   await g.page.evaluate(() => { Game.state = 'title'; });
-  await g.tap('KeyR');
+  await g.tap('ArrowDown');
+  await g.tap('Enter');
   assert.equal(await g.page.evaluate(() => Game.confirmReset), true);
   await g.shot('03-reset-pytanie');
   await g.tap('KeyT');
@@ -184,6 +185,32 @@ test('intro da się obejrzeć do końca', async (t) => {
   const s = await g.state();
   assert.equal(s.state, 'play');
   assert.equal(s.players.length, 2);
+  assert.deepEqual(g.errors, []);
+});
+
+test('po game over Spacja wraca do ostatniego checkpointu z zachowanymi prezentami i czasem', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const before = await g.page.evaluate(() => {
+    const cp = Game.level.things.find(t => t.type === 'checkpoint');
+    const gift = Game.level.things.find(t => t.type === 'gift');
+    cp.taken = true; Game.checkpointX = cp.x; Game.checkpointY = cp.y - 8;
+    gift.taken = true; Game.gifts = 3; Game.time = 500;
+    const p = Game.players[0]; p.hp = 1; p.invuln = 0; p.hurt(Game, 1);
+    return { x: cp.x, y: cp.y - 8 };
+  });
+  await g.wait(1800);
+  assert.equal((await g.state()).state, 'gameover');
+  await g.wait(800);
+  await g.tap('Space');
+  const after = await g.page.evaluate(() => ({ state: Game.state, x: Game.players[0].x, y: Game.players[0].y, gifts: Game.gifts, time: Game.time, taken: Game.level.things.find(t => t.type === 'gift').taken, hp: Game.players[0].hp }));
+  assert.equal(after.state, 'play');
+  assert.ok(Math.abs(after.x - before.x) < 2 && Math.abs(after.y - before.y) < 4, 'gracz stoi przy checkpoincie');
+  assert.equal(after.gifts, 3);
+  assert.ok(after.time >= 500);
+  assert.equal(after.taken, true);
+  assert.ok(after.hp >= 3);
   assert.deepEqual(g.errors, []);
 });
 
@@ -297,18 +324,31 @@ test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   await g.wait(100);
   assert.equal((await g.state()).state, 'slots', 'jeden gracz uruchamia grę dla obu');
   await g.shot('08-automat');
-  await g.page.evaluate(() => { Math.random = () => 0.1; });
+  await g.page.evaluate(() => { Math.random = () => 0.05; });
   for (let i = 0; i < 10; i++) { await g.tap('ShiftLeft'); await g.wait(700); }
   await g.page.evaluate(() => { Math.random = () => 0.9; });
   for (let i = 0; i < 10; i++) { await g.tap('Period'); await g.wait(700); }
   await g.wait(1200);
   const sc = await g.page.evaluate(() => Slots.machines.map(m => m.score));
   assert.deepEqual(sc, [30, 0], 'P1 trafił same małpy, P2 żadnej');
+  assert.equal(await g.page.evaluate(() => Slots.firstId), 'p1', 'pierwszy z trzema małpami skacze z radości');
   await g.shot('09-automat-wynik');
   await g.tap('Space');
   await g.wait(100);
   assert.equal((await g.state()).state, 'play', 'powrót do gry');
   assert.deepEqual(g.errors, []);
+});
+
+test('automat: trzy małpy wypadają w ok. 10% ciągnięć, nigdy przez przypadek poza tym', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const r = await g.page.evaluate(() => {
+    let three = 0, bad = 0; const N = 20000;
+    for (let i = 0; i < N; i++) { const x = Slots.rollTriple(); const m = x.filter(s => s === 0).length; if (m === 3) three++; if (x.length !== 3 || x.some(s => s < 0 || s > 4)) bad++; }
+    return { p: three / N, bad };
+  });
+  assert.ok(r.p > 0.09 && r.p < 0.11, 'szansa na 3 małpy: ' + r.p);
+  assert.equal(r.bad, 0);
 });
 
 test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
@@ -379,5 +419,28 @@ test('finał: "Sto lat" ma akompaniament (bas, akordy, perkusja) do każdej nuty
   assert.equal(n.snare, 14, 'werbel');
   assert.equal(n.hat, 32, 'hi-hat');
   assert.equal(n.crash, 3, 'talerz: start, ostatnia nuta, fanfara');
+  assert.deepEqual(g.errors, []);
+});
+
+test('menu startowe: Kontynuuj wznawia od pierwszego niezaliczonego poziomu', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => Save.update(s => { s.introSeen = true; s.lv = { 'jungle-1': { done: true } }; }));
+  await g.tap('Enter');
+  assert.equal(await g.page.evaluate(() => Game.menu.step), 'players');
+  await g.tap('ArrowDown');
+  await g.tap('Enter');
+  const st = await g.page.evaluate(() => ({ state: Game.state, id: Game.level.id, two: Game.twoPlayers }));
+  assert.deepEqual(st, { state: 'play', id: 'jungle-2', two: true });
+  assert.deepEqual(g.errors, []);
+});
+
+test('menu startowe: bez zapisu Kontynuuj jest wyszarzone, Nowa gra startuje od poziomu 1', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
+  await g.tap('Enter');
+  await g.tap('Enter');
+  assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), 'jungle-1');
   assert.deepEqual(g.errors, []);
 });
