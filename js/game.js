@@ -9,7 +9,10 @@ const Game = {
   shots: [],
   boomerangs: [],
   fx: [],
-  bananas: 0,
+  time: 0,
+  deadT: 0,
+  overT: 0,
+  result: null,
   gifts: 0,
   checkpointX: null,
   flash: 0,
@@ -25,6 +28,15 @@ const Game = {
     }
   },
 
+  begin(twoPlayers) {
+    if (Save.read().introSeen) return this.start(0, twoPlayers);
+    this.state = 'intro';
+    Intro.start(() => {
+      Save.update(s => { s.introSeen = true; });
+      this.start(0, twoPlayers);
+    });
+  },
+
   start(i, twoPlayers) {
     this.maxHp = Math.max(3, Math.min(MAX_HP, Save.read().maxHp || 3));
     Engine.setSolo(!twoPlayers);
@@ -32,7 +44,7 @@ const Game = {
     this.level = loadLevel(i);
     Sprites.tiles = buildTiles(this.level.tileset);
     this.twoPlayers = twoPlayers;
-    this.bananas = 0; this.gifts = 0;
+    this.time = 0; this.deadT = 0; this.gifts = 0; this.result = null;
     this.checkpointX = null;
     this.enemies = []; this.shots = []; this.boomerangs = []; this.fx = [];
     const s = this.level.start;
@@ -69,12 +81,20 @@ const Game = {
         return;
       }
       if (Engine.keyHit('KeyR')) { this.confirmReset = true; return; }
-      if (Engine.keyHit('Digit1') || Engine.keyHit('Space') || Engine.keyHit('Enter')) this.start(0, false);
-      if (Engine.keyHit('Digit2')) this.start(0, true);
+      if (Engine.keyHit('Digit1') || Engine.keyHit('Space') || Engine.keyHit('Enter')) this.begin(false);
+      if (Engine.keyHit('Digit2')) this.begin(true);
       return;
     }
+    if (this.state === 'intro') { Intro.update(); return; }
     if (this.state === 'done') {
       if (--this.doneT <= 0 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) this.state = 'title';
+      return;
+    }
+    if (this.state === 'gameover') {
+      if (--this.overT <= 0) {
+        if (Engine.keyHit('Space') || Engine.keyHit('Enter')) this.start(this.levelIndex, this.twoPlayers);
+        else if (Engine.keyHit('Escape')) this.state = 'title';
+      }
       return;
     }
     if (Engine.keyHit('Escape')) this.paused = !this.paused;
@@ -82,9 +102,10 @@ const Game = {
     if (this.paused) return;
 
     const L = this.level;
+    this.time++;
     for (const p of this.players) {
       if (p.dead) {
-        if (--p.respawnT <= 0) this.respawn(p);
+        if (this.players.some(q => !q.dead) && --p.respawnT <= 0) this.respawn(p);
         continue;
       }
       p.update(L, this);
@@ -96,6 +117,10 @@ const Game = {
       this.checkHazards(p);
       this.checkThings(p);
     }
+
+    if (this.players.every(p => p.dead)) {
+      if (++this.deadT > 70) { this.state = 'gameover'; this.overT = 40; }
+    } else this.deadT = 0;
 
     for (const e of this.enemies) if (!e.dead) e.update(L, this);
     for (const b of this.boomerangs) b.update(L);
@@ -139,8 +164,7 @@ const Game = {
       if (t.taken || ENEMY_DEFS[t.type]) continue;
       const box = { x: t.x, y: t.y, w: 12, h: 14 };
       if (!aabb(p, box)) continue;
-      if (t.type === 'banana') { t.taken = true; this.bananas++; Audio_.play('banana'); if (this.bananas % 100 === 0) this.spawnFx('conf', p.cx, p.y); }
-      else if (t.type === 'heart') { if (p.hp < Game.maxHp) { t.taken = true; p.hp++; Audio_.play('heart'); } }
+      if (t.type === 'heart') { if (p.hp < Game.maxHp) { t.taken = true; p.hp++; Audio_.play('heart'); } }
       else if (t.type === 'cake') {
         t.taken = true; Audio_.play('candle');
         if (Game.maxHp < MAX_HP) {
@@ -157,6 +181,7 @@ const Game = {
         t.taken = true; Audio_.play('candle'); this.spawnFx('conf', t.x, t.y);
         this.state = 'done'; this.doneT = 90;
         this.saveProgress();
+        this.recordTime();
       }
     }
   },
@@ -175,8 +200,26 @@ const Game = {
       const key = 'l' + this.levelIndex;
       const prev = s[key] || {};
       s.maxHp = this.maxHp;
-      s[key] = { done: true, gifts: Math.max(this.gifts, prev.gifts || 0), bananas: Math.max(this.bananas, prev.bananas || 0) };
+      s[key] = { done: true, gifts: Math.max(this.gifts, prev.gifts || 0) };
     });
+  },
+
+  recordTime() {
+    const ms = Math.round(this.time * 1000 / 60);
+    let best = ms, history = [];
+    Save.update(s => {
+      const key = 'l' + this.levelIndex;
+      const prev = s[key] || {};
+      history = (prev.history || []).concat(ms).slice(-5);
+      best = Math.min(ms, prev.best || ms);
+      s[key] = Object.assign(prev, { done: true, best, history });
+    });
+    this.result = { ms, best, history };
+  },
+
+  fmtTime(ms) {
+    const s = Math.floor(ms / 1000), c = Math.floor((ms % 1000) / 10);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '.' + String(c).padStart(2, '0');
   },
 
   killEnemy(e) {
@@ -192,16 +235,7 @@ const Game = {
       if (e.dead) continue;
       for (const p of this.players) {
         if (p.dead || !aabb(p, e)) continue;
-        const falling = p.vy > 0.5 && (p.y + p.h) - e.y < 10;
-        if (falling && e.stompable) {
-          this.killEnemy(e);
-          p.vy = Engine.held(p.id, 'jump') ? -4.6 : -3;
-          p.jumpCut = false;
-        } else if (p.dashT > 0 && e.stompable) {
-          this.killEnemy(e);
-        } else {
-          p.hurt(this, p.cx < e.x + e.w / 2 ? -1 : 1);
-        }
+        p.hurt(this, p.cx < e.x + e.w / 2 ? -1 : 1);
       }
     }
     for (const s of this.shots) {
@@ -212,6 +246,7 @@ const Game = {
   },
 
   draw(ctx) {
+    if (this.state === 'intro') return Intro.draw(ctx);
     if (this.state === 'title') return this.drawTitle(ctx);
     const L = this.level;
     drawBackground(ctx, L);
@@ -232,7 +267,7 @@ const Game = {
       ctx.fillStyle = f.c;
       ctx.fillRect(Math.round(f.x - Camera.x), Math.round(f.y - Camera.y), 2, 2);
     }
-    drawHUD(ctx, this.players, this.bananas);
+    drawHUD(ctx, this.players, this.time);
     drawText(ctx, 'Prezenty: ' + this.gifts, 4, 16, 8, '#ffd23f');
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) {
@@ -240,11 +275,26 @@ const Game = {
       drawText(ctx, 'PAUZA', W / 2, H / 2 - 6, 16, '#fff', 'center');
       drawText(ctx, 'Esc - wróć   M - dźwięk', W / 2, H / 2 + 14, 8, '#ccc', 'center');
     }
+    if (this.state === 'gameover') {
+      ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);
+      drawText(ctx, 'GAME OVER', W / 2, 70, 24, '#ff5a5a', 'center');
+      drawText(ctx, 'Czas: ' + this.fmtTime(Math.round(this.time * 1000 / 60)), W / 2, 104, 8, '#fff', 'center');
+      if (this.overT <= 0) {
+        drawText(ctx, 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
+        drawText(ctx, 'Esc - menu', W / 2, 142, 8, '#ccc', 'center');
+      }
+    }
     if (this.state === 'done') {
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 0, W, H);
-      drawText(ctx, 'Świeczka odzyskana!', W / 2, 70, 16, '#ffd23f', 'center');
-      drawText(ctx, 'Banany: ' + this.bananas + '   Prezenty: ' + this.gifts, W / 2, 100, 8, '#fff', 'center');
-      if (this.doneT <= 0) drawText(ctx, 'Spacja - wróć do menu', W / 2, 130, 8, '#ccc', 'center');
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
+      drawText(ctx, 'Świeczka odzyskana!', W / 2, 40, 16, '#ffd23f', 'center');
+      const r = this.result;
+      if (r) {
+        drawText(ctx, 'Czas: ' + this.fmtTime(r.ms) + (r.ms === r.best ? '  NOWY REKORD!' : ''), W / 2, 74, 8, r.ms === r.best ? '#7fff9a' : '#fff', 'center');
+        drawText(ctx, 'Rekord: ' + this.fmtTime(r.best) + '   Prezenty: ' + this.gifts, W / 2, 90, 8, '#fff', 'center');
+        drawText(ctx, 'Ostatnie wyniki:', W / 2, 110, 8, '#aaa', 'center');
+        r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, 124 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
+      }
+      if (this.doneT <= 0) drawText(ctx, 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
     }
   },
 
@@ -262,7 +312,7 @@ const Game = {
     const t = Date.now() / 300;
     const img = Sprites.curly[(Math.floor(t) % 2 ? 'run1' : 'run2') + 'R'];
     ctx.drawImage(img, 60, 150, 32, 48);
-    ctx.drawImage(Sprites.prosty.standL, W - 92, 150, 32, 48);
+    ctx.drawImage(Sprites.prosty.standL, W - 92, 150, 40, 48);
     drawText(ctx, 'CURLY MONKEY', W / 2, 24, 24, '#ffd23f', 'center');
     drawText(ctx, 'Akcja u Ostrego', W / 2, 54, 16, '#ff7fb0', 'center');
     drawText(ctx, '1 / Spacja - jeden gracz', W / 2, 100, 8, '#fff', 'center');
@@ -271,7 +321,7 @@ const Game = {
     const done = Object.keys(save).filter(k => /^l\d+$/.test(k) && save[k].done).length;
     drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/11, tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 130, 8, '#ffd23f', 'center');
     drawText(ctx, 'R - zacznij od nowa', W / 2, 142, 8, '#ff7fb0', 'center');
-    drawText(ctx, 'P1: A D W S, Spacja, Shift, T    P2: strzałki, Enter, prawy Shift', W / 2, H - 14, 8, '#ccc', 'center');
+    drawText(ctx, 'P1: A D W S, lewy Shift - banan, Spacja    P2: strzałki, prawy Shift - banan, Enter', W / 2, H - 14, 8, '#ccc', 'center');
     if (this.confirmReset) {
       ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(40, 70, W - 80, 76);
       drawText(ctx, 'Skasować cały postęp?', W / 2, 84, 16, '#fff', 'center');

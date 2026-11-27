@@ -31,45 +31,71 @@ function flipSprite(src) {
   return c;
 }
 
-const MONKEY_UPPER = [
-  '.....kk.kk......',
-  '...kkrrkrrkk....',
-  '..krrrrrrrrrk...',
-  '..krkkkkkkkrrk..',
-  '..krkwwkkwwkrk..',
-  '..krkwekkwekrk..',
-  '..krrkkkkkkrokk.',
-  '...krrrooooook..',
-  '...krrrkkkkk....',
-  '..kkrrrrrrrk....',
-  '.kkrrrrrrrrkk...',
-  '.kroorrrrroork..',
-  '.kooorrrrrooork.',
-  '..kkorrrrrookk..',
-  '...krrrrrrrk....',
-  '...krrrrrrrk....',
-];
-
-const MONKEY_LEGS = {
-  stand: ['...krrkkrrk.....', '...krrk.krrk....', '...kkkk.kkkk....'],
-  run1:  ['..krrk..krrk....', '.krrk....krrk...', '.kkk......kkk...'],
-  run2:  ['...krrkkrrk.....', '....krrrrk......', '....kkkkkk......'],
-  run3:  ['..krrk..krrk....', '..krrk...krrk...', '..kkkk...kkkk...'],
-  jump:  ['..krrk..krrk....', '.krrk....krrk...', '.kkkk.....kkk...'],
-  duck:  [],
-};
-
-function buildMonkey(legs, bodyColors) {
-  const rows = MONKEY_UPPER.concat(MONKEY_LEGS[legs]);
-  const pal = Object.assign({}, PAL, bodyColors || {});
-  return makeSprite(rows, 16, 24, pal);
+function buildMonkey(frame, cols) {
+  const c = document.createElement('canvas');
+  c.width = 20; c.height = 24;
+  const g = c.getContext('2d');
+  const f = cols.r, d = cols.R, t = '#f2b27a', T = '#c9814f';
+  const rect = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  g.translate(0, -1);
+  const tw = { stand: 0, run1: -1, run2: 0, run3: 1, jump: -3 }[frame];
+  rect(f, 4, 18, 3, 2);
+  rect(f, 2, 17, 2, 2);
+  rect(f, 1, 13 + tw, 2, 5 - tw);
+  rect(f, 1, 11 + tw, 4, 2);
+  rect(d, 4, 10 + tw, 2, 2);
+  rect(d, 1, 16, 1, 2);
+  const legs = {
+    stand: [[7, 19, 3, 3, 6, 22], [11, 19, 3, 3, 11, 22]],
+    run1:  [[6, 19, 3, 3, 5, 22], [12, 19, 3, 2, 12, 21]],
+    run2:  [[8, 19, 4, 3, 7, 22]],
+    run3:  [[7, 19, 3, 2, 6, 21], [11, 19, 3, 3, 11, 22]],
+    jump:  [[6, 19, 3, 2, 5, 21], [11, 19, 3, 2, 12, 21]],
+  }[frame];
+  for (const [x, y, w, h, fx, fy] of legs) { rect(d, x, y, w, h); rect(t, fx, fy, 4, 2); }
+  rect(f, 6, 12, 8, 8);
+  rect(d, 12, 13, 2, 7);
+  rect(t, 8, 13, 4, 6);
+  const up = frame === 'jump';
+  const sw = { stand: 0, run1: 1, run2: 0, run3: -1, jump: 0 }[frame];
+  if (up) {
+    rect(f, 3, 9, 2, 5); rect(t, 3, 8, 2, 2);
+    rect(f, 15, 9, 2, 5); rect(t, 15, 8, 2, 2);
+  } else {
+    rect(f, 4 + sw, 13, 2, 6); rect(t, 4 + sw, 18, 2, 2);
+    rect(f, 14 - sw, 13, 2, 6); rect(t, 14 - sw, 18, 2, 2);
+  }
+  rect(f, 5, 2, 10, 10);
+  rect(d, 13, 3, 2, 8);
+  rect(f, 2, 5, 3, 4); rect(f, 15, 5, 3, 4);
+  rect(t, 3, 6, 1, 2); rect(t, 16, 6, 1, 2);
+  rect(t, 6, 5, 8, 5);
+  rect(f, 9, 5, 2, 1);
+  rect(t, 8, 8, 7, 4);
+  rect('#fff', 7, 6, 2, 3); rect('#fff', 11, 6, 2, 3);
+  rect('#111', 8, 7, 1, 2); rect('#111', 12, 7, 1, 2);
+  rect(T, 12, 9, 1, 1); rect(T, 14, 9, 1, 1);
+  rect('#7a2a1a', 10, 11, 4, 1);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const img = g.getImageData(0, 0, 20, 24);
+  const px = img.data, out = new Uint8ClampedArray(px);
+  const solid = (x, y) => x >= 0 && y >= 0 && x < 20 && y < 24 && px[(y * 20 + x) * 4 + 3] > 0;
+  for (let y = 0; y < 24; y++) for (let x = 0; x < 20; x++) {
+    if (solid(x, y)) continue;
+    if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) {
+      const i = (y * 20 + x) * 4;
+      out[i] = 26; out[i + 1] = 15; out[i + 2] = 31; out[i + 3] = 255;
+    }
+  }
+  g.putImageData(new ImageData(out, 20, 24), 0, 0);
+  return c;
 }
 
 const Sprites = {};
 
 function buildSprites() {
-  const curlyCols = {};
-  const simpleCols = { r: '#e8863a', R: '#a85a1e' };
+  const curlyCols = { r: '#d6402b', R: '#8f2a22' };
+  const simpleCols = { r: '#e8993a', R: '#a85a1e' };
   const frames = ['stand', 'run1', 'run2', 'run3', 'jump'];
   Sprites.curly = {};
   Sprites.prosty = {};
@@ -178,6 +204,18 @@ function buildSprites() {
     'kYYYYYYk',
     '.kkkkkk.',
   ], 8, 8);
+
+  Sprites.slice = makeSprite([
+    '...kkk..',
+    '..kwmmk.',
+    '.kmmmmmk',
+    'kmmmmmkk',
+    'kppppkRk',
+    'kmmmmkk.',
+    'kkkkkk..',
+  ], 8, 7, Object.assign({}, PAL, { p: '#f6c9d9' }));
+
+  Sprites.heart = Sprites.slice;
 
   Sprites.banana = makeSprite([
     '.....yk.',

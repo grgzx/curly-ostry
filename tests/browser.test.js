@@ -1,0 +1,176 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { launch } = require('./helper');
+
+test('gra w przeglądarce', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+
+  await t.test('ładuje się bez błędów, pokazuje ekran tytułowy', async () => {
+    assert.deepEqual(g.errors, []);
+    assert.equal((await g.state()).state, 'title');
+    const size = await g.page.evaluate(() => { const c = document.getElementById('game'); return [c.width, c.height]; });
+    assert.deepEqual(size, [384, 216]);
+    await g.shot('01-tytul');
+  });
+
+  await t.test('start jednego gracza', async () => {
+    await g.tap('Digit1');
+    await g.wait(200);
+    const s = await g.state();
+    assert.equal(s.state, 'play');
+    assert.equal(s.players.length, 1);
+    assert.equal(s.maxHp, 3);
+    await g.shot('02-poziom1');
+  });
+
+  await t.test('bieg w prawo przesuwa gracza', async () => {
+    const x0 = (await g.state()).players[0].x;
+    await g.hold('KeyD');
+    await g.wait(700);
+    await g.release('KeyD');
+    assert.ok((await g.state()).players[0].x > x0 + 20, 'gracz powinien się przesunąć');
+  });
+
+  await t.test('skok odrywa od ziemi', async () => {
+    await g.wait(400);
+    const y0 = (await g.state()).players[0].y;
+    await g.hold('KeyW');
+    await g.wait(220);
+    const y1 = (await g.state()).players[0].y;
+    await g.release('KeyW');
+    assert.ok(y1 < y0 - 3, 'y powinno maleć w skoku: ' + y0 + ' -> ' + y1);
+  });
+
+  await t.test('bumerang leci i wraca', async () => {
+    await g.wait(600);
+    await g.tap('ShiftLeft');
+    await g.wait(100);
+    assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 1);
+    await g.wait(1800);
+    assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 0, 'bumerang powinien wrócić');
+  });
+
+  await t.test('pauza zatrzymuje grę', async () => {
+    await g.tap('Escape');
+    assert.equal((await g.state()).paused, true);
+    const x0 = (await g.state()).players[0].x;
+    await g.hold('KeyD');
+    await g.wait(300);
+    await g.release('KeyD');
+    assert.equal((await g.state()).players[0].x, x0);
+    await g.tap('Escape');
+    assert.equal((await g.state()).paused, false);
+  });
+
+  await t.test('brak błędów po całej sesji', async () => {
+    assert.deepEqual(g.errors, []);
+  });
+});
+
+test('dwóch graczy na jednej klawiaturze', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  await g.wait(200);
+  assert.equal((await g.state()).players.length, 2);
+  const [a, b] = (await g.state()).players;
+  await g.hold('KeyD'); await g.hold('ArrowLeft');
+  await g.wait(400);
+  await g.release('KeyD'); await g.release('ArrowLeft');
+  const [a2, b2] = (await g.state()).players;
+  assert.ok(a2.x > a.x, 'P1 w prawo');
+  assert.ok(b2.x < b.x, 'P2 w lewo');
+  assert.deepEqual(g.errors, []);
+});
+
+test('zapis i reset postępu', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => Save.update(s => { s.maxHp = 4; s.l0 = { done: true, gifts: 2, bananas: 5 }; }));
+  await g.page.reload();
+  await g.page.waitForFunction(() => typeof Game !== 'undefined');
+  assert.equal(await g.page.evaluate(() => Save.read().maxHp), 4, 'zapis przeżywa przeładowanie');
+  await g.tap('Digit1');
+  assert.equal((await g.state()).maxHp, 4, 'gra czyta zapisane zdrowie');
+  await g.page.evaluate(() => { Game.state = 'title'; });
+  await g.tap('KeyR');
+  assert.equal(await g.page.evaluate(() => Game.confirmReset), true);
+  await g.shot('03-reset-pytanie');
+  await g.tap('KeyT');
+  assert.deepEqual(await g.page.evaluate(() => Save.read()), {});
+  assert.equal((await g.state()).maxHp, 3);
+  assert.deepEqual(g.errors, []);
+});
+
+test('service worker rejestruje się i cache zawiera grę', async (t) => {
+  const g = await launch({ serviceWorkers: 'allow' });
+  t.after(() => g.close());
+  await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v3')).keys()).map(r => new URL(r.url).pathname));
+  for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
+});
+
+test('intro pokazuje się raz i da się je pominąć', async (t) => {
+  const g = await launch({ skipIntro: false });
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  assert.equal((await g.state()).state, 'intro');
+  await g.wait(3000);
+  await g.shot('04-intro');
+  await g.tap('Space');
+  await g.tap('Space');
+  assert.equal((await g.state()).state, 'intro', 'spacja przechodzi dalej, nie startuje gry');
+  await g.tap('Escape');
+  assert.equal((await g.state()).state, 'play');
+  assert.equal(await g.page.evaluate(() => Save.read().introSeen), true);
+  await g.page.evaluate(() => { Game.state = 'title'; });
+  await g.tap('Digit1');
+  assert.equal((await g.state()).state, 'play', 'drugi raz bez intra');
+  assert.deepEqual(g.errors, []);
+});
+
+test('intro da się obejrzeć do końca', async (t) => {
+  const g = await launch({ skipIntro: false });
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  for (let i = 0; i < 12 && (await g.state()).state === 'intro'; i++) {
+    await g.wait(900);
+    await g.tap('Space');
+  }
+  const s = await g.state();
+  assert.equal(s.state, 'play');
+  assert.equal(s.players.length, 2);
+  assert.deepEqual(g.errors, []);
+});
+
+test('game over po stracie wszystkich kawałków tortu', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => { Game.players[0].hp = 1; Game.players[0].invuln = 0; Game.players[0].hurt(Game, 1); });
+  await g.wait(1800);
+  assert.equal((await g.state()).state, 'gameover');
+  await g.shot('06-gameover');
+  await g.wait(800);
+  await g.tap('Space');
+  const s = await g.state();
+  assert.equal(s.state, 'play');
+  assert.equal(s.players[0].hp, s.maxHp);
+  assert.deepEqual(g.errors, []);
+});
+
+test('czas poziomu i historia wyników', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.wait(500);
+  assert.ok(await g.page.evaluate(() => Game.time) > 10, 'licznik czasu rośnie');
+  for (const frames of [3000, 2000]) {
+    await g.page.evaluate(f => { Game.time = f; Game.recordTime(); }, frames);
+  }
+  const l0 = await g.page.evaluate(() => Save.read().l0);
+  assert.equal(l0.best, 33333, 'najlepszy czas to krótszy z dwóch');
+  assert.equal(l0.history.length, 2);
+  assert.deepEqual(g.errors, []);
+});

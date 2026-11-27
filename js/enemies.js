@@ -22,10 +22,10 @@ class Shot {
 }
 
 const ENEMY_DEFS = {
-  dachshund: { sprite: 'dachshund', w: 28, h: 14, ox: -2, oy: -2, stomp: true, speed: 0.45 },
-  jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: -5, stomp: true, speed: 1.2 },
-  frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -4, stomp: true, speed: 0 },
-  hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: -5, stomp: false, speed: 0.3 },
+  dachshund: { sprite: 'dachshund', w: 28, h: 14, ox: -2, oy: 3, stomp: true, speed: 0.45 },
+  jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: 0, stomp: true, speed: 1.2 },
+  frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -1, stomp: true, speed: 0 },
+  hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: 0, stomp: false, speed: 0.3 },
   parrot:    { sprite: 'parrot', w: 12, h: 10, ox: -2, oy: -3, stomp: false, speed: 0.7, fly: true },
 };
 

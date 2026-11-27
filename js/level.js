@@ -58,13 +58,6 @@ LEVELS.push({
     L.plat(48, 8, 5);
     L.plat(76, 8, 4);
     L.plat(104, 7, 5);
-    L.row('banana', 8, 4, 9);
-    L.row('banana', 18, 4, 7);
-    L.row('banana', 38, 3, 8);
-    L.row('banana', 48, 5, 7);
-    L.row('banana', 76, 4, 7);
-    L.row('banana', 98, 4, 8);
-    L.row('banana', 104, 5, 6);
     L.add('heart', 49, 6);
     L.add('heart', 106, 5);
     L.add('dachshund', 14, 10);

@@ -16,8 +16,8 @@ const Engine = (() => {
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
   const BINDINGS = {
-    p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['Space'], special: ['ShiftLeft'], taunt: ['KeyT'] },
-    p2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], action: [], special: ['Enter'], taunt: ['ShiftRight'] },
+    p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['ShiftLeft'], special: ['Space'], taunt: ['KeyT'] },
+    p2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], action: ['ShiftRight'], special: ['Enter'], taunt: ['Slash'] },
   };
   const SOLO_EXTRA = { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'] };
 

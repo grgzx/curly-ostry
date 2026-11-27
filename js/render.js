@@ -52,20 +52,16 @@ function drawSprite(ctx, img, x, y) {
   ctx.drawImage(img, Math.round(x - Camera.x), Math.round(y - Camera.y));
 }
 
-function drawHUD(ctx, players, bananas) {
-  ctx.font = '8px monospace';
-  ctx.textBaseline = 'top';
+function drawHUD(ctx, players, time) {
   players.forEach((p, i) => {
-    const bx = i === 0 ? 4 : W - 4 - Game.maxHp * 10;
+    const bx = i === 0 ? 4 : W - 4 - Game.maxHp * 12;
     for (let h = 0; h < Game.maxHp; h++) {
       ctx.globalAlpha = h < p.hp ? 1 : 0.25;
-      ctx.drawImage(Sprites.heart, bx + h * 10, 4);
+      ctx.drawImage(Sprites.slice, bx + h * 12, 4);
     }
     ctx.globalAlpha = 1;
   });
-  ctx.drawImage(Sprites.banana, W / 2 - 22, 4);
-  ctx.fillStyle = '#fff';
-  ctx.fillText('x ' + bananas, W / 2 - 12, 5);
+  drawText(ctx, Game.fmtTime(Math.round(time * 1000 / 60)), W / 2, 4, 8, '#fff', 'center');
 }
 
 function drawText(ctx, text, x, y, size, color, align) {

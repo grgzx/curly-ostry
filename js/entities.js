@@ -108,12 +108,12 @@ class Player {
     }
     if (!Engine.held(id, 'jump') && this.vy < -2 && !this.jumpCut) { this.vy *= 0.5; this.jumpCut = true; }
 
+    if (Engine.hit(id, 'action') && !this.boom && !this.ducking) {
+      this.boom = new Boomerang(this);
+      game.boomerangs.push(this.boom);
+      Audio_.play('throw');
+    }
     if (this.kind === 'curly') {
-      if (Engine.hit(id, 'action') && !this.boom && !this.ducking) {
-        this.boom = new Boomerang(this);
-        game.boomerangs.push(this.boom);
-        Audio_.play('throw');
-      }
       if (Engine.held(id, 'special') && !this.onGround) {
         const h = this.findHook(level);
         if (h) this.attach(h);
@@ -174,11 +174,11 @@ class Player {
     if (this.hook || !this.onGround) f = 'jump';
     else if (Math.abs(this.vx) > 0.3) f = ['run1', 'run2', 'run3', 'run2'][Math.floor(this.anim) % 4];
     const img = this.sprites[f + side];
-    const px = Math.round(this.x - 3 - Camera.x), py = Math.round(this.y - 4 - Camera.y);
-    if (this.ducking) ctx.drawImage(img, 0, 0, 16, 24, px, py + 4, 16, 16);
+    const px = Math.round(this.x - 5 - Camera.x), py = Math.round(this.y - 3 - Camera.y);
+    if (this.ducking) ctx.drawImage(img, 0, 0, 20, 24, px, Math.round(this.y + this.h - 16 - Camera.y), 20, 16);
     else if (this.tauntT > 0) ctx.drawImage(img, px, py + Math.floor(Math.sin(this.tauntT * 0.6) * 2));
     else ctx.drawImage(img, px, py);
-    if (this.balloon) ctx.drawImage(Sprites.balloon, px + 4, py - 10);
+    if (this.balloon) ctx.drawImage(Sprites.balloon, px + 6, py - 6);
   }
 
   drawTail(ctx) {

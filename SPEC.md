@@ -100,7 +100,9 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 
 ### Zbieranie
 - **Serca** — leżą na trasie; podniesienie odnawia 1 kawałek tortu (do aktualnego maksimum, 3–5).
-- **Banany** — punkty; 100 = fanfara i konfetti.
+- **Banany to broń** (bumerang), nie znajdźki. Wrogów pokonuje tylko banan, skok na wroga nie działa.
+- **Czas poziomu** — licznik na HUD, rekord i 5 ostatnich wyników w zapisie.
+- **Game over** — gdy wszyscy gracze stracą kawałki tortu; Spacja zaczyna poziom od nowa.
 - **Świece (11)** — cel fabularny, po jednej na koniec poziomu.
 - **Prezenty (3 × 11 = 33)** — ukryte; 100% odblokowuje fajerwerki w finale.
 
@@ -116,9 +118,9 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 | Ruch | A / D | ← / → |
 | Skok | W | ↑ |
 | Kucanie / czołganie | S | ↓ |
-| Bumerang | Spacja | — |
-| Graplin (Curly) / Dash (Prosty) | Shift (trzymaj = zwisaj) | Enter |
-| Drwina (easter egg, nie blokuje sterowania) | T | prawy Shift |
+| Rzut bananem (bumerang), obaj gracze | lewy Shift | prawy Shift |
+| Graplin (Curly) / Dash (Prosty) | Spacja (trzymaj = zwisaj) | Enter |
+| Drwina (easter egg, nie blokuje sterowania) | T | / |
 | Pauza | Esc | Esc |
 
 **Tryb 1-osobowy:** gra się Curlym tymi samymi klawiszami co P1; dodatkowo strzałki działają jak A/D/W/S.
@@ -241,7 +243,7 @@ Poziomy 11 zostają zawsze — to tanie JSON-y, a motyw „11" jest sercem gry.
 
 - ekran wewnętrzny **384×216** (16:9), skalowany całkowitymi krotnościami,
 - grafika: sprite'y i kafle **rysowane w kodzie** (pixel-mapy znakowe + paleta), bez PNG,
-- graplin: **auto-celowanie** na haczyki w zasięgu ~6 kafli, trzymaj Shift = zwisaj, puść = wylot z pędem,
+- graplin: **auto-celowanie** na haczyki w zasięgu ~6 kafli, trzymaj Spację = zwisaj, puść = wylot z pędem,
 - z oryginału dodajemy: kucanie/czołganie, drwinę, ruchome i zapadające się platformy.
 
 Brak otwartych pytań — spec jest kompletny. Kolejne rozstrzygnięcia robimy przy prototypie („czy huśtawka na ogonie dobrze czuje się w dłoni").
