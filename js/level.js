@@ -73,6 +73,72 @@ LEVELS.push({
   },
 });
 
+LEVELS.push({
+  name: 'Dżungla: Ogonowe Huśtawki',
+  tileset: 'jungle',
+  w: 232,
+  build(L) {
+    L.ground(0, 22, 11);
+    L.ground(31, 50, 11);
+    L.ground(61, 80, 10);
+    L.ground(89, 115, 11);
+    L.ground(126, 150, 11);
+    L.ground(161, 185, 10);
+    L.ground(194, 231, 11);
+    L.start = { x: 2, y: 9 };
+
+    L.add('hook', 27, 6);
+    L.add('hook', 54, 6);
+    L.add('hook', 58, 6);
+    L.add('hook', 85, 6);
+    L.add('hook', 119, 6);
+    L.add('hook', 123, 6);
+    L.add('hook', 154, 5);
+    L.add('hook', 158, 5);
+    L.add('hook', 190, 6);
+
+    L.plat(36, 8, 4);
+    L.plat(70, 7, 3);
+    L.plat(94, 9, 3);
+    L.plat(99, 7, 3);
+    L.plat(104, 5, 9);
+    L.plat(140, 8, 4);
+    L.plat(178, 7, 4);
+    L.spikes(44, 45, 10);
+    L.spikes(135, 136, 10);
+    L.spikes(172, 173, 9);
+
+    L.add('dachshund', 14, 10);
+    L.add('dachshund', 40, 10);
+    L.add('dachshund', 47, 10);
+    L.add('dachshund', 66, 9);
+    L.add('dachshund', 74, 9);
+    L.add('dachshund', 96, 10);
+    L.add('dachshund', 108, 10);
+    L.add('dachshund', 130, 10);
+    L.add('dachshund', 144, 10);
+    L.add('dachshund', 148, 10);
+    L.add('dachshund', 165, 9);
+    L.add('dachshund', 170, 9);
+    L.add('dachshund', 181, 9);
+    L.add('dachshund', 200, 10);
+    L.add('dachshund', 207, 10);
+    L.add('dachshund', 214, 10);
+    L.add('dachshund', 222, 10);
+
+    L.add('gift', 37, 7);
+    L.add('gift', 100, 6);
+    L.add('gift', 141, 7);
+    L.add('gift', 180, 6);
+    L.add('heart', 72, 6);
+    L.add('heart', 142, 7);
+    L.add('slot', 108, 3);
+    L.add('checkpoint', 92, 9);
+    L.add('checkpoint', 165, 8);
+    L.add('candle', 228, 9);
+  },
+});
+
 function loadLevel(i) {
   return new Level(LEVELS[i]);
 }

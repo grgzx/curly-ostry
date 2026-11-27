@@ -76,6 +76,20 @@ function buildMonkey(frame, cols) {
   rect('#111', 8, 7, 1, 2); rect('#111', 12, 7, 1, 2);
   rect(T, 12, 9, 1, 1); rect(T, 14, 9, 1, 1);
   rect('#7a2a1a', 10, 11, 4, 1);
+  if (cols.hair === 'wave') {
+    rect(cols.hc, 5, 2, 10, 2);
+    rect(cols.hc, 4, 3, 12, 2);
+    rect(cols.hc, 5, 5, 3, 1); rect(cols.hc, 9, 5, 2, 1); rect(cols.hc, 12, 5, 3, 1);
+    rect(cols.hc, 4, 5, 1, 2); rect(cols.hc, 15, 5, 1, 2);
+    rect(cols.hh, 6, 2, 3, 1); rect(cols.hh, 10, 3, 2, 1);
+    rect(cols.hc, 8, 4, 1, 1);
+    rect(t, 11, 4, 1, 1);
+  } else if (cols.hair === 'crew') {
+    rect(cols.hc, 5, 2, 10, 3);
+    rect(cols.hc, 5, 5, 1, 2); rect(cols.hc, 14, 5, 1, 2);
+    rect(cols.hh, 7, 2, 1, 1); rect(cols.hh, 10, 3, 1, 1); rect(cols.hh, 12, 2, 1, 1);
+    rect(cols.hd, 6, 4, 1, 1); rect(cols.hd, 9, 4, 1, 1); rect(cols.hd, 13, 3, 1, 1);
+  }
   g.setTransform(1, 0, 0, 1, 0, 0);
   const img = g.getImageData(0, 0, 20, 24);
   const px = img.data, out = new Uint8ClampedArray(px);
@@ -94,8 +108,8 @@ function buildMonkey(frame, cols) {
 const Sprites = {};
 
 function buildSprites() {
-  const curlyCols = { r: '#d6402b', R: '#8f2a22' };
-  const simpleCols = { r: '#e8993a', R: '#a85a1e' };
+  const curlyCols = { r: '#d6402b', R: '#8f2a22', hair: 'wave', hc: '#3a1a1a', hh: '#7a3a34', hd: '#2a1010' };
+  const simpleCols = { r: '#e8993a', R: '#a85a1e', hair: 'crew', hc: '#4a3a22', hh: '#7a6238', hd: '#2a2010' };
   const frames = ['stand', 'run1', 'run2', 'run3', 'jump'];
   Sprites.curly = {};
   Sprites.prosty = {};

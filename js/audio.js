@@ -43,9 +43,79 @@ const Audio_ = (() => {
     respawn: () => tone(300, 0.25, 'triangle', 0.07, 900),
   };
 
+  const BPM = 148, STEP_S = 60 / BPM / 4, LOOKAHEAD = 0.3;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const LEAD = [
+    [76, 0, 79, 76, 0, 72, 0, 76, 79, 0, 81, 79, 76, 0, 74, 0],
+    [72, 0, 76, 72, 0, 69, 0, 72, 76, 0, 81, 76, 72, 0, 69, 0],
+    [77, 0, 81, 77, 0, 72, 0, 77, 81, 0, 84, 81, 77, 0, 74, 0],
+    [74, 0, 79, 74, 0, 71, 0, 74, 79, 0, 83, 79, 74, 76, 79, 83],
+  ];
+  const ROOTS = [48, 45, 41, 43];
+  const ARP = [[0, 4, 7], [0, 3, 7], [0, 4, 7], [0, 4, 7]];
+  let musicOn = false, timer = null, nextT = 0, step = 0, master = null, noiseBuf = null;
+
+  function voice(freq, t0, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  function noise(t0, dur, vol, hp) {
+    const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(t0); s.stop(t0 + dur + 0.02);
+  }
+
+  function playStep(n, t0) {
+    const bar = Math.floor(n / 16) % 4, i = n % 16;
+    const lead = LEAD[bar][i];
+    if (lead) voice(hz(lead), t0, STEP_S * 1.7, 'square', 0.05);
+    if (i % 2 === 0) voice(hz(ROOTS[bar] + (i % 4 === 2 ? 12 : 0)), t0, STEP_S * 1.6, 'triangle', 0.16);
+    if (i % 2 === 1) voice(hz(60 + ARP[bar][((i - 1) / 2) % 3] + [0, -3, -7, -5][bar]), t0, STEP_S * 0.9, 'square', 0.018);
+    if (i % 8 === 0 || i === 6 || i === 14) {
+      const k = ac.createOscillator(), g = ac.createGain();
+      k.frequency.setValueAtTime(160, t0); k.frequency.exponentialRampToValueAtTime(40, t0 + 0.1);
+      g.gain.setValueAtTime(0.22, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+      k.connect(g); g.connect(master); k.start(t0); k.stop(t0 + 0.14);
+    }
+    if (i === 4 || i === 12) noise(t0, 0.1, 0.12, 1200);
+    else if (i % 2 === 0) noise(t0, 0.03, 0.04, 7000);
+  }
+
+  function tick() {
+    if (!ac) return;
+    while (nextT < ac.currentTime + LOOKAHEAD) {
+      if (!muted && nextT > ac.currentTime - 0.05) playStep(step, nextT);
+      nextT += STEP_S; step = (step + 1) % 64;
+    }
+  }
+
+  function music(on) {
+    if (on === musicOn) return;
+    musicOn = on;
+    if (!on) { clearInterval(timer); timer = null; return; }
+    const a = ctx();
+    if (!a) { musicOn = false; return; }
+    if (!master) {
+      master = a.createGain(); master.gain.value = 0.6; master.connect(a.destination);
+      noiseBuf = a.createBuffer(1, a.sampleRate * 0.2, a.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    nextT = a.currentTime + 0.05;
+    timer = setInterval(tick, 50);
+  }
+
   function play(name) { if (sfx[name]) sfx[name](); }
   function toggleMute() { muted = !muted; Save.update(s => { s.mute = muted; }); return muted; }
   function isMuted() { return muted; }
 
-  return { play, toggleMute, isMuted };
+  return { play, toggleMute, isMuted, music, get musicOn() { return musicOn; }, get musicStep() { return step; } };
 })();

@@ -107,7 +107,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v3')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v4')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -172,5 +172,42 @@ test('czas poziomu i historia wyników', async (t) => {
   const l0 = await g.page.evaluate(() => Save.read().l0);
   assert.equal(l0.best, 33333, 'najlepszy czas to krótszy z dwóch');
   assert.equal(l0.history.length, 2);
+  assert.deepEqual(g.errors, []);
+});
+
+test('muzyka gra w trakcie rozgrywki, nie na tytule i nie na pauzie', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const on = () => g.page.evaluate(() => Audio_.musicOn);
+  assert.equal(await on(), false, 'cicho na ekranie tytułowym');
+  await g.tap('Digit1');
+  await g.wait(600);
+  assert.equal(await on(), true, 'gra po starcie');
+  const s0 = await g.page.evaluate(() => Audio_.musicStep);
+  await g.wait(800);
+  assert.notEqual(await g.page.evaluate(() => Audio_.musicStep), s0, 'sekwencer idzie do przodu');
+  await g.tap('Escape');
+  await g.wait(100);
+  assert.equal(await on(), false, 'cicho na pauzie');
+  await g.tap('Escape');
+  await g.wait(100);
+  assert.equal(await on(), true, 'wraca po pauzie');
+  assert.deepEqual(g.errors, []);
+});
+
+test('z pauzy da się wyjść do menu', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.wait(200);
+  await g.tap('Escape');
+  assert.equal((await g.state()).paused, true);
+  await g.shot('07-pauza');
+  await g.tap('KeyQ');
+  const s = await g.state();
+  assert.equal(s.state, 'title');
+  assert.equal(s.paused, false);
+  await g.tap('Digit2');
+  assert.equal((await g.state()).state, 'play', 'nową grę da się zacząć po wyjściu');
   assert.deepEqual(g.errors, []);
 });

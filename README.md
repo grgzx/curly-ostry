@@ -43,7 +43,7 @@ Pozostałe klawisze:
 
 | Klawisz | Działanie |
 | --- | --- |
-| Esc | pauza |
+| Esc | pauza (w pauzie: Esc wraca do gry, Q wychodzi do menu) |
 | M | wyciszenie dźwięku |
 | R (ekran tytułowy) | zacznij grę od nowa, kasuje postęp po potwierdzeniu (T lub Enter, N lub Esc anuluje) |
 

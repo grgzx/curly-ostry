@@ -74,6 +74,7 @@ const Game = {
   },
 
   update() {
+    Audio_.music(this.state === 'play' && !this.paused);
     if (this.state === 'title') {
       if (this.confirmReset) {
         if (Engine.keyHit('KeyT') || Engine.keyHit('KeyY') || Engine.keyHit('Enter')) this.resetProgress();
@@ -99,7 +100,10 @@ const Game = {
     }
     if (Engine.keyHit('Escape')) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
-    if (this.paused) return;
+    if (this.paused) {
+      if (Engine.keyHit('KeyQ')) { this.paused = false; this.state = 'title'; }
+      return;
+    }
 
     const L = this.level;
     this.time++;
@@ -111,8 +115,10 @@ const Game = {
       p.update(L, this);
       if (p.fall) {
         p.fall = false;
-        p.hp = Math.max(1, p.hp - 1);
-        this.respawn(p, true);
+        p.hp--;
+        Audio_.play('hurt');
+        if (p.hp <= 0) { p.hp = 0; p.dead = true; p.respawnT = 120; p.hook = null; }
+        else this.respawn(p, true);
       }
       this.checkHazards(p);
       this.checkThings(p);
@@ -273,7 +279,9 @@ const Game = {
     if (this.paused) {
       ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
       drawText(ctx, 'PAUZA', W / 2, H / 2 - 6, 16, '#fff', 'center');
-      drawText(ctx, 'Esc - wróć   M - dźwięk', W / 2, H / 2 + 14, 8, '#ccc', 'center');
+      drawText(ctx, 'Esc - wróć do gry', W / 2, H / 2 + 14, 8, '#ccc', 'center');
+      drawText(ctx, 'Q - wyjdź do menu (postęp poziomu przepada)', W / 2, H / 2 + 28, 8, '#ff7fb0', 'center');
+      drawText(ctx, 'M - dźwięk', W / 2, H / 2 + 42, 8, '#ccc', 'center');
     }
     if (this.state === 'gameover') {
       ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);

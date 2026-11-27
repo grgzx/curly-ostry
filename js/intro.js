@@ -1,8 +1,8 @@
 const Intro = (() => {
   const SCENES = [
-    { lines: ['Dzień urodzin Ostrego!', 'Na stole stoi tort z 11 świeczkami.'], draw: sceneTable },
-    { lines: ['Ale Ostry nagle zrobił się chciwy:', 'tort ma być TYLKO jego!'], draw: sceneGrab },
-    { lines: ['Ucieka na szczyt Wieży Torteśki,', 'a świeczki sypią się po 11 światach.'], draw: sceneTower },
+    { lines: ['Dzień urodzin Ostrego!', 'Na gości czeka już tort z 11 świeczkami.'], draw: sceneTable },
+    { lines: ['Ale Ostry nagle zrobił się głodny i nie jest sobą!', 'Tort będzie TYLKO JEGO!'], draw: sceneGrab },
+    { lines: ['Ucieka na szczyt Wieży Torteśki,', 'a świeczki rozsypały się po 11 światach.'], draw: sceneTower },
     { lines: ['Curly i Prosty ruszają w pościg.', 'Odzyskajcie wszystkie świeczki!'], draw: sceneChase },
   ];
 
@@ -84,23 +84,63 @@ const Intro = (() => {
     if (t > 40 && t < 80) drawText(ctx, '!', 85, 92, 24, '#ff7fb0', 'center');
   }
 
-  function sceneTower(ctx, t) {
-    sky(ctx, '#150c24', '#5a2a7a');
-    ctx.fillStyle = '#fff';
-    for (let i = 0; i < 30; i++) ctx.fillRect((i * 97) % W, (i * 53) % 110, 1, 1);
-    ctx.fillStyle = '#f6c9d9'; ctx.fillRect(W - 120, 40, 40, 170);
-    ctx.fillStyle = '#ff7fb0'; ctx.fillRect(W - 126, 34, 52, 12);
-    ctx.fillStyle = '#d9a0b8';
-    for (let y = 60; y < 200; y += 24) ctx.fillRect(W - 120, y, 40, 3);
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(W - 102, 18, 4, 16);
-    ctx.fillStyle = '#ff9f2a'; ctx.fillRect(W - 102, 14, 4, 4);
-    const cols = ['#3fa34d', '#f2d98a', '#555a66', '#8d5bd1', '#ff9fc4'];
-    for (let i = 0; i < 5; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(i * 56, 170, 56, 46); }
-    for (let i = 0; i < 11; i++) {
-      const x = 14 + i * 24;
-      const y = ((t * 1.4 + i * 37) % 150) + 6;
-      ctx.drawImage(Sprites.candle, x, Math.round(y), 8, 8);
+  const WORLDS = [
+    [24, 112, '#3fa34d'], [62, 88, '#3fa34d'], [100, 114, '#3fa34d'],
+    [138, 84, '#f2d98a'], [172, 110, '#f2d98a'],
+    [206, 80, '#8d5bd1'], [240, 108, '#8d5bd1'],
+    [272, 76, '#7a808c'], [300, 106, '#7a808c'],
+    [330, 86, '#ff9fc4'], [356, 66, '#ff9fc4'],
+  ];
+  const ARRIVE = i => 12 + i * 24;
+  const FALL = 20;
+
+  function planet(ctx, x, y, r, col) {
+    for (let dy = -r; dy <= r; dy++) {
+      const hw = Math.floor(Math.sqrt(r * r - dy * dy));
+      ctx.fillStyle = col; ctx.fillRect(x - hw, y + dy, hw * 2 + 1, 1);
+      if (dy > r / 3) { ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - hw, y + dy, hw * 2 + 1, 1); }
     }
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(x - Math.floor(r / 2), y - Math.floor(r / 2), 3, 2);
+  }
+
+  function sceneTower(ctx, t) {
+    sky(ctx, '#150c24', '#3a1a5a');
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 40; i++) {
+      if ((i + Math.floor(t / 20)) % 7 === 0) continue;
+      ctx.fillRect((i * 97) % W, (i * 53) % 150, 1, 1);
+    }
+    ctx.fillStyle = '#6a4a9a';
+    for (let i = 0; i < WORLDS.length - 1; i++) {
+      const [x0, y0] = WORLDS[i], [x1, y1] = WORLDS[i + 1];
+      const n = Math.floor(Math.hypot(x1 - x0, y1 - y0) / 4);
+      for (let k = 1; k < n; k++) ctx.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), 1, 1);
+    }
+    WORLDS.forEach(([x, y, col], i) => {
+      const last = i === WORLDS.length - 1;
+      const r = last ? 12 : 9;
+      if (last) {
+        ctx.fillStyle = '#f6c9d9'; ctx.fillRect(x - 5, y - r - 10, 10, 12);
+        ctx.fillStyle = '#ff7fb0'; ctx.fillRect(x - 7, y - r - 13, 14, 4);
+        ctx.fillStyle = '#d9a0b8'; ctx.fillRect(x - 5, y - r - 5, 10, 1);
+      }
+      planet(ctx, x, y, r, col);
+      drawText(ctx, String(i + 1), x, y + r + 3, 8, '#aaa', 'center');
+      const landed = t >= ARRIVE(i) + FALL;
+      const falling = t >= ARRIVE(i) && !landed;
+      if (landed || falling) {
+        const k = falling ? (t - ARRIVE(i)) / FALL : 1;
+        const top = y - r - 8;
+        const cy = Math.round(-10 + (top + 10) * k * k);
+        ctx.drawImage(Sprites.candle, x - 4, cy, 8, 8);
+      }
+    });
+    const prog = Math.max(0, Math.min(WORLDS.length - 1, (t - 12) / 24));
+    const i0 = Math.min(WORLDS.length - 2, Math.floor(prog)), f = prog - i0;
+    const ox = WORLDS[i0][0] + (WORLDS[i0 + 1][0] - WORLDS[i0][0]) * f;
+    const oy = WORLDS[i0][1] + (WORLDS[i0 + 1][1] - WORLDS[i0][1]) * f - 14 - Math.round(Math.abs(Math.sin(t * 0.25)) * 4);
+    ctx.drawImage(ostrySprite(), Math.round(ox - 8), Math.round(oy - 24), 16, 24);
+    ctx.drawImage(Sprites.cake, Math.round(ox + 5), Math.round(oy - 16), 8, 8);
   }
 
   function sceneChase(ctx, t) {
@@ -150,5 +190,7 @@ const Intro = (() => {
     drawText(ctx, (scene + 1) + '/' + SCENES.length + '   Esc - pomiń', 16, H - 14, 8, '#aaa');
   }
 
-  return { start, update, draw, get active() { return active; } };
+  function jump(sc, ticks) { scene = sc; t = ticks; typed = total(); active = true; }
+
+  return { start, jump, update, draw, get active() { return active; } };
 })();
