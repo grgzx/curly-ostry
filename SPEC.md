@@ -412,7 +412,9 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Boss Ostry (testowo jako poziom 3, `js/boss.js`): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
 | ✔ | Finał „Sto lat” (`js/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
-| ○ | Poziomy 3–10 w docelowych światach (plaża, miasto, jaskinia, wieża), dłuższe i wielopiętrowe; boss przesunąć na koniec jako poziom 11 |
+| ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels_boss.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |
+| ✔ | Poziomy 3–6: Dżungla (papugi, jeże), Plaża ×2 (żaby, szybkie jamniki `rolldog`), Miasto: Dachy z tłem „Gwiaździsta noc” (`js/levels_a.js`, `bg_beach.js`, `bg_starry.js`) |
+| ○ | Poziomy 7–10 (miasto nocą, dwie jaskinie, wieża) |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
 | ○ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) |

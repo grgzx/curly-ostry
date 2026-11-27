@@ -296,8 +296,8 @@ function buildSprites() {
 
 const TILESETS = {
   jungle: { kind: 'jungle', scaleA: '#c8a96a', scaleB: '#9a7a3c', outline: '#3a2810', grass: '#4cd23c', grassDark: '#1f7a2a', sky: '#1f3fe0' },
-  beach:  { kind: 'sky', scaleA: '#b9a5d6', scaleB: '#8a74b0', outline: '#3a2a55', grass: '#4cd23c', grassDark: '#1f7a2a', sky: '#6fb8ff' },
-  city:   { kind: 'purple', scaleA: '#e8a850', scaleB: '#c07a2a', outline: '#5a3410', grass: '#3fa34d', grassDark: '#1f6b3a', sky: '#a58cf0' },
+  beach:  { kind: 'sky', scaleA: '#e8d5a0', scaleB: '#c9ae72', outline: '#8a7448', grass: '#e8e0b0', grassDark: '#b0a470', sky: '#6fb8ff' , water: { base: '#2a7fd0', a: '#7fc4ff', b: '#bfe4ff', c: '#1f5fa8' } },
+  city:   { kind: 'purple', scaleA: '#4a5a82', scaleB: '#333f5e', outline: '#161a2c', grass: '#f0c04a', grassDark: '#a87818', sky: '#0d0b2a' },
   cave:   { kind: 'dark', scaleA: '#6a5a8a', scaleB: '#4a3a66', outline: '#1a1030', grass: '#8d5bd1', grassDark: '#5a3394', sky: '#150c24' },
   tower:  { kind: 'dark', scaleA: '#f6c9d9', scaleB: '#d9a0b8', outline: '#7a3a5a', grass: '#ff9fc4', grassDark: '#d9648f', sky: '#2a1a5a' },
 };
@@ -353,12 +353,13 @@ function buildTiles(name) {
       g.fillStyle = '#fff3b0'; g.fillRect(3, 3, 3, 3);
     }),
     water: mk(g => {
-      g.fillStyle = '#1f3fe0'; g.fillRect(0, 0, TS, TS);
+      const w = t.water || { base: '#1f3fe0', a: '#3fe05a', b: '#7fb6ff', c: '#7a1a8a' };
+      g.fillStyle = w.base; g.fillRect(0, 0, TS, TS);
       for (let y = 0; y < TS; y += 4) {
         for (let x = 0; x < TS; x += 4) {
-          g.fillStyle = (x / 4 + y / 4) % 2 ? '#3fe05a' : '#7fb6ff';
+          g.fillStyle = (x / 4 + y / 4) % 2 ? w.a : w.b;
           g.fillRect(x, y + ((x / 4) % 2 ? 1 : 0), 4, 1);
-          g.fillStyle = '#7a1a8a';
+          g.fillStyle = w.c;
           g.fillRect(x, y + 2 + ((x / 4) % 2 ? 1 : 0), 2, 1);
         }
       }
