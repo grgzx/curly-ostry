@@ -1,14 +1,92 @@
-// ATRAPA do podmiany: pełny poziom ma zastąpić całą zawartość tego pliku.
 defineLevel({
   id: 'cave-1',
   name: 'Jaskinia: Echo Kolców',
   tileset: 'cave',
   bg: 'cave',
-  w: 40,
+  w: 256,
   h: 32,
   build(L) {
-    L.ground(0, 39, 28);
-    L.start = { x: 2, y: 27 };
-    L.add('candle', 36, 27);
+    L.ground(0, 30, 26);
+    L.ground(34, 60, 24);
+    L.ground(64, 91, 21);
+    L.ground(95, 123, 24);
+    L.ground(127, 155, 20);
+    L.ground(159, 188, 22);
+    L.ground(192, 221, 18);
+    L.ground(225, 255, 20);
+    L.start = { x: 2, y: 25 };
+
+    L.plat(27, 24, 3);
+    L.plat(31, 23, 3);
+    L.plat(58, 22, 3);
+    L.plat(61, 20, 3);
+    L.plat(89, 20, 3);
+    L.plat(92, 22, 3);
+    L.plat(121, 22, 3);
+    L.plat(124, 20, 3);
+    L.plat(153, 18, 3);
+    L.plat(156, 20, 3);
+    L.plat(186, 20, 3);
+    L.plat(189, 18, 3);
+    L.plat(219, 16, 3);
+    L.plat(222, 18, 3);
+    L.plat(236, 16, 4);
+    L.plat(242, 14, 4);
+
+    L.cliff(9, 11, 5);
+    L.cliff(18, 20, 7);
+    L.cliff(39, 41, 8);
+    L.cliff(48, 50, 5);
+    L.cliff(70, 72, 9);
+    L.cliff(78, 80, 6);
+    L.cliff(102, 105, 8);
+    L.cliff(113, 115, 5);
+    L.cliff(133, 136, 7);
+    L.cliff(145, 147, 10);
+    L.cliff(168, 170, 6);
+    L.cliff(178, 181, 9);
+    L.cliff(202, 205, 7);
+    L.cliff(212, 214, 5);
+    L.cliff(231, 233, 8);
+
+    L.spikes(20, 21, 25);
+    L.spikes(46, 47, 23);
+    L.spikes(72, 73, 20);
+    L.spikes(83, 84, 20);
+    L.spikes(108, 109, 23);
+    L.spikes(116, 117, 23);
+    L.spikes(139, 140, 19);
+    L.spikes(149, 150, 19);
+    L.spikes(172, 173, 21);
+    L.spikes(181, 182, 21);
+    L.spikes(203, 204, 17);
+    L.spikes(213, 214, 17);
+    L.spikes(232, 233, 19);
+    L.spikes(250, 251, 19);
+
+    L.add('vine', 60, 10, { len: 72 });
+    L.add('vine', 93, 9, { len: 80 });
+    L.add('vine', 155, 8, { len: 80 });
+    L.add('vine', 190, 7, { len: 88 });
+    L.add('mplat', 116, 19, { w: 3, axis: 'x', range: 5, speed: 0.55 });
+    L.add('mplat', 184, 17, { w: 3, axis: 'y', range: 5, speed: 0.5 });
+    L.add('mplat', 218, 16, { w: 3, axis: 'x', range: 4, speed: 0.6 });
+
+    for (const [x, y] of [[14, 25], [38, 23], [68, 20], [77, 20], [99, 23], [132, 19], [143, 19], [164, 21], [176, 21], [198, 17], [208, 17], [229, 19], [246, 19]]) L.add('hedgehog', x, y);
+    for (const [x, y] of [[26, 25], [57, 23], [121, 23], [187, 21], [238, 19]]) L.add('dachshund', x, y);
+    for (const [x, y] of [[86, 20], [153, 19], [218, 17], [253, 19]]) L.add('jrt', x, y);
+
+    for (const [x, y] of [[7, 25], [33, 23], [63, 20], [94, 23], [126, 19], [158, 21], [191, 17], [224, 19]]) L.add('heart', x, y);
+    for (const [x, y] of [[29, 22], [59, 19], [90, 18], [123, 19], [156, 17], [189, 16], [221, 14], [244, 13]]) L.add('gift', x, y);
+    L.add('cake', 113, 18);
+    L.add('balloon', 217, 14);
+    L.add('checkpoint', 35, 23, { n: 1 });
+    L.add('checkpoint', 66, 20, { n: 2 });
+    L.add('checkpoint', 97, 23, { n: 3 });
+    L.add('checkpoint', 128, 19, { n: 4 });
+    L.add('checkpoint', 160, 21, { n: 5 });
+    L.add('checkpoint', 193, 17, { n: 6 });
+    L.add('checkpoint', 226, 19, { n: 7 });
+    L.add('candle', 253, 19);
   },
 });
