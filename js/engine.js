@@ -8,7 +8,7 @@ const Engine = (() => {
   const keys = {};
   const pressed = {};
   window.addEventListener('keydown', e => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash'].includes(e.code)) e.preventDefault();
     if (!keys[e.code]) pressed[e.code] = true;
     keys[e.code] = true;
   });
@@ -16,8 +16,8 @@ const Engine = (() => {
   window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
   const BINDINGS = {
-    p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['ShiftLeft'], special: ['Space'], taunt: ['KeyT'] },
-    p2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], action: ['ShiftRight'], special: ['Enter'], taunt: ['Slash'] },
+    p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['ShiftLeft'], special: ['Backquote'], taunt: ['KeyT'] },
+    p2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], action: ['Period'], special: ['Slash'], taunt: ['Comma'] },
   };
   const SOLO_EXTRA = { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'] };
 

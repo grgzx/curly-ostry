@@ -33,9 +33,9 @@ Na ekranie tytułowym wybierz tryb: **1** lub **Spacja** to jeden gracz, **2** t
 | Ruch | A / D | ← / → |
 | Skok | W | ↑ |
 | Kucanie / czołganie | S | ↓ |
-| Rzut bananem (bumerang) | lewy Shift | prawy Shift |
-| Graplin (Curly) / dash (Prosty) | Spacja (trzymaj = zwisaj) | Enter |
-| Drwina (dla zabawy) | T | / |
+| Rzut bananem (bumerang) | lewy Shift | `.` (kropka) |
+| Huśtawka na lianach (Curly) / huśtawka i dash (Prosty) | `` ` `` (backtick, trzymaj = zwisaj) | `/` |
+| Drwina (dla zabawy) | T | `,` (przecinek) |
 
 W trybie jednego gracza grasz Curlym i dodatkowo możesz użyć strzałek zamiast A/D/W/S.
 
@@ -49,12 +49,12 @@ Pozostałe klawisze:
 
 ### Jak się gra
 
-- **Obie małpy** rzucają bananem-bumerangiem, który wraca (lewy Shift dla P1, prawy Shift dla P2). Tylko banan pokonuje wrogów.
-- **Curly** ma ogon do huśtania. W powietrzu trzymaj **Spacja** blisko haczyka, a ogon się zaczepi i pozwoli się huśtać. Puść Spację albo skocz, żeby wylecieć z pędem.
-- **Prosty** robi krótki dash (Enter), a w powietrzu blisko liany Enter łapie się jej.
+- **Obie małpy** rzucają bananem-bumerangiem, który wraca (lewy Shift dla P1, `.` dla P2). Tylko banan pokonuje wrogów.
+- **Curly** ma ogon do huśtania. W powietrzu trzymaj **`** blisko haczyka, a ogon się zaczepi i pozwoli się huśtać. Puść klawisz albo skocz, żeby wylecieć z pędem.
+- **Prosty** robi krótki dash (`/`), a w powietrzu blisko liany `/` łapie się jej.
 - Skakanie po wrogach ich **nie** pokonuje, a dotyk boli. Trzeba trafić bananem.
-- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się w powietrzu, trzymając przycisk specjalny: **Spacja** (Curly, ogonem) albo **Enter** (Prosty, rękami). Puść albo skocz, żeby się wyrwać.
-- **Automaty na poziomie 2:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (lewy Shift / prawy Shift). Zwycięzca dostaje pełny tort.
+- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się w powietrzu, trzymając przycisk huśtawki: **`** (Curly, ogonem) albo **/** (Prosty, rękami). Puść albo skocz, żeby się wyrwać.
+- **Automaty na poziomie 2:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (lewy Shift / `.`). Zwycięzca dostaje pełny tort.
 - **Walka z Ostrym** (poziom 3): Ostry rzuca prezentami, a od drugiego śmiechu także niebieskimi kulkami i robi mega-skoki. Rozśmieszasz go **bananem** albo **skokiem na głowę**. Trzy śmiechy kończą walkę i zaczyna się finał: „Sto lat”, dmuchanie 11 świeczek (W / ↑ / Spacja, może pomagać każdy gracz) i fajerwerki, tym gęstsze, im więcej zebranych prezentów.
 - Masz **3 kawałki tortu** zdrowia, a po drodze można zdobyć kolejne, do **5**. Gdy stracą je wszyscy gracze, jest GAME OVER i poziom zaczyna się od nowa.
 - W trybie dwóch graczy ten, kto odpadnie, odradza się przy partnerze.

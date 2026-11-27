@@ -1,4 +1,4 @@
-const CACHE = 'curly-ostry-v9';
+const CACHE = 'curly-ostry-v10';
 const FILES = [
   './',
   './index.html',

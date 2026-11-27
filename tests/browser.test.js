@@ -84,6 +84,47 @@ test('dwóch graczy na jednej klawiaturze', async (t) => {
   assert.deepEqual(g.errors, []);
 });
 
+test('P2 rzuca bananem kropką, a prawy Shift już nie', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  await g.wait(300);
+  await g.page.evaluate(() => { Game.players.forEach(p => { p.invuln = 1e9; }); });
+  await g.tap('ShiftRight');
+  await g.wait(100);
+  assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 0, 'prawy Shift nie powinien rzucać');
+  await g.tap('Period');
+  await g.wait(100);
+  assert.equal(await g.page.evaluate(() => Game.boomerangs.filter(b => b.owner === Game.players[1]).length), 1, 'kropka rzuca bananem P2');
+  assert.deepEqual(g.errors, []);
+});
+
+test('huśtawka: ` łapie lianę P1, a / łapie lianę P2', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  await g.wait(300);
+  const li = await g.page.evaluate(() => {
+    const L = Game.level; const v = L.things.find(t => t.type === 'vine');
+    return v ? { x: v.x, y: v.y, len: v.len } : null;
+  });
+  assert.ok(li, 'poziom 1 ma liany');
+  for (const [i, key] of [[0, 'Backquote'], [1, 'Slash']]) {
+    await g.page.evaluate(({ li, i }) => {
+      const p = Game.players[i];
+      Game.players.forEach(q => { q.invuln = 1e9; q.vx = 0; q.vy = 0; q.hook = null; q.x = li.x + 20; q.y = li.y + li.len - 30; });
+      Camera.x = li.x - 150; Camera.y = Math.max(0, li.y - 20);
+      p.onGround = false;
+    }, { li, i });
+    await g.hold(key);
+    await g.wait(250);
+    const hooked = await g.page.evaluate(i => !!Game.players[i].hook, i);
+    await g.release(key);
+    assert.equal(hooked, true, key + ' powinien złapać lianę gracza ' + (i + 1));
+  }
+  assert.deepEqual(g.errors, []);
+});
+
 test('zapis i reset postępu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
@@ -107,7 +148,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v9')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v10')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -257,7 +298,7 @@ test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   await g.page.evaluate(() => { Math.random = () => 0.1; });
   for (let i = 0; i < 10; i++) { await g.tap('ShiftLeft'); await g.wait(700); }
   await g.page.evaluate(() => { Math.random = () => 0.9; });
-  for (let i = 0; i < 10; i++) { await g.tap('ShiftRight'); await g.wait(700); }
+  for (let i = 0; i < 10; i++) { await g.tap('Period'); await g.wait(700); }
   await g.wait(1200);
   const sc = await g.page.evaluate(() => Slots.machines.map(m => m.score));
   assert.deepEqual(sc, [30, 0], 'P1 trafił same małpy, P2 żadnej');

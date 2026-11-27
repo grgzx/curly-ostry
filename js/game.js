@@ -418,8 +418,8 @@ const Game = {
     const done = Object.keys(save).filter(k => /^l\d+$/.test(k) && save[k].done).length;
     drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/11, tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 166, 8, '#ffd23f', 'center');
     drawText(ctx, 'R - zacznij od nowa', W / 2, 178, 8, '#ff7fb0', 'center');
-    drawText(ctx, 'P1: A D W S, lewy Shift - banan, Spacja - graplin', W / 2, H - 24, 8, '#fff', 'center');
-    drawText(ctx, 'P2: strzałki, prawy Shift - banan, Enter - dash', W / 2, H - 12, 8, '#fff', 'center');
+    drawText(ctx, 'P1: A D W S, lewy Shift - banan, ` - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
+    drawText(ctx, 'P2: strzałki, . - banan, / - huśtawka i dash', W / 2, H - 12, 8, '#fff', 'center');
     if (this.confirmReset) {
       ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(40, 70, W - 80, 76);
       drawText(ctx, 'Skasować cały postęp?', W / 2, 84, 16, '#fff', 'center');

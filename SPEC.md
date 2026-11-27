@@ -119,13 +119,13 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 | Ruch | A / D | ← / → |
 | Skok | W | ↑ |
 | Kucanie / czołganie | S | ↓ |
-| Rzut bananem (bumerang), obaj gracze | lewy Shift | prawy Shift |
-| Graplin (Curly) / Dash (Prosty) | Spacja (trzymaj = zwisaj) | Enter |
-| Drwina (easter egg, nie blokuje sterowania) | T | / |
+| Rzut bananem (bumerang), obaj gracze | lewy Shift | `.` (kropka) |
+| Huśtawka na lianach i ogonie (Curly) / huśtawka i Dash (Prosty) | `` ` `` (backtick, trzymaj = zwisaj) | `/` |
+| Drwina (easter egg, nie blokuje sterowania) | T | `,` (przecinek) |
 | Pauza | Esc | Esc |
 | W pauzie | Q = wyjście do menu (postęp poziomu przepada), M = dźwięk | |
 
-Lewy i prawy Shift zostały przypisane do strzału na prośbę testerów; graplin przeszedł na Spację, a drwina P2 na `/`.
+Strzał miał lewy i prawy Shift (prośba testerów), graplin przeszedł na Spację, a w v0.5 na prośbę testera: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka i dash P2 na `/`, a drwina P2 przeniesiona na `,`. Spacja, Enter i prawy Shift służą już tylko do menu.
 
 **Tryb 1-osobowy:** gra się Curlym tymi samymi klawiszami co P1; dodatkowo strzałki działają jak A/D/W/S.
 **Dotyk (tablet/telefon):** wirtualne przyciski, **tylko tryb 1-osobowy**.
@@ -173,7 +173,7 @@ Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co 
 Na platformie na środkowym piętrze poziomu 2 (kafle 84 i 89, wiersz 12) stoją **automaty z małpami**:
 - **Tryb 2P:** dwa automaty (czerwony dla Curly'ego, niebieski dla Prostego). Wystarczy, że **którykolwiek** gracz podejdzie i wciśnie ↓ / S, a gra przechodzi na ekran automatów dla **obu** graczy naraz — to **PvP: kto wyciągnie więcej małp**.
 - **Tryb 1P:** jeden automat. Do nagrody trzeba wyciągnąć co najmniej 8 małp.
-- **Zasady rundy:** każdy gracz ma **10 ciągnięć** (lewy Shift lub Spacja dla P1, prawy Shift lub Enter dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
+- **Zasady rundy:** każdy gracz ma **10 ciągnięć** (lewy Shift lub `` ` `` dla P1, `.` lub `/` dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
 - Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
 
@@ -334,7 +334,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | --- | --- |
 | ✔ | Banany to pocisk (bumerang), nie znajdźki; usunięte z trasy i z HUD |
 | ✔ | Strzał: P1 lewy Shift, P2 prawy Shift; strzela też Prosty |
-| ✔ | Graplin przeniesiony na Spację, drwina P2 na `/` |
+| ✔ | Graplin przeniesiony na Spację, drwina P2 na `/` (później: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka P2 na `/`, drwina P2 na `,`) |
 | ✔ | Wrogowie giną tylko od banana; skok na wroga nie zabija (dotyk boli) |
 | ✔ | Przerysowane małpy: uszy, pyszczek, brzuch, widoczny ogon zakręcony do góry |
 | ✔ | Fryzury: Curly — ciemna grzywka z falą, Prosty — żołnierski jeżyk |
