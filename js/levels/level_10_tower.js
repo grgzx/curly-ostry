@@ -1,6 +1,6 @@
 defineLevel({
   id: 'tower-1',
-  name: 'Wieża: Schody Torteśki',
+  name: 'Wieża: Schody Torciakowe',
   tileset: 'tower',
   bg: 'tower',
   w: 48,

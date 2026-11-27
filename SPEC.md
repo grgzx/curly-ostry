@@ -419,7 +419,8 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Automat: trzy małpy wypadają w 10% ciągnięć, pierwszy gracz z trójką skacze z radości |
 | ✔ | Korona liści w dżungli gęstsza i przesuwa się razem z pniami |
 | ✔ | Kolce większe i widoczne (białe z czerwoną podstawą, 16 × 9 px) |
-| ○ | Poziomy 7–10 (miasto nocą, dwie jaskinie, wieża) |
+| ✔ | Poziomy 7 (Miasto: Neonowy Deszcz), 8 (Jaskinia: Echo Kolców) i 10 (Wieża: Schody Torciakowe, pionowa 48 × 120) z własnymi tłami (`bg_city`, `bg_cave`, `bg_tower`) |
+| ○ | Poziom 9 (Jaskinia: Niska Woda, tło kubistyczne `bg_cubist`) |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
 | ○ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) |

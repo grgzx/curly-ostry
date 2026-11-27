@@ -83,7 +83,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v19`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v20`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `maxHp`, `l<N>` (`done`, `gifts`, `best`, `history`, N od 0), `mute`, `introSeen`. Reset (R na tytule) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -121,7 +121,8 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Testy na tablecie i telefonie, balans trudności | ○ | |
 | Łamigłówki Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód (poziomy 6–10) | ○ | opis w SPEC „Łamigłówki”, plik `js/puzzle.js`, test rozwiązalności |
 | Poziomy 3–6 (Dżungla, Plaża ×2, Miasto: Dachy), tła plaży i „Gwiaździstej nocy”, wróg `rolldog` | ✔ | `js/levels/level_03_…06_*.js`, `tests/levels_3_6.test.js` (graf osiągalności, zrzuty). Wygląd i trudność niesprawdzone ręcznie |
-| Poziomy 7–10 (miasto nocą, jaskinie, wieża) | ○ | `js/levels/level_07_city.js` … `level_10_tower.js` |
+| Poziomy 7, 8, 10 (miasto nocą, jaskinia, wieża) | ✔ | `js/levels/level_07_city.js`, `level_08_cave.js`, `level_10_tower.js`, testy `tests/level_07.test.js`, `level_08.test.js`, `level_10.test.js` (graf osiągalności). Wygląd widziany na zrzutach, trudność i przejście ręczne niesprawdzone; graf nie uwzględnia sufitów |
+| Poziom 9 (jaskinia z wodą, kubizm) | ○ | `js/levels/level_09_cubist.js`, `js/backgrounds/bg_cubist.js` |
 | Podgra: wyścig rowerowy z góry (poziom 5) | ○ | opis w SPEC „Podgry i dodatki”, plik `js/race.js` |
 | Podgra: ortografia, papuga dyktuje (poziom 3) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
 | Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/neon.js`, `js/words_en.js` |

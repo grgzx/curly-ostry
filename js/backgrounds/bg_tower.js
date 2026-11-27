@@ -1,4 +1,4 @@
-// Tło wnętrza Wieży Torteśki (poziom 10): różowo-fioletowa komnata z tortu,
+// Tło wnętrza Wieży Torciakowej (poziom 10): różowo-fioletowa komnata z tortu,
 // za nią kolumny z bitej śmietany, witraże i wiszące świece. Wszystko
 // przesuwa się z paralaksą od Camera.x i Camera.y; warstwy są bezszewne co 64 px.
 
