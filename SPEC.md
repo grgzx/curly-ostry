@@ -48,7 +48,7 @@ Nie przejmujemy: drwiny blokującej sterowanie i śmierci od jednego trafienia. 
 
 ## 3. Wizja w jednym zdaniu
 
-Ostry porwał własny urodzinowy tort i uciekł na szczyt Wieży Torteśki — Curly i Prosty ścigają go przez 11 pixel-artowych światów, zbierając po drodze 11 świeczek, aż na szczycie staną twarzą w twarz z bossem: samym solenizantem.
+Ostry porwał własny urodzinowy tort i uciekł na szczyt Wieży Torciakowej — Curly i Prosty ścigają go przez 11 pixel-artowych światów, zbierając po drodze 11 świeczek, aż na szczycie staną twarzą w twarz z bossem: samym solenizantem.
 
 ## 4. Filary projektowe
 
@@ -60,7 +60,7 @@ Ostry porwał własny urodzinowy tort i uciekł na szczyt Wieży Torteśki — C
 
 ## 5. Fabuła
 
-Ostry (11 lat) nachodzi wielka chciwość: tort z 11 świeczkami ma być **tylko jego**. Porywa tortownicę i ucieka na szczyt Wieży Torteśki, a świeczki sypią się mu po drodze po 11 światach.
+Ostry (11 lat) nachodzi wielka chciwość: tort z 11 świeczkami ma być **tylko jego**. Porywa tortownicę i ucieka na szczyt Wieży Torciakowej, a świeczki sypią się mu po drodze po 11 światach.
 
 Curly (a z nim Prosty) rusza w pościg: zbiera świece i prezenty, odpędza bananami zwierzaki, które Ostry „rekrutował" do obrony tortu. Na szczycie czeka boss fight — nie brutalny, ale rozśmieszający. Po przegranej Ostry siada i śmieje się do łez, tort wraca na stół, wszyscy śpiewają „Sto lat", a Ostry zdmuchuje 11 świeczek (gracze mu „pomagają" zdmuchiwać — interakcja w finale).
 
@@ -157,7 +157,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | 7 | Miasto: Neonowy Deszcz | miasto nocą | Jack Russell + papugi, **podgra: angielskie słówka** |
 | 8 | Jaskinia: Echo Kolców | jaskinia | jeż na max, ciemniejsza paleta, **podgra: tabliczka mnożenia** |
 | 9 | Jaskinia: Niska Woda | jaskinia | żaby, kolce, ślizg, **oprawa kubistyczna (styl Picassa)** |
-| 10 | Wieża: Schody Torteśki | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
+| 10 | Wieża: Schody Torciakowe | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
 | 11 | Wieża: Szczyt | wieża tortu | **BOSS: OSTRO** |
 
 Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma 260 kafli szerokości i **32 wiersze wysokości** (kilka pięter, wspinaczka po kłodach i lianach); poziom 2 ma 240 × 32. Poziomy mogą mieć własną wysokość (`h`).
@@ -273,7 +273,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 | 7 Miasto: Neonowy Deszcz | płyta + skrzynia w 1P / dwie małpy w 2P, dźwignia trafiana bananem, jeden pokój opcjonalny z prezentem |
 | 8 Jaskinia: Echo Kolców | kruche bloki i beczki z prochem, głazy spadające z ziemi (Boulder Dash). Pokoje na trasie głównej: 2, opcjonalnych: 1 |
 | 9 Jaskinia: Niska Woda | ślizg na lodzie, skrzynie pływające po wodzie jako platformy, magnes. Oprawa kubistyczna: „płaszczyzny” przestawiają się jak elementy zagadki |
-| 10 Wieża: Schody Torteśki | teleporty, klucze, kolorowe drzwi, połączenie kilku technik w jednej zagadce. Pokoje opcjonalne dają złote kawałki tortu |
+| 10 Wieża: Schody Torciakowe | teleporty, klucze, kolorowe drzwi, połączenie kilku technik w jednej zagadce. Pokoje opcjonalne dają złote kawałki tortu |
 | 11 Boss | bez łamigłówek (walka) |
 
 Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) może mieć opcjonalny pokój z jedną skrzynią, żeby gracz zobaczył ją wcześniej.
@@ -289,7 +289,7 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 **Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
 
-**Arena:** szczyt Wieży Torteśki — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to `LEVELS[2]` z flagą `boss: true`; po dojściu poziomów 3–10 trzeba go przesunąć na koniec listy.
+**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to `LEVELS[2]` z flagą `boss: true`; po dojściu poziomów 3–10 trzeba go przesunąć na koniec listy.
 
 **Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Wskok na głowę = Ostry parska śmiechem (1 z 3). Trzecie depnięcie = śmieje się do łez, siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**.
 
@@ -311,7 +311,7 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 2. **Intro** (raz na zapis, Spacja/Enter dalej, Esc pomija; tekst pojawia się po literce) — 4 sceny:
    1. „Dzień urodzin Ostrego! Na gości czeka już tort z 11 świeczkami.”
    2. „Ale Ostry nagle zrobił się głodny i nie jest sobą! Tort będzie TYLKO JEGO!”
-   3. „Ucieka na szczyt Wieży Torteśki, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, Ostry z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
+   3. „Ucieka na szczyt Wieży Torciakowej, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, Ostry z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
    4. „Curly i Prosty ruszają w pościg. Odzyskajcie wszystkie świeczki!” (tekst roboczy, do zatwierdzenia).
 3. **Mapa-tort** *(do zrobienia)* — wielki tort z 11 świeczkami; zaliczony poziom = świecąca świeca. Hover/tap: nazwa poziomu, rekord czasu, prezenty.
 4. **HUD** — kawałki tortu (3–5) po bokach, czas poziomu na środku, licznik prezentów; MUTE, gdy dźwięk wyłączony. Bez licznika bananów.

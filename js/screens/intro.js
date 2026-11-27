@@ -2,7 +2,7 @@ const Intro = (() => {
   const SCENES = [
     { lines: ['Dzień urodzin Ostrego!', 'Na gości czeka już tort z 11 świeczkami.'], draw: sceneTable },
     { lines: ['Ale Ostry nagle zrobił się głodny i nie jest sobą!', 'Tort będzie TYLKO JEGO!'], draw: sceneGrab },
-    { lines: ['Ucieka na szczyt Wieży Torteśki,', 'a świeczki rozsypały się po 11 światach.'], draw: sceneTower },
+    { lines: ['Ucieka na szczyt Wieży Torciakowej,', 'a świeczki rozsypały się po 11 światach.'], draw: sceneTower },
     { lines: ['Curly i Prosty ruszają w pościg.', 'Odzyskajcie wszystkie świeczki!'], draw: sceneChase },
   ];
 
