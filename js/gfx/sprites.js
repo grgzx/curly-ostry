@@ -303,7 +303,7 @@ const TILESETS = {
   jungle: { kind: 'jungle', scaleA: '#c8a96a', scaleB: '#9a7a3c', outline: '#3a2810', grass: '#4cd23c', grassDark: '#1f7a2a', sky: '#1f3fe0' },
   beach:  { kind: 'sky', scaleA: '#e8d5a0', scaleB: '#c9ae72', outline: '#8a7448', grass: '#e8e0b0', grassDark: '#b0a470', sky: '#6fb8ff' , water: { base: '#2a7fd0', a: '#7fc4ff', b: '#bfe4ff', c: '#1f5fa8' } },
   city:   { kind: 'purple', scaleA: '#4a5a82', scaleB: '#333f5e', outline: '#161a2c', grass: '#f0c04a', grassDark: '#a87818', sky: '#0d0b2a' },
-  cave:   { kind: 'dark', scaleA: '#6a5a8a', scaleB: '#4a3a66', outline: '#1a1030', grass: '#8d5bd1', grassDark: '#5a3394', sky: '#150c24' },
+  cave:   { kind: 'dark', scaleA: '#6a5a8a', scaleB: '#4a3a66', outline: '#1a1030', grass: '#8d5bd1', grassDark: '#5a3394', sky: '#150c24', water: { base: '#16264a', a: '#2c4f8a', b: '#5f8fc8', c: '#0d1830' } },
   tower:  { kind: 'dark', scaleA: '#f6c9d9', scaleB: '#d9a0b8', outline: '#7a3a5a', grass: '#ff9fc4', grassDark: '#d9648f', sky: '#2a1a5a' },
 };
 
