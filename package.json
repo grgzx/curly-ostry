@@ -4,7 +4,7 @@
   "description": "Curly Monkey: Akcja u Ostrego. Gra nie ma zależności, to tylko narzędzia deweloperskie.",
   "scripts": {
     "serve": "node tests/serve.js",
-    "check": "for f in js/*.js sw.js; do node --check $f || exit 1; done",
+    "check": "find js sw.js -name \"*.js\" | while read f; do node --check \"$f\" || exit 1; done",
     "test": "node --test tests/"
   },
   "devDependencies": {

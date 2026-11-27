@@ -150,7 +150,8 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
   const cacheName = /const CACHE = '([^']+)'/.exec(require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8'))[1];
   const cached = await g.page.evaluate(async (n) => (await (await caches.open(n)).keys()).map(r => new URL(r.url).pathname), cacheName);
-  for (const f of ['/index.html', '/js/files.js', '/js/game.js', '/js/save.js', '/js/levels_boss.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
+  const gameFiles = await g.page.evaluate(() => GAME_FILES.map(f => '/' + f));
+  for (const f of ['/index.html', '/js/files.js', ...gameFiles]) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
 test('intro pokazuje się raz i da się je pominąć', async (t) => {

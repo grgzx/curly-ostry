@@ -163,7 +163,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma 260 kafli szerokości i **32 wiersze wysokości** (kilka pięter, wspinaczka po kłodach i lianach); poziom 2 ma 240 × 32. Poziomy mogą mieć własną wysokość (`h`).
 
 ### Poziom 1 — wzbogacenie grafiki i elementów (zrobione)
-- **Drzewa z liśćmi:** pnie w dwóch kolorach z sękami i gałęziami, korona z dużych, wielowarstwowych liści, ciemne wzgórza; wszystko rysowane w kodzie (`js/world.js`, warstwy tła z paralaksą).
+- **Drzewa z liśćmi:** pnie w dwóch kolorach z sękami i gałęziami, korona z dużych, wielowarstwowych liści, ciemne wzgórza; wszystko rysowane w kodzie (`js/gfx/world.js`, warstwy tła z paralaksą).
 - **Liany podwieszone** — haczyki, za które łapią się Curly (ogonem) i Prosty (rękami); wyglądają jak zwisające liany z liśćmi i bujają się.
 - **Kłody drzew** — poziome pnie jako platformy i przeszkody.
 - **Ruchome platformy** — drewniane belki jeżdżące poziomo lub pionowo, gracz jedzie razem z nimi.
@@ -179,7 +179,7 @@ Na platformie na środkowym piętrze poziomu 2 (kafle 84 i 89, wiersz 12) stoją
 
 ### Podgry i dodatki (propozycje, do zrobienia)
 
-Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą jest prezent albo kawałek tortu. Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
+Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą jest prezent albo kawałek tortu. Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
 
 Wspólne zasady:
 - Pytania i słowa są w danych (tablica w osobnym pliku), po polsku, dla 11-latka. Po złej odpowiedzi **nie ma kary w tortach**: błąd kosztuje tylko czas albo powtórkę. Po dwóch błędach z rzędu gra podpowiada (na przykład wyświetla regułę).
@@ -207,14 +207,14 @@ Pomysł: **papuga dyktuje słowo, a małpy wybierają literę wchodząc w odpowi
 - Na poziomie pojawia się kilka **dyktand**: papuga siedzi na gałęzi i woła słowo z brakującą pisownią, np. `g_ra` (u / ó), `_ycie` (rz / ż), `_ata` (ch / h). Przed małpami są **dwie liany z literami** (lub dwie platformy z napisami „ó” i „u”). Trzeba **złapać właściwą lianę / wskoczyć na właściwą platformę**.
 - **Zła odpowiedź:** platforma zapada się (to jest też sposób wprowadzenia zapadających się platform z oryginału), małpa spada piętro niżej bez utraty kawałka tortu (pod spodem jest siatka), papuga pokazuje zasadę, np. „góra — góry, więc **ó**”. **Dobra odpowiedź:** papuga podskakuje, dźwięk „fisz”, słowo świeci.
 - Słowa dobrane do wieku (ó/u, rz/ż, ch/h, ą/om-on, ę/em-en, „nie” z czasownikami), ok. 60–80 słów w danych, po 6–8 na poziom, losowane bez powtórek w obrębie podejścia.
-- **Technika:** nowe obiekty poziomu `dictation` (słowo, poprawna litera, opcje) w `js/spelling.js`, zapadające się platformy w silniku (`js/world.js`). Dane słów w osobnym pliku `js/words_pl.js`.
+- **Technika:** nowe obiekty poziomu `dictation` (słowo, poprawna litera, opcje) w `js/spelling.js`, zapadające się platformy w silniku (`js/gfx/world.js`). Dane słów w osobnym pliku `js/words_pl.js`.
 
 #### Podgra 4 — angielskie słówka (poziom 7, miasto „Neonowy Deszcz”)
 Pomysł: **neonowe szyldy i zbieranie liter**, pasujące do miasta nocą.
 - W mieście są **sklepiki z neonem**: pojawia się obrazek (pixel-art ikona: pies, tort, banan, kapelusz, rower, deszcz) i polski opis, np. „pies”. Na platformach poziomu **rozrzucone są neonowe litery**. Gracze mają **zebrać litery w kolejności** słowa angielskiego (`D`, `O`, `G`), a szyld zapala się litera po literze. Zła litera mruga na czerwono i wraca na miejsce.
 - Po złożeniu słowa szyld czyta je dźwiękiem (krótki syntetyczny odgłos plus napis fonetyczny, bez mowy, bo gra nie ma plików audio) i daje nagrodę (serce lub prezent).
 - Słówka tematyczne: zwierzęta, jedzenie, kolory, czasowniki z gry (jump, run, throw), ok. 40 słów w danych, poziom A1–A2. W 2P można zbierać różne litery jednocześnie.
-- **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/neon.js` (logika i render). Ikony słów w `js/sprites.js`.
+- **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/neon.js` (logika i render). Ikony słów w `js/gfx/sprites.js`.
 
 #### Oprawa 5 — kubizm w stylu Picassa (poziom 9, jaskinia „Niska Woda”)
 Jaskinia staje się **galerią malowideł**: poziom 9 dostaje oprawę wizualną w duchu kubizmu (Picasso, lata 1907–1920). Nie zmienia to mechaniki, ale zmienia wygląd.
@@ -222,7 +222,7 @@ Jaskinia staje się **galerią malowideł**: poziom 9 dostaje oprawę wizualną 
 - **Kafle:** kanciaste, nachodzące na siebie trójkąty i romby zamiast łusek, wyraźne czarne kontury.
 - **Wrogowie i małpy w tej scenerii** mogą mieć animację „rozkładu”: krótkie, kanciaste zniekształcenia przy ruchu (opcjonalnie, na końcu).
 - **Mały element mechaniczny:** „ruchome kawałki płaszczyzn” — platformy w kształcie rombów, które przełączają się między dwiema pozycjami co kilka sekund (z użyciem istniejących `mplat`), przypominające rozsuwanie się obrazu.
-- **Technika:** `Backgrounds.cubist` w `js/bg_cubist.js`, paleta `TILESETS.cave` albo nowy zestaw kafli.
+- **Technika:** `Backgrounds.cubist` w `js/backgrounds/bg_cubist.js`, paleta `TILESETS.cave` albo nowy zestaw kafli.
 
 Poziom 6 ma tło w stylu „Gwiaździstej nocy” Van Gogha (wieś i przedmieście nocą), więc w grze są dwie „galerie”: Van Gogh w mieście, Picasso w jaskini.
 
@@ -297,11 +297,11 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 - **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze, rzuca, skacze… Po każdym śmiechu ma ok. 1,5 s nietykalności.
 - **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey) i robi „mega-skoki” na gracza z drżeniem ekranu.
-- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/boss.js` (stany `walk`, `throw`, `mega`, `laugh`, `done`).
+- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `laugh`, `done`).
 
 W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany pod dwie osoby.
 
-**Finał (zrobiony, `js/finale.js`):** tort stoi na scenie, wchodzą Curly, Prosty, jamnik, Jack Russell, żaba, jeż i papuga. Gra „Sto lat” chiptune'em (melodia G E G E G A G F E F / F D F D F G F E D E / jeszcze raz… / Niech żyje nam!), sylaby podświetlają się na dole. Potem 11 świeczek do zdmuchnięcia — każdy gracz może „pomóc” klawiszem skoku (albo Spacja / Enter); po 5 s bezczynności gasną same. Fajerwerki są tym gęstsze, im więcej prezentów w całym zapisie. Napis: **„Wszystkiego najlepszego, Ostry!”** + „Specjalne podziękowania dla szefa produkcji: Ostrego”. Esc przewija śpiew. Spacja wraca do menu.
+**Finał (zrobiony, `js/screens/finale.js`):** tort stoi na scenie, wchodzą Curly, Prosty, jamnik, Jack Russell, żaba, jeż i papuga. Gra „Sto lat” chiptune'em (melodia G E G E G A G F E F / F D F D F G F E D E / jeszcze raz… / Niech żyje nam!), sylaby podświetlają się na dole. Potem 11 świeczek do zdmuchnięcia — każdy gracz może „pomóc” klawiszem skoku (albo Spacja / Enter); po 5 s bezczynności gasną same. Fajerwerki są tym gęstsze, im więcej prezentów w całym zapisie. Napis: **„Wszystkiego najlepszego, Ostry!”** + „Specjalne podziękowania dla szefa produkcji: Ostrego”. Esc przewija śpiew. Spacja wraca do menu.
 
 *Do sprawdzenia przez słuch:* trzecia linia melodii („Jeszcze raz…”) jest zapisana z nut literowych znalezionych w sieci i mogła wyjść niedokładnie.
 
@@ -342,7 +342,7 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 
 ## 14. Technologia
 
-- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/engine.js` (pętla, input, fizyka), `js/save.js`, `js/sprites.js`, `js/level.js`, `js/world.js` (ruchome platformy, liany, wodospady, tła dżungli), `js/render.js` (kamera, HUD, kafle, tło wieży, ekran tytułowy), `js/audio.js`, `js/entities.js` (gracze, banan), `js/enemies.js`, `js/intro.js`, `js/slots.js` (automaty), `js/boss.js`, `js/finale.js`, `js/game.js` (stany: title, intro, play, slots, done, gameover, finale), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
+- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/core/engine.js` (pętla, input, fizyka), `js/core/save.js`, `js/gfx/sprites.js`, `js/levels/level.js`, `js/gfx/world.js` (ruchome platformy, liany, wodospady, tła dżungli), `js/gfx/render.js` (kamera, HUD, kafle, tło wieży, ekran tytułowy), `js/core/audio.js`, `js/actors/entities.js` (gracze, banan), `js/actors/enemies.js`, `js/screens/intro.js`, `js/screens/slots.js` (automaty), `js/actors/boss.js`, `js/screens/finale.js`, `js/game.js` (stany: title, intro, play, slots, done, gameover, finale), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
 - Poziomy jako **tablice znaków w kodzie** (`#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `L` kłoda (też jednokierunkowa), `W` wodospad, `^` kolce, `~` woda) plus obiekty (`L.add(...)`: `vine`, `mplat`, `slot1`/`slot2`, `checkpoint`, `heart`, `gift`, `candle`, wrogowie). Poziom ma własną wysokość `h` (domyślnie 14 wierszy, poziomy 1–2 mają 32) i opcjonalną flagę `boss`.
 - Zapis postępu: `localStorage` + ciasteczko `curly-ostry-save` (kopia zapasowa). Pola: `maxHp`, `l<N>` (done, prezenty, `best`, `history`; `N` to indeks poziomu od 0), `mute`, `introSeen`. Reset zapisu: R na tytule (potwierdzenie T/Enter).
 - **Offline:** service worker `sw.js` z ręczną listą plików; przy dodaniu pliku JS dopisać go do `FILES` i podbić `CACHE`.
@@ -409,11 +409,11 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
 | ✔ | Poziom 2 przebudowany: 240 × 32 kafle, kilka pięter, automaty na górnym piętrze |
-| ✔ | Boss Ostry (testowo jako poziom 3, `js/boss.js`): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
-| ✔ | Finał „Sto lat” (`js/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
+| ✔ | Boss Ostry (testowo jako poziom 3, `js/actors/boss.js`): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
+| ✔ | Finał „Sto lat” (`js/screens/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
-| ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels_boss.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |
-| ✔ | Poziomy 3–6: Dżungla (papugi, jeże), Plaża ×2 (żaby, szybkie jamniki `rolldog`), Miasto: Dachy z tłem „Gwiaździsta noc” (`js/levels_a.js`, `bg_beach.js`, `bg_starry.js`) |
+| ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels/level_11_tower.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |
+| ✔ | Poziomy 3–6: Dżungla (papugi, jeże), Plaża ×2 (żaby, szybkie jamniki `rolldog`), Miasto: Dachy z tłem „Gwiaździsta noc” (`js/levels/level_03_jungle.js` … `level_06_starry.js`, `js/backgrounds/bg_beach.js`, `bg_starry.js`) |
 | ○ | Poziomy 7–10 (miasto nocą, dwie jaskinie, wieża) |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |

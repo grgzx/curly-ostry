@@ -6,10 +6,14 @@ const vm = require('vm');
 
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+function walk(dir) {
+  return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? walk(dir + '/' + e.name) : (e.name.endsWith('.js') ? [dir + '/' + e.name] : []));
+}
 const files = vm.runInNewContext(read('js/files.js') + ';GAME_FILES');
 
 test('lista plików: każdy plik z js/ jest na liście i odwrotnie', () => {
-  const onDisk = fs.readdirSync(path.join(root, 'js')).filter(f => f.endsWith('.js') && f !== 'files.js').map(f => 'js/' + f).sort();
+  const onDisk = walk('js').filter(f => f !== 'js/files.js').sort();
   assert.deepEqual([...files].sort(), onDisk);
 });
 
@@ -32,8 +36,8 @@ test('globalne nazwy najwyższego poziomu nie powtarzają się między plikami',
 test('poziomy: każdy ma id z LEVEL_ORDER, boss jest ostatni', () => {
   const sandbox = { document: {}, window: {}, localStorage: {}, location: { pathname: '/' } };
   vm.createContext(sandbox);
-  for (const f of ['js/level.js', 'js/levels_a.js', 'js/levels_b.js', 'js/levels_boss.js']) {
-    if (fs.existsSync(path.join(root, f))) vm.runInContext(read(f).replace(/^(const|let) /gm, 'var '), sandbox, { filename: f });
+  for (const f of files.filter(f => f.startsWith('js/levels/'))) {
+    vm.runInContext(read(f).replace(/^(const|let) /gm, 'var '), sandbox, { filename: f });
   }
   vm.runInContext('finalizeLevels()', sandbox);
   const ids = vm.runInContext('LEVELS.map(l => l.id)', sandbox);
@@ -47,11 +51,31 @@ test('zapis: stare klucze l0, l1, l2 trafiają do poziomów po id', () => {
   const store = {};
   const sandbox = { document: { cookie: '' }, localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => delete store[k] }, location: { pathname: '/' } };
   vm.createContext(sandbox);
-  vm.runInContext(read('js/save.js').replace(/^const /gm, 'var '), sandbox);
+  vm.runInContext(read('js/core/save.js').replace(/^const /gm, 'var '), sandbox);
   store['curly-ostry-save'] = JSON.stringify({ maxHp: 4, l0: { done: true, gifts: 3 }, l2: { done: true, gifts: 1 } });
   const s = JSON.parse(JSON.stringify(vm.runInContext('Save.read()', sandbox)));
   assert.equal(s.v, 2);
   assert.deepEqual(s.lv, { 'jungle-1': { done: true, gifts: 3 }, boss: { done: true, gifts: 1 } });
   assert.equal(s.l0, undefined);
   assert.equal(s.maxHp, 4);
+});
+
+test('nazwy plików poziomów: level_<numer>_<tło>.js zgadza się z kolejnością i tłem', () => {
+  const sandbox = { document: {}, window: {}, localStorage: {}, location: { pathname: '/' } };
+  vm.createContext(sandbox);
+  const lv = files.filter(f => /^js\/levels\/level_\d+_/.test(f));
+  vm.runInContext(read('js/levels/level.js').replace(/^(const|let) /gm, 'var '), sandbox, { filename: 'level.js' });
+  for (const f of lv) {
+    const before = new Set(vm.runInContext('Object.keys(LEVEL_DEFS)', sandbox));
+    vm.runInContext(read(f).replace(/^(const|let) /gm, 'var '), sandbox, { filename: f });
+    const added = vm.runInContext('Object.keys(LEVEL_DEFS)', sandbox).filter(id => !before.has(id));
+    assert.equal(added.length, 1, f + ' ma definiować dokładnie jeden poziom');
+    const m = /level_(\d+)_([a-z]+)\.js$/.exec(f);
+    const order = vm.runInContext('LEVEL_ORDER', sandbox);
+    const def = vm.runInContext(`LEVEL_DEFS['${added[0]}']`, sandbox);
+    assert.equal(Number(m[1]), order.indexOf(added[0]) + 1, f + ': numer w nazwie to pozycja w LEVEL_ORDER');
+    assert.equal(m[2], def.bg || def.tileset, f + ': tło w nazwie pliku');
+  }
+  const ordered = Array.from(lv, f => Number(/level_(\d+)_/.exec(f)[1]));
+  assert.deepEqual(ordered, Array.from(ordered).sort((a, b) => a - b), 'pliki poziomów w files.js idą rosnąco');
 });

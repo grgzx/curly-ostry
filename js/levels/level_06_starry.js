@@ -1,0 +1,77 @@
+defineLevel({
+  id: 'city-1',
+  name: 'Miasto: Dachy',
+  tileset: 'city',
+  bg: 'starry',
+  w: 256,
+  h: 32,
+  build(L) {
+    L.ground(0, 25, 26);
+    L.ground(29, 52, 26);
+    L.ground(59, 82, 26);
+    L.ground(87, 108, 22);
+    L.ground(110, 114, 29); // tajemniczy balkon nad ulicą
+    L.ground(117, 138, 24);
+    L.ground(143, 166, 27);
+    L.ground(177, 196, 19);
+    L.ground(201, 228, 21);
+    L.ground(242, 255, 13);
+    L.start = { x: 2, y: 24 };
+
+    // przejścia między dachami: ruchome platformy i schody z belek
+    L.add('mplat', 54, 24, { w: 3, axis: 'x', range: 3, speed: 0.55 });
+    L.add('mplat', 84, 24, { w: 3, axis: 'y', range: 4, speed: 0.5 });
+    L.add('mplat', 110, 20, { w: 3, axis: 'x', range: 4, speed: 0.6 });
+    L.add('mplat', 113, 27, { w: 3, axis: 'y', range: 4, speed: 0.5 });
+    L.add('mplat', 198, 17, { w: 3, axis: 'x', range: 3, speed: 0.6 });
+    L.plat(168, 25, 3);
+    L.plat(171, 23, 3);
+    L.plat(174, 21, 3);
+    L.plat(230, 19, 3);
+    L.plat(234, 17, 3);
+    L.plat(238, 15, 3);
+    L.plat(66, 24, 2);
+    L.plat(69, 22, 2);
+
+    // belki i balkony na dachach
+    L.log(41, 24, 3);
+    L.log(77, 24, 3);
+    L.log(135, 22, 3);
+    L.log(193, 17, 3);
+
+    L.spikes(22, 23, 25);
+    L.spikes(48, 49, 25);
+    L.spikes(71, 72, 25);
+    L.spikes(99, 100, 21);
+    L.spikes(129, 130, 23);
+    L.spikes(155, 156, 26);
+    L.spikes(188, 189, 18);
+    L.spikes(213, 214, 20);
+
+    for (const [x, y] of [[16, 25], [38, 25], [68, 25], [96, 21], [126, 23], [152, 26], [186, 18], [210, 20], [248, 12]]) L.add('jrt', x, y);
+    for (const [x, y] of [[44, 25], [74, 25], [102, 21], [132, 23], [158, 26], [191, 18], [216, 20], [246, 12]]) L.add('hedgehog', x, y);
+
+    L.add('heart', 8, 25);
+    L.add('heart', 35, 25);
+    L.add('heart', 65, 25);
+    L.add('heart', 93, 21);
+    L.add('heart', 123, 23);
+    L.add('heart', 149, 26);
+    L.add('heart', 183, 18);
+    L.add('heart', 207, 20);
+    L.add('gift', 42, 23);
+    L.add('gift', 69, 21);
+    L.add('gift', 78, 23);
+    L.add('gift', 136, 21);
+    L.add('gift', 194, 16);
+    L.add('cake', 112, 28); // ukryty na balkonie pod trasą ruchomej platformy
+    L.add('balloon', 94, 21);
+    L.add('checkpoint', 40, 24, { n: 1 });
+    L.add('checkpoint', 81, 24, { n: 2 });
+    L.add('checkpoint', 118, 22, { n: 3 });
+    L.add('checkpoint', 160, 25, { n: 4 });
+    L.add('checkpoint', 204, 19, { n: 5 });
+    L.add('checkpoint', 244, 11, { n: 6 });
+    L.add('candle', 252, 11);
+  },
+});

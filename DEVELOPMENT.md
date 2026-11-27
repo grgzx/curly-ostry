@@ -13,33 +13,39 @@ Jedyny dokument dla osoby (lub sesji), która przejmuje projekt. Opis gry i ster
 
 - **Spec jest planem.** Zmiana zakresu lub mechaniki najpierw trafia do `SPEC.md`, potem do kodu. Decyzje zapadają w sekcji „Decyzje”.
 - **Zero zależności w grze.** Czysty HTML, JS i Canvas, bez builda. Narzędzia testowe (`playwright-core`) są tylko w `devDependencies` i nie trafiają do gry.
-- **Grafika w kodzie.** Sprite'y i kafle to pixel-mapy w `js/sprites.js` (reszta rysowana w `world.js`, `render.js`, `boss.js`), bez plików PNG. Wzorujemy się na Curly Monkey 1 (§2 w specu).
+- **Grafika w kodzie.** Sprite'y i kafle to pixel-mapy w `js/gfx/sprites.js` (reszta rysowana w `world.js`, `render.js`, `boss.js`), bez plików PNG. Wzorujemy się na Curly Monkey 1 (§2 w specu).
 - **Ekran 384×216**, kafel 16×16, 60 FPS, skalowanie całkowitymi krotnościami.
-- **Poziomy to dane.** Definicje w `js/level.js`, bez ruszania silnika.
+- **Poziomy to dane.** Każdy poziom to osobny plik `js/levels/level_<numer>_<tło>.js`; klasa `Level` i rejestr są w `js/levels/level.js`.
 - **Nic nie obcinamy.** Realizujemy pełny zakres ze speca (w tym dotyk i muzykę adaptacyjną), poziomów jest 11.
 - **Wrogowie giną tylko od banana.** Nie dodawaj „skoku na głowę” zwykłym wrogom. Wyjątek to tylko boss.
 
 ## Układ projektu
 
+Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprite'y, rysowanie, świat), `levels/` (poziomy), `backgrounds/` (tła), `actors/` (gracze, wrogowie, boss) i `screens/` (intro, automaty, finał). Nowy plik trafia do katalogu według roli i do `js/files.js`.
+
 | Plik | Zawartość |
 | --- | --- |
 | `index.html` | strona, kolejność ładowania skryptów, rejestracja service workera |
-| `js/engine.js` | pętla, wejście z klawiatury, kolizje z kaflami |
-| `js/save.js` | zapis postępu: `localStorage` plus kopia w ciasteczku |
-| `js/sprites.js` | pixel-mapy, palety, kafle i tilesety |
-| `js/level.js` | format poziomów i ich definicje |
-| `js/render.js` | kamera, tło, kafle, HUD, tło wieży (boss), elementy ekranu tytułowego |
-| `js/world.js` | świat dżungli: ruchome platformy, liany, wodospady, kłody, warstwy tła |
-| `js/audio.js` | efekty dźwiękowe, pętla muzyczna chiptune (sekwencer), `note()` dla finału |
-| `js/entities.js` | gracze (ruch, graplin, liany, dash) i bumerang |
-| `js/enemies.js` | wrogowie i ich pociski |
-| `js/intro.js` | intro: 4 sceny z tekstem, raz na zapis (`introSeen`); eksportuje `ostrySprite()` |
-| `js/slots.js` | automaty „jednoręki bandyta” (stan `slots`), PvP na małpy |
-| `js/boss.js` | boss Ostry (`Boss`) i jego prezenty (`BossGift`) |
-| `js/finale.js` | finał: „Sto lat”, dmuchanie świeczek, fajerwerki, napisy (stan `finale`) |
+| `js/core/engine.js` | pętla, wejście z klawiatury, kolizje z kaflami |
+| `js/core/save.js` | zapis postępu: `localStorage` plus kopia w ciasteczku |
+| `js/gfx/sprites.js` | pixel-mapy, palety, kafle i tilesety |
+| `js/levels/level.js` | klasa `Level`, rejestr (`LEVEL_ORDER`, `defineLevel`, `finalizeLevels`) |
+| `js/levels/level_<nr>_<tło>.js` | jeden poziom na plik; numer = pozycja w `LEVEL_ORDER`, tło = `bg` poziomu (pilnuje tego `tests/structure.test.js`) |
+| `js/backgrounds/bg_<świat>.js` | tła poziomów (`Backgrounds.<nazwa>`) |
+| `js/actors/enemy_<nazwa>.js` | warianty wrogów (np. `enemy_rolldog.js`) |
+| `js/files.js` | lista plików i kolejność ładowania, jedyne źródło dla `index.html` i `sw.js` |
+| `js/gfx/render.js` | kamera, tło, kafle, HUD, tło wieży (boss), elementy ekranu tytułowego |
+| `js/gfx/world.js` | świat dżungli: ruchome platformy, liany, wodospady, kłody, warstwy tła |
+| `js/core/audio.js` | efekty dźwiękowe, pętla muzyczna chiptune (sekwencer), `note()` dla finału |
+| `js/actors/entities.js` | gracze (ruch, graplin, liany, dash) i bumerang |
+| `js/actors/enemies.js` | wrogowie i ich pociski |
+| `js/screens/intro.js` | intro: 4 sceny z tekstem, raz na zapis (`introSeen`); eksportuje `ostrySprite()` |
+| `js/screens/slots.js` | automaty „jednoręki bandyta” (stan `slots`), PvP na małpy |
+| `js/actors/boss.js` | boss Ostry (`Boss`) i jego prezenty (`BossGift`) |
+| `js/screens/finale.js` | finał: „Sto lat”, dmuchanie świeczek, fajerwerki, napisy (stan `finale`) |
 | `js/game.js` | stany gry, walka, zbieranie, przejścia między poziomami, ekran tytułowy |
 | `sw.js` | cache dla trybu offline |
-| `tests/` | testy w przeglądarce (`browser.test.js`, `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem) |
+| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce (`browser.test.js`, `levels_3_6.test.js`, `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem) |
 
 ## Codzienny cykl pracy
 
@@ -77,7 +83,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v13`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v14`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `maxHp`, `l<N>` (`done`, `gifts`, `best`, `history`, N od 0), `mute`, `introSeen`. Reset (R na tytule) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -114,13 +120,13 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Kartki ze zdaniem zwierzaka między poziomami | ○ | |
 | Testy na tablecie i telefonie, balans trudności | ○ | |
 | Łamigłówki Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód (poziomy 6–10) | ○ | opis w SPEC „Łamigłówki”, plik `js/puzzle.js`, test rozwiązalności |
-| Poziomy 3–6 (Dżungla, Plaża ×2, Miasto: Dachy), tła plaży i „Gwiaździstej nocy”, wróg `rolldog` | ✔ | `js/levels_a.js`, `tests/levels_a.test.js` (graf osiągalności, zrzuty). Wygląd i trudność niesprawdzone ręcznie |
-| Poziomy 7–10 (miasto nocą, jaskinie, wieża) | ○ | `js/levels_b.js` |
+| Poziomy 3–6 (Dżungla, Plaża ×2, Miasto: Dachy), tła plaży i „Gwiaździstej nocy”, wróg `rolldog` | ✔ | `js/levels/level_03_…06_*.js`, `tests/levels_3_6.test.js` (graf osiągalności, zrzuty). Wygląd i trudność niesprawdzone ręcznie |
+| Poziomy 7–10 (miasto nocą, jaskinie, wieża) | ○ | `js/levels/level_07_city.js` … `level_10_tower.js` |
 | Podgra: wyścig rowerowy z góry (poziom 5) | ○ | opis w SPEC „Podgry i dodatki”, plik `js/race.js` |
 | Podgra: ortografia, papuga dyktuje (poziom 3) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
 | Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/neon.js`, `js/words_en.js` |
 | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ○ | `js/math.js` |
-| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 6) | ○ | poziom 6 robi osobny agent, `js/bg_starry.js`; kubizm `js/bg_cubist.js` |
+| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 6) | ○ | poziom 6 robi osobny agent, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
 
 ## Do zrobienia
 
@@ -129,15 +135,15 @@ Kolejność sugerowana. Pierwsze zadanie ma zawsze pierwszeństwo.
 | # | Zadanie | Szczegóły |
 | --- | --- | --- |
 | 1 | **Wnioski z testów użytkownika** | Zapytaj, co zgłosił, i napraw, zanim ruszysz nowe poziomy. Jego uwagi są najcenniejszym źródłem prawdy. Sprawdzić zwłaszcza: wykonalność poziomów 1–2, uczciwość bossa, czucie huśtawki, brzmienie muzyki i „Sto lat” |
-| 2 | **Poziomy 3–10** | Zgodnie z tabelą w §9 specu: dżungla 3, plaża 4–5, miasto 6–7, jaskinia 8–9, wieża 10. Każdy 3–5 min, wielopiętrowy (`h: 32` lub więcej). Wzorzec: `LEVELS[0]` i `LEVELS[1]` w `js/level.js`. Do każdego test (ładuje się, da się dojść do świeczki) |
+| 2 | **Poziomy 3–10** | Zgodnie z tabelą w §9 specu: dżungla 3, plaża 4–5, miasto 6–7, jaskinia 8–9, wieża 10. Każdy 3–5 min, wielopiętrowy (`h: 32` lub więcej). Wzorzec: `LEVELS[0]` i `LEVELS[1]` w `js/levels/level.js`. Do każdego test (ładuje się, da się dojść do świeczki) |
 | 3 | **Tła i tilesety** | Pełne tło ma dziś tylko dżungla. Dla plaży, miasta, jaskini i wieży trzeba osobnych warstw tła w stylu `buildBackground('jungle')` oraz palet w `TILESETS` |
 | 4 | **Rozstawić elementy** | Złoty kawałek tortu na poziomach 3 i 6, balony, wrogowie (żaba od 4, papuga i jeż od 3, Jack Russell od 6). Dopisać zapadające się platformy (z oryginału) |
 | 5 | **Przestawić bossa na koniec** | `LEVELS[2]` (Wieża: Szczyt) ma zostać poziomem 11. Nowe poziomy wstawiaj przed nim. `Game.beatBoss` korzysta z `level.boss`, nie z indeksu. Test bossa używa `Game.start(2, …)`, więc popraw indeks |
 | 6 | **Mapa-tort** | Tort z 11 świeczkami, zaliczony poziom = świecąca świeca, wybór poziomu, „zacznij od nowa”. Dziś `Game.begin` od razu startuje poziom 0 |
-| 7 | **Muzyka adaptacyjna** | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
+| 7 | **Muzyka adaptacyjna** | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/core/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
 | 8 | **Tryb dotyku** | Wirtualne przyciski (tylko 1P), skalowanie canvasu pod telefon w portrecie. Dziś brak jakiejkolwiek obsługi dotyku |
 | 9 | **Kartki między poziomami** | 1 zdanie od zwierzaka z danego poziomu (żartobliwe, bez imion) |
-| 10 | **Podgry** | Pięć dodatków opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (3), angielski (7), tabliczka mnożenia (8), kubizm (9). Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |
+| 10 | **Podgry** | Pięć dodatków opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (3), angielski (7), tabliczka mnożenia (8), kubizm (9). Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/screens/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |
 | 11 | **Łamigłówki** | Skrzynie, płyty naciskowe, dźwignie (banan), kruche bloki, beczki, głazy, lód, teleporty, magnesy. Opisane w SPEC („Łamigłówki w stylu Boulder Dash / Robbo”). Najpierw `Crate` i płyta z drzwiami (poziom 6), restart pokoju (R), test rozwiązalności, potem reszta na poziomach 7–10. Uwaga na `tetherPlayers` w 2P |
 | 12 | **Doszlifowanie** | Grafika postaci względem screenshotów oryginału, balans, ostateczna liczba prezentów (plan 3 × 11 = 33, dziś poziomy 1–2 mają po 5), testy na laptopie i tablecie |
 
@@ -161,11 +167,11 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 ## Architektura: co trzeba wiedzieć
 
 - **Skrypty** ładują się w kolejności z `js/files.js` i korzystają z globali. Nowe pliki najlepiej pisać jako rejestry (`Backgrounds.x = …`) albo IIFE, bez nowych globali.
-- **Poziomy mają stałe `id`** (`LEVEL_ORDER` w `js/level.js`). Poziom rejestruje się przez `defineLevel({ id, … })`, a `finalizeLevels()` buduje `LEVELS` w kolejności z `LEVEL_ORDER`. Zapis trzyma postęp w `lv[id]` (wersja zapisu `v: 2`, stare `l0`, `l1`, `l2` migrują do `jungle-1`, `jungle-2`, `boss`). Nowy poziom: dopisz `id` do `LEVEL_ORDER`.
+- **Poziomy mają stałe `id`** (`LEVEL_ORDER` w `js/levels/level.js`). Poziom rejestruje się przez `defineLevel({ id, … })`, a `finalizeLevels()` buduje `LEVELS` w kolejności z `LEVEL_ORDER`. Zapis trzyma postęp w `lv[id]` (wersja zapisu `v: 2`, stare `l0`, `l1`, `l2` migrują do `jungle-1`, `jungle-2`, `boss`). Nowy poziom: dopisz `id` do `LEVEL_ORDER`.
 - **Poziomy:** `LEVELS.push({ name, tileset, w, h, boss?, build(L) })`. Pomocniki: `L.ground`, `L.log`, `L.plat`, `L.waterfall`, `L.spikes`, `L.water_`, `L.add(typ, kafelX, kafelY, dodatki)`. Znaki kafli: `#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `L` kłoda (też jednokierunkowa), `W` wodospad, `^` kolce, `~` woda. `L.add` bierze kafle, a `new Enemy(typ, x, y)` piksele. `Level` musi kopiować flagi z definicji (np. `this.boss`), inaczej flaga zniknie po cichu.
 - **Stany `Game.state`:** `title`, `intro`, `play`, `slots`, `done`, `gameover`, `finale`. Spacja na ekranie `done` startuje następny poziom, a po ostatnim wraca do menu.
-- **Gracz** (`js/entities.js`): graplin działa na `hook` i `vine` (liany), oba przyciskiem specjalnym w powietrzu. Hitbox 10 × 20, sprite 20 × 24 z przesunięciem `-5, -3`.
-- **Ruchome platformy:** `MovingPlatform` w `js/world.js`, gracz niesiony przez `Game.ridePlatforms` (używa `p.prevFeet`).
+- **Gracz** (`js/actors/entities.js`): graplin działa na `hook` i `vine` (liany), oba przyciskiem specjalnym w powietrzu. Hitbox 10 × 20, sprite 20 × 24 z przesunięciem `-5, -3`.
+- **Ruchome platformy:** `MovingPlatform` w `js/gfx/world.js`, gracz niesiony przez `Game.ridePlatforms` (używa `p.prevFeet`).
 - **Boss** nie jest `Enemy`. `Game.boss` powstaje, gdy `level.boss`. `boss.update(game)` i `boss.interact(game)` są wołane w `Game.update` po `checkCombat`.
 - **Audio:** obiekt `Audio_` (nie `Audio`, bo koliduje z wbudowanym). `Audio_.play(nazwa)`, `Audio_.note(midi, czas, akord)`, `Audio_.music(on)` wołane co klatkę.
 - Kafle `W` i `L` rysuje `drawTiles`, nie obraz z tilesetu.
