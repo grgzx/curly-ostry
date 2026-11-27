@@ -107,7 +107,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v8')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v9')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -282,7 +282,7 @@ test('boss Ostry: trzy śmiechy (banan i wskok) prowadzą do finału "Sto lat"',
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1');
-  await g.page.evaluate(() => { Game.start(2, false); Game.players[0].invuln = 1e9; });
+  await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.boss), false); Game.players[0].invuln = 1e9; });
   await g.wait(300);
   assert.equal(await g.page.evaluate(() => !!Game.boss), true);
   await g.shot('10-boss');

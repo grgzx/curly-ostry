@@ -7,6 +7,7 @@ class Level {
     this.w = def.w;
     this.h = def.h || ROWS;
     this.boss = !!def.boss;
+    this.bg = def.bg || def.tileset;
     this.grid = [];
     for (let y = 0; y < this.h; y++) this.grid.push(new Array(this.w).fill('.'));
     this.things = [];
@@ -194,22 +195,6 @@ LEVELS.push({
     L.add('checkpoint', 183, 20, { n: 5 });
     L.add('checkpoint', 222, 6, { n: 6 });
     L.add('candle', 237, 6);
-  },
-});
-
-LEVELS.push({
-  name: 'Wieża: Szczyt',
-  tileset: 'tower',
-  w: 24,
-  boss: true,
-  build(L) {
-    L.ground(0, 23, 11);
-    L.start = { x: 1, y: 9 };
-    L.plat(2, 8, 3);
-    L.plat(10, 7, 4);
-    L.plat(19, 8, 3);
-    L.add('heart', 3, 7);
-    L.add('heart', 20, 7);
   },
 });
 

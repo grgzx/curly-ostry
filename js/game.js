@@ -48,9 +48,10 @@ const Game = {
     this.levelIndex = i;
     this.level = loadLevel(i);
     Sprites.tiles = buildTiles(this.level.tileset);
-    const ts = this.level.tileset;
+    const ts = this.level.bg;
     if (!(ts in this.bgCache)) this.bgCache[ts] = buildBackground(ts);
     this.bg = this.bgCache[ts];
+    this.bgKey = ts;
     this.twoPlayers = twoPlayers;
     this.time = 0; this.deadT = 0; this.gifts = 0; this.result = null;
     this.checkpointX = null;

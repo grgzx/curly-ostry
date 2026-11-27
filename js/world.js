@@ -124,7 +124,10 @@ const TRUNKS = [
   { x: 214, w: 18, c: ['#9aaac8', '#7a8aa8', '#4a5a78'] },
 ];
 
+const Backgrounds = {};
+
 function buildBackground(name) {
+  if (Backgrounds[name]) return Backgrounds[name].build();
   if (name !== 'jungle') return null;
   const r = seeded(7);
   const hills = mkCanvas(256, 110);

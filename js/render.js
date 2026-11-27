@@ -15,7 +15,10 @@ function updateCamera(level, targets) {
 
 function drawBackground(ctx, level) {
   if (level.boss) return drawTowerBackground(ctx);
-  if (Game.bg) return drawJungleBackground(ctx, Game.bg);
+  if (Game.bg) {
+    const b = Backgrounds[Game.bgKey];
+    return b ? b.draw(ctx, Game.bg) : drawJungleBackground(ctx, Game.bg);
+  }
   const t = TILESETS[level.tileset];
   ctx.fillStyle = t.sky;
   ctx.fillRect(0, 0, W, H);
