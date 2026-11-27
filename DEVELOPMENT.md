@@ -113,6 +113,11 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Tryb dotyku (tylko 1P), skalowanie pod telefon | ○ | |
 | Kartki ze zdaniem zwierzaka między poziomami | ○ | |
 | Testy na tablecie i telefonie, balans trudności | ○ | |
+| Podgra: wyścig rowerowy z góry (poziom 5) | ○ | opis w SPEC „Podgry i dodatki”, plik `js/race.js` |
+| Podgra: ortografia, papuga dyktuje (poziom 3) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
+| Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/neon.js`, `js/words_en.js` |
+| Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ○ | `js/math.js` |
+| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 6) | ○ | poziom 6 robi osobny agent, `js/bg_starry.js`; kubizm `js/bg_cubist.js` |
 
 ## Do zrobienia
 
@@ -129,7 +134,8 @@ Kolejność sugerowana. Pierwsze zadanie ma zawsze pierwszeństwo.
 | 7 | **Muzyka adaptacyjna** | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
 | 8 | **Tryb dotyku** | Wirtualne przyciski (tylko 1P), skalowanie canvasu pod telefon w portrecie. Dziś brak jakiejkolwiek obsługi dotyku |
 | 9 | **Kartki między poziomami** | 1 zdanie od zwierzaka z danego poziomu (żartobliwe, bez imion) |
-| 10 | **Doszlifowanie** | Grafika postaci względem screenshotów oryginału, balans, ostateczna liczba prezentów (plan 3 × 11 = 33, dziś poziomy 1–2 mają po 5), testy na laptopie i tablecie |
+| 10 | **Podgry** | Pięć dodatków opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (3), angielski (7), tabliczka mnożenia (8), kubizm (9). Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |
+| 11 | **Doszlifowanie** | Grafika postaci względem screenshotów oryginału, balans, ostateczna liczba prezentów (plan 3 × 11 = 33, dziś poziomy 1–2 mają po 5), testy na laptopie i tablecie |
 
 ## Czego NIE sprawdzono
 

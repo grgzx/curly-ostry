@@ -150,13 +150,13 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | --- | --- | --- | --- |
 | 1 | Dżungla: Prosta Ścieżka | dżungla | ruch, skok, banan, jamnik, liany, kłody, wodospady, ruchome platformy |
 | 2 | Dżungla: Ogonowe Huśtawki | dżungla | huśtanie na lianach i ogonie, dash (P2), **automaty „jednoręki bandyta” (easter egg)** |
-| 3 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż |
+| 3 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż, **podgra: ortografia** |
 | 4 | Plaża: Bananowa Zatoka | plaża | żaba |
-| 5 | Plaża: Fala za Falą | plaża | żaba + jamnik na przewrotkach |
+| 5 | Plaża: Fala za Falą | plaża | żaba + jamnik na przewrotkach, **podgra: wyścig rowerowy** |
 | 6 | Miasto: Dachy | miasto nocą | Jack Russell, ruchome platformy |
-| 7 | Miasto: Neonowy Deszcz | miasto nocą | Jack Russell + papugi |
-| 8 | Jaskinia: Echo Kolców | jaskinia | jeż na max, ciemniejsza paleta |
-| 9 | Jaskinia: Niska Woda | jaskinia | żaby, kolce, ślizg |
+| 7 | Miasto: Neonowy Deszcz | miasto nocą | Jack Russell + papugi, **podgra: angielskie słówka** |
+| 8 | Jaskinia: Echo Kolców | jaskinia | jeż na max, ciemniejsza paleta, **podgra: tabliczka mnożenia** |
+| 9 | Jaskinia: Niska Woda | jaskinia | żaby, kolce, ślizg, **oprawa kubistyczna (styl Picassa)** |
 | 10 | Wieża: Schody Torteśki | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
 | 11 | Wieża: Szczyt | wieża tortu | **BOSS: OSTRO** |
 
@@ -176,6 +176,55 @@ Na platformie na środkowym piętrze poziomu 2 (kafle 84 i 89, wiersz 12) stoją
 - **Zasady rundy:** każdy gracz ma **10 ciągnięć** (lewy Shift lub Spacja dla P1, prawy Shift lub Enter dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
 - Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
+
+### Podgry i dodatki (propozycje, do zrobienia)
+
+Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą jest prezent albo kawałek tortu. Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
+
+Wspólne zasady:
+- Pytania i słowa są w danych (tablica w osobnym pliku), po polsku, dla 11-latka. Po złej odpowiedzi **nie ma kary w tortach**: błąd kosztuje tylko czas albo powtórkę. Po dwóch błędach z rzędu gra podpowiada (na przykład wyświetla regułę).
+- Pasek postępu i licznik poprawnych odpowiedzi na górze ekranu. Wynik zapisuje się w `Save` jak czas poziomu (`l<N>.quiz`).
+- 2P: gracze współpracują, a wynik jest wspólny (poza wyścigiem, który jest z natury rywalizacją).
+
+#### Podgra 1 — wyścig rowerowy (poziom 5, plaża)
+Małpy docierają do **wypożyczalni rowerów** na promenadzie. Po wciśnięciu ↓ / S widok zmienia się na **widok z góry**, jak w Micro Machines z lat 90.: jeden ekran z całym torem (pętla wokół wydm i palm), małpy na rowerach.
+- **Zawodnicy:** 2P: Curly kontra Prosty. 1P: Curly kontra Prosty sterowany przez grę (wzorzec trudności: „gumka”, bot nie ucieka zbyt daleko i nie zostaje zbyt w tyle). Opcjonalnie jamnik na deskorolce jako trzeci bot.
+- **Sterowanie** (jak w grze): lewo/prawo skręcają, skok = gaz, kucanie = hamulec, klawisz banana zostawia na torze **skórkę od banana**, na której przeciwnik się obraca. Skręt jest obrotem o dowolny kąt, rower ma bezwładność.
+- **Tor:** 3 okrążenia, ok. 60–90 s. Piasek poza torem zwalnia, kałuże i parasole są przeszkodami, rampa daje skok z małym przyspieszeniem, na mecie szachownica.
+- **Koniec:** kto pierwszy minie metę trzeci raz, **skacze z radości** (animacja skoku, konfetti, dźwięk), po 2–3 s widok wraca do platformówki i poziom toczy się dalej. Przegrany macha ogonem. Nagroda: zwycięzca dostaje prezent (w 1P tylko po pokonaniu bota). Esc przerywa wyścig bez nagrody.
+- **Technika:** `js/race.js`, stan gry `race`, własny render z góry (tor w kodzie, kafle 16 × 16, ten sam ekran 384 × 216).
+
+#### Podgra 2 — tabliczka mnożenia do 100 (poziom 8, jaskinia „Echo Kolców”)
+Pomysł: **bramy z działaniem i odpowiedzi do ustrzelenia bananem**, czyli to, co w tej grze najlepiej działa (banan-bumerang).
+- W jaskini są **kamienne bramy** z działaniem na tablicy, np. `7 × 8 = ?`. Obok bramy unosi się **kilka świecących liczb** (np. 54, 56, 63) w bąblach. Trzeba **trafić bananem w poprawną liczbę**. Brama się otwiera. Trafienie złej liczby: bąbel pęka z „echo” i brama się nie otwiera, pojawia się następny zestaw (po kilku błędach brama podpowiada: pokazuje wynik tabliczki w formie np. 7 + 7 + … ).
+- **Poziom trudności rośnie z postępem poziomu:** pierwsze bramy ×2, ×5, ×10, potem ×3, ×4, ×6, na końcu ×7, ×8, ×9 i działania do 10 × 10 = 100 (cała tabliczka). Odpowiedzi błędne są wiarygodne (np. wynik sąsiedniego mnożenia: 7 × 8 = 54 zamiast 56, odwrócone cyfry).
+- **Bramy blokują drogę** w głąb jaskini (ok. 6–8 bram na poziom). Poziom da się ominąć bramą alternatywną (trudniejszy skok z kolcami), więc matematyka nie jest przymusem, ale tańszą drogą.
+- W 2P każdy gracz ma swoje bąble (kolor bananów): poprawna odpowiedź jednego otwiera bramę dla obu.
+- **Technika:** nowy typ obiektu poziomu `mathgate` z `a`, `b` (czynniki), tworzony w `js/math.js`, reuse bumerangu z `entities.js`. Bez nowego stanu gry, bo to element poziomu. Generator zadań i dystraktorów jest w danych i testowany osobno.
+
+#### Podgra 3 — ortografia po polsku (poziom 3, dżungla z papugą)
+Pomysł: **papuga dyktuje słowo, a małpy wybierają literę wchodząc w odpowiednie drzwi** (papuga jest ptakiem, który powtarza, więc pasuje do tematu).
+- Na poziomie pojawia się kilka **dyktand**: papuga siedzi na gałęzi i woła słowo z brakującą pisownią, np. `g_ra` (u / ó), `_ycie` (rz / ż), `_ata` (ch / h). Przed małpami są **dwie liany z literami** (lub dwie platformy z napisami „ó” i „u”). Trzeba **złapać właściwą lianę / wskoczyć na właściwą platformę**.
+- **Zła odpowiedź:** platforma zapada się (to jest też sposób wprowadzenia zapadających się platform z oryginału), małpa spada piętro niżej bez utraty kawałka tortu (pod spodem jest siatka), papuga pokazuje zasadę, np. „góra — góry, więc **ó**”. **Dobra odpowiedź:** papuga podskakuje, dźwięk „fisz”, słowo świeci.
+- Słowa dobrane do wieku (ó/u, rz/ż, ch/h, ą/om-on, ę/em-en, „nie” z czasownikami), ok. 60–80 słów w danych, po 6–8 na poziom, losowane bez powtórek w obrębie podejścia.
+- **Technika:** nowe obiekty poziomu `dictation` (słowo, poprawna litera, opcje) w `js/spelling.js`, zapadające się platformy w silniku (`js/world.js`). Dane słów w osobnym pliku `js/words_pl.js`.
+
+#### Podgra 4 — angielskie słówka (poziom 7, miasto „Neonowy Deszcz”)
+Pomysł: **neonowe szyldy i zbieranie liter**, pasujące do miasta nocą.
+- W mieście są **sklepiki z neonem**: pojawia się obrazek (pixel-art ikona: pies, tort, banan, kapelusz, rower, deszcz) i polski opis, np. „pies”. Na platformach poziomu **rozrzucone są neonowe litery**. Gracze mają **zebrać litery w kolejności** słowa angielskiego (`D`, `O`, `G`), a szyld zapala się litera po literze. Zła litera mruga na czerwono i wraca na miejsce.
+- Po złożeniu słowa szyld czyta je dźwiękiem (krótki syntetyczny odgłos plus napis fonetyczny, bez mowy, bo gra nie ma plików audio) i daje nagrodę (serce lub prezent).
+- Słówka tematyczne: zwierzęta, jedzenie, kolory, czasowniki z gry (jump, run, throw), ok. 40 słów w danych, poziom A1–A2. W 2P można zbierać różne litery jednocześnie.
+- **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/neon.js` (logika i render). Ikony słów w `js/sprites.js`.
+
+#### Oprawa 5 — kubizm w stylu Picassa (poziom 9, jaskinia „Niska Woda”)
+Jaskinia staje się **galerią malowideł**: poziom 9 dostaje oprawę wizualną w duchu kubizmu (Picasso, lata 1907–1920). Nie zmienia to mechaniki, ale zmienia wygląd.
+- **Tło:** rozbite, geometryczne płaszczyzny w ochrze, szarościach, beżach i błękitach (okres błękitny i różowy), twarz „z profilu i en face naraz” jako ogromne malowidło na ścianie jaskini, gitary, arlekin, kubistyczny kot i butelki w paralaksie.
+- **Kafle:** kanciaste, nachodzące na siebie trójkąty i romby zamiast łusek, wyraźne czarne kontury.
+- **Wrogowie i małpy w tej scenerii** mogą mieć animację „rozkładu”: krótkie, kanciaste zniekształcenia przy ruchu (opcjonalnie, na końcu).
+- **Mały element mechaniczny:** „ruchome kawałki płaszczyzn” — platformy w kształcie rombów, które przełączają się między dwiema pozycjami co kilka sekund (z użyciem istniejących `mplat`), przypominające rozsuwanie się obrazu.
+- **Technika:** `Backgrounds.cubist` w `js/bg_cubist.js`, paleta `TILESETS.cave` albo nowy zestaw kafli.
+
+Poziom 6 ma tło w stylu „Gwiaździstej nocy” Van Gogha (wieś i przedmieście nocą), więc w grze są dwie „galerie”: Van Gogh w mieście, Picasso w jaskini.
 
 ## 10. Boss: Ostry (poziom 11; tymczasowo poziom 3 w kodzie)
 
@@ -311,7 +360,12 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ○ | Tryb dotyku (wirtualne przyciski, tylko 1P) |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Kartki ze zdaniem zwierzaka między poziomami |
+| ○ | Podgra: wyścig rowerowy z widokiem z góry (poziom 5) |
+| ○ | Podgra: ortografia, papuga dyktuje, zapadające się platformy (poziom 3) |
+| ○ | Podgra: angielskie słówka, neonowe litery (poziom 7) |
+| ○ | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) |
+| ○ | Oprawa kubistyczna w stylu Picassa (poziom 9), tło „Gwiaździsta noc” Van Gogha na poziomie 6 |
 
 Sprzeczności z wcześniejszymi wersjami speca rozstrzygnięte w v0.4: **game over i timer jednak są** (wcześniej „zero game over, brak timera”); **depnięcie wroga już nie zabija**; **Prosty ma banan**, więc jego „deptanie” przestało być unikatem; **poziomy mają być dłuższe niż 1–3 min**.
 
-Otwarte pytania (do testerów): czy poziomy 1–2 są wykonalne i uczciwie trudne, czy walka z bossem jest sprawiedliwa (prezenty da się unikać), czy huśtawka na ogonie i lianach dobrze czuje się w dłoni, czy wskok na głowę bossa zostaje jako druga opcja obok banana, czy melodia „Sto lat” brzmi dobrze. Szczegóły i kolejność prac: `DEVELOPMENT.md`.
+Otwarte pytania (do testerów): czy poziomy 1–2 są wykonalne i uczciwie trudne, czy walka z bossem jest sprawiedliwa (prezenty da się unikać), czy huśtawka na ogonie i lianach dobrze czuje się w dłoni, czy wskok na głowę bossa zostaje jako druga opcja obok banana, czy melodia „Sto lat” brzmi dobrze, czy przydział podgier do poziomów (3 ortografia, 5 rowery, 7 angielski, 8 matematyka, 9 kubizm) jest dobry i czy podgry mają dawać prezent, czy kawałek tortu. Szczegóły i kolejność prac: `DEVELOPMENT.md`.
