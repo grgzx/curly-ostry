@@ -1,0 +1,191 @@
+class BossGift {
+  constructor(x, y, vx, vy) {
+    this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+    this.w = 10; this.h = 10; this.dead = false; this.life = 420; this.bounces = 0; this.t = 0;
+  }
+  update(level) {
+    this.t++;
+    this.vy = Math.min(4, this.vy + 0.14);
+    this.x += this.vx;
+    if (level.solid(Math.floor((this.x + (this.vx > 0 ? 10 : 0)) / TS), Math.floor((this.y + 5) / TS))) { this.x -= this.vx; this.vx *= -1; }
+    this.y += this.vy;
+    if (level.solid(Math.floor((this.x + 5) / TS), Math.floor((this.y + 10) / TS)) && this.vy > 0) {
+      this.y = Math.floor((this.y + 10) / TS) * TS - 10;
+      this.vy = -3.1; this.bounces++;
+    }
+    if (--this.life <= 0 || this.bounces > 5) this.dead = true;
+  }
+  draw(ctx) {
+    const x = Math.round(this.x - Camera.x - 1), y = Math.round(this.y - Camera.y - 1);
+    ctx.drawImage(Sprites.gift, 0, 0, 8, 8, x, y, 12, 12);
+  }
+}
+
+class Boss {
+  constructor() {
+    this.w = 20; this.h = 44;
+    this.x = 300; this.y = 176 - 44; this.vx = 0; this.vy = 0;
+    this.dir = -1; this.onGround = false;
+    this.laughs = 0; this.state = 'walk'; this.t = 0; this.timer = 70;
+    this.inv = 0; this.stun = 0; this.hop = 0;
+    this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
+  }
+
+  get phase() { return this.laughs >= 2 ? 2 : 1; }
+  get over() { return this.state === 'done'; }
+
+  nearest(game) {
+    let best = null, bd = 1e9;
+    for (const p of game.players) {
+      if (p.dead) continue;
+      const d = Math.abs(p.cx - (this.x + this.w / 2));
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  }
+
+  laugh(game) {
+    this.laughs++; this.inv = 90; this.gifts = []; this.mega = null;
+    Audio_.play('laugh');
+    game.spawnFx('conf', this.x + 10, this.y);
+    if (this.laughs >= 3) { this.state = 'done'; this.doneT = 170; this.vx = 0; }
+    else { this.state = 'laugh'; this.stun = 90; this.vx = 0; }
+  }
+
+  update(game) {
+    const L = game.level;
+    this.t++;
+    if (this.inv > 0) this.inv--;
+    for (const g of this.gifts) g.update(L);
+    this.gifts = this.gifts.filter(g => !g.dead);
+
+    if (this.state === 'done') {
+      this.vx = 0;
+      this.vy = Math.min(MAXFALL, this.vy + GRAV);
+      moveBody(this, L);
+      if (--this.doneT <= 0 && !this.ended) { this.ended = true; game.beatBoss(); }
+      return;
+    }
+
+    const p = this.nearest(game);
+    const fast = this.phase === 2;
+    this.vy = Math.min(MAXFALL, this.vy + GRAV);
+
+    if (this.state === 'laugh') {
+      this.vx = 0;
+      if (--this.stun <= 0) { this.state = 'walk'; this.timer = 50; }
+    } else if (this.state === 'walk') {
+      if (p && this.onGround) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1;
+      if (this.onGround) {
+        this.vx = 0;
+        if (++this.hop >= (fast ? 26 : 42)) {
+          this.hop = 0; this.vy = -3.3; this.vx = this.dir * (fast ? 1.7 : 1.1);
+        }
+      }
+      if (--this.timer <= 0) {
+        const r = Math.random();
+        if (fast && r < 0.4) { this.state = 'mega'; this.t = 0; this.vx = 0; }
+        else { this.state = 'throw'; this.t = 0; this.vx = 0; }
+      }
+    } else if (this.state === 'throw') {
+      if (this.onGround) this.vx = 0;
+      if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1;
+      if (this.t === 22) this.throwGifts(game, p);
+      if (this.t > (fast ? 40 : 54)) { this.state = 'walk'; this.timer = fast ? 45 : 80; this.hop = 20; }
+    } else if (this.state === 'mega') {
+      if (this.t < 26) { this.vx = 0; if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1; }
+      else if (this.t === 26) {
+        this.vy = -7.4;
+        const air = 2 * 7.4 / GRAV;
+        const goal = p ? p.cx : (this.dir > 0 ? W - 40 : 40);
+        this.vx = Math.max(-3.6, Math.min(3.6, (goal - (this.x + this.w / 2)) / air));
+        Audio_.play('dash');
+      } else if (this.t > 30 && this.onGround) {
+        this.vx = 0; this.state = 'walk'; this.timer = 40; this.hop = 0;
+        Audio_.play('stomp');
+        game.spawnFx('pop', this.x + 10, this.y + this.h);
+        game.shakeT = 14;
+      }
+    }
+
+    moveBody(this, L);
+    if (this.x > W - this.w - 16) { this.x = W - this.w - 16; this.vx = Math.min(this.vx, 0); }
+    if (this.x < 16) { this.x = 16; this.vx = Math.max(this.vx, 0); }
+  }
+
+  throwGifts(game, p) {
+    const cx = this.x + this.w / 2, y = this.y + 14;
+    const fast = this.phase === 2;
+    this.gifts.push(new BossGift(cx - 5, y, this.dir * (fast ? 2.1 : 1.6), -2.6));
+    if (fast) {
+      this.gifts.push(new BossGift(cx - 5, y, this.dir * 1.2, -3.8));
+      const dx = p ? (p.cx - cx) : this.dir * 60, dy = p ? (p.cy - y) : 0;
+      const d = Math.hypot(dx, dy) || 1;
+      game.shots.push(new Shot(cx - 3, y, dx / d * 1.8, dy / d * 1.8 - 0.4));
+    }
+    Audio_.play('throw');
+  }
+
+  interact(game) {
+    if (this.state === 'done') return;
+    const box = { x: this.x, y: this.y, w: this.w, h: this.h };
+    for (const b of game.boomerangs) {
+      if (this.inv <= 0 && this.state !== 'laugh' && aabb(b, box)) { b.back = true; this.laugh(game); return; }
+    }
+    for (const p of game.players) {
+      if (p.dead) continue;
+      if (aabb(p, box)) {
+        const above = p.vy > 0 && (p.prevFeet === undefined || p.prevFeet <= this.y + 14) && p.y + p.h <= this.y + 22;
+        if (above && this.inv <= 0 && this.state !== 'laugh') {
+          p.vy = -4.8; p.hook = null; p.onGround = false; p.jumpCut = false;
+          this.laugh(game);
+          return;
+        }
+        if (this.state !== 'laugh') p.hurt(game, p.cx < this.x + this.w / 2 ? -1 : 1);
+      }
+    }
+    for (const g of this.gifts) {
+      for (const b of game.boomerangs) if (aabb(b, g)) g.dead = true;
+      if (g.dead) continue;
+      for (const p of game.players) if (!p.dead && aabb(p, g)) { if (p.hurt(game, g.vx > 0 ? 1 : -1)) g.dead = true; }
+    }
+  }
+
+  draw(ctx) {
+    const img = Intro.ostrySprite();
+    const laughing = this.state === 'laugh' || this.state === 'done';
+    const shake = laughing ? (Math.floor(this.t / 3) % 2 ? 1 : -1) : 0;
+    let px = Math.round(this.x - 6 - Camera.x) + shake, py = Math.round(this.y + this.h - 48 - Camera.y);
+    const sq = this.state === 'done' ? 0.75 : (this.state === 'mega' && this.t < 26 ? 0.85 : 1);
+    ctx.save();
+    if (this.dir > 0) { ctx.translate(px + 32, 0); ctx.scale(-1, 1); px = 0; }
+    if (sq < 1) ctx.drawImage(img, px, py + Math.round(48 * (1 - sq)), 32, Math.round(48 * sq));
+    else ctx.drawImage(img, px, py, 32, 48);
+    ctx.restore();
+    if (this.inv > 0 && this.state !== 'done' && Math.floor(this.inv / 5) % 2) {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(Math.round(this.x - Camera.x), Math.round(this.y - Camera.y), this.w, this.h);
+    }
+    if (laughing) {
+      drawText(ctx, Math.floor(this.t / 6) % 2 ? 'HA HA HA!' : 'HE HE HE!', Math.round(this.x + 10 - Camera.x), Math.round(this.y - 14 - Camera.y), 8, '#ffd23f', 'center');
+      if (this.state === 'done') {
+        ctx.fillStyle = '#7fd6ff';
+        const ty = Math.round(this.y + 12 - Camera.y);
+        ctx.fillRect(Math.round(this.x + 3 - Camera.x), ty + (this.t % 10), 2, 3);
+        ctx.fillRect(Math.round(this.x + 15 - Camera.x), ty + ((this.t + 5) % 10), 2, 3);
+      }
+    }
+    for (const g of this.gifts) g.draw(ctx);
+  }
+
+  drawHUD(ctx) {
+    drawText(ctx, 'Rozśmiesz Ostrego!', W / 2, 16, 8, '#ffd23f', 'center');
+    for (let i = 0; i < 3; i++) {
+      const x = W / 2 - 24 + i * 18;
+      ctx.fillStyle = i < this.laughs ? '#ffd23f' : 'rgba(255,255,255,0.25)';
+      ctx.beginPath(); ctx.arc(x + 6, 36, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a0f1f';
+      if (i < this.laughs) { ctx.fillRect(x + 3, 34, 2, 2); ctx.fillRect(x + 8, 34, 2, 2); ctx.fillRect(x + 4, 38, 5, 2); }
+    }
+  }
+}

@@ -192,5 +192,5 @@ const Intro = (() => {
 
   function jump(sc, ticks) { scene = sc; t = ticks; typed = total(); active = true; }
 
-  return { start, jump, update, draw, get active() { return active; } };
+  return { start, jump, update, draw, ostrySprite, get active() { return active; } };
 })();

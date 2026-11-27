@@ -42,6 +42,9 @@ const Audio_ = (() => {
     gift: () => { tone(784, 0.1, 'triangle', 0.07); tone(1175, 0.2, 'triangle', 0.07, null, 0.1); },
     spin: () => { for (let i = 0; i < 6; i++) tone(300 + i * 90, 0.05, 'square', 0.04, null, i * 0.05); },
     slotstop: () => tone(180, 0.08, 'square', 0.07, 120),
+    laugh: () => { for (let i = 0; i < 6; i++) tone(i % 2 ? 520 : 400, 0.08, 'square', 0.06, null, i * 0.09); },
+    boom: () => { tone(120, 0.25, 'sawtooth', 0.05, 40); tone(1500, 0.2, 'square', 0.025, 300, 0.02); },
+    puff: () => tone(900, 0.18, 'triangle', 0.06, 200),
     respawn: () => tone(300, 0.25, 'triangle', 0.07, 900),
   };
 
@@ -115,9 +118,15 @@ const Audio_ = (() => {
     timer = setInterval(tick, 50);
   }
 
+  function note(m, dur, chord) {
+    tone(hz(m), dur, 'square', 0.07);
+    tone(hz(m + 12), dur, 'triangle', 0.03);
+    if (chord) { tone(hz(chord[0]), dur * 2, 'triangle', 0.09); tone(hz(chord[1]), dur * 2, 'square', 0.02); }
+  }
+
   function play(name) { if (sfx[name]) sfx[name](); }
   function toggleMute() { muted = !muted; Save.update(s => { s.mute = muted; }); return muted; }
   function isMuted() { return muted; }
 
-  return { play, toggleMute, isMuted, music, get musicOn() { return musicOn; }, get musicStep() { return step; } };
+  return { play, note, toggleMute, isMuted, music, get musicOn() { return musicOn; }, get musicStep() { return step; } };
 })();

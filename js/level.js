@@ -6,6 +6,7 @@ class Level {
     this.tileset = def.tileset;
     this.w = def.w;
     this.h = def.h || ROWS;
+    this.boss = !!def.boss;
     this.grid = [];
     for (let y = 0; y < this.h; y++) this.grid.push(new Array(this.w).fill('.'));
     this.things = [];
@@ -127,67 +128,88 @@ LEVELS.push({
 LEVELS.push({
   name: 'Dżungla: Ogonowe Huśtawki',
   tileset: 'jungle',
-  w: 232,
+  w: 240,
+  h: 32,
   build(L) {
-    L.ground(0, 22, 11);
-    L.ground(31, 50, 11);
-    L.ground(61, 80, 10);
-    L.ground(89, 115, 11);
-    L.ground(126, 150, 11);
-    L.ground(161, 185, 10);
-    L.ground(194, 231, 11);
-    L.start = { x: 2, y: 9 };
+    L.ground(0, 27, 28);
+    L.ground(35, 50, 26);
+    L.ground(71, 95, 14);
+    L.ground(104, 125, 12);
+    L.ground(147, 170, 24);
+    L.ground(181, 195, 22);
+    L.ground(221, 239, 8);
+    L.start = { x: 2, y: 26 };
 
-    L.add('vine', 27, 6, { len: 40 });
-    L.add('vine', 54, 6, { len: 40 });
-    L.add('vine', 58, 6, { len: 40 });
-    L.add('vine', 85, 6, { len: 40 });
-    L.add('vine', 119, 6, { len: 40 });
-    L.add('vine', 123, 6, { len: 40 });
-    L.add('vine', 154, 5, { len: 40 });
-    L.add('vine', 158, 5, { len: 40 });
-    L.add('vine', 190, 6, { len: 40 });
+    [[51, 24], [55, 22], [59, 20], [63, 18], [67, 16]].forEach(([x, y]) => L.log(x, y, 3));
+    [[127, 14], [131, 16], [135, 18], [139, 20], [143, 22]].forEach(([x, y]) => L.log(x, y, 3));
+    [[197, 20], [201, 18], [205, 16], [209, 14], [213, 12], [217, 10]].forEach(([x, y]) => L.log(x, y, 3));
+    L.waterfall(130, 130, 10, 23);
+    L.waterfall(138, 138, 16, 23);
 
-    L.plat(36, 8, 4);
-    L.plat(70, 7, 3);
-    L.plat(94, 9, 3);
-    L.plat(99, 7, 3);
-    L.plat(104, 5, 9);
-    L.plat(140, 8, 4);
-    L.plat(178, 7, 4);
-    L.spikes(44, 45, 10);
-    L.spikes(135, 136, 10);
-    L.spikes(172, 173, 9);
+    L.spikes(41, 42, 25);
+    L.spikes(76, 77, 13);
+    L.spikes(111, 112, 11);
+    L.spikes(120, 121, 11);
+    L.spikes(153, 154, 23);
+    L.spikes(163, 164, 23);
+    L.spikes(202, 202, 17);
+    L.spikes(206, 206, 15);
+    L.spikes(214, 214, 11);
+    L.spikes(228, 229, 7);
 
-    L.add('dachshund', 14, 10);
-    L.add('dachshund', 40, 10);
-    L.add('dachshund', 47, 10);
-    L.add('dachshund', 66, 9);
-    L.add('dachshund', 74, 9);
-    L.add('dachshund', 96, 10);
-    L.add('dachshund', 108, 10);
-    L.add('dachshund', 130, 10);
-    L.add('dachshund', 144, 10);
-    L.add('dachshund', 148, 10);
-    L.add('dachshund', 165, 9);
-    L.add('dachshund', 170, 9);
-    L.add('dachshund', 181, 9);
-    L.add('dachshund', 200, 10);
-    L.add('dachshund', 207, 10);
-    L.add('dachshund', 214, 10);
-    L.add('dachshund', 222, 10);
+    L.add('vine', 29, 21, { len: 40 });
+    L.add('vine', 33, 21, { len: 40 });
+    L.add('vine', 158, 16, { len: 40 });
+    L.add('vine', 173, 17, { len: 40 });
+    L.add('vine', 177, 17, { len: 40 });
+    L.add('vine', 180, 17, { len: 40 });
+    L.add('mplat', 96, 14, { w: 3, axis: 'x', range: 4, speed: 0.6 });
 
-    L.add('gift', 37, 7);
-    L.add('gift', 100, 6);
-    L.add('gift', 141, 7);
-    L.add('gift', 180, 6);
-    L.add('heart', 72, 6);
-    L.add('heart', 142, 7);
-    L.add('slot1', 105, 3);
-    L.add('slot2', 110, 3);
-    L.add('checkpoint', 92, 9);
-    L.add('checkpoint', 165, 8);
-    L.add('candle', 228, 9);
+    for (const x of [12, 20]) L.add('dachshund', x, 27);
+    for (const x of [38, 45, 48]) L.add('dachshund', x, 25);
+    for (const x of [75, 79, 93]) L.add('dachshund', x, 13);
+    for (const x of [108, 114, 118, 123]) L.add('dachshund', x, 11);
+    for (const x of [150, 156, 160, 167]) L.add('dachshund', x, 23);
+    for (const x of [185, 190]) L.add('dachshund', x, 21);
+    for (const x of [225, 231, 236]) L.add('dachshund', x, 7);
+
+    L.add('slot1', 84, 12);
+    L.add('slot2', 89, 12);
+
+    L.add('gift', 31, 17);
+    L.add('gift', 65, 16);
+    L.add('gift', 91, 12);
+    L.add('gift', 159, 18);
+    L.add('gift', 178, 14);
+    L.add('heart', 47, 25);
+    L.add('heart', 79, 13);
+    L.add('heart', 116, 11);
+    L.add('heart', 157, 23);
+    L.add('heart', 188, 21);
+    L.add('heart', 232, 7);
+    L.add('checkpoint', 36, 24, { n: 1 });
+    L.add('checkpoint', 73, 12, { n: 2 });
+    L.add('checkpoint', 106, 10, { n: 3 });
+    L.add('checkpoint', 148, 22, { n: 4 });
+    L.add('checkpoint', 183, 20, { n: 5 });
+    L.add('checkpoint', 222, 6, { n: 6 });
+    L.add('candle', 237, 6);
+  },
+});
+
+LEVELS.push({
+  name: 'Wieża: Szczyt',
+  tileset: 'tower',
+  w: 24,
+  boss: true,
+  build(L) {
+    L.ground(0, 23, 11);
+    L.start = { x: 1, y: 9 };
+    L.plat(2, 8, 3);
+    L.plat(10, 7, 4);
+    L.plat(19, 8, 3);
+    L.add('heart', 3, 7);
+    L.add('heart', 20, 7);
   },
 });
 

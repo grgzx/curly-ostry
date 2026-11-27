@@ -21,6 +21,8 @@ const Game = {
   flash: 0,
   paused: false,
   doneT: 0,
+  boss: null,
+  shakeT: 0,
 
   spawnFx(kind, x, y) {
     if (kind === 'pop') {
@@ -57,6 +59,8 @@ const Game = {
     this.players = [new Player('p1', 'curly', s.x * TS, s.y * TS)];
     if (twoPlayers) this.players.push(new Player('p2', 'prosty', s.x * TS + 16, s.y * TS));
     this.platforms = [];
+    this.boss = this.level.boss ? new Boss() : null;
+    this.shakeT = 0;
     for (const t of this.level.things) {
       if (ENEMY_DEFS[t.type]) this.enemies.push(new Enemy(t.type, t.x, t.y));
       if (t.type === 'mplat') this.platforms.push(new MovingPlatform(t));
@@ -97,6 +101,7 @@ const Game = {
     }
     if (this.state === 'intro') { Intro.update(); return; }
     if (this.state === 'slots') { Slots.update(); return; }
+    if (this.state === 'finale') { Finale.update(); return; }
     if (this.state === 'done') {
       if (--this.doneT <= 0) {
         if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
@@ -154,6 +159,8 @@ const Game = {
     this.shots = this.shots.filter(s => !s.dead);
 
     this.checkCombat();
+    if (this.boss) { this.boss.update(this); this.boss.interact(this); }
+    if (this.shakeT > 0) this.shakeT--;
 
     for (const f of this.fx) { f.x += f.vx; f.y += f.vy; f.vy += f.g || 0.05; f.life--; }
     this.fx = this.fx.filter(f => f.life > 0);
@@ -242,6 +249,16 @@ const Game = {
     this.state = 'play';
   },
 
+  beatBoss() {
+    this.saveProgress();
+    this.recordTime();
+    const s = Save.read();
+    let total = this.gifts;
+    for (const k of Object.keys(s)) if (/^l\d+$/.test(k) && Number(k.slice(1)) !== this.levelIndex) total += s[k].gifts || 0;
+    this.state = 'finale';
+    Finale.start(total, () => { this.state = 'title'; });
+  },
+
   resetProgress() {
     const mute = Audio_.isMuted();
     Save.reset();
@@ -304,8 +321,11 @@ const Game = {
   draw(ctx) {
     if (this.state === 'intro') return Intro.draw(ctx);
     if (this.state === 'slots') return Slots.draw(ctx);
+    if (this.state === 'finale') return Finale.draw(ctx);
     if (this.state === 'title') return this.drawTitle(ctx);
     const L = this.level;
+    ctx.save();
+    if (this.shakeT > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 4));
     drawBackground(ctx, L);
     drawTiles(ctx, L);
     for (const m of this.platforms) m.draw(ctx);
@@ -326,6 +346,7 @@ const Game = {
       drawSprite(ctx, img, t.x + 2, t.y + 3 + bob);
     }
     for (const e of this.enemies) if (!e.dead) e.draw(ctx);
+    if (this.boss) this.boss.draw(ctx);
     for (const b of this.boomerangs) b.draw(ctx);
     for (const s of this.shots) s.draw(ctx);
     for (const p of this.players) { p.drawTail(ctx); p.draw(ctx); }
@@ -333,7 +354,9 @@ const Game = {
       ctx.fillStyle = f.c;
       ctx.fillRect(Math.round(f.x - Camera.x), Math.round(f.y - Camera.y), 2, 2);
     }
+    ctx.restore();
     drawHUD(ctx, this.players, this.time);
+    if (this.boss) this.boss.drawHUD(ctx);
     drawText(ctx, 'Prezenty: ' + this.gifts, 4, 16, 8, '#ffd23f');
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) {
@@ -378,21 +401,25 @@ const Game = {
   },
 
   drawTitle(ctx) {
-    ctx.fillStyle = '#2a1a5a'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#5a2a7a'; ctx.fillRect(0, 120, W, 96);
-    const t = Date.now() / 300;
-    const img = Sprites.curly[(Math.floor(t) % 2 ? 'run1' : 'run2') + 'R'];
-    ctx.drawImage(img, 60, 150, 32, 48);
-    ctx.drawImage(Sprites.prosty.standL, W - 92, 150, 40, 48);
-    drawText(ctx, 'CURLY MONKEY', W / 2, 24, 24, '#ffd23f', 'center');
-    drawText(ctx, 'Akcja u Ostrego', W / 2, 54, 16, '#ff7fb0', 'center');
-    drawText(ctx, '1 / Spacja - jeden gracz', W / 2, 100, 8, '#fff', 'center');
-    drawText(ctx, '2 - dwóch graczy', W / 2, 114, 8, '#fff', 'center');
+    const now = Date.now();
+    if (!this.bgCache.jungle) this.bgCache.jungle = buildBackground('jungle');
+    Camera.x = now / 35;
+    drawJungleBackground(ctx, this.bgCache.jungle);
+    drawTitleTrunk(ctx, -6, 34);
+    drawTitleTrunk(ctx, W - 28, 34);
+    drawTitleWater(ctx, now);
+    drawTitleLogo(ctx, now);
+    const t = now / 300;
+    ctx.drawImage(Sprites.curly[(Math.floor(t) % 2 ? 'run1' : 'run2') + 'R'], 46, 28, 20, 24);
+    ctx.drawImage(Sprites.prosty.standL, W - 66, 28, 20, 24);
+    drawText(ctx, '1 / Spacja - jeden gracz', W / 2, 138, 8, '#fff', 'center');
+    drawText(ctx, '2 - dwóch graczy', W / 2, 150, 8, '#fff', 'center');
     const save = Save.read();
     const done = Object.keys(save).filter(k => /^l\d+$/.test(k) && save[k].done).length;
-    drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/11, tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 130, 8, '#ffd23f', 'center');
-    drawText(ctx, 'R - zacznij od nowa', W / 2, 142, 8, '#ff7fb0', 'center');
-    drawText(ctx, 'P1: A D W S, lewy Shift - banan, Spacja    P2: strzałki, prawy Shift - banan, Enter', W / 2, H - 14, 8, '#ccc', 'center');
+    drawText(ctx, done || save.maxHp > 3 ? 'Postęp: poziomy ' + done + '/11, tort ' + (save.maxHp || 3) + '/5' : 'Nowa gra', W / 2, 166, 8, '#ffd23f', 'center');
+    drawText(ctx, 'R - zacznij od nowa', W / 2, 178, 8, '#ff7fb0', 'center');
+    drawText(ctx, 'P1: A D W S, lewy Shift - banan, Spacja - graplin', W / 2, H - 24, 8, '#fff', 'center');
+    drawText(ctx, 'P2: strzałki, prawy Shift - banan, Enter - dash', W / 2, H - 12, 8, '#fff', 'center');
     if (this.confirmReset) {
       ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(40, 70, W - 80, 76);
       drawText(ctx, 'Skasować cały postęp?', W / 2, 84, 16, '#fff', 'center');

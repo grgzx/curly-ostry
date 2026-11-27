@@ -185,7 +185,7 @@ Na platformie w górnej części poziomu 2 (ok. 105. kafla) stoją **automaty z 
 
 **Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Wskok na głowę = Ostry parska śmiechem (1 z 3). Trzecie depnięcie = śmieje się do łez, siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**.
 
-> **Do rozstrzygnięcia:** w v0.4 skok na zwykłych wrogów nie zabija, więc „wskok na głowę” bossa jest wyjątkiem. Propozycja: boss ma też mieć wrażliwość na banan (trafienie bananem w czapkę = śmiech), a wskok zostaje jako druga opcja. Do potwierdzenia przy implementacji bossa.
+> **Zrobione:** boss rozśmiesza się od **banana albo wskoku na głowę** (wyjątek od zasady, że skok nie zabija zwykłych wrogów). Po każdym śmiechu chwila nietykalności. Do potwierdzenia przez testerów.
 
 - **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze dwa kroki, rzuca, skacze…
 - **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey), krótkie „mega-skoki" przez arenę.
@@ -298,6 +298,10 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziom 1 przebudowany: tło dżungli z pniami i liśćmi, liany (haczyki dla obu małp), kłody, ruchome platformy, wodospady |
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
+| ✔ | Poziom 2 przebudowany: 240 × 32 kafle, kilka pięter, automaty na górnym piętrze |
+| ✔ | Boss Ostry (testowo jako poziom 3, `js/boss.js`): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
+| ✔ | Finał „Sto lat” (`js/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
+| ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
 | ○ | Kolejne poziomy 3–11 (dłuższe, wielopiętrowe, trudniejsze) |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |

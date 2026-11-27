@@ -107,7 +107,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v6')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v7')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
@@ -248,7 +248,7 @@ test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   await g.page.evaluate(() => { Game.start(1, true); Game.enemies.forEach(e => e.dead = true); });
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 2, 'dwa automaty w 2P');
-  await g.page.evaluate(() => { const p = Game.players[0]; p.x = 105 * 16 + 4; p.y = 4 * 16 - 8; p.vy = 0; const q = Game.players[1]; q.x = 107 * 16; q.y = 4 * 16 - 8; q.vy = 0; Camera.x = 105 * 16 - 190; Camera.y = 0; });
+  await g.page.evaluate(() => { const p = Game.players[0]; p.x = 85 * 16 + 4; p.y = 12 * 16 - 8; p.vy = 0; const q = Game.players[1]; q.x = 87 * 16; q.y = 12 * 16 - 8; q.vy = 0; Camera.x = 85 * 16 - 190; Camera.y = 8 * 16; });
   await g.wait(250);
   await g.tap('KeyS');
   await g.wait(100);
@@ -275,5 +275,40 @@ test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
   await g.page.evaluate(() => Game.start(1, false));
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 1);
+  assert.deepEqual(g.errors, []);
+});
+
+test('boss Ostry: trzy śmiechy (banan i wskok) prowadzą do finału "Sto lat"', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => { Game.start(2, false); Game.players[0].invuln = 1e9; });
+  await g.wait(300);
+  assert.equal(await g.page.evaluate(() => !!Game.boss), true);
+  await g.shot('10-boss');
+  await g.page.evaluate(() => { const b = Game.boss; const p = Game.players[0]; b.state = 'walk'; b.timer = 1e9; b.x = 200; b.y = 132; p.x = 120; p.y = 156; p.facing = 1; });
+  await g.page.evaluate(() => { Game.boomerangs.push(Object.assign(new Boomerang(Game.players[0]), { x: Game.boss.x + 4, y: Game.boss.y + 10 })); });
+  await g.wait(150);
+  assert.equal(await g.page.evaluate(() => Game.boss.laughs), 1, 'banan rozśmiesza');
+  await g.page.evaluate(() => { const b = Game.boss; b.inv = 0; b.state = 'walk'; b.timer = 1e9; b.vx = 0; const p = Game.players[0]; p.x = b.x + 5; p.y = b.y - 30; p.vy = 3; p.prevFeet = p.y + p.h; });
+  await g.wait(150);
+  assert.equal(await g.page.evaluate(() => Game.boss.laughs), 2, 'wskok rozśmiesza');
+  await g.shot('11-boss-smiech');
+  await g.page.evaluate(() => { const b = Game.boss; b.inv = 0; b.state = 'walk'; b.timer = 1e9; Game.boomerangs.push(Object.assign(new Boomerang(Game.players[0]), { x: b.x + 4, y: b.y + 10 })); });
+  await g.wait(200);
+  assert.equal(await g.page.evaluate(() => Game.boss.state), 'done');
+  await g.page.evaluate(() => { Game.boss.doneT = 2; });
+  await g.wait(300);
+  assert.equal((await g.state()).state, 'finale');
+  await g.page.evaluate(() => { Finale.skip && Finale.skip(); });
+  await g.tap('Escape');
+  await g.wait(200);
+  assert.equal(await g.page.evaluate(() => Finale.stage), 'blow');
+  await g.shot('12-finale-swieczki');
+  for (let i = 0; i < 11; i++) { await g.tap('KeyW'); await g.wait(60); }
+  await g.wait(400);
+  assert.equal(await g.page.evaluate(() => Finale.stage), 'fire');
+  await g.wait(1200);
+  await g.shot('13-finale-fajerwerki');
   assert.deepEqual(g.errors, []);
 });

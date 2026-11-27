@@ -14,6 +14,7 @@ function updateCamera(level, targets) {
 }
 
 function drawBackground(ctx, level) {
+  if (level.boss) return drawTowerBackground(ctx);
   if (Game.bg) return drawJungleBackground(ctx, Game.bg);
   const t = TILESETS[level.tileset];
   ctx.fillStyle = t.sky;
@@ -76,4 +77,69 @@ function drawText(ctx, text, x, y, size, color, align) {
   ctx.fillStyle = color || '#fff';
   ctx.fillText(text, x, y);
   ctx.textAlign = 'left';
+}
+
+function drawTowerBackground(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0d0b2a'); g.addColorStop(1, '#3a1a6a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const tw = Math.floor(Date.now() / 350);
+  for (let i = 0; i < 60; i++) {
+    if ((i + tw) % 5 === 0) continue;
+    ctx.fillStyle = i % 7 === 0 ? '#ffd23f' : '#fff';
+    ctx.fillRect((i * 83 + 11) % W, (i * 41) % 130, i % 9 === 0 ? 2 : 1, i % 9 === 0 ? 2 : 1);
+  }
+  ctx.fillStyle = '#ffeaa8'; ctx.beginPath(); ctx.arc(320, 40, 18, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0d0b2a'; ctx.beginPath(); ctx.arc(328, 36, 16, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 6; i++) {
+    const x = i * 70 - 10;
+    ctx.fillStyle = i % 2 ? '#4a2a7a' : '#5a3a8a'; ctx.fillRect(x, 110 + (i % 3) * 8, 52, 80);
+    ctx.fillStyle = '#ff9fc4'; ctx.fillRect(x, 110 + (i % 3) * 8, 52, 4);
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 20, 96 + (i % 3) * 8, 4, 14);
+    ctx.fillStyle = '#ffa43f'; ctx.fillRect(x + 21, 92 + (i % 3) * 8 - (tw + i) % 2, 2, 4);
+  }
+}
+
+function drawTitleTrunk(ctx, x, w) {
+  ctx.fillStyle = '#2a1a0a'; ctx.fillRect(x - 2, 0, w + 4, H);
+  ctx.fillStyle = '#6a4420'; ctx.fillRect(x, 0, w, H);
+  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(x + 4, 0, w - 14, H);
+  ctx.fillStyle = '#b8843f'; ctx.fillRect(x + 8, 0, 4, H);
+  ctx.fillStyle = '#4a2c12';
+  for (let y = 6; y < H; y += 19) { ctx.fillRect(x + 3, y, 3, 8); ctx.fillRect(x + w - 10, y + 7, 3, 9); }
+  ctx.fillStyle = '#2f9a3a';
+  for (let i = 0; i < 5; i++) { ctx.fillRect(x + (i % 2 ? w - 4 : -6), 14 + i * 38, 14, 6); ctx.fillStyle = i % 2 ? '#2f9a3a' : '#1f7a2a'; }
+}
+
+function drawTitleWater(ctx, now) {
+  const top = 112;
+  ctx.fillStyle = '#1f6fd0'; ctx.fillRect(0, top, W, H - top);
+  for (let y = top; y < H; y += 8) {
+    ctx.fillStyle = y % 16 ? '#2f86e8' : '#1a5cb8'; ctx.fillRect(0, y, W, 4);
+    ctx.fillStyle = '#9fd4ff';
+    for (let x = ((y * 7) + Math.floor(now / 90)) % 32 - 32; x < W; x += 32) ctx.fillRect(x, y + 1, 10, 1);
+  }
+  ctx.fillStyle = '#c8f0ff'; ctx.fillRect(0, top, W, 2);
+}
+
+function drawTitleLogo(ctx, now) {
+  ctx.font = 'bold 54px monospace'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+  const word = 'CURLY', cw = 36, x0 = Math.round(W / 2 - word.length * cw / 2);
+  const g = ctx.createLinearGradient(0, 4, 0, 60);
+  g.addColorStop(0, '#fff6b0'); g.addColorStop(0.5, '#ffd23f'); g.addColorStop(1, '#d9890f');
+  [...word].forEach((ch, i) => {
+    const x = x0 + i * cw, y = 6 + Math.round(Math.sin(now / 400 + i) * 1.5);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = '#2a1a0a'; ctx.strokeText(ch, x, y);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#7a4a10'; ctx.strokeText(ch, x, y);
+    ctx.fillStyle = g; ctx.fillText(ch, x, y);
+  });
+  ctx.font = 'bold 30px monospace';
+  const cols = ['#ff5a5a', '#ff9f43', '#ffd23f', '#7fff9a', '#4fc3ff', '#c77dff'], m = 'Monkey', mw = 22;
+  const mx = Math.round(W / 2 - m.length * mw / 2);
+  [...m].forEach((ch, i) => {
+    const y = 66 + Math.round(Math.sin(now / 300 + i * 0.9) * 3);
+    ctx.lineWidth = 6; ctx.strokeStyle = '#102a60'; ctx.strokeText(ch, mx + i * mw, y);
+    ctx.fillStyle = cols[i]; ctx.fillText(ch, mx + i * mw, y);
+  });
+  drawText(ctx, 'Akcja u Ostrego', W / 2, 100, 8, '#fff', 'center');
 }
