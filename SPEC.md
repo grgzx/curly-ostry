@@ -226,6 +226,65 @@ Jaskinia staje się **galerią malowideł**: poziom 9 dostaje oprawę wizualną 
 
 Poziom 6 ma tło w stylu „Gwiaździstej nocy” Van Gogha (wieś i przedmieście nocą), więc w grze są dwie „galerie”: Van Gogh w mieście, Picasso w jaskini.
 
+### Łamigłówki w stylu Boulder Dash / Robbo (propozycja, do zrobienia)
+
+Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dostają **pokoje-łamigłówki**: miejsca, gdzie trzeba chwilę pomyśleć, zanim się skoczy. Gra dalej jest platformówką czasu rzeczywistego (bez ruchów turowych), a łamigłówki są osadzone w układzie kafli, więc silnik kafli nie zmienia się zasadniczo. Wzór to Robbo (skrzynie, klucze, drzwi, teleporty, magnesy) i Boulder Dash (kamienie spadające, kopanie ziemi).
+
+**Zasady projektowe (żeby nie zepsuć zabawy):**
+- **Nie ma ślepych zaułków.** Każdy pokój ma przycisk „zacznij pokój od nowa” (klawisz R w grze, z krótkim przytrzymaniem, żeby nie kliknąć przypadkiem) i zeruje tylko elementy tego pokoju. Rozstawienie skrzyń projektujemy tak, żeby nie dało się ich zablokować na stałe, a test automatyczny sprawdza rozwiązalność każdego pokoju.
+- **Wymagana logika jest prosta na trasie głównej**, np. jedna skrzynia pod murem. Trudniejsze łamigłówki są **opcjonalne** i dają **prezent** albo złoty kawałek tortu, więc kto nie lubi myśleć, kończy poziom bez nich.
+- **Banan jest narzędziem**, nie tylko bronią: trafia w przełączniki i rozbija kruche bloki. To pasuje do „serca” gry, a nie dokłada nowego przycisku.
+- **Współpraca w 2P:** wiele zagadek wymaga dwóch małp naraz (jedna trzyma przycisk, druga przechodzi). W 1P te same pokoje mają wersję z jednym graczem (np. skrzynia zastępuje drugiego gracza na przycisku).
+- Wszystko to dane poziomu (`L.add(typ, …)` i znaki kafli), logika w osobnym pliku `js/puzzle.js`.
+
+**Elementy (słownik):**
+
+| Element | Zachowanie | Znak / typ |
+| --- | --- | --- |
+| **Skrzynia** (`crate`) | pchana w poziomie przez gracza (pcha się biegiem w skrzynię, prędkość połowiczna), spada pod wpływem grawitacji, **nie da się jej ciągnąć**. Można na niej stać i z niej skakać, co pozwala dostać się wyżej. Dwie skrzynie jedna na drugiej się nie przesuwają, ciężka skrzynia (`heavy`) wymaga dwóch małp | obiekt |
+| **Płyta naciskowa** (`plate`) | aktywna, gdy stoi na niej gracz albo skrzynia. Otwiera przypisane drzwi (kolor) | obiekt |
+| **Drzwi / krata** (`gate`) | zamknięte, dopóki płyta, dźwignia lub klucz tego koloru ich nie otworzą | obiekt / kafel `D` |
+| **Dźwignia / przełącznik** (`lever`) | przełącza się **trafieniem bananem** albo dotknięciem, zmienia stan drzwi, mostów lub platform | obiekt |
+| **Klucz i zamek** (`key`, `lock`) | klucz leci za małpą i otwiera zamek kolorem. W 2P klucz niesie ten, kto go podniósł | obiekt |
+| **Kruchy blok** (`crack`) | pęka od banana (nie od ciosu małpy), robi przejście. Można wysadzić też beczką | kafel `C` |
+| **Beczka z prochem / bomba** (`barrel`) | pchana jak skrzynia, wybucha od banana i niszczy kruche bloki w promieniu 2 kafli (też rani małpę, jeśli stoi blisko) | obiekt |
+| **Spadający głaz** (`boulder`) | styl Boulder Dash: spada, gdy pod nim znika kafel, miażdży wrogów (nie małpy: małpa dostaje tylko obrażenie), blokuje przejście, gdy leży | obiekt |
+| **Kopalna ziemia** (`dirt`) | kafel, który znika, gdy się go dotknie od góry (kucanie + ↓). Pozwala wydrążyć tunel i zrzucić głaz na kłodę lub wroga | kafel `d` |
+| **Teleport** (`warp`) | parami, przerzuca gracza i skrzynię, kolorami (wzór: Robbo) | obiekt |
+| **Magnes** (`magnet`) | przyciąga skrzynie z żelaza w linii prostej. Można go włączyć dźwignią, używany w jaskini i w wieży | obiekt |
+| **Lód i ślizg** | kafle, na których skrzynia i małpa się ślizgają do zderzenia z ścianą (zagadki z pchnięciem) | kafel `i` |
+| **Zapadająca się platforma** | rozpada się po sekundzie po wejściu. Używa jej też podgra ortografii | obiekt |
+
+**Typy zagadek (wzorce do poziomów):**
+1. **Schodek ze skrzyni** — za wysoki mur (3 kafle). Skrzynię trzeba przepchnąć pod mur, wskoczyć na nią i wejść wyżej. Wersja trudniejsza: dwie skrzynie na dwa piętra, przy czym drugą trzeba najpierw zepchnąć z półki.
+2. **Płyta i drzwi** — dwie płyty daleko od siebie, drzwi otwierają się, gdy obie są wciśnięte. W 2P: jeden gracz stoi na płycie, drugi przechodzi. W 1P: skrzynia na jednej płycie, małpa na drugiej.
+3. **Most z banana** — dźwignia za przepaścią, do której nie da się dojść, ale można trafić bananem z odległości. Dźwignia wysuwa most albo platformę.
+4. **Wysadzanie** — beczka pod kruchym murem, którą trzeba zepchnąć i podpalić bananem z bezpiecznej odległości (kolce za plecami, więc wymaga celności i czasu).
+5. **Głaz na wroga** — wydrąż ziemię pod głazem, żeby spadł na jamnika blokującego wąski korytarz (Boulder Dash).
+6. **Ślizg** — kafle lodu i skrzynia: pchnięcie leci aż do ściany, więc trzeba je zaplanować (jedna pozycja do zatrzymania, jak w klasykach Sokoban).
+7. **Magnes i żelazna skrzynia** — włącz magnes dźwignią i przeciągnij skrzynię do płyty. Wersja z teleportem: skrzynia przenosi się na drugi koniec poziomu.
+8. **Klucz i kolejność** — trzy klucze i trzy zamki, tylko jedna kolejność nie zamyka drogi (łatwy odpowiednik „wieży Hanoi” bez frustracji, bo jest restart pokoju).
+
+**Rozłożenie po poziomach (propozycja):**
+
+| Poziom | Łamigłówki |
+| --- | --- |
+| 6 Miasto: Dachy | pierwsza skrzynia (schodek), płyta i drzwi. To wprowadzenie, jeden pokój na trasie głównej |
+| 7 Miasto: Neonowy Deszcz | płyta + skrzynia w 1P / dwie małpy w 2P, dźwignia trafiana bananem, jeden pokój opcjonalny z prezentem |
+| 8 Jaskinia: Echo Kolców | kruche bloki i beczki z prochem, głazy spadające z ziemi (Boulder Dash). Pokoje na trasie głównej: 2, opcjonalnych: 1 |
+| 9 Jaskinia: Niska Woda | ślizg na lodzie, skrzynie pływające po wodzie jako platformy, magnes. Oprawa kubistyczna: „płaszczyzny” przestawiają się jak elementy zagadki |
+| 10 Wieża: Schody Torteśki | teleporty, klucze, kolorowe drzwi, połączenie kilku technik w jednej zagadce. Pokoje opcjonalne dają złote kawałki tortu |
+| 11 Boss | bez łamigłówek (walka) |
+
+Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) może mieć opcjonalny pokój z jedną skrzynią, żeby gracz zobaczył ją wcześniej.
+
+**Pułapki techniczne (do uwzględnienia przy implementacji):**
+- **Fizyka skrzyń** to osobny byt (`Crate`) z hitboxem na siatce kafli, ruszany po jednym kaflu, żeby nie psuć kolizji graczy (`moveBody` jest dla jednego ciała). Skrzynia na ruchomej platformie jedzie razem z nią, ale tylko w wersji pierwszej, bez łańcuchów skrzyń.
+- **Restart pokoju:** `Level` trzyma kopię początkowych pozycji elementów łamigłówki. Gra zapisuje stan pokoju w checkpoincie, żeby po śmierci nie trzeba było zaczynać zagadki od zera.
+- **Test rozwiązalności:** prosty solver w teście (przeszukiwanie stanów na siatce) dla pokoi z skrzyniami. Nie rozwiązuje całej gry, tylko sprawdza, że istnieje sekwencja pchnięć prowadząca do wyjścia.
+- **Gumka 2P** (`tetherPlayers`): łamigłówki z płytami wymagają, żeby gracze mogli się rozdzielić na kilka ekranów. Trzeba zwiększyć dozwoloną odległość w pokojach z płytą albo wyłączyć gumkę w tych pokojach.
+- **Trudność dla wieku 11:** zagadki mają dawać „aha!”, a nie wymagać planowania na kilkanaście ruchów. Maksymalnie 3–4 pchnięcia do rozwiązania.
+
 ## 10. Boss: Ostry (poziom 11; tymczasowo poziom 3 w kodzie)
 
 **Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
@@ -360,6 +419,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ○ | Tryb dotyku (wirtualne przyciski, tylko 1P) |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Kartki ze zdaniem zwierzaka między poziomami |
+| ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
 | ○ | Podgra: wyścig rowerowy z widokiem z góry (poziom 5) |
 | ○ | Podgra: ortografia, papuga dyktuje, zapadające się platformy (poziom 3) |
 | ○ | Podgra: angielskie słówka, neonowe litery (poziom 7) |
@@ -368,4 +428,4 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 
 Sprzeczności z wcześniejszymi wersjami speca rozstrzygnięte w v0.4: **game over i timer jednak są** (wcześniej „zero game over, brak timera”); **depnięcie wroga już nie zabija**; **Prosty ma banan**, więc jego „deptanie” przestało być unikatem; **poziomy mają być dłuższe niż 1–3 min**.
 
-Otwarte pytania (do testerów): czy poziomy 1–2 są wykonalne i uczciwie trudne, czy walka z bossem jest sprawiedliwa (prezenty da się unikać), czy huśtawka na ogonie i lianach dobrze czuje się w dłoni, czy wskok na głowę bossa zostaje jako druga opcja obok banana, czy melodia „Sto lat” brzmi dobrze, czy przydział podgier do poziomów (3 ortografia, 5 rowery, 7 angielski, 8 matematyka, 9 kubizm) jest dobry i czy podgry mają dawać prezent, czy kawałek tortu. Szczegóły i kolejność prac: `DEVELOPMENT.md`.
+Otwarte pytania (do testerów): czy poziomy 1–2 są wykonalne i uczciwie trudne, czy walka z bossem jest sprawiedliwa (prezenty da się unikać), czy huśtawka na ogonie i lianach dobrze czuje się w dłoni, czy wskok na głowę bossa zostaje jako druga opcja obok banana, czy melodia „Sto lat” brzmi dobrze, czy przydział podgier do poziomów (3 ortografia, 5 rowery, 7 angielski, 8 matematyka, 9 kubizm) jest dobry i czy podgry mają dawać prezent, czy kawałek tortu, czy łamigłówki mają być na trasie głównej, czy tylko opcjonalne (propozycja: proste na trasie, trudniejsze opcjonalne), oraz czy przycisk „zacznij pokój od nowa” (R) wystarczy jako zabezpieczenie przed zablokowaniem skrzyni. Szczegóły i kolejność prac: `DEVELOPMENT.md`.
