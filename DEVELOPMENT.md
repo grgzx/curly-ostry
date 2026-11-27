@@ -77,7 +77,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- Service worker (`sw.js`) ma **ręczną listę plików** (`FILES`). Przy nowym pliku JS: dopisz go do `index.html` (przed `game.js`) i do `FILES`, **podbij `CACHE`** (teraz `curly-ostry-v7`) i zmień **tę samą nazwę w teście service workera** (`tests/browser.test.js`). Inaczej gra offline użyje starej wersji albo wystąpi 404.
+- Service worker (`sw.js`) ma **ręczną listę plików** (`FILES`). Przy nowym pliku JS: dopisz go do `index.html` (przed `game.js`) i do `FILES`, **podbij `CACHE`** (teraz `curly-ostry-v8`) i zmień **tę samą nazwę w teście service workera** (`tests/browser.test.js`). Inaczej gra offline użyje starej wersji albo wystąpi 404.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `maxHp`, `l<N>` (`done`, `gifts`, `best`, `history`, N od 0), `mute`, `introSeen`. Reset (R na tytule) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac

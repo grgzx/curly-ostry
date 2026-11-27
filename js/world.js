@@ -48,8 +48,11 @@ function drawVine(ctx, t, players, time) {
     ctx.fillStyle = '#3fa34d'; ctx.fillRect(x, y, 1, 2);
     if (i % 6 === 3) {
       const side = (i / 6) % 2 ? 1 : -1;
-      ctx.fillStyle = '#145018'; ctx.fillRect(x + (side > 0 ? 1 : -5), y, 5, 3);
-      ctx.fillStyle = '#4cd23c'; ctx.fillRect(x + (side > 0 ? 2 : -4), y + 1, 3, 1);
+      for (let k = 0; k < 6; k++) {
+        const w = k === 0 || k === 5 ? 1 : 3;
+        ctx.fillStyle = '#145018'; ctx.fillRect(x + side * (k + 1) - (w > 1 ? 1 : 0), y + k * 1.5 | 0, w, 2);
+        if (w > 1) { ctx.fillStyle = k % 2 ? '#4cd23c' : '#7be85a'; ctx.fillRect(x + side * (k + 1), y + (k * 1.5 | 0), 1, 2); }
+      }
     }
   }
 }
@@ -96,16 +99,21 @@ function pixEllipse(g, cx, cy, rx, ry, fill, edge) {
   }
 }
 
-function leafShape(g, cx, cy, rx, ry, c) {
-  pixEllipse(g, cx, cy, rx, ry, c.hi, c.edge);
-  for (let y = 1; y < ry; y++) {
-    const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
-    g.fillStyle = c.mid; g.fillRect(cx - hw + 1, cy + y, hw * 2 - 1, 1);
-  }
-  g.fillStyle = c.edge; g.fillRect(cx - rx + 2, cy, rx * 2 - 3, 1);
-  for (let i = -rx + 5; i < rx - 3; i += 4) {
-    g.fillRect(cx + i, cy - 1, 1, 1); g.fillRect(cx + i + 1, cy - 2, 1, 1);
-    g.fillRect(cx + i, cy + 1, 1, 1); g.fillRect(cx + i + 1, cy + 2, 1, 1);
+function leafShape(g, cx, cy, rx, ry, c, ang) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), R = rx + 2;
+  const inside = (dx, dy) => {
+    const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+    const t = Math.abs(u) / rx;
+    return t <= 1 && Math.abs(v) <= ry * (1 - Math.pow(t, 1.7)) + 0.4;
+  };
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    if (!inside(dx, dy)) continue;
+    const u = dx * ca + dy * sa, v = -dx * sa + dy * ca;
+    const edge = !inside(dx - 1, dy) || !inside(dx + 1, dy) || !inside(dx, dy - 1) || !inside(dx, dy + 1);
+    let col = v < 0 ? c.hi : c.mid;
+    if (edge || Math.abs(v) < 0.6) col = c.edge;
+    else if (Math.round(u + Math.abs(v) * 1.2) % 4 === 0) col = c.edge;
+    g.fillStyle = col; g.fillRect(cx + dx, cy + dy, 1, 1);
   }
 }
 
@@ -169,15 +177,16 @@ function buildBackground(name) {
   const cg = canopy.getContext('2d');
   cg.fillStyle = '#1f6b3a'; cg.fillRect(0, 0, 256, 14);
   const rows = [
-    { cy: 10, pal: { hi: '#2e9a3a', mid: '#1f7a2a', edge: '#14501c' }, rx: [14, 19], ry: [5, 7] },
-    { cy: 22, pal: { hi: '#7be85a', mid: '#4cd23c', edge: '#1f7a2a' }, rx: [13, 18], ry: [5, 7] },
-    { cy: 34, pal: { hi: '#4cd23c', mid: '#2e9a3a', edge: '#145018' }, rx: [12, 17], ry: [5, 6] },
+    { cy: 10, pal: { hi: '#2e9a3a', mid: '#1f7a2a', edge: '#14501c' }, rx: [13, 17], ry: [4, 5] },
+    { cy: 22, pal: { hi: '#7be85a', mid: '#4cd23c', edge: '#1f7a2a' }, rx: [12, 16], ry: [4, 5] },
+    { cy: 34, pal: { hi: '#4cd23c', mid: '#2e9a3a', edge: '#145018' }, rx: [11, 15], ry: [4, 5] },
   ];
   rows.forEach((row, ri) => {
     for (let x = ri * 9; x < 256 + 20; x += 21) {
       const cx = x + Math.floor(r() * 6) - 3, cy = row.cy + Math.floor(r() * 5) - 2;
       const rx = row.rx[0] + Math.floor(r() * (row.rx[1] - row.rx[0])), ry = row.ry[0] + Math.floor(r() * (row.ry[1] - row.ry[0]));
-      for (const off of [0, -256, 256]) leafShape(cg, cx + off, cy, rx, ry, row.pal);
+      const ang = (0.55 + r() * 0.55) * ((x / 21 + ri) % 2 ? 1 : -1);
+      for (const off of [0, -256, 256]) leafShape(cg, cx + off, cy, rx, ry, row.pal, ang);
     }
   });
 

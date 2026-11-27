@@ -107,7 +107,7 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const g = await launch({ serviceWorkers: 'allow' });
   t.after(() => g.close());
   await g.page.waitForFunction(() => navigator.serviceWorker.ready.then(() => true));
-  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v7')).keys()).map(r => new URL(r.url).pathname));
+  const cached = await g.page.evaluate(async () => (await (await caches.open('curly-ostry-v8')).keys()).map(r => new URL(r.url).pathname));
   for (const f of ['/index.html', '/js/game.js', '/js/save.js']) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
 
