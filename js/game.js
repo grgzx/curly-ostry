@@ -157,7 +157,7 @@ const Game = {
   },
 
   updatePlay() {
-    if (Engine.keyHit('Escape') && !MathGates.escape(this)) this.paused = !this.paused;
+    if (Engine.keyHit('Escape') && !MathGates.escape(this) && !Neon.escape(this)) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
     if (this.paused) {
       if (Engine.keyHit('KeyQ')) { this.paused = false; this.state = 'title'; }
@@ -410,6 +410,7 @@ const Game = {
     if (this.miniboss) this.miniboss.drawHUD(ctx);
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
     MathGates.drawHUD(ctx, this);
+    Neon.drawHUD(ctx, this);
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) this.drawPause(ctx);
   },
