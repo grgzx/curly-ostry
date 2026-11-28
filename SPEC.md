@@ -96,7 +96,7 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 
 ### Zdrowie i porażki
 - **Kawałki tortu (zdrowie):** na starcie **3**, maksimum **5**. Wrogowie, kolce i przepaści zabierają kawałek. Gdy jeden gracz straci wszystkie, a drugi żyje, ten drugi go ratuje (odrodzenie przy partnerze).
-- **Złoty kawałek tortu** (w kodzie: `cake`) — ukryty na poziomach 3 i 6 (+1 do maksimum dla obu graczy, na stałe, zapisywane). Daje 5 kawałków od poziomu 7. *Mechanika w kodzie jest, ale na żadnym poziomie jeszcze go nie ma — do rozstawienia przy poziomach 3–10.*
+- **Złoty kawałek tortu** (w kodzie: `cake`) — ukryty na poziomach 3 i 6 (+1 do maksimum dla obu graczy; zapisuje się dopiero po ukończeniu poziomu, więc wyjście do menu przed końcem go cofa). Daje 5 kawałków od poziomu 7. *Mechanika w kodzie jest, ale na żadnym poziomie jeszcze go nie ma — do rozstawienia przy poziomach 3–10.*
 - **Game over** — gdy wszyscy gracze stracą kawałki tortu. Ekran pokazuje czas; Spacja zaczyna poziom od nowa, Esc wraca do menu.
 - **Czas poziomu** — licznik na górze ekranu (m:ss.cc). Rekord i 5 ostatnich wyników każdego poziomu są w zapisie i widać je na ekranie po zaliczeniu poziomu.
 - W trybie 2P: gracz, który „zginął", odradza się przy partnerze po 2 s. Kamera trzyma obu; jak ktoś zostaje daleko w tyle — gumka do partnera.

@@ -53,10 +53,11 @@ const THINGS = {
   cake: {
     onTouch(game, p, t) {
       t.taken = true; Audio_.play('candle');
-      if (game.maxHp < MAX_HP) {
+      const owned = ((Save.read().lv || {})[game.level.id] || {}).cake;
+      if (!owned && !game.cakeGot && game.maxHp < MAX_HP) {
+        game.cakeGot = true;
         game.maxHp++;
         for (const q of game.players) if (!q.dead) q.hp = game.maxHp;
-        game.saveProgress();
       }
       game.spawnFx('conf', t.x, t.y);
     },

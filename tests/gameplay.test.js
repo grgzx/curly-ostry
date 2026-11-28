@@ -211,3 +211,29 @@ test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
   assert.equal(n, 1);
   assert.deepEqual(g.errors, []);
 });
+
+test('złoty tort: zdrowie zapisuje się dopiero po ukończeniu poziomu i liczy się raz', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
+  const grab = () => g.page.evaluate(() => {
+    const i = LEVELS.findIndex((l, k) => loadLevel(k).things.some(x => x.type === 'cake'));
+    Game.start(i, false);
+    const c = Game.level.things.find(x => x.type === 'cake');
+    Game.players[0].x = c.x; Game.players[0].y = c.y;
+    return i;
+  });
+  await grab();
+  await g.step(5);
+  let s = await g.page.evaluate(() => ({ max: Game.maxHp, hp: Game.players[0].hp, saved: Save.read().maxHp || 3, done: Object.keys(Save.read().lv || {}).length }));
+  assert.deepEqual(s, { max: 4, hp: 4, saved: 3, done: 0 }, 'tort działa w grze, ale nic nie zapisuje przed końcem poziomu');
+  await g.page.evaluate(() => { Game.state = 'title'; });
+  await grab(); await g.step(5);
+  s = await g.page.evaluate(() => Game.maxHp);
+  assert.equal(s, 4, 'po wyjściu do menu bonus nie kumuluje się');
+  await g.page.evaluate(() => { Game.state = 'done'; Game.doneT = 0; Game.saveProgress(); });
+  await grab(); await g.step(5);
+  s = await g.page.evaluate(() => ({ max: Game.maxHp, saved: Save.read().maxHp }));
+  assert.deepEqual(s, { max: 4, saved: 4 }, 'po ukończeniu poziomu zapis ma 4, a drugi tort nic nie daje');
+  assert.deepEqual(g.errors, []);
+});

@@ -100,7 +100,7 @@ const Game = {
     this.bg = this.bgCache[ts];
     this.bgKey = ts;
     this.twoPlayers = twoPlayers;
-    this.time = 0; this.deadT = 0; this.gifts = 0; this.result = null;
+    this.time = 0; this.deadT = 0; this.gifts = 0; this.cakeGot = false; this.result = null;
     this.checkpointX = null;
     this.enemies = []; this.shots = []; this.boomerangs = []; this.fx = [];
     const s = this.level.start;
@@ -121,9 +121,11 @@ const Game = {
   },
 
   retry() {
-    const keep = { cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, time: this.time, taken: this.level.things.map(t => t.taken) };
+    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, time: this.time, taken: this.level.things.map(t => t.taken) };
     this.start(this.levelIndex, this.twoPlayers);
     if (keep.cx === null) return;
+    this.maxHp = keep.maxHp; this.cakeGot = keep.cakeGot;
+    for (const p of this.players) p.hp = this.maxHp;
     this.checkpointX = keep.cx; this.checkpointY = keep.cy;
     this.gifts = keep.gifts; this.time = keep.time;
     this.level.things.forEach((t, i) => { if (keep.taken[i]) t.taken = true; });
@@ -279,7 +281,7 @@ const Game = {
       const lv = s.lv = s.lv || {};
       const prev = lv[this.level.id] || {};
       s.maxHp = this.maxHp;
-      lv[this.level.id] = Object.assign(prev, { done: true, gifts: Math.max(this.gifts, prev.gifts || 0) });
+      lv[this.level.id] = Object.assign(prev, { done: true, gifts: Math.max(this.gifts, prev.gifts || 0), cake: !!(prev.cake || this.cakeGot) });
     });
   },
 
@@ -407,7 +409,7 @@ const Game = {
   drawTitle(ctx) {
     const now = Date.now();
     if (!this.bgCache.jungle) this.bgCache.jungle = buildBackground('jungle');
-    Camera.x = now / 35;
+    Camera.x = now / 35; Camera.y = 0;
     drawJungleBackground(ctx, this.bgCache.jungle);
     drawTitleTrunk(ctx, -6, 34);
     drawTitleTrunk(ctx, W - 28, 34);
