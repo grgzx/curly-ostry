@@ -28,7 +28,7 @@ defineLevel({
       [26, 24, 3], [46, 26, 5], [53, 28, 5],
       [83, 27, 4], [87, 25, 4], [91, 23, 4], [95, 21, 4], [99, 19, 4],
     ]) L.plat(x, y, w);
-    L.add('mplat', 47, 26, { w: 4, axis: 'x', range: 7, speed: 0.65 });
+    L.add('mplat', 47, 26, { w: 4, axis: 'x', range: 7, speed: 0.65, skin: 'gondola' });
     L.add('mplat', 86, 28, { w: 3, axis: 'y', range: 8, speed: 0.55 });
 
     // Dolny balkon jest ślepą odnogą; winda pozwala wrócić na trasę.
@@ -37,7 +37,7 @@ defineLevel({
       [124, 25, 3], [131, 27, 3],
     ]) L.plat(x, y, w);
     L.add('mplat', 128, 28, { w: 3, axis: 'y', range: 8, speed: 0.6 });
-    L.add('mplat', 137, 21, { w: 4, axis: 'x', range: 8, speed: 0.75 });
+    L.add('mplat', 137, 21, { w: 4, axis: 'x', range: 8, speed: 0.75, skin: 'gondola' });
     L.waterfall(125, 125, 20, 28);
 
     // Schody szyldów mają dolną drogę powrotną i górny skrót po kablach.
@@ -50,7 +50,7 @@ defineLevel({
       [106, 15, 4], [150, 21, 4], [180, 13, 4], [224, 19, 4], [254, 13, 4],
     ]) L.plat(x, y, w);
     L.add('mplat', 165, 26, { w: 4, axis: 'y', range: 7, speed: 0.7 });
-    L.add('mplat', 211, 19, { w: 4, axis: 'x', range: 7, speed: 0.8 });
+    L.add('mplat', 211, 19, { w: 4, axis: 'x', range: 7, speed: 0.8, skin: 'gondola' });
     L.add('mplat', 242, 21, { w: 3, axis: 'y', range: 5, speed: 0.65 });
 
     for (const [x, y, len] of [

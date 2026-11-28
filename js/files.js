@@ -5,6 +5,7 @@ var GAME_FILES = [
   'js/levels/level.js',
   'js/gfx/render.js',
   'js/gfx/world.js',
+  'js/gfx/themes.js',
   'js/backgrounds/bg_beach.js',
   'js/backgrounds/bg_starry.js',
   'js/backgrounds/bg_city.js',

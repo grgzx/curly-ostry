@@ -35,7 +35,8 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/actors/enemy_<nazwa>.js` | warianty wrogów (np. `enemy_rolldog.js`) |
 | `js/files.js` | lista plików i kolejność ładowania, jedyne źródło dla `index.html` i `sw.js` |
 | `js/gfx/render.js` | kamera, tło, kafle, HUD, tło wieży (boss), elementy ekranu tytułowego |
-| `js/gfx/world.js` | świat dżungli: ruchome platformy, liany, wodospady, kłody, warstwy tła |
+| `js/gfx/world.js` | ruchome platformy, liany, wodospady, kłody (hitboxy i zachowanie; wygląd bierze z `Themes`), warstwy tła dżungli |
+| `js/gfx/themes.js` | motywy wyglądu trasy per świat (`Themes`: liany, kłody, kafel `=`, ruchome platformy, wodospady); wybór po polu `theme` w `TILESETS` |
 | `js/core/audio.js` | efekty dźwiękowe, pętla muzyczna chiptune (sekwencer), `note()` dla finału |
 | `js/actors/entities.js` | gracze (ruch, graplin, liany, dash) i bumerang |
 | `js/actors/enemies.js` | wrogowie (`ENEMY_DEFS` z polem `ai`, `ENEMY_AI`) i ich pociski |
@@ -47,7 +48,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/screens/states.js` | rejestr stanów gry `STATES` (`update(game)`, `draw(game, ctx)`) |
 | `js/game.js` | logika rozgrywki, walka, przejścia między poziomami, ekran tytułowy (stany są w `STATES`) |
 | `sw.js` | cache dla trybu offline |
-| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce: `core.test.js` (start, zapis, pętla, skala, wejście wirtualne, `Engine`), `gameplay.test.js`, `screens.test.js` (intro, boss, finał, menu), `sw.test.js`, testy poziomów (`level_*.test.js`, `levels_3_6.test.js`, wspólne `level_kit.js`), `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem |
+| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce: `core.test.js` (start, zapis, pętla, skala, wejście wirtualne, `Engine`), `gameplay.test.js`, `screens.test.js` (intro, boss, finał, menu), `sw.test.js`, testy poziomów (`level_*.test.js`, `levels_3_6.test.js`, wspólne `level_kit.js`), `themes.test.js` (motywy trasy, wspólne `theme_kit.js`), `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem |
 
 ## Codzienny cykl pracy
 
@@ -64,7 +65,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 
 ## Testowanie w przeglądarce
 
-`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **64 testy** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
+`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **82 testy** (podtesty łącznie) (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
 
 - ładowanie bez błędów, rozmiar canvasu i ekran tytułowy,
 - start gry, bieg, skok, bumerang (leci i wraca), pauzę i wyjście z pauzy do menu,
@@ -115,6 +116,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Finał „Sto lat”, świeczki, fajerwerki, napisy | ◐ | trzecia linia melodii mogła wyjść niedokładnie |
 | Poziomy 3–10 (plaża, miasto, jaskinia, wieża) | ✔ | patrz wiersze poniżej i `js/levels/` |
 | Tła i tilesety poza dżunglą | ✔ | `js/backgrounds/bg_*.js` |
+| Motywy trasy per świat (liany, kłody, platformy, kafel `=`, wodospady) | ◐ | `js/gfx/themes.js`, `TILESETS[...].theme`, `skin: 'gondola'` w `mplat` (poziom 7); dżungla bez zmian (test skrótów kadrów). Wygląd widziany tylko przez zrzuty w `tests/out/theme-*`, ocena testera |
 | Wrogowie żaba, jeż, papuga, Jack Russell na poziomach | ○ | kod i sprite'y są, poziomów z nimi nie ma |
 | Złoty kawałek tortu (`cake`), balony, zapadające się platformy | ○ | `cake` i `balloon` mają kod, zapadających się platform brak |
 | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) | ○ | |
@@ -194,6 +196,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 - **Boss** nie jest `Enemy`. `Game.boss` powstaje, gdy `level.boss`. `boss.update(game)` i `boss.interact(game)` są wołane w `Game.updatePlay` po `checkCombat`.
 - **Audio:** obiekt `Audio_` (nie `Audio`, bo koliduje z wbudowanym). `Audio_.play(nazwa)`, `Audio_.note(midi, czas, akord)`, `Audio_.music(on)` wołane co klatkę. Dźwięki z opóźnieniem (fanfara) idą przez kolejkę klatek w `Finale`.
 - Kafle `W` i `L` rysuje `drawTiles`, nie obraz z tilesetu.
+- **Motywy trasy:** liana, kłoda, kafel `=`, ruchoma platforma i wodospad rysują się według `TILESETS[tileset].theme` (`vine`, `log`, `plat`, `mplat`, `fall`) z mapy `Themes` w `js/gfx/themes.js`. Nowy świat = nowe wpisy w `Themes` i pole `theme`; `if (tileset === …)` w rysowaniu nie dopisujemy. Pojedynczą platformę można przebrać opcją `skin` w `L.add('mplat', …)`. Referencyjne skróty kadrów dżungli są w `tests/theme_kit.js`.
 
 ## Pułapki, na które już wpadliśmy
 
