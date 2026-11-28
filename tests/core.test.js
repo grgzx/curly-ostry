@@ -203,6 +203,31 @@ test('wirtualne przyciski: virtualPress porusza gracza i działa jak klawisz', a
   assert.deepEqual(g.errors, []);
 });
 
+test('Engine.anyKeyHit: świeże naciśnięcie dowolnego klawisza w klatce, także wirtualne', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const r = await g.page.evaluate(() => {
+    const out = {};
+    Engine.step(2);
+    const f = Engine.anyKeyHit;
+    out.none = f();
+    Engine.virtualPress('KeyX');
+    out.pressed = f();
+    out.except = f(['KeyX']);
+    Engine.step(1);
+    out.nextFrame = f();
+    Engine.virtualPress('KeyX');
+    out.held = f();
+    Engine.virtualRelease('KeyX');
+    Engine.virtualPress('ShiftLeft');
+    out.shift = f();
+    Engine.step(1);
+    return out;
+  });
+  assert.deepEqual(r, { none: false, pressed: true, except: false, nextFrame: false, held: false, shift: true });
+  assert.deepEqual(g.errors, []);
+});
+
 test('Engine: licznik klatek, step i generator z ziarnem', async (t) => {
   const g = await launch();
   t.after(() => g.close());
