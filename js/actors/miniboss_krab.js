@@ -1,6 +1,6 @@
-// Krab Gigant (poziom beach-1): chodzi bokiem po arenie, szarżuje kleszczami (okno podatności,
-// gdy kleszcz utknie w ścianie), strzela bąbelkami łukiem, a w fazie 3 podskakuje i ląduje
-// z falą piasku (okno, gdy kleszcze utkną w piasku).
+// Krab Gigant (poziom beach-1): chodzi bokiem po arenie, szarżuje kleszczami przez pozycję gracza
+// (okno podatności, gdy kleszcz utknie w piasku albo w ścianie), strzela bąbelkami łukiem,
+// a w fazie 3 podskakuje i ląduje z falą piasku (okno, gdy kleszcze utkną w piasku).
 (() => {
   const SPEED = [0, 2.6, 3.0, 3.4];  // szarża kleszczami w fazie
   const WINDOW = [0, 68, 58, 48];    // okno po utknięciu kleszczy w ścianie
@@ -22,7 +22,12 @@
 
   function begin(b, name, game) {
     b.last = name; b.next = name;
-    if (name !== 'spit') { const p = b.nearest(game); if (p) b.dir = p.cx >= b.cx ? 1 : -1; }
+    if (name === 'pinch') {
+      // szarża mierzy ok. 50 px za gracza: chybi, gdy gracz ucieknie, a kleszcz wbije się w piasek
+      const p = b.nearest(game);
+      b.dir = p ? (p.cx >= b.cx ? 1 : -1) : b.dir;
+      b.dashTo = Math.max(b.lo, Math.min(b.hi - b.w, (p ? p.cx : b.cx) + b.dir * 50));
+    } else if (name !== 'spit') { const p = b.nearest(game); if (p) b.dir = p.cx >= b.cx ? 1 : -1; }
     b.tele = TELE[b.phase];
     b.go('tele');
     b.warn({ pinch: 'SZCZYPCE!', spit: 'BĄBELKI!', slam: 'PODSKOK!' }[name], b.tele);
@@ -51,7 +56,7 @@
     const p = b.nearest(game);
     const sx = b.cx, sy = b.y - 2;
     for (const off of (b.phase >= 2 ? [-34, 0, 34] : [0])) {
-      const tx = p ? p.cx + p.vx * 8 + off : sx + b.dir * 80;
+      const tx = p ? p.cx + off : sx + b.dir * 80;   // bez wyprzedzenia: bąbel spada tam, gdzie gracz stał
       const dx = tx - sx, dy = (p ? p.cy : b.gy - 12) - sy;
       const T = Math.max(26, Math.min(65, Math.abs(dx) / 1.9));
       b.bubbles.push({ x: sx - 5, y: sy - 5, w: 10, h: 10, vx: Math.max(-3.4, Math.min(3.4, dx / T)), vy: (dy - 0.5 * G * T * T) / T, life: 160 });
@@ -228,7 +233,9 @@
         b.vx = b.dir * SPEED[ph];
         b.body(game);
         if (b.t % 3 === 0) dust(b, game, 1);
-        if (b.hitWall || b.x <= b.lo + 0.5 || b.x + b.w >= b.hi - 0.5) stuck(b, game);
+        const front = b.dir > 0 ? b.x + b.w : b.x;
+        const passed = b.dir > 0 ? front >= b.dashTo : front <= b.dashTo;
+        if (b.hitWall || b.x <= b.lo + 0.5 || b.x + b.w >= b.hi - 0.5 || (passed && b.t > 14)) stuck(b, game);
       } else if (b.state === 'spit') {
         b.vx = 0; b.body(game);
         if (b.t === 6) spitBubbles(b, game);
