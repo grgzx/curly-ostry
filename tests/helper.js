@@ -3,7 +3,16 @@ const fs = require('fs');
 const path = require('path');
 const { start } = require('./serve');
 
-const CHROME = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function findHeadlessShell() {
+  const root = path.join(require('os').homedir(), 'Library/Caches/ms-playwright');
+  try {
+    const dir = fs.readdirSync(root).filter(d => d.startsWith('chromium_headless_shell-')).sort().pop();
+    if (!dir) return null;
+    const exe = path.join(root, dir, 'chrome-headless-shell-mac-arm64', 'chrome-headless-shell');
+    return fs.existsSync(exe) ? exe : null;
+  } catch (e) { return null; }
+}
+const CHROME = process.env.CHROME_PATH || findHeadlessShell() || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = path.join(__dirname, 'out');
 
 async function launch(opts = {}) {
