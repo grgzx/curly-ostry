@@ -1,8 +1,8 @@
 // Dane toru wyścigu rowerowego (podgra 1). Punkty to oś toru: zamknięta pętla (spline), jazda zgodnie z ruchem wskazówek zegara.
 // Przeszkody na torze podaje się jako ułamek obwodu `f` i odsunięcie od osi `lat` (dodatnie = prawa strona jazdy).
 const RACE_DATA = {
-  laps: 3,
-  halfW: 14,
+  laps: 2,
+  halfW: 16,
   sub: 12,
   points: [
     [80, 40], [160, 34], [225, 62], [290, 36], [342, 58], [356, 108], [326, 142], [340, 176],

@@ -126,11 +126,10 @@ const RaceDraw = (() => {
       const n = Math.ceil(v.ready / 80);
       ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(40, 44, W - 80, 124);
       drawText(ctx, 'WYŚCIG ROWEROWY', W / 2, 52, 16, '#ffd23f', 'center');
-      drawText(ctx, '3 okrążenia. Kto pierwszy, ten wygrywa!', W / 2, 76, 8, '#fff', 'center');
+      drawText(ctx, '2 okrążenia. Kto pierwszy, ten wygrywa!', W / 2, 76, 8, '#fff', 'center');
       drawText(ctx, two ? 'P1: A D skręt, W gaz, S hamulec, C skórka' : 'A D skręt, W gaz, S hamulec, C skórka od banana', W / 2, 92, 8, '#ffd23f', 'center');
       if (two) drawText(ctx, 'P2: strzałki, ↑ gaz, ↓ hamulec, . skórka', W / 2, 104, 8, '#7fd6ff', 'center');
       drawText(ctx, 'Piasek i kałuże zwalniają. Rampa daje przyspieszenie.', W / 2, two ? 120 : 112, 8, '#9fd4ff', 'center');
-      drawText(ctx, 'Esc - powrót na plażę', W / 2, 138, 8, '#ccc', 'center');
       drawText(ctx, String(n), W / 2, 148, 16, '#ff6ba8', 'center');
     } else if (v.goT > 0) drawText(ctx, 'START!', W / 2, 90, 16, '#7fff9a', 'center');
     for (const p of v.pops) drawText(ctx, p.text, W / 2, 30 + (90 - p.life) / 8, 8, '#fff', 'center');
@@ -147,9 +146,10 @@ const RaceDraw = (() => {
         drawText(ctx, v.firstPrize ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 104, 8, '#ffd23f', 'center');
         if (two) drawText(ctx, 'Prezenty trafiają do wspólnej puli.', W / 2, 118, 8, '#ccc', 'center');
       } else {
-        drawText(ctx, 'BOT BYŁ SZYBSZY', W / 2, 78, 16, '#ff9f9f', 'center');
-        drawText(ctx, 'Spacja / Enter - jeszcze raz', W / 2, 104, 8, '#ffd23f', 'center');
-        drawText(ctx, 'Esc - powrót na plażę', W / 2, 118, 8, '#ccc', 'center');
+        drawText(ctx, 'SPRÓBUJ JESZCZE RAZ!', W / 2, 76, 12, '#ff9f9f', 'center');
+        drawText(ctx, v.endWhy === 'time' ? 'Nikt nie dojechał do mety.' : 'Bot był szybszy.', W / 2, 96, 8, '#fff', 'center');
+        drawText(ctx, 'Banan: jeszcze raz', W / 2, 112, 8, '#ffd23f', 'center');
+        drawText(ctx, 'Za ' + Math.ceil(v.retry / 60) + ' s wrócisz na plażę', W / 2, 126, 8, '#ccc', 'center');
       }
     }
   }

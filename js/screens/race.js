@@ -3,8 +3,8 @@ const Race = (() => {
   // żeby dało się je testować bez przeglądarki (zob. tests/race.test.js).
   const D = RACE_DATA;
   const ACC = 0.02, TURN = 0.052, GRIP = 0.8, BIKE_R = 4.5, SKIN_R = 6;
-  const AIR_T = 26, BOOST_T = 70, SPIN_T = 48, BOT_V = 0.8;
-  const READY = 240, FINISH_T = 150, SKIN_MAX = 3, SKIN_REGEN = 300;
+  const AIR_T = 26, BOOST_T = 70, SPIN_T = 36, BOT_V = 0.76;
+  const READY = 240, FINISH_T = 150, SKIN_MAX = 3, SKIN_REGEN = 300, LIMIT = 90 * 60, RETRY_T = 240, RETRY_LOCK = 40;
   const NO_CTL = { left: false, right: false, gas: false, brake: false };
 
   // --- czysta logika ---
@@ -78,8 +78,8 @@ const Race = (() => {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function angleDiff(a, b) { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }
 
-  // „gumka”: diff > 0 to przewaga bota nad graczem w pikselach toru. Bot z przewagą zwalnia, z tyłu przyspiesza (ale nie szybciej niż dobry gracz)
-  const rubberBand = diff => clamp(1.05 - diff / 280, 0.78, 1.1);
+  // „gumka”: diff > 0 to przewaga bota nad graczem w pikselach toru. Bot z przewagą zwalnia, z tyłu przyspiesza (ale wyraźnie wolniej niż dobry gracz, żeby dało się wygrać za pierwszym lub drugim razem)
+  const rubberBand = diff => clamp(0.98 - diff / 200, 0.75, 1.05);
 
   function buildWorld(track, data) {
     const at = (o, r) => { const p = posAt(track, o.f * track.len, o.lat); return { x: p.x, y: p.y, r, a: p.a, s: o.f * track.len, lat: o.lat }; };
@@ -119,7 +119,7 @@ const Race = (() => {
     const hx = Math.cos(b.a), hy = Math.sin(b.a);
     let f = b.vx * hx + b.vy * hy, l = -b.vx * hy + b.vy * hx;
     const air = b.air > 0;
-    const drag = air ? 0.995 : b.spin > 0 ? 0.93 : surface === 'sand' ? 0.94 : surface === 'puddle' ? 0.9 : 0.979;
+    const drag = air ? 0.995 : b.spin > 0 ? 0.93 : surface === 'sand' ? 0.955 : surface === 'puddle' ? 0.95 : 0.979;
     if (ctl.gas) f += ACC * (b.boost > 0 ? 1.3 : 1);
     if (ctl.brake) { f *= 0.93; if (f < 0.02) f = 0; }
     f *= drag; l *= air ? 0.99 : GRIP;
@@ -136,7 +136,7 @@ const Race = (() => {
     const nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny;
     b.x = cx + nx * min; b.y = cy + ny * min;
     if (vn < 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; }
-    if (vn < -0.12) { b.vx *= 0.55; b.vy *= 0.55; return true; }
+    if (vn < -0.12) { b.vx *= 0.75; b.vy *= 0.75; return true; }
     return false;
   }
 
@@ -146,6 +146,7 @@ const Race = (() => {
   const world = buildWorld(track, D);
   let bikes = [], skins = [], conf = [], pops = [];
   let t = 0, ready = 0, goT = 0, end = 0, finished = false, winner = null, finishT = 0, firstPrize = false, score = 0;
+  let retry = 0, lock = 0, endWhy = '';
   let hintT = 0, crashStreak = 0, lastCrash = -9999, lastWhy = '';
 
   function makeBike(id, kind, bot, back, lane) {
@@ -158,6 +159,7 @@ const Race = (() => {
 
   function start(game) {
     t = 0; ready = READY; goT = 0; end = 0; finished = false; winner = null; finishT = 0; firstPrize = false; score = 0;
+    retry = 0; lock = 0; endWhy = '';
     hintT = 0; crashStreak = 0; lastCrash = -9999; skins = []; conf = []; pops = [];
     const two = game.players.length > 1;
     bikes = [makeBike('p1', 'curly', false, D.startBack[0].back, D.startBack[0].lat)];
@@ -190,10 +192,11 @@ const Race = (() => {
   function finish(game, w) {
     finished = true; winner = w; finishT = 0;
     const two = bikes.every(b => !b.bot);
-    const won = two || !w.bot;
+    const won = !!w && (two || !w.bot);
+    endWhy = won ? 'win' : w ? 'bot' : 'time';
     score = won ? Math.max(1, 300 - Math.round(t / 60)) : 0;
     firstPrize = game.awardMini('rowery', score, won);
-    end = won ? FINISH_T : -1;
+    if (won) end = FINISH_T; else { end = -1; retry = RETRY_T; lock = RETRY_LOCK; }
     Audio_.play(won ? 'candle' : 'hurt');
   }
 
@@ -208,7 +211,7 @@ const Race = (() => {
     if (other.prog > b.prog && other.prog - b.prog < 60) rival = { s: wrapS(track, other.prog), lat: nearestOnTrack(track, other.x, other.y, other.idx).lat, r: BIKE_R + 1 };
     b.lane = botLane(track, world, b.prog, b.lane, rival);
     const behind = b.prog - other.prog;
-    if (behind > 6 && behind < 52 && Math.abs(b.x - other.x) + Math.abs(b.y - other.y) < 60 && Engine.rand() < 0.012) dropSkin(b);
+    if (behind > 6 && behind < 52 && Math.abs(b.x - other.x) + Math.abs(b.y - other.y) < 60 && Engine.rand() < 0.006) dropSkin(b);
     return botControl(track, b, { target: BOT_V * mult, lane: b.lane });
   }
 
@@ -264,20 +267,20 @@ const Race = (() => {
 
   function update(game) {
     if (ready > 0) {
-      if (Engine.keyHit('Escape')) { leave(game); return; }
       ready--;
       if (ready === 150 || ready === 100 || ready === 50) Audio_.play('slotstop');
       if (ready === 0) { goT = 50; Audio_.play('ding'); }
       return;
     }
-    if (Engine.keyHit('Escape')) { leave(game); return; }
-    if (end < 0 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) { start(game); return; }
+    if (end < 0 && lock > 0) lock--;
+    else if (end < 0 && bikes.some(b => !b.bot && Engine.hit(b.id, 'action'))) { start(game); return; }
     t += finished ? 0 : 1;
     if (goT > 0) goT--;
     if (hintT > 0) hintT--;
     for (const p of pops) p.life--;
     pops = pops.filter(p => p.life > 0);
     step(game);
+    if (!finished && t >= LIMIT) finish(game, null);
     if (finished) {
       finishT++;
       if (finishT < 70 && winner) for (let i = 0; i < 2; i++) {
@@ -288,6 +291,7 @@ const Race = (() => {
       conf = conf.filter(c => c.life > 0);
       for (const b of bikes) if (b.air === 0 && finishT > 0) { b.vx *= 0.96; b.vy *= 0.96; }
       if (end > 0 && --end === 0) leave(game);
+      if (end < 0 && --retry <= 0) leave(game);
     }
   }
 
@@ -295,7 +299,7 @@ const Race = (() => {
 
   function view() {
     return {
-      track, world, bikes, skins, conf, pops, t, ready, goT, end, finished, winner, finishT, firstPrize, score, hintT, hintWhy: lastWhy,
+      track, world, bikes, skins, conf, pops, t, ready, goT, end, finished, winner, finishT, firstPrize, score, hintT, hintWhy: lastWhy, retry, endWhy, limit: LIMIT,
       laps: D.laps, halfW: D.halfW, data: D, READY, FINISH_T, SKIN_MAX,
     };
   }
@@ -303,9 +307,9 @@ const Race = (() => {
   return {
     start, update, draw, view,
     buildTrack, posAt, nearestOnTrack, arcDelta, lapOf, rubberBand, botControl, botLane, stepBike, buildWorld, angleDiff, indexAt,
-    BOT_V,
+    BOT_V, LIMIT, RETRY_T, RETRY_LOCK, READY, FINISH_T, halfW: D.halfW, laps: D.laps,
     get track() { return track; }, get world() { return world; }, get bikes() { return bikes; }, get skins() { return skins; },
     get t() { return t; }, get ready() { return ready; }, get end() { return end; }, get finished() { return finished; },
-    get winner() { return winner; }, get firstPrize() { return firstPrize; }, get score() { return score; }, get hintT() { return hintT; },
+    get winner() { return winner; }, get retry() { return retry; }, get endWhy() { return endWhy; }, get firstPrize() { return firstPrize; }, get score() { return score; }, get hintT() { return hintT; },
   };
 })();
