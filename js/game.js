@@ -1,5 +1,8 @@
 finalizeLevels();
 
+// Podgry wycofane ze starych zapisów: ich wygrana nie liczy się do prezentów.
+const RETIRED_MINIS = ['asteroids'];
+
 const Game = {
   maxHp: 3,
   confirmReset: false,
@@ -297,7 +300,7 @@ const Game = {
 
   miniWonNames(levelId) {
     const m = ((Save.read().lv || {})[levelId] || {}).mini || {};
-    return Object.keys(m).filter(k => m[k].won);
+    return Object.keys(m).filter(k => m[k].won && !RETIRED_MINIS.includes(k));
   },
 
   miniGifts(levelId) {
