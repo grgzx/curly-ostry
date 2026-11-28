@@ -89,7 +89,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v54`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v55`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `v` (2), `maxHp`, `lv[id]` (`done`, `gifts`, `best`, `history`), `mute`, `introSeen`. Reset („Nowa gra” na tytule, potwierdzenie T/Enter) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -125,7 +125,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Wrogowie żaba, jeż, papuga, Jack Russell na poziomach | ○ | kod i sprite'y są, poziomów z nimi nie ma |
 | Złoty kawałek tortu (`cake`), balony, zapadające się platformy | ○ | `cake` i `balloon` mają kod, zapadających się platform brak |
 | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) | ○ | |
-| Muzyka adaptacyjna i motywy zwierzaków, loopy per świat | ○ | |
+| Muzyka adaptacyjna i motywy zwierzaków, loopy per świat | ◐ | `Audio_.musicParams` (czysta funkcja), `Audio_.adapt` wołane z `Game.update` przez `Game.musicInput`; `tests/music.test.js`. Brzmienia nikt nie słyszał: proporcje motywów, ostrość jeża i tempo bossa do oceny na słuch. Organy kolejkowe z poziomu 6 bez własnej pętli |
 | Tryb dotyku (tylko 1P), skalowanie pod telefon | ◐ | skalowanie ułamkowe i `Engine.virtualPress`/`virtualRelease` są; brak narysowanych przycisków, dotyk na telefonie niesprawdzony |
 | Refaktor 1: rejestr obiektów poziomu `THINGS` (`js/actors/things.js`) | ✔ | nowy typ obiektu = jeden wpis, `game.js` bez zmian |
 | Refaktor 2: `ENEMY_DEFS.ai` zamiast podmiany prototypu | ✔ | `walker`, `chaser`, `hopper`, `flyer`; `rolldog` to zwykły wpis |
@@ -165,7 +165,7 @@ Kolejność sugerowana. Pierwsze zadanie ma zawsze pierwszeństwo.
 | 4 | **Rozstawić elementy** | Złoty kawałek tortu na poziomach 3 i 7, balony, wrogowie (żaba od 4, papuga i jeż od 3, Jack Russell od 6). Dopisać zapadające się platformy (z oryginału) |
 | 5 | ~~Przestawić bossa na koniec~~ | Zrobione: boss to poziom 11 (`id: 'boss'`). Nowe poziomy wstawiaj przed nim. `Game.beatBoss` korzysta z `level.boss`, nie z indeksu, a testy szukają go przez `LEVELS.findIndex(l => l.boss)` |
 | 6 | **Mapa-tort** | Tort z 11 świeczkami, zaliczony poziom = świecąca świeca, wybór poziomu, „zacznij od nowa”. Dziś `Game.begin` od razu startuje poziom 0 |
-| 7 | **Muzyka adaptacyjna** | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/core/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
+| 7 | **Muzyka adaptacyjna** (zrobione w kodzie, zostaje ocena na słuch i dostrojenie: `WORLDS`, `MOTIFS`, `BATTLE_K` w `js/core/audio.js`) | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/core/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
 | 8 | **Tryb dotyku** | Narysować wirtualne przyciski (tylko 1P) i podpiąć je pod `Engine.virtualPress`/`virtualRelease`. Skalowanie do okna jest zrobione, ale nie sprawdzone na telefonie |
 | 9 | **Kartki między poziomami** | 1 zdanie od zwierzaka z danego poziomu (żartobliwe, bez imion) |
 | 10 | **Podgry** | Dziesięć podgier opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica w wesołym miasteczku (7). Kubizm (9) jest tylko oprawą (tłem), nie podgrą. Wygrana podgry = 3 prezenty (raz na zapis), a finał wysypuje wszystkie prezenty i odpala fajerwerki. Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/screens/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |

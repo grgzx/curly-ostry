@@ -429,7 +429,7 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 ## 13. Audio
 
 - **Muzyka w stylu gier z lat 80.** (zrobione): pętla chiptune 148 BPM — lead na prostokącie, bas na trójkącie, arpeggio, stopa, werbel i hi-hat, sekwencer na zegarze WebAudio. Gra tylko w trakcie rozgrywki; cichnie na tytule, intro i pauzie, respektuje M/mute.
-- **Muzyka adaptacyjna** (do zrobienia): ma się dopasowywać do sytuacji — im bliżej zwierzaków, tym szybsza i gęstsza, a każdy zwierzak ma własny motyw (jamnik — ciężki, powolny, żaba — „skoczny”, papuga — wysokie trele, jeż — kanciasty itd.).
+- **Muzyka adaptacyjna** (zrobione, brzmienie niesprawdzone na słuch): im bliżej najbliższego żywego wroga (poniżej 200 px, najgęściej przy 80 px), tym szybciej (płynnie, najwyżej o 25%) i gęściej gra muzyka. Przy walce z King Kongiem i mini bossem tempo jest stałe, bojowe. Każdy typ wroga w promieniu 150 px dodaje własny motyw (najwyżej dwa naraz): jamnik — niskie długie nuty, żaba — staccato w górę, papuga — wysokie trele, jeż — kanciaste nieregularne nuty, Jack Russell — szybkie powtórki. Loopy mają osobne tempo i tonację dla dżungli (148 BPM), plaży (132), miasta (156), jaskini (120) i wieży (140). W podgrach muzyka milczy, a przy wyciszeniu (M) nic się nie dzieje.
 - Chiptune WebAudio, melodie wpisane w kod (zero plików):
   - loop „dżungla" (poziomy 1–5), loop „miasto/jaskinia" (6–9), loop „wieża" (10–11),
   - **„Sto lat"** w finale (utwór tradycyjny = zero praw autorskich).
@@ -537,7 +537,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Refaktor 9: `tests/browser.test.js` podzielony na `core`, `gameplay`, `screens`, `sw` |
 | ✔ | Refaktor 10: usunięty martwy kod, poprawione rozjazdy w dokumentach |
 | ◐ | Motywy trasy per świat: plaża (liny, driftwood, deski, tratwy), miasto (kable, dźwigary, kratownica, windy i gondole), jaskinia (korzenie, stemple, kamienna półka, płyty), wieża (wstążki, rolady, wafel, talerzyki); dżungla bez zmian (`js/gfx/themes.js`) |
-| ◐ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu (w pracy u pomocnika, jeszcze niescalone) |
+| ◐ | Muzyka adaptacyjna: tempo, gęstość i motywy zwierzaków zależne od wrogów w pobliżu, loopy per świat (`js/core/audio.js`, `tests/music.test.js`); brzmienie niesprawdzone na słuch |
 | ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) i kartki ze zdaniem zwierzaka (w pracy u pomocnika, jeszcze niescalone) |
 | ◐ | Tryb dotyku: skalowanie i wejście wirtualne są, brak narysowanych przycisków (tylko 1P) |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
