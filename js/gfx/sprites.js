@@ -121,17 +121,17 @@ function buildSprites() {
   }
 
   Sprites.dachshund = makeSprite([
-    '................................',
-    '................................',
-    '..........................kkkk..',
-    '.......................kkknnnnk.',
-    '.kk...................knnnnnonnk',
-    'knnkkkkkkkkkkkkkkkkkkknnnnnnnekk',
-    'knnnnnnnnnnnnnnnnnnnnnnnnnnnnookk',
-    '.knnnnnnnnnnnnnnnnnnnnnnnnnnnnok.',
-    '..kkNNNNNNNNNNNNNNNNNNNNNNNNkk..',
-    '....kNNk..kNNk....kNNk..kNNk....',
-    '....kkkk..kkkk....kkkk..kkkk....',
+    '.k..............................',
+    'knk...................kkkkkk....',
+    '.knk................kknnnnnnk...',
+    '.knkkkkkkkkkkkkkkkkknnnNNNnnkk..',
+    '..knnnnnnnnnnnnnnnnnnnnNNNwennkk',
+    '...knnnnnnnnnnnnnnnnnnnNNNnnnnkk',
+    '...knnnnnnnnnnnnnnnnnnnNNNnOOOk.',
+    '...kNNNNNNNNNNNNNNNNNNNNNkkkkk..',
+    '....kNNkkNNkkkkkNNkkNNkNNk......',
+    '....kNNkkNNk...kNNkkNNkkk.......',
+    '.....kkk.kkk....kkk.kkk.........',
   ], 32, 16);
 
   Sprites.frog = makeSprite([
