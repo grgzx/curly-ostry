@@ -424,8 +424,8 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | --- | --- |
 | ✔ | Banany to pocisk (bumerang), nie znajdźki; usunięte z trasy i z HUD |
 | ✔ | Strzał: P1 lewy Shift, P2 prawy Shift; strzela też Prosty |
-| ○ | Strzelnica w wesołym miasteczku na poziomie 7 (podgra z widokiem FPS, metalowe kaczki) |
-| ○ | Nagroda za wygraną podgry: 3 prezenty (raz na zapis), do finału liczą się razem z prezentami z poziomów |
+| ✔ | Strzelnica w wesołym miasteczku: budka `rangebooth`, widok FPS, trzy rzędy metalowych kaczek, balon z amunicją i wspólny wynik dla 2P |
+| ✔ | Nagroda za wygraną strzelnicy: 3 prezenty raz na zapis, wynik podgry zapisany w `lv[id].mini.range` |
 | ○ | Finał: spektakularny wysyp wszystkich prezentów i fajerwerki w trzech falach |
 | ✔ | Klawisze: P1 banan `C`, huśtawka `V`; P2 banan `.`, huśtawka `,`, drwina `/` |
 | ✔ | Graplin przeniesiony na Spację, drwina P2 na `/` (później: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka P2 na `/`, drwina P2 na `,`) |

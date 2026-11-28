@@ -140,8 +140,8 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Podgra: ortografia, papuga dyktuje (poziom 3) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
 | Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/screens/neon.js`, `js/words_en.js` |
 | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ○ | `js/actors/math.js` |
-| Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 7) | ○ | `js/screens/range.js`, `js/backgrounds/bg_funfair.js`, obiekt `rangebooth` |
-| Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ○ | `lv[id].mini`, rozszerzenie `js/screens/finale.js` |
+| Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 7) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
+| Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp prezentów w finale nadal do zrobienia |
 | Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 6) | ○ | poziom 6 robi osobny agent, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
 
 ## Do zrobienia
