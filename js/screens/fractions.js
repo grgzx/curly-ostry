@@ -288,9 +288,13 @@ const Fractions = (() => {
     drawText(ctx, 'Zaczynamy za chwilę...', W / 2, 160, 8, '#8a8aa0', 'center');
   }
 
+  // Nieprzezroczysty panel zakrywa cały tort, przycisk, talerzyki i napisy pytania (tylko HUD u góry zostaje).
+  const END_PANEL = { x: 8, y: 13, w: W - 16, h: 192 };
+
   function endCard(ctx) {
-    const won = end > 0;
-    ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(48, 60, W - 96, 98);
+    const won = end > 0, P = END_PANEL;
+    rect(ctx, P.x - 1, P.y - 1, P.w + 2, P.h + 2, OUT);
+    rect(ctx, P.x, P.y, P.w, P.h, '#0d0818');
     if (won) {
       drawText(ctx, 'WYGRANA!', W / 2, 70, 16, '#7fff9a', 'center');
       drawText(ctx, 'Dobrze: ' + right + ' z ' + ROUNDS, W / 2, 98, 8, '#fff', 'center');
@@ -300,9 +304,7 @@ const Fractions = (() => {
       drawText(ctx, 'Spróbuj jeszcze raz!', W / 2, 70, 14, '#ff9f9f', 'center');
       drawText(ctx, 'Dobrze: ' + right + ' z ' + ROUNDS + ' (trzeba ' + WIN + ')', W / 2, 98, 8, '#fff', 'center');
       drawText(ctx, 'Rzuć bananem - nowy tort', W / 2, 116, 8, '#ffd23f', 'center');
-      drawText(ctx, 'Albo za chwilę wrócisz na wieżę', W / 2, 130, 8, '#ccc', 'center');
-      const left = Math.ceil(-end / 60);
-      drawText(ctx, String(left), W / 2, 144, 8, '#8a8aa0', 'center');
+      drawText(ctx, 'Albo wrócisz na wieżę za ' + Math.max(1, Math.ceil(-end / 60)) + ' s', W / 2, 130, 8, '#ccc', 'center');
     }
   }
 
@@ -332,7 +334,7 @@ const Fractions = (() => {
 
   return {
     start, update, draw, throwBanana, moveCursor, apply,
-    ROUNDS, WIN, TRIES, READY_T, RETRY_T, WON_T, ASK_T, BTN, CX, CY, R, PLATE_X, PLATE_Y,
+    ROUNDS, WIN, TRIES, READY_T, RETRY_T, WON_T, ASK_T, BTN, END_PANEL, LEDGE_Y, PLATE_W, PLATE_H, CX, CY, R, PLATE_X, PLATE_Y,
     get q() { return q; }, get qs() { return qs; }, get phase() { return phase; }, get idx() { return idx; },
     get right() { return right; }, get marks() { return marks; }, get targets() { return targets; },
     get throwers() { return throwers; }, get bananas() { return bananas; }, get ready() { return ready; },
