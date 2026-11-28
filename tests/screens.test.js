@@ -35,40 +35,6 @@ test('intro da się obejrzeć do końca', async (t) => {
   assert.deepEqual(g.errors, []);
 });
 
-test('boss Ostry: trzy śmiechy (banan i wskok) prowadzą do finału "Sto lat"', async (t) => {
-  const g = await launch();
-  t.after(() => g.close());
-  await g.tap('Digit1');
-  await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.boss), false); Game.players[0].invuln = 1e9; });
-  await g.wait(300);
-  assert.equal(await g.page.evaluate(() => !!Game.boss), true);
-  await g.shot('10-boss');
-  await g.page.evaluate(() => { const b = Game.boss; const p = Game.players[0]; b.state = 'walk'; b.timer = 1e9; b.x = 200; b.y = 132; p.x = 120; p.y = 156; p.facing = 1; });
-  await g.page.evaluate(() => { Game.boomerangs.push(Object.assign(new Boomerang(Game.players[0]), { x: Game.boss.x + 4, y: Game.boss.y + 10 })); });
-  await g.wait(150);
-  assert.equal(await g.page.evaluate(() => Game.boss.laughs), 1, 'banan rozśmiesza');
-  await g.page.evaluate(() => { const b = Game.boss; b.inv = 0; b.state = 'walk'; b.timer = 1e9; b.vx = 0; const p = Game.players[0]; p.x = b.x + 5; p.y = b.y - 30; p.vy = 3; p.prevFeet = p.y + p.h; });
-  await g.wait(150);
-  assert.equal(await g.page.evaluate(() => Game.boss.laughs), 2, 'wskok rozśmiesza');
-  await g.shot('11-boss-smiech');
-  await g.page.evaluate(() => { const b = Game.boss; b.inv = 0; b.state = 'walk'; b.timer = 1e9; Game.boomerangs.push(Object.assign(new Boomerang(Game.players[0]), { x: b.x + 4, y: b.y + 10 })); });
-  await g.wait(200);
-  assert.equal(await g.page.evaluate(() => Game.boss.state), 'done');
-  await g.page.evaluate(() => { Game.boss.doneT = 2; });
-  await g.wait(300);
-  assert.equal((await g.state()).state, 'finale');
-  await g.tap('Escape');
-  await g.wait(200);
-  assert.equal(await g.page.evaluate(() => Finale.stage), 'blow');
-  await g.shot('12-finale-swieczki');
-  for (let i = 0; i < 11; i++) { await g.tap('KeyW'); await g.wait(60); }
-  await g.wait(400);
-  assert.equal(await g.page.evaluate(() => Finale.stage), 'fire');
-  await g.wait(1200);
-  await g.shot('13-finale-fajerwerki');
-  assert.deepEqual(g.errors, []);
-});
-
 test('finał: "Sto lat" ma akompaniament (bas, akordy, perkusja) do każdej nuty', async (t) => {
   const g = await launch();
   t.after(() => g.close());

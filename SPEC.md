@@ -313,15 +313,19 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 **Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
 
-**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; walkę uruchamia się przez `Game.start(LEVELS.findIndex(l => l.boss), …)`.
+**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 × 14 kafli), trzy krótkie platformy i jedna wysoka (wiersz 4), za nim niebo z gwiazdami, księżyc i zamek ze świecami. Jedno leczenie na starcie; po drugim i czwartym śmiechu spada po jednym kawałku tortu w losowej kolumnie. Zdrowie początkowe pochodzi z zapisu (3–5), w 2P jest osobne, ataki wybierają bliższego żywego gracza. To ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; start: `Game.start(LEVELS.findIndex(l => l.boss), …)`.
 
-**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Wskok na głowę = Ostry parska śmiechem (1 z 3). Trzecie depnięcie = śmieje się do łez, siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**.
+**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu tylko 24 klatki śmiechu i 20 klatek nietykalności, następnie od razu nowy atak.
 
-> **Zrobione:** boss rozśmiesza się od **banana albo wskoku na głowę** (wyjątek od zasady, że skok nie zabija zwykłych wrogów). Po każdym śmiechu chwila nietykalności. Do potwierdzenia przez testerów.
+**Tarcza-kapelusz i okna:** banan rozśmiesza tylko po mega-lądowaniu lub rzucie, gdy nad głową świecą gwiazdki i kapelusz zmienia kolor. Poza oknem tarcza odbija banana z „dzyń” i iskrami, bez ogłuszenia. Okno fazy 1 trwa 70 klatek, fazy 2: 50 po skoku / 40 po rzucie, fazy 3: 36 / 30. Pierwsze okno pojawia się po pierwszym ataku; później po co najmniej 5/6/7 atakach w fazach 1/2/3 (najbliższy rzut lub mega-skok). Zamknięty kapelusz oznacza fałszywą okazję, nie otwarte okno. Po jednym trafieniu okno zamyka się aż do następnego cyklu. Wskok w fazie 1 również wymaga okna. Przerwy między atakami: 60/45/30 klatek; w fazie 3 deszcz nakłada się na mega-skok.
 
-- **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze, rzuca, skacze… Po każdym śmiechu ma ok. 1,5 s nietykalności.
-- **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey) i robi „mega-skoki” na gracza z drżeniem ekranu.
-- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `laugh`, `done`).
+**Uczciwość uniku:** cel wachlarza zapisuje się na początku zapowiedzi; nie śledzi ostatniego ruchu gracza przy samym rzucie. Mega-skok zostawia margines przy obu ścianach, żeby nie blokować gracza w rogu. Paczki znikają przy zetknięciu z podłogą (lub po 90 klatkach); nie gromadzą się bez końca. Zrezygnowano z niebieskiej kulki nakładanej na prezent w fazie 2. Śmiech nie usuwa aktywnych zagrożeń — nie da się nim stale przerywać walki. Poza atakami Ostry stoi zamiast nieczytelnie doskakiwać pod gracza.
+
+W fazie 1 rozśmiesza banan lub wskok na głowę (nauka). W fazach 2–3 kapelusz ma kolce: wskok odbija i kosztuje kawałek tortu, rozśmiesza wyłącznie banan.
+
+- **Faza 1:** rzuty prezentów i mega-skoki; **faza 2:** dodatkowo niskie fale po lądowaniu i deszcz 5–8 paczek (znaczniki 40 klatek, wolne miejsce przy każdym graczu); **faza 3:** wachlarz trzech naprowadzanych prezentów, szybszy mega-skok, przywołanie 1–2 jamników na rolkach (maksymalnie dwa żywe) i przerwy około 35 klatek.
+- Ataki wybierane ważoną losowością, bez dwóch identycznych z rzędu. Zapowiedź trwa co najmniej 30 klatek. Fale przeskakuje się, paczki można rozbić bananem, jamniki odpędza banan.
+- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `rain`, `summon`, `laugh`, `done`).
 
 W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany pod dwie osoby.
 
@@ -444,7 +448,8 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
 | ✔ | Poziom 2 przebudowany: 240 × 32 kafle, kilka pięter, automaty na górnym piętrze |
-| ✔ | Boss Ostry (`js/actors/boss.js`, poziom 11): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
+| ◐ | Boss Ostry: 5 śmiechów, 3 fazy, tarcza i okna podatności 70/50/36 klatek, śmiech 24 klatki, nakładany deszcz i fala; 10 testów bossa. Pełne `npm test`: 75/75, `npm run check` poprawne. Ocena wyglądu, dźwięku i trudności przez człowieka nadal potrzebna |
+| ◐ | Ponowny pomiar bossa tym samym rozszerzonym skryptem (30 ziaren, 3 kawałki): przed zmianą bez uników 30/30 wygranych, strata 0, 12,3 s; przewidujący 30/30, strata 0, 12–18,4 s. Po zmianie bez uników 0/30, strata średnio 3,37 (z uwzględnieniem leczenia), porażka po 29,2–59,6 s; przewidujący 30/30, strata średnio 0,067, zwycięstwo po 62–76,5 s. Cele ≥70% porażek i ≥90% zwycięstw oraz czas 60–120 s osiągnięte; cel średnich strat 1–2 NIEOSIĄGNIĘTY (bot traci mniej). Bot nie zastępuje człowieka |
 | ✔ | Finał „Sto lat” (`js/screens/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
 | ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels/level_11_tower.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |
