@@ -3,7 +3,7 @@ defineLevel({
   name: 'Plaża: Bananowa Zatoka',
   tileset: 'beach',
   bg: 'beach',
-  w: 248,
+  w: 276,
   h: 32,
   build(L) {
     L.ground(0, 33, 27);
@@ -13,7 +13,8 @@ defineLevel({
     L.ground(134, 162, 26);
     L.ground(171, 196, 25);
     L.ground(201, 222, 21);
-    L.ground(226, 247, 27);
+    L.ground(226, 275, 27);
+    L.wall(275, 0, 26);
     // zatoki z wodą (spadnięcie kosztuje kawałek tortu)
     L.water_(34, 38, 28);
     L.water_(71, 82, 28);
@@ -75,6 +76,8 @@ defineLevel({
     L.add('checkpoint', 158, 24, { n: 4 });
     L.add('checkpoint', 194, 23, { n: 5 });
     L.add('checkpoint', 232, 25, { n: 6 });
-    L.add('candle', 245, 25);
+    L.add('checkpoint', 248, 25, { n: 7 });
+    L.add('arena', 252, 26, { boss: 'krab' });
+    L.add('candle', 273, 26);
   },
 });
