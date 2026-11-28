@@ -30,6 +30,8 @@ var GAME_FILES = [
   'js/screens/coder_data.js',
   'js/screens/coder_logic.js',
   'js/screens/coder.js',
+  'js/screens/fractions_data.js',
+  'js/screens/fractions.js',
   'js/geo_data.js',
   'js/screens/atlas.js',
   'js/screens/range.js',
