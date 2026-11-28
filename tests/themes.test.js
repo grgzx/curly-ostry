@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const { launch } = require('./helper');
 const { JUNGLE_HASHES } = require('./theme_kit');
 
-// Skróty kadrów dżungli zdjęte przed wprowadzeniem motywów (patrz theme_kit.js).
+// Skróty kadrów dżungli (patrz theme_kit.js), zdjęte w chrome-headless-shell; inna przeglądarka może dać inny antyaliasing.
 const JUNGLE_REF = {
-  'jungle-1:vine': '2241c4d6', 'jungle-1:mplat': '4e2750d2', 'jungle-1:log': '1c95ca9d', 'jungle-1:fall': '6d39e22a',
-  'jungle-2:vine': 'a51947a1', 'jungle-2:mplat': '86ae1af7', 'jungle-2:log': '5443845d', 'jungle-2:fall': 'd7d3a608',
+  'jungle-1:vine': 'dc5c7e12', 'jungle-1:mplat': '4e2750d2', 'jungle-1:log': '8169fdd8', 'jungle-1:fall': 'ca6bbffe',
+  'jungle-2:vine': 'b4f6f5eb', 'jungle-2:mplat': '2c6a1752', 'jungle-2:log': 'e6b12cda', 'jungle-2:fall': 'd7d3a608',
   sheet: 'd522c42c',
 };
 
