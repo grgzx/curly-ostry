@@ -15,6 +15,8 @@ var GAME_FILES = [
   'js/core/audio.js',
   'js/actors/entities.js',
   'js/actors/things.js',
+  'js/actors/math_data.js',
+  'js/actors/math.js',
   'js/actors/enemies.js',
   'js/actors/enemy_rolldog.js',
   'js/screens/intro.js',

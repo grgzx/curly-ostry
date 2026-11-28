@@ -157,7 +157,7 @@ const Game = {
   },
 
   updatePlay() {
-    if (Engine.keyHit('Escape')) this.paused = !this.paused;
+    if (Engine.keyHit('Escape') && !MathGates.escape(this)) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
     if (this.paused) {
       if (Engine.keyHit('KeyQ')) { this.paused = false; this.state = 'title'; }
@@ -175,6 +175,10 @@ const Game = {
       if (p.riding) { p.x += p.riding.dx; p.y += p.riding.dy; p.riding = null; }
       p.prevFeet = p.y + p.h;
       p.update(L, this);
+      for (const t of L.things) {
+        const def = THINGS[t.type];
+        if (!t.taken && def && def.collide) def.collide(this, p, t);
+      }
       this.ridePlatforms(p);
       if (p.fall) {
         p.fall = false;
@@ -198,6 +202,10 @@ const Game = {
     this.shots = this.shots.filter(s => !s.dead);
 
     this.checkCombat();
+    for (const t of L.things) {
+      const def = THINGS[t.type];
+      if (!t.taken && def && def.update) def.update(this, t);
+    }
     if (this.boss) { this.boss.update(this); this.boss.interact(this); }
     if (this.miniboss) { this.miniboss.update(this); this.miniboss.interact(this); }
     if (this.shakeT > 0) {
@@ -401,6 +409,7 @@ const Game = {
     drawText(ctx, 'Poziom ' + (this.levelIndex + 1) + '/' + LEVELS.length + '  Świeczki ' + candles + '/' + LEVELS.length, W - 4, 16, 8, '#ffeaa8', 'right');
     if (this.miniboss) this.miniboss.drawHUD(ctx);
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
+    MathGates.drawHUD(ctx, this);
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) this.drawPause(ctx);
   },
