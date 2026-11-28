@@ -22,24 +22,68 @@ const Finale = (() => {
     ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'E7', 'E7', 'E7', 'E7'],
     ['G7', 'G7', 'G7', 'C'],
   ];
+  const TEAM_TITLE = 'Zespół';
+  const TEAM = [
+    ['Główny tester', 'Mati'],
+    ['Junior tester', 'Gabi'],
+    ['Główny developer', 'Agent GenAI'],
+    ['Developerzy pomocniczy', 'Subagenci'],
+  ];
+  const TEAM_END = 'Dziękujemy za grę!';
   const THANKS = 'Specjalne podziękowania dla szefa produkcji: Matiego';
   const STAGE = ['intro', 'sing', 'blow', 'gifts', 'fire', 'end'];
   const S = { intro: 0, sing: 1, blow: 2, gifts: 3, fire: 4, end: 5 };
-  const FIRE_LEN = 600;
+  const FIRE_LEN = 600, LOCK = 60, BEAT = 28;
   const FLOOR = 196, GRAV = 0.2, MAXB = 120, FAST = 6;
   const SCALE = [55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
   const PAPER = ['#7fd6ff', '#ff7fb0', '#7fff9a', '#c9b6ff', '#ffb870', '#f4f4f4'];
   const BOWS = ['#e0392b', '#3fa34d', '#3f8cff', '#ffd23f', '#ff7fb0', '#c58bff', '#ff9f43', '#ffffff'];
   const MINI_COL = { race: '#ff9f43', spelling: '#7fff9a', english: '#7fd6ff', math: '#ff7fb0', range: '#c58bff' };
   const GOLD = '#ffd23f';
-  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ, giftInfo;
+  const CRED = { x: 264, y: 60, w: 118, h: 52, speed: 0.35, gap: 120, head: 24, block: 28 };
+  CRED.total = CRED.head * 2 + TEAM.length * CRED.block;
+  CRED.cycle = Math.ceil((CRED.total + CRED.h) / CRED.speed) + CRED.gap;
+  const SKIN = ['#f2b27a', '#e8a070', '#c9814f', '#8d5a3b', '#f6c9a0'];
+  const HAIR = ['#5a3a1a', '#1a0f1f', '#f2d27a', '#b5481f', '#8b5a2b'];
+  const SHIRT = ['#e0392b', '#3b6fe0', '#3fa34d', '#8d5bd1', '#ff9f43', '#ff7fb0', '#7fd6ff', '#ffd23f'];
+  const PANTS = ['#1f3f9c', '#5a3a1a', '#3a3f4c', '#1f6b3a', '#7a3aa0'];
+  const HATS = ['#ff7fb0', '#7fd6ff', '#7fff9a', '#c58bff'];
+  const STYLES = ['short', 'spiky', 'long'];
+  const ROLES = ['wave', '', 'clap', 'wave', '', 'confetti', '', 'wave'];
+  const KID_BASE = [
+    '..........',
+    '..........',
+    '..........',
+    '..HHHHHH..',
+    '.HHSSSSHH.',
+    '.HSSSSSSH.',
+    '..SESSES..',
+    '..SSSSSS..',
+    '..SSMMSS..',
+    '...SSSS...',
+    '..CCCCCC..',
+    '...CCCC...',
+    '...CCCC...',
+    '...CCCC...',
+    '..TTTTTT..',
+    '..TT..TT..',
+    '..TT..TT..',
+    '.KKK..KKK.',
+  ];
+  const KID_STYLE = {
+    short: {},
+    spiky: { 2: '..H.HH.H..' },
+    long: { 6: '.HSESSESH.', 7: '.HSSSSSSH.', 8: '.HSSMMSSH.', 9: '.H.SSSS.H.', 10: '.HCCCCCCH.' },
+  };
+  const KID_HAT = ['....pp....', '...PPPP...', '..PPPPPP..'];
+  let kids, credT, t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ, giftInfo;
   let bodies, buried, plan, planI, giftT, giftEnd, spawned, fast, expected, rockets, flash;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
 
   function start(giftsTotal, end, gifts) {
-    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = []; rockets = []; flash = 0;
+    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = []; rockets = []; flash = 0; kids = []; credT = 0;
     total = giftsTotal; onEnd = end; giftInfo = gifts || { levels: giftsTotal, minis: [] }; fanfareQ = [];
     setupGifts();
     cast = [
@@ -247,6 +291,80 @@ const Finale = (() => {
     Audio_.play('boom');
   }
 
+  function kidSprite(v) {
+    const rows = KID_BASE.map((r, i) => KID_STYLE[v.style][i] || r);
+    if (v.hat) KID_HAT.forEach((h, i) => { rows[i] = h; });
+    const pal = { H: v.hair, S: v.skin, E: '#1a0f1f', M: '#c0392b', C: v.shirt, T: v.pants, K: '#3a2a1a', P: v.hat, p: GOLD };
+    return makeSprite(rows, 10, 18, pal);
+  }
+
+  function buildKids() {
+    const hatOff = Math.floor(Engine.rand() * 2), sOff = Math.floor(Engine.rand() * 8), hOff = Math.floor(Engine.rand() * 5);
+    kids = [];
+    for (let i = 0; i < 8; i++) {
+      const v = {
+        skin: SKIN[Math.floor(Engine.rand() * SKIN.length)], hair: HAIR[(i * 2 + hOff) % HAIR.length],
+        style: STYLES[Math.floor(Engine.rand() * STYLES.length)], shirt: SHIRT[(i * 3 + sOff) % SHIRT.length],
+        pants: PANTS[Math.floor(Engine.rand() * PANTS.length)], hat: (i + hatOff) % 2 ? HATS[Math.floor(i / 2) % HATS.length] : null,
+      };
+      const left = i < 4;
+      kids.push({
+        spr: kidSprite(v), skin: v.skin, shirt: v.shirt, role: ROLES[i], hat: !!v.hat,
+        x: left ? -24 : W + 24, tx: 20 + i * 46 + Math.floor((Engine.rand() - 0.5) * 10),
+        wait: (left ? i : 7 - i) * 10, ph: Engine.rand() * 6.28, here: false,
+      });
+    }
+  }
+
+  function updateKids() {
+    for (const k of kids) {
+      if (k.wait > 0) { k.wait--; continue; }
+      if (Math.abs(k.x - k.tx) > 1.8) k.x += Math.sign(k.tx - k.x) * 1.8; else { k.x = k.tx; k.here = true; }
+      if (k.role === 'confetti' && k.here && t % 16 === 0) {
+        for (let i = 0; i < 8; i++) spark(k.x + 10 + (Engine.rand() - 0.5) * 8, 150, (Engine.rand() - 0.5) * 1.8, -1.6 - Engine.rand() * 1.6, 70 + Engine.rand() * 30, SPARK_COLS[Math.floor(Engine.rand() * SPARK_COLS.length)], 0.05, 0.985);
+      }
+    }
+  }
+
+  function drawKid(ctx, k) {
+    if (k.wait > 0) return;
+    const hop = k.here ? Math.round(Math.abs(Math.sin(t * Math.PI / BEAT + k.ph)) * 5) : ((t >> 2) & 1) * 2;
+    ctx.save();
+    ctx.translate(Math.round(k.x), FLOOR - 36 - hop);
+    ctx.scale(2, 2);
+    ctx.drawImage(k.spr, 0, 0);
+    const rect = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    const down = x => { rect(k.shirt, x, 11, 1, 2); rect(k.skin, x, 13, 1, 1); };
+    const up = (x, hx) => { rect(k.shirt, x, 8, 1, 3); rect(k.skin, hx, 7, 1, 1); };
+    const phase = Math.floor(t / 12) % 2;
+    if (!k.here || !k.role) { down(1); down(8); }
+    else if (k.role === 'wave') { down(1); up(8, phase ? 9 : 8); }
+    else if (k.role === 'clap') {
+      if (Math.floor(t / 7) % 2) { rect(k.shirt, 1, 10, 1, 1); rect(k.shirt, 8, 10, 1, 1); rect(k.skin, 0, 9, 1, 1); rect(k.skin, 9, 9, 1, 1); }
+      else { rect(k.skin, 4, 11, 2, 1); rect(k.shirt, 2, 11, 2, 1); rect(k.shirt, 6, 11, 2, 1); }
+    } else { up(1, 1); up(8, 8); }
+    ctx.restore();
+  }
+
+  function drawCredits(ctx) {
+    const c = CRED, ph = credT % c.cycle, run = Math.min(ph * c.speed, c.total + c.h);
+    ctx.fillStyle = 'rgba(8,6,32,0.78)'; ctx.fillRect(c.x, c.y, c.w, c.h);
+    ctx.fillStyle = 'rgba(255,210,63,0.6)'; ctx.fillRect(c.x, c.y, c.w, 1); ctx.fillRect(c.x, c.y + c.h - 1, c.w, 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip();
+    let y = c.y + c.h - run;
+    const cx = c.x + c.w / 2;
+    drawText(ctx, TEAM_TITLE, cx, Math.round(y + 4), 16, GOLD, 'center');
+    y += c.head;
+    for (const [role, name] of TEAM) {
+      drawText(ctx, role, cx, Math.round(y + 2), 8, '#ffd23f', 'center');
+      drawText(ctx, name, cx, Math.round(y + 13), 8, '#fff', 'center');
+      y += c.block;
+    }
+    drawText(ctx, TEAM_END, cx, Math.round(y + 6), 8, '#ff7fb0', 'center');
+    ctx.restore();
+  }
+
   function launch(x, ty, col, kind, delay, quiet, n) {
     if (rockets.length < 40) rockets.push({ x, y: 172, ty, col, kind, wait: delay || 0, quiet, n });
   }
@@ -337,11 +455,15 @@ const Finale = (() => {
         if (fw === 1) bouquet();
         if (full && fw === 45) flash = 18;
         if (full && fw < 420) for (let i = 0; i < 2; i++) spark(Engine.rand() * W, -2, (Engine.rand() - 0.5) * 0.2, 0.8 + Engine.rand(), 130, '#ffd23f', 0.012, 0.995);
-        if (fw >= FIRE_LEN) { stage = S.end; t = 0; }
+        if (fw >= FIRE_LEN) { stage = S.end; t = 0; buildKids(); }
       }
       const every = Math.max(7, 34 - total * 2) * (stage === S.end ? 2 : 1);
       if (fw % every === 0) burst(40 + Engine.rand() * 304, 20 + Engine.rand() * 80, 24 + Math.min(30, total * 2), true);
-      if (stage === S.end && t > 240 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) onEnd();
+      if (stage === S.end) {
+        credT++;
+        updateKids();
+        if (t >= LOCK && Engine.anyKeyHit(['Escape'])) onEnd();
+      }
     }
     if (flash > 0) flash--;
     updateRockets();
@@ -417,6 +539,7 @@ const Finale = (() => {
       ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
     }
     ctx.globalAlpha = 1;
+    if (stage === S.end) { for (const k of kids) drawKid(ctx, k); }
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash / 18 * 0.55).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
     if (stage === 0) drawText(ctx, 'Ostry oddaje tort!', W / 2, 40, 16, '#ffd23f', 'center');
     if (stage === 1) {
@@ -442,14 +565,23 @@ const Finale = (() => {
       drawText(ctx, 'Prezentów: ' + Math.min(spawned, expected) + ' / ' + expected + (fast ? '' : '   (Esc - szybciej)'), W / 2, 36, 8, '#ffe9a8', 'center');
     }
     if (stage >= S.fire) {
-      drawText(ctx, 'Wszystkiego najlepszego, Ostry!', W / 2, 14, 16, '#ffd23f', 'center');
-      drawText(ctx, THANKS, W / 2, 36, 8, '#ff7fb0', 'center');
-      if (stage === S.end && t > 240) drawText(ctx, 'Spacja - wróć do menu', W / 2, 196, 8, '#ccc', 'center');
+      ctx.fillStyle = 'rgba(8,6,32,0.6)'; ctx.fillRect(16, 10, W - 32, 48);
+      drawText(ctx, 'Wszystkiego najlepszego, Ostry!', W / 2, 13, 16, '#ffd23f', 'center');
+      drawText(ctx, THANKS, W / 2, 33, 8, '#ff7fb0', 'center');
+      const minis = (giftInfo.minis || []).length;
+      drawText(ctx, 'Prezentów: ' + expected + (minis ? ' (w tym z podgier: ' + minis * Game.MINI_PRIZE + ')' : ''), W / 2, 45, 8, '#ffe9a8', 'center');
+    }
+    if (stage === S.end) {
+      drawCredits(ctx);
+      if (t >= LOCK && Math.floor(t / 30) % 2 === 0) drawText(ctx, 'Naciśnij dowolny klawisz', W / 2, 203, 8, '#fff', 'center');
     }
   }
 
   return {
-    start, update, draw, THANKS,
+    start, update, draw, THANKS, TEAM, TEAM_TITLE, TEAM_END, LOCK, CRED,
+    get ready() { return stage === S.end && t >= LOCK; },
+    get credits() { return credT; },
+    get kidCount() { return kids.length; },
     get stage() { return STAGE[stage]; },
     get scene() { return { expected, spawned, rockets: rockets.length, parts: parts.length, bodies: bodies.length, buried: buried.length, gold: bodies.concat(buried).filter(g => g.gold).length }; },
   };
