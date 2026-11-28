@@ -146,12 +146,21 @@ class Player {
     this.vy = -this.len * this.omega * Math.sin(this.theta);
     const nx = this.hook.x + this.len * Math.sin(this.theta);
     const ny = this.hook.y + this.len * Math.cos(this.theta);
+    const px = this.x, py = this.y;
     this.x = nx - this.w / 2; this.y = ny - this.h / 2;
     if (Math.abs(this.omega) > 0.001) this.facing = this.omega > 0 ? 1 : -1;
-    const hitSolid = level.solid(Math.floor(this.cx / TS), Math.floor(this.cy / TS));
+    const hitSolid = this.bodyInSolid(level);
+    if (hitSolid) { this.x = px; this.y = py; }
     if (Engine.hit(id, 'jump')) { this.release(1.2); this.vy = Math.min(this.vy, -2.5); this.jumpCut = true; Audio_.play('jump'); }
     else if (!Engine.held(id, 'special') || hitSolid) this.release(1.15);
     this.anim = 0;
+  }
+
+  bodyInSolid(level) {
+    const x0 = Math.floor(this.x / TS), x1 = Math.floor((this.x + this.w - 0.01) / TS);
+    const y0 = Math.floor(this.y / TS), y1 = Math.floor((this.y + this.h - 0.01) / TS);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (level.solid(tx, ty)) return true;
+    return false;
   }
 
   hurt(game, fromDir) {

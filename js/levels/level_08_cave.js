@@ -64,9 +64,9 @@ defineLevel({
     L.spikes(232, 233, 19);
     L.spikes(250, 251, 19);
 
-    L.add('vine', 60, 10, { len: 72 });
-    L.add('vine', 93, 9, { len: 80 });
-    L.add('vine', 155, 8, { len: 80 });
+    L.add('vine', 60, 15, { len: 72 });
+    L.add('vine', 93, 15, { len: 72 });
+    L.add('vine', 155, 14, { len: 72 });
     L.add('vine', 190, 7, { len: 88 });
     L.add('mplat', 116, 19, { w: 3, axis: 'x', range: 5, speed: 0.55 });
     L.add('mplat', 184, 17, { w: 3, axis: 'y', range: 5, speed: 0.5 });

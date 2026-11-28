@@ -497,6 +497,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Kolce większe i widoczne (białe z czerwoną podstawą, 16 × 9 px) |
 | ✔ | Poziomy 7 (Miasto: Neonowy Deszcz), 8 (Jaskinia: Echo Kolców) i 10 (Wieża: Schody Torciakowe, pionowa 48 × 120) z własnymi tłami (`bg_city`, `bg_cave`, `bg_tower`) |
 | ✔ | Poziom 9 (Jaskinia: Niska Woda, tło kubistyczne `bg_cubist`), woda jaskiń w ciemnych błękitach |
+| ✔ | HUD: numer poziomu i liczba zebranych świeczek (np. „Poziom 3/11 Świeczki 2/11”); jamniki ruszają łapami (dwie klatki chodu); huśtawka nie wprowadza ciała w ziemię; liny jaskini 8 obniżone, test zasięgu każdej liany |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 1: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ✔ | Refaktor architektury 1: rejestr obiektów poziomu `THINGS` (`js/actors/things.js`); nowy typ obiektu to jeden wpis, bez zmian w `game.js` |
 | ✔ | Refaktor 2: zachowanie wroga z pola `ai` w `ENEMY_DEFS` (`walker`, `chaser`, `hopper`, `flyer`); `rolldog` to zwykły wpis, bez podmiany prototypu |

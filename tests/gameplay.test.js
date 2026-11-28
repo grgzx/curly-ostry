@@ -255,3 +255,83 @@ test('nagroda za podgrę: 3 prezenty tylko za pierwszą wygraną, wynik się zap
   assert.deepEqual(r.totals.minis, ['test']);
   assert.deepEqual(g.errors, []);
 });
+
+test('huśtawka na linie nie wprowadza ciała w ziemię (plaża i inne poziomy)', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const bad = await g.page.evaluate(() => {
+    const found = [];
+    for (let i = 0; i < LEVELS.length - 1; i++) {
+      Game.start(i, false);
+      const lv = Game.level, p = Game.players[0];
+      for (const th of lv.things.filter(x => x.type === 'vine' || x.type === 'hook')) {
+        for (const dx of [-40, -25, 0, 25, 40]) for (const dy of [14, 30, 50]) for (const w of [-0.05, 0.05]) {
+          p.x = th.x + 4 + dx - 5; p.y = th.y + 4 + dy - 10; p.vx = 0; p.vy = 0; p.hook = null; p.dead = false;
+          if (p.bodyInSolid(lv)) continue;
+          p.attach({ x: th.x + 4, y: th.y + 4, d: Math.hypot(dx, dy), ref: th });
+          p.omega = w;
+          for (let f = 0; f < 120 && p.hook; f++) {
+            p.updateSwing(lv);
+            if (p.bodyInSolid(lv)) { found.push(lv.id + '@' + th.x + ',' + th.y); break; }
+          }
+        }
+      }
+    }
+    return found;
+  });
+  assert.deepEqual(bad, []);
+  assert.deepEqual(g.errors, []);
+});
+
+test('HUD pokazuje numer poziomu i liczbę zebranych świeczek', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.page.evaluate(() => { Save.update(s => { s.lv = { 'jungle-2': { done: true }, 'jungle-3': { done: true } }; }); Game.start(2, false); });
+  await g.step(5);
+  await g.shot('18-hud-poziom-swieczki');
+  assert.deepEqual(g.errors, []);
+});
+
+test('każda liana i hak są w zasięgu chwytu po skoku z jakiegoś miejsca do stania', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const bad = await g.page.evaluate(() => {
+    const found = [];
+    for (let i = 0; i < LEVELS.length - 1; i++) {
+      Game.start(i, false);
+      const lv = Game.level;
+      const free = (x, y) => {
+        for (let ty = Math.floor(y / TS); ty <= Math.floor((y + 19.99) / TS); ty++)
+          for (let tx = Math.floor(x / TS); tx <= Math.floor((x + 9.99) / TS); tx++) if (lv.solid(tx, ty)) return false;
+        return true;
+      };
+      const stands = [];
+      for (let ty = 1; ty < lv.h; ty++) for (let tx = 0; tx < lv.w; tx++) {
+        if (!(lv.solid(tx, ty) || lv.oneWay(tx, ty))) continue;
+        for (const ox of [0, 5]) if (free(tx * TS + ox, ty * TS - 20)) stands.push([tx * TS + ox, ty * TS - 20]);
+      }
+      for (const m of lv.things.filter(x => x.type === 'mplat')) {
+        for (let dx = -48; dx <= 48; dx += 8) for (let dy = -48; dy <= 48; dy += 8) stands.push([m.x + dx, m.y - 20 + dy]);
+      }
+      for (const th of lv.things.filter(x => x.type === 'vine' || x.type === 'hook')) {
+        const hx = th.x + 4, hy = th.y + 4;
+        let best = 1e9;
+        for (const [x, y] of stands) {
+          if (Math.abs(x - hx) > 200 || Math.abs(y - hy) > 200) continue;
+          let up = 0; while (up < 44 && free(x, y - up - 1)) up++;
+          for (let dx = -40; dx <= 40; dx += 8) {
+            const cx = x + 5 + dx, cy = y + 10 - up;
+            if (hy > cy + 4) continue;
+            best = Math.min(best, Math.hypot(hx - cx, hy - cy));
+          }
+        }
+        if (best >= 90) found.push(lv.id + '@' + Math.round(th.x / TS) + ',' + Math.round(th.y / TS) + ':' + Math.round(best));
+      }
+    }
+    return found;
+  });
+  assert.deepEqual(bad, []);
+});

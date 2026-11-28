@@ -23,7 +23,7 @@ class Shot {
 
 // ai wybiera zachowanie z ENEMY_AI; wariant wroga to osobny wpis z własnymi parametrami.
 const ENEMY_DEFS = {
-  dachshund: { sprite: 'dachshund', w: 28, h: 14, ox: -2, oy: 3, stomp: true, speed: 0.45, ai: 'walker' },
+  dachshund: { sprite: 'dachshund', sprite2: 'dachshund2', w: 28, h: 14, ox: -2, oy: 3, stomp: true, speed: 0.45, ai: 'walker' },
   jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: 0, stomp: true, speed: 1.2, ai: 'chaser' },
   frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -1, stomp: true, speed: 0, ai: 'hopper' },
   hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: 0, stomp: false, speed: 0.3, ai: 'walker' },
@@ -109,6 +109,7 @@ class Enemy {
 
   draw(ctx) {
     let img = Sprites[this.def.sprite];
+    if (this.def.sprite2 && Math.floor(this.x / 5) % 2) img = Sprites[this.def.sprite2];
     if (this.dir < 0) img = flipped(img);
     ctx.drawImage(img, Math.round(this.x + this.def.ox - Camera.x), Math.round(this.y + this.def.oy - Camera.y));
   }
