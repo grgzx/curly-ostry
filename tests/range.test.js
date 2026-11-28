@@ -206,7 +206,7 @@ test('strzelnica: pełna celebracja po wygranej trwa 2,5 s, gra dźwięk, rysuje
   assert.ok(r.mid.rects > r.late.rects, 'w środku celebracji więcej konfetti i błysków niż na końcu');
   assert.ok(r.mid.colors >= 5, 'konfetti ma kilka kolorów');
   assert.equal(r.beforeLeave, 'range');
-  assert.equal(r.afterEsc, 'range', 'Esc nie przerywa celebracji');
+  assert.equal(r.afterEsc, 'play', 'Esc kończy celebrację od razu');
   assert.equal(r.state, 'play', 'celebracja kończy się sama');
   assert.equal(r.played.filter(n => n === 'cheer').length, 1, 'fanfara raz');
   assert.ok(r.played.includes('gift') && r.played.includes('ding'));
