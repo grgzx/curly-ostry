@@ -177,6 +177,35 @@ Na platformie na środkowym piętrze poziomu 2 (kafle 84 i 89, wiersz 12) stoją
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
 - Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
 
+### Mini bossy na końcu poziomów 1–10 (nowe, do zrobienia)
+
+Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świeczki. Poziom 11 zostaje walką z Ostrym. Mini bossy uczą wzorców walki stopniowo, a Ostry jest ich ukoronowaniem.
+
+**Zasady wspólne:**
+- **Świeczka jest zamknięta pod szklaną kopułą** (czytelna rysunkiem: kopuła z błyskiem i kłódką), dopóki mini boss nie zostanie pokonany. Dotknięcie kopuły nic nie daje, a poziom nie kończy się bez walki. Po pokonaniu bossa kopuła pęka (dźwięk, konfetti) i świeczka jest do wzięcia.
+- **Arena:** ostatni odcinek poziomu (jeden ekran, ok. 24 kafli) przed świeczką. Wejście w strefę areny uruchamia walkę: **za graczami zamyka się brama** (nie da się uciec i nie da się utknąć na zewnątrz), kamera zatrzymuje się na arenie, pojawia się pasek zdrowia bossa i jego nazwa. Przed areną stoi **checkpoint**, więc po porażce wraca się do wejścia na arenę, a boss zaczyna od pełnego zdrowia.
+- **Pokonują go tylko banany** (zasada gry), poza wyjątkami opisanymi w jego wzorcu. **Wskok na głowę nie liczy się** (boss się nie śmieje, tylko odbija i boli jak dotyk, chyba że opis mówi inaczej). Boss traci 1 „życie” po trafieniu bananem w **oknie podatności** po własnym ataku (ta sama zasada co u Ostrego: poza oknem banan odbija się z „dzyń”), a po każdym trafieniu zmienia wzorzec (fazy).
+- **Tempo:** boss ma **3 życia w poziomach 1–3, 4 w 4–6, 5 w 7–8, 6 w 9–10**, a walka trwa od ok. 30 s (poz. 1) do ok. 90 s (poz. 10) dla sprawnego gracza. Każdy atak ma **zapowiedź** (ok. 0,5 s: błysk, postawa, „!”) i da się go uniknąć. Kara to kawałek tortu jak przy dotyku wroga, bez zabijania jednym trafieniem.
+- **Serca:** na arenie pojawia się 1 serce po drugim trafieniu bossa (w losowej kolumnie).
+- **2P:** boss celuje w bliższego gracza, zdrowie graczy jest osobne, wystarczy, że banan któregokolwiek gracza trafi w oknie. Gdy jeden gracz zginie, drugi walczy dalej (zwykłe zasady odradzania).
+- **Pokonany:** boss się przewraca, konfetti, napis „Pokonany!”, brama się otwiera, kopuła pęka. W czasie „czas poziomu” liczy się też walka.
+- **Technika:** `js/actors/miniboss.js` (rejestr `MINIBOSSES[id] = { name, hp, arena, init, update, draw, attacks }`, wspólna część: brama, pasek zdrowia, okno podatności, tarcza, kopuła nad świeczką, hitboxy, 2P), plik poziomu dodaje `L.add('arena', x, y, { boss: 'id' })`. Każdy mini boss to osobny wpis i rysunek w kodzie. Test automatyczny: dla każdego poziomu 1–10 walka da się wywołać, boss ginie po zadanych trafieniach, a świeczka przed pokonaniem bossa nie kończy poziomu.
+
+**Lista (propozycja nazw, do akceptacji):**
+
+| Poziom | Mini boss | Pomysł na wzorzec |
+| --- | --- | --- |
+| 1 Prosta Ścieżka | Wielki Jamnik | szarża z jednej ściany na drugą (okno po uderzeniu w ścianę), w fazie 2 dwa kroki |
+| 2 Ogonowe Huśtawki | Goryl Kaskader | huśta się na linach nad areną i zrzuca kokosy, okno gdy ląduje |
+| 3 Skrzeczy i Kolce | Wielka Papuga | nurkowanie po łuku, deszcz piór, okno po wbiciu się w ziemię |
+| 4 Bananowa Zatoka | Krab Gigant | boczne szczypce, fale po piasku (przeskok), okno po chybionym uderzeniu |
+| 5 Fala za Falą | Żabi Król | wielkie skoki i fale uderzeniowe po lądowaniu, okno po lądowaniu |
+| 6 Dachy | Kocur Dachowy | skoki po platformach, rzut gwiazdkami z komina, okno po chybionym skoku |
+| 7 Neonowy Deszcz | Klaun z Wesołego Miasteczka | kule neonowe z odbiciami, wywołuje balony, okno przy żonglerce |
+| 8 Echo Kolców | Nietoperz Król | echo (dźwiękowe fale), spadające stalaktyty, okno po zderzeniu z sufitem |
+| 9 Niska Woda | Rekin z Płaszczyzn | kubistyczne płaszczyzny przestawiają się, wynurza się z wody, okno po wynurzeniu |
+| 10 Schody Torciakowe | Cukiernik | ciastka-pociski, fale bitej śmietany, wywołuje wrogów, okno po wyrzuceniu blachy |
+
 ### Podgry i dodatki (propozycje, do zrobienia)
 
 Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą są **3 prezenty dla Ostrego** (patrz „Nagrody za podgry”). Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
