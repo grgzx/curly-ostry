@@ -71,8 +71,9 @@ test('tabliczka: zła odpowiedź nie zabiera tortu, po dwóch błędach jest pod
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const gate = mathTest.gates()[0], hp = Game.players[0].hp;
+    mathTest.hit(gate, false);
     const task = JSON.stringify(gate.task);
-    mathTest.hit(gate, false); mathTest.hit(gate, false);
+    mathTest.hit(gate, false);
     return { hp, after: Game.players[0].hp, errors: Game.level.math.errors, streak: Game.level.math.streak, hint: gate.task.hint, open: gate.open, next: task !== JSON.stringify(gate.task) };
   });
   assert.equal(r.hp, r.after); assert.equal(r.errors, 2); assert.equal(r.streak, 2);

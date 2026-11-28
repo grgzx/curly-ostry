@@ -47,7 +47,11 @@ const MathGates = (() => {
       } else {
         m.errors++; m.streak++; t.cooldown = 35;
         Audio_.play('catch'); game.spawnFx('pop', hit.x, hit.y);
-        t.task = MathGateData.make(t.order, rolls(), t.task.a, t.task.b);
+        const before = t.task.choices.join();
+        for (let i = 0; i < 8; i++) {
+          t.task = MathGateData.make(t.order, rolls(), t.task.a, t.task.b);
+          if (t.task.choices.join() !== before) break;
+        }
       }
       break;
     }
