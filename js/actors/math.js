@@ -4,7 +4,7 @@ const MathGates = (() => {
 
   function bubbles(game, t) {
     return game.players.flatMap((p, n) => t.task.choices.map((value, i) => ({
-      owner: p, value, x: t.x - 30 - n * 30, y: t.y + 18 - i * 18, w: 24, h: 14,
+      owner: p, value, x: t.x - 82 + i * 30, y: t.y - 6 - i * 8 - n * 16, w: 24, h: 14,
     })));
   }
 
@@ -59,8 +59,8 @@ const MathGates = (() => {
     ctx.fillStyle = t.open ? '#171326' : '#9585a6'; ctx.fillRect(x + 2, y, 12, 32);
     if (!t.open) {
       ctx.fillStyle = '#4b435f'; ctx.fillRect(x + 2, y + 14, 12, 2);
-      ctx.fillStyle = '#171326'; ctx.fillRect(x - 30, y - 20, 76, 13);
-      drawText(ctx, t.task.a + ' × ' + t.task.b + ' = ?', x + 8, y - 18, 9, '#fff4b8', 'center');
+      ctx.fillStyle = '#171326'; ctx.fillRect(x - 30, y - 60, 76, 13);
+      drawText(ctx, t.task.a + ' × ' + t.task.b + ' = ?', x + 8, y - 58, 9, '#fff4b8', 'center');
       for (const q of bubbles(game, t)) {
         ctx.fillStyle = q.owner.id === 'p1' ? '#ffd23f' : '#7fd6ff';
         const bx = Math.round(q.x - Camera.x), by = Math.round(q.y - Camera.y);

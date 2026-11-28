@@ -145,7 +145,7 @@ test('tabliczka: rzut klawiszem trafia liczbę, a każdą bramę można ominąć
     const first = mathTest.gates()[0], p = Game.players[0];
     mathTest.approach(first);
     const target = MathGates.bubbles(Game, first).find(q => q.value === first.task.answer);
-    p.x = target.x - 22; p.y = target.y - 2; p.facing = 1;
+    p.x = target.x - 8; p.y = target.y - 2; p.facing = 1;
     Engine.virtualPress('KeyC'); Engine.step(8); Engine.virtualRelease('KeyC');
     const thrown = first.open;
     const jumps = [];
@@ -167,5 +167,49 @@ test('tabliczka: rzut klawiszem trafia liczbę, a każdą bramę można ominąć
     assert.equal(jump.crossed, true, 'ominięcie bramy ' + JSON.stringify(jump));
     assert.equal(jump.hp, 3, 'skok bez dotknięcia kolców przy bramie ' + jump.order);
   }
+  assert.deepEqual(g.errors, []);
+});
+
+test('tabliczka: łuk nie zasłania tablicy, stojącej małpy ani kolców; każdy bąbel osiągalny rzutem w skoku', async t => {
+  const g = await start(t, true);
+  const result = await g.page.evaluate(() => {
+    const gate = mathTest.gates()[0];
+    const layout = MathGates.bubbles(Game, gate).map(q => ({ x: q.x - gate.x, y: q.y - gate.y, w: q.w, h: q.h }));
+    const hits = [];
+    for (let owner = 0; owner < 2; owner++) for (let choice = 0; choice < 3; choice++) {
+      let reached = false;
+      for (let delay = 0; delay <= 24 && !reached; delay++) {
+        mathTest.approach(gate);
+        gate.open = false; gate.cooldown = 0;
+        Game.level.math.done = false;
+        const p = Game.players[owner], q = MathGates.bubbles(Game, gate).filter(q => q.owner === p)[choice];
+        gate.task.answer = q.value;
+        p.x = q.x - 8; p.y = gate.y + 12; p.facing = 1;
+        p.onGround = true; p.coyote = 6; p.boom = null;
+        Camera.x = gate.x - 160;
+        const jump = owner ? 'ArrowUp' : 'KeyW', action = owner ? 'Period' : 'KeyC';
+        Engine.virtualPress(jump); Engine.step(delay + 1);
+        Engine.virtualPress(action); Engine.step(26);
+        Engine.virtualRelease(action); Engine.virtualRelease(jump);
+        reached = gate.open;
+      }
+      hits.push({ owner, choice, reached });
+    }
+    return { layout, hits };
+  });
+  for (const q of result.layout) {
+    assert.ok(q.y >= -47, 'bąbel poniżej tablicy z działaniem');
+    assert.ok(q.y + q.h <= 8, 'bąbel powyżej sprite’a stojącej małpy i kolców');
+  }
+  for (let i = 0; i < result.layout.length; i++) for (let j = i + 1; j < result.layout.length; j++) {
+    const a = result.layout[i], b = result.layout[j];
+    assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, 'bąble obu graczy nie nachodzą na siebie');
+  }
+  for (const hit of result.hits) assert.equal(hit.reached, true, JSON.stringify(hit));
+  await g.page.evaluate(() => {
+    const gate = mathTest.gates()[0]; gate.open = false;
+    mathTest.approach(gate);
+  });
+  await g.shot('math-bubble-layout-coop');
   assert.deepEqual(g.errors, []);
 });
