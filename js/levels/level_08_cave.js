@@ -3,7 +3,7 @@ defineLevel({
   name: 'Jaskinia: Echo Kolców',
   tileset: 'cave',
   bg: 'cave',
-  w: 256,
+  w: 279,
   h: 32,
   build(L) {
     L.ground(0, 30, 26);
@@ -13,7 +13,9 @@ defineLevel({
     L.ground(127, 155, 20);
     L.ground(159, 188, 22);
     L.ground(192, 221, 18);
-    L.ground(225, 255, 20);
+    L.ground(225, 278, 20);
+    L.wall(277, 0, 19);
+    L.cliff(256, 276, 11);
     L.start = { x: 2, y: 25 };
 
     L.plat(27, 24, 3);
@@ -74,7 +76,7 @@ defineLevel({
 
     for (const [x, y] of [[14, 25], [38, 23], [68, 20], [77, 20], [99, 23], [132, 19], [143, 19], [164, 21], [176, 21], [198, 17], [208, 17], [229, 19], [246, 19]]) L.add('hedgehog', x, y);
     for (const [x, y] of [[26, 25], [57, 23], [121, 23], [187, 21], [238, 19]]) L.add('dachshund', x, y);
-    for (const [x, y] of [[86, 20], [153, 19], [218, 17], [253, 19]]) L.add('jrt', x, y);
+    for (const [x, y] of [[86, 20], [153, 19], [218, 17]]) L.add('jrt', x, y);
 
     for (const [x, y] of [[7, 25], [33, 23], [63, 20], [94, 23], [126, 19], [158, 21], [191, 17], [224, 19]]) L.add('heart', x, y);
     for (const [x, y] of [[29, 22], [59, 19], [90, 18], [123, 19], [156, 17], [189, 16], [221, 14], [244, 13]]) L.add('gift', x, y);
@@ -92,6 +94,8 @@ defineLevel({
     L.add('checkpoint', 160, 21, { n: 5 });
     L.add('checkpoint', 193, 17, { n: 6 });
     L.add('checkpoint', 226, 19, { n: 7 });
-    L.add('candle', 253, 19);
+    L.add('checkpoint', 252, 19, { n: 8 });
+    L.add('arena', 254, 19, { boss: 'nietoperz' });
+    L.add('candle', 275, 19);
   },
 });
