@@ -147,29 +147,10 @@ const Game = {
 
   update() {
     Audio_.music(this.state === 'play' && !this.paused);
-    if (this.state === 'title') {
-      this.updateTitle();
-      return;
-    }
-    if (this.state === 'intro') { Intro.update(); return; }
-    if (this.state === 'slots') { Slots.update(); return; }
-    if (this.state === 'finale') { Finale.update(); return; }
-    if (this.state === 'done') {
-      if (--this.doneT <= 0) {
-        if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
-          if (this.levelIndex + 1 < LEVELS.length) this.start(this.levelIndex + 1, this.twoPlayers);
-          else this.state = 'title';
-        } else if (Engine.keyHit('Escape')) this.state = 'title';
-      }
-      return;
-    }
-    if (this.state === 'gameover') {
-      if (--this.overT <= 0) {
-        if (Engine.keyHit('Space') || Engine.keyHit('Enter')) this.retry();
-        else if (Engine.keyHit('Escape')) this.state = 'title';
-      }
-      return;
-    }
+    STATES[this.state].update(this);
+  },
+
+  updatePlay() {
     if (Engine.keyHit('Escape')) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
     if (this.paused) {
@@ -340,10 +321,10 @@ const Game = {
   },
 
   draw(ctx) {
-    if (this.state === 'intro') return Intro.draw(ctx);
-    if (this.state === 'slots') return Slots.draw(ctx);
-    if (this.state === 'finale') return Finale.draw(ctx);
-    if (this.state === 'title') return this.drawTitle(ctx);
+    STATES[this.state].draw(this, ctx);
+  },
+
+  drawScene(ctx) {
     const L = this.level;
     ctx.save();
     if (this.shakeT > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 4));
@@ -368,37 +349,55 @@ const Game = {
     if (this.boss) this.boss.drawHUD(ctx);
     drawText(ctx, 'Prezenty: ' + this.gifts, 4, 16, 8, '#ffd23f');
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
-    if (this.paused) {
-      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
-      drawText(ctx, 'PAUZA', W / 2, H / 2 - 6, 16, '#fff', 'center');
-      drawText(ctx, 'Esc - wróć do gry', W / 2, H / 2 + 14, 8, '#ccc', 'center');
-      drawText(ctx, 'Q - wyjdź do menu (postęp poziomu przepada)', W / 2, H / 2 + 28, 8, '#ff7fb0', 'center');
-      drawText(ctx, 'M - dźwięk', W / 2, H / 2 + 42, 8, '#ccc', 'center');
+    if (this.paused) this.drawPause(ctx);
+  },
+
+  drawPause(ctx) {
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
+    drawText(ctx, 'PAUZA', W / 2, H / 2 - 6, 16, '#fff', 'center');
+    drawText(ctx, 'Esc - wróć do gry', W / 2, H / 2 + 14, 8, '#ccc', 'center');
+    drawText(ctx, 'Q - wyjdź do menu (postęp poziomu przepada)', W / 2, H / 2 + 28, 8, '#ff7fb0', 'center');
+    drawText(ctx, 'M - dźwięk', W / 2, H / 2 + 42, 8, '#ccc', 'center');
+  },
+
+  drawGameOver(ctx) {
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);
+    drawText(ctx, 'GAME OVER', W / 2, 70, 24, '#ff5a5a', 'center');
+    drawText(ctx, 'Czas: ' + this.fmtTime(Math.round(this.time * 1000 / 60)), W / 2, 104, 8, '#fff', 'center');
+    if (this.overT <= 0) {
+      drawText(ctx, this.checkpointX !== null ? 'Spacja - od ostatniego checkpointu' : 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
+      drawText(ctx, 'Esc - menu', W / 2, 142, 8, '#ccc', 'center');
     }
-    if (this.state === 'gameover') {
-      ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);
-      drawText(ctx, 'GAME OVER', W / 2, 70, 24, '#ff5a5a', 'center');
-      drawText(ctx, 'Czas: ' + this.fmtTime(Math.round(this.time * 1000 / 60)), W / 2, 104, 8, '#fff', 'center');
-      if (this.overT <= 0) {
-        drawText(ctx, this.checkpointX !== null ? 'Spacja - od ostatniego checkpointu' : 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
-        drawText(ctx, 'Esc - menu', W / 2, 142, 8, '#ccc', 'center');
-      }
+  },
+
+  drawDone(ctx) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
+    drawText(ctx, 'Świeczka odzyskana!', W / 2, 40, 16, '#ffd23f', 'center');
+    const r = this.result;
+    if (r) {
+      drawText(ctx, 'Czas: ' + this.fmtTime(r.ms) + (r.ms === r.best ? '  NOWY REKORD!' : ''), W / 2, 74, 8, r.ms === r.best ? '#7fff9a' : '#fff', 'center');
+      drawText(ctx, 'Rekord: ' + this.fmtTime(r.best) + '   Prezenty: ' + this.gifts, W / 2, 90, 8, '#fff', 'center');
+      drawText(ctx, 'Ostatnie wyniki:', W / 2, 110, 8, '#aaa', 'center');
+      r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, 124 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
     }
-    if (this.state === 'done') {
-      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
-      drawText(ctx, 'Świeczka odzyskana!', W / 2, 40, 16, '#ffd23f', 'center');
-      const r = this.result;
-      if (r) {
-        drawText(ctx, 'Czas: ' + this.fmtTime(r.ms) + (r.ms === r.best ? '  NOWY REKORD!' : ''), W / 2, 74, 8, r.ms === r.best ? '#7fff9a' : '#fff', 'center');
-        drawText(ctx, 'Rekord: ' + this.fmtTime(r.best) + '   Prezenty: ' + this.gifts, W / 2, 90, 8, '#fff', 'center');
-        drawText(ctx, 'Ostatnie wyniki:', W / 2, 110, 8, '#aaa', 'center');
-        r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, 124 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
-      }
-      if (this.doneT <= 0) {
-        const more = this.levelIndex + 1 < LEVELS.length;
-        drawText(ctx, more ? 'Spacja - następny poziom   Esc - menu' : 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
-      }
+    if (this.doneT <= 0) {
+      const more = this.levelIndex + 1 < LEVELS.length;
+      drawText(ctx, more ? 'Spacja - następny poziom   Esc - menu' : 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
     }
+  },
+
+  updateDone() {
+    if (--this.doneT > 0) return;
+    if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
+      if (this.levelIndex + 1 < LEVELS.length) this.start(this.levelIndex + 1, this.twoPlayers);
+      else this.state = 'title';
+    } else if (Engine.keyHit('Escape')) this.state = 'title';
+  },
+
+  updateGameOver() {
+    if (--this.overT > 0) return;
+    if (Engine.keyHit('Space') || Engine.keyHit('Enter')) this.retry();
+    else if (Engine.keyHit('Escape')) this.state = 'title';
   },
 
   drawTitle(ctx) {

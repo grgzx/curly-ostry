@@ -20,6 +20,7 @@ var GAME_FILES = [
   'js/screens/slots.js',
   'js/actors/boss.js',
   'js/screens/finale.js',
+  'js/screens/states.js',
   'js/levels/level_01_jungle.js',
   'js/levels/level_02_jungle.js',
   'js/levels/level_03_jungle.js',
