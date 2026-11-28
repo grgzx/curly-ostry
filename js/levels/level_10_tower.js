@@ -39,8 +39,8 @@ defineLevel({
     for (const [x, y] of [[39, 34], [36, 32], [33, 30], [29, 28]]) L.plat(x, y, 3);
     // piętro 6: półka 26, schody nad nią, szczyt
     shelf(26, 2, 27);
-    stairs(26, [20, 15, 20, 15, 20, 15, 20, 15]);
-    shelf(8, 18, 45);
+    stairs(26, [15, 20, 15, 20, 15, 20, 15, 20]);
+    shelf(8, 23, 45);
 
     // przegrody: wrogowie patrolują tylko swoją część półki
     block(13, 97); block(21, 97); block(30, 79); block(9, 61); block(22, 61); block(24, 43); block(14, 25); block(25, 7);
@@ -74,7 +74,7 @@ defineLevel({
     L.add('parrot', 30, 3);
 
     // serca
-    for (const [x, y] of [[20, 115], [23, 97], [27, 79], [25, 61], [22, 43], [23, 25], [22, 7]]) L.add('heart', x, y);
+    for (const [x, y] of [[20, 115], [23, 97], [27, 79], [25, 61], [22, 43], [23, 25], [26, 7]]) L.add('heart', x, y);
     // prezenty
     for (const [x, y] of [[44, 115], [38, 109], [18, 82], [43, 77], [8, 49], [40, 42], [4, 24], [35, 5]]) L.add('gift', x, y);
     // sekret: półeczka za schodami piętra 1
@@ -86,7 +86,7 @@ defineLevel({
     L.add('checkpoint', 27, 60, { n: 3 });
     L.add('checkpoint', 21, 42, { n: 4 });
     L.add('checkpoint', 25, 24, { n: 5 });
-    L.add('checkpoint', 20, 6, { n: 6 });
+    L.add('checkpoint', 24, 6, { n: 6 });
     L.add('candle', 43, 6);
   },
 });
