@@ -110,6 +110,7 @@ defineLevel({
     L.add('checkpoint', 73, 16, { n: 2 });
     L.add('checkpoint', 111, 13, { n: 3 });
     L.add('checkpoint', 158, 27, { n: 4 });
+    L.add('worldmap', 146, 19);
     L.add('checkpoint', 189, 23, { n: 5 });
     L.add('checkpoint', 218, 12, { n: 6 });
     L.add('checkpoint', 243, 23, { n: 7 });
