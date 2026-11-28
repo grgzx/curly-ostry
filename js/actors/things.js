@@ -248,4 +248,34 @@ const THINGS = {
       if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - MAPA ŚWIATA', x + 6, y - 52, 8, '#32c8d0', 'center'); }
     },
   },
+  caketable: {
+    box: t => ({ x: t.x - 4, y: t.y, w: 40, h: 32 }),
+    init(game, t) { t.nextEntry = 0; },
+    onTouch(game, p, t) {
+      if (game.state !== 'play') return;
+      t.nearT = 2;
+      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
+      t.nextEntry = Engine.frame + 90;
+      Audio_.play('spin');
+      game.state = 'fractions';
+      Fractions.start(game);
+    },
+    draw(ctx, t) {
+      const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
+      // markiza w paski, lada i tort pocięty na kawałki
+      ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x - 2, y + 4, 3, 28); ctx.fillRect(x + 31, y + 4, 3, 28);
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fff4d6' : '#ff6ba8'; ctx.fillRect(x - 3 + i * 6, y, 6, 7); }
+      drawText(ctx, 'TORTY', x + 16, y - 9, 8, '#ffd23f', 'center');
+      ctx.fillStyle = '#251a39'; ctx.fillRect(x + 1, y + 7, 30, 15);
+      ctx.fillStyle = '#8d5030'; ctx.fillRect(x - 3, y + 22, 38, 10); ctx.fillStyle = '#f2c078'; ctx.fillRect(x - 3, y + 22, 38, 2);
+      const cx = x + 16, cy = y + 19;
+      ctx.fillStyle = '#f9cfdc'; ctx.beginPath(); ctx.ellipse(cx, cy, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1c1030'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 10, 5, 0, 0, Math.PI * 2);
+      ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy); ctx.moveTo(cx, cy - 5); ctx.lineTo(cx, cy + 5); ctx.stroke();
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(cx + 5, cy - 2, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d6402b'; ctx.fillRect(cx - 1, cy - 8, 2, 3);
+      if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - TORT NA UŁAMKI', x + 16, y - 21, 8, '#32c8d0', 'center'); }
+    },
+  },
 };

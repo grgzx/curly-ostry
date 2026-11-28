@@ -24,6 +24,8 @@ var GAME_FILES = [
   'js/screens/intro.js',
   'js/screens/slots.js',
   'js/screens/range_data.js',
+  'js/screens/fractions_data.js',
+  'js/screens/fractions.js',
   'js/geo_data.js',
   'js/screens/atlas.js',
   'js/screens/range.js',

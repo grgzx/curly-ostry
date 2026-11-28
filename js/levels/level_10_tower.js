@@ -90,6 +90,7 @@ defineLevel({
     L.add('checkpoint', 27, 60, { n: 3 });
     L.add('checkpoint', 21, 42, { n: 4 });
     L.add('checkpoint', 25, 24, { n: 5 });
+    L.add('caketable', 18, 24);
     L.add('checkpoint', 24, 6, { n: 6 });
     L.add('checkpoint', 47, 6, { n: 7 });
     L.add('arena', 51, 7, { boss: 'cukiernik' });
