@@ -210,4 +210,53 @@ const THINGS = {
       ctx.fillStyle = '#ff9f1c'; ctx.fillRect(x + 24, y - 7, 4, 2);
     },
   },
+  worldmap: {
+    box: t => ({ x: t.x - 10, y: t.y - 6, w: 36, h: 24 }),
+    init(game, t) { t.nextEntry = 0; },
+    onTouch(game, p, t) {
+      if (game.state !== 'play') return;
+      t.nearT = 2;
+      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
+      t.nextEntry = Engine.frame + 90;
+      Audio_.play('spin');
+      game.state = 'atlas';
+      Atlas.start(game);
+    },
+    draw(ctx, t) {
+      const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
+      // kołek w skale i dwie linki, na których wisi rama
+      ctx.fillStyle = '#8a6a3a'; ctx.fillRect(x + 4, y - 46, 6, 3);
+      ctx.strokeStyle = '#d9c9a8'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y - 43); ctx.lineTo(x - 14, y - 35);
+      ctx.moveTo(x + 7, y - 43); ctx.lineTo(x + 28, y - 35);
+      ctx.stroke();
+      // rama i „papier” mapy
+      ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x - 18, y - 36, 48, 34);
+      ctx.fillStyle = '#2a1c10'; ctx.fillRect(x - 15, y - 33, 42, 28);
+      ctx.fillStyle = '#223250'; ctx.fillRect(x - 14, y - 32, 40, 26);
+      // mini kontynenty: płaskie płaszczyzny w kolorach podgry
+      const land = [
+        [[-12, -30], [-4, -31], [0, -27], [-2, -23], [-9, -23], [-13, -27]],
+        [[-8, -21], [-5, -22], [-3, -19], [-5, -13], [-8, -17]],
+        [[3, -30], [8, -31], [11, -29], [10, -26], [5, -26]],
+        [[4, -25], [10, -26], [12, -22], [10, -15], [6, -16], [4, -20]],
+        [[12, -31], [22, -30], [24, -26], [21, -22], [14, -24], [11, -28]],
+        [[17, -16], [22, -17], [24, -14], [21, -11], [17, -12]],
+      ];
+      const landC = ['#d2a64e', '#c47a3a', '#8aa4c8', '#b06a52', '#86a35c', '#b48ead'];
+      land.forEach((pts, i) => {
+        ctx.beginPath();
+        pts.forEach((q, j) => (j ? ctx.lineTo(x + q[0], y + q[1]) : ctx.moveTo(x + q[0], y + q[1])));
+        ctx.closePath();
+        ctx.fillStyle = landC[i]; ctx.fill();
+        ctx.strokeStyle = '#141c2c'; ctx.lineWidth = 1; ctx.stroke();
+      });
+      ctx.fillStyle = '#dfe6ec'; ctx.fillRect(x - 13, y - 10, 25, 2);
+      // gwoździe w rogach ramy
+      ctx.fillStyle = '#d9c9a8';
+      ctx.fillRect(x - 16, y - 35, 2, 2); ctx.fillRect(x + 14, y - 35, 2, 2);
+      if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - MAPA ŚWIATA', x + 6, y - 52, 8, '#32c8d0', 'center'); }
+    },
+  },
 };

@@ -89,7 +89,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v42`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v43`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `v` (2), `maxHp`, `lv[id]` (`done`, `gifts`, `best`, `history`), `mute`, `introSeen`. Reset („Nowa gra” na tytule, potwierdzenie T/Enter) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -98,6 +98,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 
 | Obszar | Status | Uwagi |
 | --- | --- | --- |
+| Ukryty start od wybranego poziomu | ✔ | Na ekranie tytułowym: L, potem 1…9, 0 (poziom 10) lub - (poziom 11), potem 1 lub 2 graczy; Esc anuluje; `Game.hiddenStart`, `tests/hidden_start.test.js`; niewidoczny w menu i README |
 | Silnik, ruch, banan-bumerang, kucanie, drwina | ✔ | |
 | Graplin i liany (Curly ogonem, Prosty rękami), dash Prostego | ◐ | „czucie” huśtawki niezweryfikowane ręcznie |
 | Kawałki tortu (3, max 5), game over, upadek kosztuje kawałek | ✔ | |

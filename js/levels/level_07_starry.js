@@ -3,7 +3,7 @@ defineLevel({
   name: 'Miasto: Dachy',
   tileset: 'city',
   bg: 'starry',
-  w: 256,
+  w: 284,
   h: 32,
   build(L) {
     L.ground(0, 25, 26);
@@ -15,7 +15,10 @@ defineLevel({
     L.ground(143, 166, 27);
     L.ground(177, 196, 19);
     L.ground(201, 228, 21);
-    L.ground(242, 255, 13);
+    L.ground(242, 283, 13);
+    // arena Kocura Dachowego: kominy (1x2) na kolumnach 265/270/275, zgodne z miniboss_kocur.js
+    L.wall(265, 11, 12); L.wall(270, 11, 12); L.wall(275, 11, 12);
+    L.wall(282, 0, 12); // ściana końcowa za świeczką
     L.start = { x: 2, y: 24 };
 
     // przejścia między dachami: ruchome platformy i schody z belek
@@ -85,6 +88,8 @@ defineLevel({
     L.add('checkpoint', 160, 25, { n: 4 });
     L.add('checkpoint', 204, 19, { n: 5 });
     L.add('checkpoint', 244, 11, { n: 6 });
-    L.add('candle', 252, 11);
+    L.add('checkpoint', 255, 12, { n: 7 });
+    L.add('arena', 259, 12, { boss: 'kocur' });
+    L.add('candle', 280, 12);
   },
 });
