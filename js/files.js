@@ -29,6 +29,7 @@ var GAME_FILES = [
   'js/actors/miniboss_papuga.js',
   'js/actors/miniboss_rekin.js',
   'js/actors/miniboss_klaun.js',
+  'js/actors/miniboss_zabi.js',
   'js/screens/finale.js',
   'js/screens/states.js',
   'js/levels/level_01_jungle.js',

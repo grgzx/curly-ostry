@@ -3,7 +3,7 @@ defineLevel({
   name: 'Plaża: Fala za Falą',
   tileset: 'beach',
   bg: 'beach',
-  w: 240,
+  w: 265,
   h: 32,
   build(L) {
     L.ground(0, 27, 28);
@@ -15,7 +15,8 @@ defineLevel({
     L.ground(147, 168, 26);
     L.ground(177, 198, 24);
     L.ground(203, 224, 21);
-    L.ground(228, 239, 27);
+    L.ground(228, 264, 27);
+    L.wall(263, 0, 26);
     // fale: przerwy wypełnione wodą
     L.water_(28, 30, 29);
     L.water_(59, 61, 29);
@@ -53,7 +54,7 @@ defineLevel({
     L.spikes(215, 216, 20);
 
     for (const [x, y] of [[10, 27], [33, 27], [113, 24]]) L.add('dachshund', x, y);
-    for (const [x, y] of [[70, 25], [104, 24], [130, 20], [156, 25], [186, 23], [212, 20], [234, 26]]) L.add('rolldog', x, y);
+    for (const [x, y] of [[70, 25], [104, 24], [130, 20], [156, 25], [186, 23], [212, 20]]) L.add('rolldog', x, y);
     for (const [x, y] of [[18, 27], [42, 27], [78, 25], [110, 24], [136, 20], [162, 25], [180, 23], [192, 23], [218, 20]]) L.add('frog', x, y);
 
     L.add('heart', 6, 27);
@@ -75,6 +76,8 @@ defineLevel({
     L.add('checkpoint', 152, 24, { n: 4 });
     L.add('checkpoint', 187, 22, { n: 5 });
     L.add('checkpoint', 230, 25, { n: 6 });
-    L.add('candle', 236, 25);
+    L.add('checkpoint', 236, 25, { n: 7 });
+    L.add('arena', 240, 26, { boss: 'zabi' });
+    L.add('candle', 261, 26);
   },
 });
