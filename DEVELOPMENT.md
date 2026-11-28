@@ -43,7 +43,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/screens/intro.js` | intro: 4 sceny z tekstem, raz na zapis (`introSeen`); eksportuje `ostrySprite()` |
 | `js/screens/slots.js` | automaty „jednoręki bandyta” (stan `slots`), PvP na małpy |
 | `js/actors/boss.js` | boss Ostry (`Boss`) i jego prezenty (`BossGift`) |
-| `js/screens/finale.js` | finał: „Sto lat”, dmuchanie świeczek, fajerwerki, napisy (stan `finale`) |
+| `js/screens/finale.js` | finał (stan `finale`), etapy `intro`, `sing`, `blow`, `gifts` (wysyp prezentów), `fire` (fajerwerki), `end` (plansza na dowolny klawisz z dziećmi i listą zespołu `TEAM`) |
 | `js/screens/states.js` | rejestr stanów gry `STATES` (`update(game)`, `draw(game, ctx)`) |
 | `js/game.js` | logika rozgrywki, walka, przejścia między poziomami, ekran tytułowy (stany są w `STATES`) |
 | `sw.js` | cache dla trybu offline |
@@ -64,7 +64,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 
 ## Testowanie w przeglądarce
 
-`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **64 testy** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
+`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **78 testów** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
 
 - ładowanie bez błędów, rozmiar canvasu i ekran tytułowy,
 - start gry, bieg, skok, bumerang (leci i wraca), pauzę i wyjście z pauzy do menu,
@@ -113,6 +113,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Automaty (2 w 2P z PvP, 1 w 1P) | ✔ | zasady PvP niezatwierdzone |
 | Boss Ostry (3 śmiechy, 2 fazy) | ◐ | poziom 11 (`id: 'boss'`), uczciwość walki nieznana |
 | Finał „Sto lat”, świeczki, fajerwerki, napisy | ◐ | trzecia linia melodii mogła wyjść niedokładnie |
+| Finał: wysyp prezentów, fajerwerki w 3 falach, plansza na dowolny klawisz, 8 dzieci, lista zespołu | ◐ | `tests/finale.test.js` (liczby, blokada klawisza, pętla listy); wygląd, rytm i dźwięk „plum” niesprawdzone okiem i uchem |
 | Poziomy 3–10 (plaża, miasto, jaskinia, wieża) | ✔ | patrz wiersze poniżej i `js/levels/` |
 | Tła i tilesety poza dżunglą | ✔ | `js/backgrounds/bg_*.js` |
 | Wrogowie żaba, jeż, papuga, Jack Russell na poziomach | ○ | kod i sprite'y są, poziomów z nimi nie ma |
@@ -141,7 +142,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/screens/neon.js`, `js/words_en.js` |
 | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ○ | `js/actors/math.js` |
 | Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 7) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
-| Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp prezentów w finale nadal do zrobienia |
+| Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), pozostałe podgry jeszcze nie istnieją |
 | Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 6) | ○ | poziom 6 robi osobny agent, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
 
 ## Do zrobienia
