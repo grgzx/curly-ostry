@@ -94,24 +94,26 @@ const Game = {
     }
   },
 
-  // Ukryty start od wybranego poziomu: L, potem 1…9 / 0 (poziom 10) / - (poziom 11), potem 1 lub 2 graczy.
+  // Ukryty start od wybranego poziomu: L, potem 1…9 / 0 (poziom 10) / - (poziom 11), potem 1 lub 2 graczy. Pomija intro; działa też z klawiatury numerycznej.
   hiddenStart(m) {
     if (m.hidden === undefined) m.hidden = null;
     const keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'];
+    const alt = ['Numpad1', 'Numpad2', 'Numpad3', 'Numpad4', 'Numpad5', 'Numpad6', 'Numpad7', 'Numpad8', 'Numpad9', 'Numpad0', 'NumpadSubtract'];
+    const hit = i => Engine.keyHit(keys[i]) || Engine.keyHit(alt[i]);
     if (m.hidden === null) {
       if (Engine.keyHit('KeyL')) { m.hidden = 'level'; Audio_.play('checkpoint'); return true; }
       return false;
     }
     if (Engine.keyHit('Escape')) { m.hidden = null; return true; }
     if (m.hidden === 'level') {
-      const i = keys.findIndex(k => Engine.keyHit(k));
+      const i = keys.findIndex((k, n) => hit(n));
       if (i >= 0 && i < LEVELS.length) { m.hidden = i; Audio_.play('ding'); }
       return true;
     }
-    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) {
-      const two = Engine.keyHit('Digit2'), i = m.hidden;
+    if (hit(0) || hit(1)) {
+      const two = hit(1), i = m.hidden;
       m.hidden = null;
-      this.begin(two, i);
+      this.start(i, two);
     }
     return true;
   },

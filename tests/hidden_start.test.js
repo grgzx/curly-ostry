@@ -32,3 +32,15 @@ test('ukryty start: bez L zwykłe 1 i 2 działają jak dotąd, Esc anuluje', asy
   assert.equal(r.state, 'play');
   assert.equal(r.i, 0);
 });
+
+test('ukryty start: pomija intro, a klawisze numeryczne też działają', async (t) => {
+  const g = await launch({ skipIntro: false });
+  t.after(() => g.close());
+  await g.tap('KeyL'); await g.tap('Numpad5'); await g.tap('Numpad1');
+  const r = await g.page.evaluate(() => ({ state: Game.state, i: Game.levelIndex, two: Game.twoPlayers, intro: !!Save.read().introSeen }));
+  assert.equal(r.state, 'play');
+  assert.equal(r.i, 4);
+  assert.equal(r.two, false);
+  assert.equal(r.intro, false, 'intro nie jest oznaczone jako obejrzane, więc pokaże się przy zwykłym starcie');
+  assert.deepEqual(g.errors, []);
+});
