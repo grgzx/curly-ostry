@@ -1,0 +1,244 @@
+// Nietoperz Król (poziom cave-1): zwisa z sufitu, nurkuje w gracza i sunie nisko do ściany (okno po
+// uderzeniu w ścianę), puszcza fale echa nisko i wysoko, w fazie 3 wypuszcza małe nietoperze (pociski).
+// Strop areny jest 128 px nad podłogą (poziom daje tam skałę od wiersza 0 do 11).
+(() => {
+  const CEIL = 128;
+  const WINDOW = [0, 95, 78, 64];
+  const PAUSE = [0, 50, 38, 28];
+  const TELE = [0, 32, 30, 26];
+  const DESC = [0, 4.4, 4.8, 5.2];
+  const SKIM = [0, 3.0, 3.4, 3.8];
+  const RING = [0, 1.8, 2.2, 2.6];
+  const SEQ = [null, ['L'], ['L', 'H'], ['H', 'L', 'H']];
+  const HOLD = 24;
+
+  class Ring {
+    constructor(b, x, y, vx) {
+      this.b = b; this.x = x - 7; this.y = y - 7; this.vx = vx; this.vy = 0;
+      this.w = 14; this.h = 14; this.dead = false; this.t = 0;
+    }
+    update(level) {
+      this.t++; this.x += this.vx;
+      if (this.b.over || level.solid(Math.floor((this.x + 7) / TS), Math.floor((this.y + 7) / TS))) this.dead = true;
+    }
+    draw(ctx) {
+      const x = Math.round(this.x + 7 - Camera.x), y = Math.round(this.y + 7 - Camera.y);
+      const k = (this.t % 24) / 24;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(191,232,255,' + (0.8 - k * 0.6) + ')';
+      ctx.beginPath(); ctx.arc(x, y, 7 + k * 2, 0, 6.3); ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.3); ctx.stroke();
+      ctx.strokeStyle = this.t % 10 < 5 ? '#c79bff' : '#7fd6ff';
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, 6.3); ctx.stroke();
+    }
+  }
+
+  class Mini {
+    constructor(b, x, y, vx, vy) {
+      this.b = b; this.x = x - 5; this.y = y - 3; this.vx = vx; this.vy = vy;
+      this.w = 10; this.h = 7; this.dead = false; this.mini = true; this.t = 0;
+    }
+    update(level) {
+      this.t++; this.x += this.vx; this.y += this.vy;
+      if (this.b.over || this.t > 260 || level.solid(Math.floor((this.x + 5) / TS), Math.floor((this.y + 3) / TS))) this.dead = true;
+    }
+    draw(ctx) {
+      const x = Math.round(this.x - Camera.x), y = Math.round(this.y - Camera.y), up = Math.floor(this.t / 5) % 2;
+      ctx.fillStyle = '#6b4aa8';
+      ctx.fillRect(x, y + (up ? 0 : 2), 4, 3); ctx.fillRect(x + 6, y + (up ? 0 : 2), 4, 3);
+      ctx.fillStyle = '#3a2a5e'; ctx.fillRect(x + 3, y + 1, 4, 5);
+      ctx.fillStyle = '#ff4a4a'; ctx.fillRect(x + 3, y + 2, 1, 1); ctx.fillRect(x + 6, y + 2, 1, 1);
+    }
+  }
+
+  const perchY = b => b.gy - CEIL;
+  const atPerch = b => Math.abs(b.y - perchY(b)) < 1.5;
+  const minis = game => game.shots.filter(s => s.mini && !s.dead).length;
+  const hanging = b => b.mode === 'sleep' || b.mode === 'wake' || (b.mode === 'fight' && b.state === 'idle' && atPerch(b));
+
+  function fly(b, cx, y, sp) {
+    const dx = cx - b.cx, dy = y - b.y, d = Math.hypot(dx, dy);
+    b.vx = 0; b.vy = 0;
+    if (Math.abs(dx) > 1) b.dir = dx > 0 ? 1 : -1;
+    if (d <= sp) { b.x += dx; b.y = y; return true; }
+    b.x += dx / d * sp; b.y += dy / d * sp;
+    return false;
+  }
+
+  function lockTarget(b, game) {
+    const p = b.nearest(game);
+    b.tx = Math.max(b.lo + 24, Math.min(b.hi - 24, p ? p.cx : b.mid));
+  }
+
+  function choose(b, game) {
+    const opts = [['dive', 3], ['echo', 2]];
+    if (b.phase >= 2) opts.push(['double', 2]);
+    if (b.phase === 3 && minis(game) < 1) opts.push(['summon', 2]);
+    const avail = opts.filter(o => o[0] !== b.last);
+    const list = avail.length ? avail : opts;
+    let r = Engine.rand() * list.reduce((n, o) => n + o[1], 0);
+    const pick = list.find(o => (r -= o[1]) < 0) || list[0];
+    begin(b, pick[0], game);
+  }
+
+  function begin(b, name, game) {
+    b.last = name; b.next = name === 'double' ? 'dive' : name; b.runs = name === 'double' ? 2 : 1; b.again = false;
+    if (b.next === 'echo') {
+      const p = b.nearest(game);
+      b.sideX = (p ? p.cx : b.mid) > b.mid ? b.lo : b.hi - b.w;
+      b.go('side');
+    } else tele(b, game);
+  }
+
+  function tele(b, game) {
+    b.tele = TELE[b.phase];
+    if (b.next === 'dive') lockTarget(b, game);
+    b.go('tele');
+    b.warn({ dive: b.runs > 1 ? 'DWA NURKI!' : 'NURKUJE!', echo: 'ECHO!', summon: 'PISK!' }[b.next], b.tele);
+    Audio_.play('checkpoint');
+  }
+
+  function fire(b, game) {
+    b.dir = b.sideX === b.lo ? 1 : -1;
+    game.shots.push(new Ring(b, b.cx + b.dir * (b.w / 2 + 4), b.y + b.h / 2, b.dir * RING[b.phase]));
+    Audio_.play('shield');
+  }
+
+  function swarm(b, game) {
+    const p = b.nearest(game);
+    const tx = p ? p.cx : b.mid, ty = p ? p.y + 10 : b.gy - 10;
+    const a = Math.atan2(ty - (b.y + b.h), tx - b.cx);
+    for (const o of [-0.25, 0.25]) game.shots.push(new Mini(b, b.cx, b.y + b.h, Math.cos(a + o) * 1.5, Math.sin(a + o) * 1.5));
+    Audio_.play('laugh');
+  }
+
+  function wall(b, game) {
+    Audio_.play('stomp'); game.shakeT = 12;
+    game.spawnFx('pop', b.cx + b.dir * 24, b.y + 8);
+    if (b.runs > 1) {
+      b.runs--; b.again = true; b.go('idle'); b.timer = 0;
+    } else {
+      b.window = WINDOW[b.phase]; b.vx = 0; b.vy = 0;
+      b.go('stun'); Audio_.play('banana');
+    }
+  }
+
+  MINIBOSSES.nietoperz = {
+    name: 'Nietoperz Król', hp: 5, w: 40, h: 16, harmless: ['stun'],
+
+    init(b) {
+      b.x = b.mid - b.w / 2; b.y = perchY(b); b.dir = -1; b.last = null; b.again = false;
+      const base = b.body;
+      b.body = function (game) {
+        if (this.mode === 'wake') { this.vx = 0; this.vy = 0; this.onGround = false; return; }
+        base.call(this, game);
+      };
+    },
+
+    begin(b) { b.go('idle'); b.timer = 50; },
+
+    pause: b => PAUSE[b.phase],
+
+    update(b, game) {
+      const ph = b.phase;
+      b.hitWall = false;
+      if (b.state === 'idle') {
+        if (!atPerch(b)) { fly(b, b.cx, perchY(b), 3.2); return; }
+        if (b.again) {
+          b.again = false; b.next = 'dive'; tele(b, game); b.tele = 24; b.warnT = 24;
+          return;
+        }
+        if (--b.timer <= 0) choose(b, game);
+      } else if (b.state === 'side') {
+        if (fly(b, b.sideX + b.w / 2, perchY(b), 4.2) || b.t > 90) tele(b, game);
+      } else if (b.state === 'tele') {
+        if (b.t >= b.tele) {
+          if (b.next === 'dive') { b.startX = b.cx; b.go('dive'); Audio_.play('dash'); }
+          else if (b.next === 'echo') { b.eh = SEQ[ph].slice(); b.fired = false; b.go('echo'); }
+          else { swarm(b, game); b.go('summon'); }
+        }
+      } else if (b.state === 'echo') {
+        if (!b.fired) {
+          const ty = b.gy - b.h - (b.eh[0] === 'H' ? 16 : 0);
+          if (fly(b, b.cx, ty, 3.6)) { b.fired = true; b.t = 0; b.warn(b.eh[0] === 'H' ? 'WYSOKO!' : 'NISKO!', HOLD); }
+        } else if (b.t >= HOLD) {
+          fire(b, game); b.eh.shift(); b.fired = false;
+          if (!b.eh.length) { b.go('idle'); b.timer = PAUSE[ph]; }
+        }
+      } else if (b.state === 'dive') {
+        if (fly(b, b.tx, b.gy - b.h, DESC[ph])) {
+          const d = b.tx - b.startX;
+          b.sdir = Math.abs(d) > 8 ? Math.sign(d) : (b.tx < b.mid ? 1 : -1);
+          b.dir = b.sdir; b.go('skim'); Audio_.play('dash');
+        }
+      } else if (b.state === 'skim') {
+        b.x += b.sdir * SKIM[ph]; b.y = b.gy - b.h;
+        if (b.x <= b.lo + 0.5 || b.x + b.w >= b.hi - 0.5) { b.x = Math.max(b.lo, Math.min(b.hi - b.w, b.x)); wall(b, game); }
+      } else if (b.state === 'stun') {
+        b.vx = 0; b.body(game);
+        if (b.window <= 0) { b.go('idle'); b.timer = PAUSE[ph]; }
+      } else if (b.state === 'summon') {
+        if (b.t >= 55) { b.go('idle'); b.timer = PAUSE[ph]; }
+      }
+    },
+
+    head: b => ({ x: b.cx, y: hanging(b) ? b.y + b.h + 10 : b.y - 4 }),
+
+    draw(b, ctx) {
+      const lying = b.mode === 'dying' || b.mode === 'done';
+      const hang = hanging(b) && !lying;
+      const cx = Math.round(b.cx - Camera.x), top = Math.round(b.y - Camera.y);
+      const fl = Math.floor(Engine.frame / 6) % 2;
+      const stun = b.state === 'stun' || lying;
+      const spread = b.state === 'tele' || b.state === 'summon' || b.state === 'side';
+      let sh = 0;
+      if (b.state === 'tele') sh = b.t % 4 < 2 ? 1 : -1;
+      if (b.state === 'hurt') sh = b.t % 4 < 2 ? 2 : -2;
+      const x = cx + sh;
+      const ink = '#1a1030', mid = '#4b3478', lite = '#6b4aa8', ear = '#c79bff';
+      ctx.save();
+      if (lying) { ctx.translate(0, top * 2 + b.h); ctx.scale(1, -1); }
+      if (hang) {
+        ctx.fillStyle = ink; ctx.fillRect(x - 5, top - 4, 10, 4);
+        ctx.fillStyle = mid; ctx.fillRect(x - 8, top, 16, 14);
+        ctx.fillRect(x - 12, top + 2, 4, 11); ctx.fillRect(x + 8, top + 2, 4, 11);
+        ctx.fillStyle = lite; ctx.fillRect(x - 6, top + 2, 4, 10); ctx.fillRect(x + 2, top + 2, 4, 10);
+        ctx.fillStyle = ink; ctx.fillRect(x - 13, top + 11, 26, 2);
+        ctx.fillStyle = mid; ctx.fillRect(x - 6, top + 12, 12, 6);
+        ctx.fillStyle = ear; ctx.fillRect(x - 6, top + 17, 2, 3); ctx.fillRect(x + 4, top + 17, 2, 3);
+        ctx.fillStyle = b.mode === 'sleep' ? ink : '#ff4a4a';
+        ctx.fillRect(x - 4, top + 14, 2, 2); ctx.fillRect(x + 2, top + 14, 2, 2);
+        if (b.mode !== 'sleep') { ctx.fillStyle = '#fff'; ctx.fillRect(x - 3, top + 17, 1, 2); ctx.fillRect(x + 2, top + 17, 1, 2); }
+      } else {
+        const wy = stun ? 6 : spread ? 2 : (fl ? 0 : 6);
+        const wd = stun ? 5 : spread ? 0 : (fl ? -3 : 3);
+        ctx.fillStyle = ink;
+        ctx.fillRect(x - 20, top + wy + wd, 14, 5); ctx.fillRect(x + 6, top + wy + wd, 14, 5);
+        ctx.fillStyle = mid;
+        ctx.fillRect(x - 19, top + wy + wd + 1, 13, 5); ctx.fillRect(x + 6, top + wy + wd + 1, 13, 5);
+        ctx.fillStyle = lite; ctx.fillRect(x - 17, top + wy + wd + 1, 8, 2); ctx.fillRect(x + 9, top + wy + wd + 1, 8, 2);
+        ctx.fillStyle = ink; ctx.fillRect(x - 7, top + 1, 14, 14);
+        ctx.fillStyle = mid; ctx.fillRect(x - 6, top + 2, 12, 12);
+        ctx.fillStyle = lite; ctx.fillRect(x - 4, top + 8, 8, 5);
+        ctx.fillStyle = ear; ctx.fillRect(x - 6, top - 2, 3, 4); ctx.fillRect(x + 3, top - 2, 3, 4);
+        ctx.fillStyle = '#ff4a4a'; ctx.fillRect(x - 4, top + 4, 2, 2); ctx.fillRect(x + 2, top + 4, 2, 2);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 3, top + 9, 1, 2); ctx.fillRect(x + 2, top + 9, 1, 2);
+        if (b.state === 'tele' || b.state === 'summon') { ctx.fillStyle = ink; ctx.fillRect(x - 2, top + 8, 4, 3); }
+      }
+      ctx.restore();
+      if (b.mode === 'sleep') {
+        const o = Math.floor(Engine.frame / 30) % 2;
+        drawText(ctx, 'z Z', cx + 14, Math.round(top + 24 - o), 8, '#fff', 'center');
+      }
+      if (b.state === 'stun' && b.mode === 'fight') {
+        for (let i = 0; i < 3; i++) {
+          const a = Engine.frame * 0.15 + i * 2.1;
+          ctx.fillStyle = '#ffd23f';
+          ctx.fillRect(Math.round(x + Math.cos(a) * 12), Math.round(top - 6 + Math.sin(a) * 3), 2, 2);
+        }
+      }
+      if (b.mode === 'dying' && b.mt % 8 < 4) drawText(ctx, '* *', cx, Math.round(top - 12), 8, '#ffd23f', 'center');
+    },
+  };
+})();
