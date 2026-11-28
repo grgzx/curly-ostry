@@ -1,0 +1,95 @@
+// Rejestr obiektów poziomu (L.add(typ, ...)). Nowy typ to jeden wpis:
+//   box(t)               prostokąt zetknięcia (domyślnie THING_BOX: 12×14 przy t.x, t.y)
+//   init(game, t)         przy starcie poziomu
+//   onTouch(game, p, t)   gdy gracz dotyka prostokąta (nieodebrany obiekt)
+//   draw(ctx, t, game)    rysowanie (brak wpisu draw = obiekt niewidoczny)
+// Wrogowie są poza rejestrem (ENEMY_DEFS), a mplat to platforma z Game.platforms.
+
+const THING_BOX = t => ({ x: t.x, y: t.y, w: 12, h: 14 });
+const SLOT_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
+
+function drawThingSprite(bobbing) {
+  return (ctx, t) => {
+    const img = Sprites[t.type];
+    if (!img) return;
+    const bob = bobbing ? Math.round(Math.sin(Date.now() / 200 + t.x) * 1.5) : 0;
+    drawSprite(ctx, img, t.x + 2, t.y + 3 + bob);
+  };
+}
+
+function drawSign(ctx, t) {
+  const x = Math.round(t.x + 6 - Camera.x), y = Math.round(t.y - Camera.y);
+  ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x, y + 6, 2, 10);
+  ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y, 10, 8);
+  ctx.fillStyle = '#e0392b'; ctx.fillRect(x - 3, y + 1, 8, 6);
+  drawText(ctx, String(t.n || 1), x + 1, y, 7, '#fff', 'center');
+}
+
+const slotThing = {
+  box: SLOT_BOX,
+  init(game, t) { if (t.type === 'slot2' && !game.twoPlayers) t.taken = true; },
+  onTouch(game, p, t) {
+    if (t.used) return;
+    t.nearT = 2;
+    if (!Engine.hit(p.id, 'down')) return;
+    for (const q of game.level.things) if (q.type === 'slot1' || q.type === 'slot2') q.used = true;
+    Audio_.play('spin');
+    game.state = 'slots';
+    Slots.start(game.players, o => game.finishSlots(o));
+  },
+  draw(ctx, t) {
+    ctx.globalAlpha = t.used ? 0.45 : 1;
+    drawSprite(ctx, Sprites[t.type], t.x, t.y);
+    ctx.globalAlpha = 1;
+    if (!t.used && t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - zagraj', Math.round(t.x + 12 - Camera.x), Math.round(t.y - 12 - Camera.y), 8, '#ffd23f', 'center'); }
+  },
+};
+
+const THINGS = {
+  heart: {
+    onTouch(game, p, t) { if (p.hp < game.maxHp) { t.taken = true; p.hp++; Audio_.play('heart'); } },
+    draw: drawThingSprite(true),
+  },
+  cake: {
+    onTouch(game, p, t) {
+      t.taken = true; Audio_.play('candle');
+      if (game.maxHp < MAX_HP) {
+        game.maxHp++;
+        for (const q of game.players) if (!q.dead) q.hp = game.maxHp;
+        game.saveProgress();
+      }
+      game.spawnFx('conf', t.x, t.y);
+    },
+    draw: drawThingSprite(false),
+  },
+  gift: {
+    onTouch(game, p, t) { t.taken = true; game.gifts++; Audio_.play('gift'); game.spawnFx('conf', t.x, t.y); },
+    draw: drawThingSprite(false),
+  },
+  balloon: {
+    onTouch(game, p, t) { if (!p.balloon) { t.taken = true; p.balloon = true; Audio_.play('heart'); } },
+    draw: drawThingSprite(false),
+  },
+  checkpoint: {
+    onTouch(game, p, t) { t.taken = true; game.checkpointX = t.x; game.checkpointY = t.y - 8; Audio_.play('checkpoint'); game.spawnFx('conf', t.x, t.y); },
+    draw: drawSign,
+  },
+  candle: {
+    onTouch(game, p, t) {
+      t.taken = true; Audio_.play('candle'); game.spawnFx('conf', t.x, t.y);
+      game.state = 'done'; game.doneT = 90;
+      game.saveProgress();
+      game.recordTime();
+    },
+    draw: drawThingSprite(false),
+  },
+  hook: { draw: drawThingSprite(false) },
+  vine: {
+    draw(ctx, t, game) { drawVine(ctx, t, game.players, Date.now() / 10); },
+  },
+  mplat: {
+    init(game, t) { game.platforms.push(new MovingPlatform(t)); },
+  },
+  slot1: slotThing,
+  slot2: slotThing,
+};

@@ -110,9 +110,9 @@ const Game = {
     this.shakeT = 0;
     for (const t of this.level.things) {
       if (ENEMY_DEFS[t.type]) this.enemies.push(new Enemy(t.type, t.x, t.y));
-      if (t.type === 'mplat') this.platforms.push(new MovingPlatform(t));
       t.taken = false; t.used = false;
-      if (t.type === 'slot2' && !twoPlayers) t.taken = true;
+      const def = THINGS[t.type];
+      if (def && def.init) def.init(this, t);
     }
     Camera.x = 0; Camera.y = 0;
     this.state = 'play';
@@ -256,40 +256,10 @@ const Game = {
 
   checkThings(p) {
     for (const t of this.level.things) {
-      if (t.taken || ENEMY_DEFS[t.type]) continue;
-      if (t.type === 'slot1' || t.type === 'slot2') { this.checkSlot(p, t); continue; }
-      const box = { x: t.x, y: t.y, w: 12, h: 14 };
-      if (!aabb(p, box)) continue;
-      if (t.type === 'heart') { if (p.hp < Game.maxHp) { t.taken = true; p.hp++; Audio_.play('heart'); } }
-      else if (t.type === 'cake') {
-        t.taken = true; Audio_.play('candle');
-        if (Game.maxHp < MAX_HP) {
-          Game.maxHp++;
-          for (const q of this.players) if (!q.dead) q.hp = Game.maxHp;
-          this.saveProgress();
-        }
-        this.spawnFx('conf', t.x, t.y);
-      }
-      else if (t.type === 'gift') { t.taken = true; this.gifts++; Audio_.play('gift'); this.spawnFx('conf', t.x, t.y); }
-      else if (t.type === 'balloon') { if (!p.balloon) { t.taken = true; p.balloon = true; Audio_.play('heart'); } }
-      else if (t.type === 'checkpoint') { t.taken = true; this.checkpointX = t.x; this.checkpointY = t.y - 8; Audio_.play('checkpoint'); this.spawnFx('conf', t.x, t.y); }
-      else if (t.type === 'candle') {
-        t.taken = true; Audio_.play('candle'); this.spawnFx('conf', t.x, t.y);
-        this.state = 'done'; this.doneT = 90;
-        this.saveProgress();
-        this.recordTime();
-      }
+      const def = THINGS[t.type];
+      if (t.taken || !def || !def.onTouch) continue;
+      if (aabb(p, (def.box || THING_BOX)(t))) def.onTouch(this, p, t);
     }
-  },
-
-  checkSlot(p, t) {
-    if (t.used || !aabb(p, { x: t.x - 6, y: t.y, w: 36, h: 32 })) return;
-    t.nearT = 2;
-    if (!Engine.hit(p.id, 'down')) return;
-    for (const q of this.level.things) if (q.type === 'slot1' || q.type === 'slot2') q.used = true;
-    Audio_.play('spin');
-    this.state = 'slots';
-    Slots.start(this.players, o => this.finishSlots(o));
   },
 
   finishSlots(o) {
@@ -381,20 +351,8 @@ const Game = {
     drawTiles(ctx, L);
     for (const m of this.platforms) m.draw(ctx);
     for (const t of L.things) {
-      if (t.taken || ENEMY_DEFS[t.type]) continue;
-      if (t.type === 'vine') { drawVine(ctx, t, this.players, Date.now() / 10); continue; }
-      if (t.type === 'slot1' || t.type === 'slot2') {
-        ctx.globalAlpha = t.used ? 0.45 : 1;
-        drawSprite(ctx, Sprites[t.type], t.x, t.y);
-        ctx.globalAlpha = 1;
-        if (!t.used && t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - zagraj', Math.round(t.x + 12 - Camera.x), Math.round(t.y - 12 - Camera.y), 8, '#ffd23f', 'center'); }
-        continue;
-      }
-      const img = Sprites[t.type];
-      if (t.type === 'checkpoint') { this.drawSign(ctx, t); continue; }
-      if (!img) continue;
-      const bob = t.type === 'banana' || t.type === 'heart' ? Math.round(Math.sin(Date.now() / 200 + t.x) * 1.5) : 0;
-      drawSprite(ctx, img, t.x + 2, t.y + 3 + bob);
+      const def = THINGS[t.type];
+      if (!t.taken && def && def.draw) def.draw(ctx, t, this);
     }
     for (const e of this.enemies) if (!e.dead) e.draw(ctx);
     if (this.boss) this.boss.draw(ctx);
@@ -441,14 +399,6 @@ const Game = {
         drawText(ctx, more ? 'Spacja - następny poziom   Esc - menu' : 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
       }
     }
-  },
-
-  drawSign(ctx, t) {
-    const x = Math.round(t.x + 6 - Camera.x), y = Math.round(t.y - Camera.y);
-    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x, y + 6, 2, 10);
-    ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y, 10, 8);
-    ctx.fillStyle = '#e0392b'; ctx.fillRect(x - 3, y + 1, 8, 6);
-    drawText(ctx, String(t.n || 1), x + 1, y, 7, '#fff', 'center');
   },
 
   drawTitle(ctx) {
