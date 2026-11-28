@@ -13,7 +13,15 @@ const Engine = (() => {
     keys[e.code] = true;
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+  let onLoseFocus = null;
+  function loseFocus() {
+    for (const k in keys) keys[k] = false;
+    for (const k in pressed) delete pressed[k];
+    if (onLoseFocus) onLoseFocus();
+  }
+  window.addEventListener('blur', loseFocus);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) loseFocus(); });
 
   const BINDINGS = {
     p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['ShiftLeft'], special: ['Backquote'], taunt: ['KeyT'] },
@@ -42,24 +50,34 @@ const Engine = (() => {
   window.addEventListener('resize', resize);
   resize();
 
-  let last = 0, acc = 0;
+  let last = 0, acc = 0, lastLog = -1e9;
   const STEP = 1000 / 60;
+  const stats = { errors: 0, lastError: null };
+  function guard(fn, t) {
+    try { fn(); } catch (e) {
+      stats.errors++; stats.lastError = e;
+      if (t - lastLog >= 1000) { lastLog = t; console.error('Błąd w pętli gry:', e); }
+    }
+  }
   function start(update, draw) {
     function frame(t) {
       acc += Math.min(100, t - last);
       last = t;
       while (acc >= STEP) {
-        update();
+        guard(update, t);
         for (const k in pressed) delete pressed[k];
         acc -= STEP;
       }
-      draw(ctx);
+      guard(() => draw(ctx), t);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(t => { last = t; frame(t); });
   }
 
-  return { ctx, canvas, held, hit, keyHit, setSolo, start };
+  return {
+    ctx, canvas, held, hit, keyHit, setSolo, start, stats,
+    onLoseFocus(fn) { onLoseFocus = fn; },
+  };
 })();
 
 function aabb(a, b) {

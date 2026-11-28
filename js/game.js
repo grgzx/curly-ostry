@@ -446,4 +446,5 @@ const Game = {
 };
 
 buildSprites();
+Engine.onLoseFocus(() => { if (Game.state === 'play') Game.paused = true; });
 Engine.start(() => Game.update(), ctx => Game.draw(ctx));

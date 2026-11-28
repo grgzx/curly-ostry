@@ -444,3 +444,58 @@ test('menu startowe: bez zapisu Kontynuuj jest wyszarzone, Nowa gra startuje od 
   assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), 'jungle-1');
   assert.deepEqual(g.errors, []);
 });
+
+test('pętla gry przeżywa wyjątek w update i draw, a licznik błędów rośnie', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const r = await g.page.evaluate(async () => {
+    const wait = ms => new Promise(res => setTimeout(res, ms));
+    const update = Game.update, draw = Game.draw;
+    const e0 = Engine.stats.errors;
+    Game.update = () => { throw new Error('test-update'); };
+    await wait(200);
+    const afterUpdate = Engine.stats.errors - e0;
+    Game.update = update;
+    const t0 = Game.time;
+    Game.draw = () => { throw new Error('test-draw'); };
+    await wait(300);
+    const timeRan = Game.time - t0;
+    Game.draw = draw;
+    const e1 = Engine.stats.errors;
+    await wait(200);
+    return { afterUpdate, timeRan, stable: Engine.stats.errors === e1, last: Engine.stats.lastError && Engine.stats.lastError.message };
+  });
+  assert.ok(r.afterUpdate > 3, 'błędy update są liczone, pętla trwa: ' + r.afterUpdate);
+  assert.ok(r.timeRan > 5, 'logika idzie dalej mimo błędu w draw');
+  assert.equal(r.stable, true, 'po naprawie błędy przestają się liczyć');
+  assert.ok(g.errors.length >= 1 && g.errors.length <= 4, 'błąd trafia do konsoli co najwyżej raz na sekundę: ' + g.errors.length);
+  assert.ok(g.errors.every(e => /Błąd w pętli gry/.test(e)));
+});
+
+test('utrata widoczności karty i fokusu pauzuje grę i zwalnia klawisze', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const held = () => g.page.evaluate(() => Engine.held('p1', 'right'));
+  await g.page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal((await g.state()).paused, false, 'na ekranie tytułowym nie ma pauzy');
+  await g.tap('Digit1');
+  await g.hold('KeyD');
+  assert.equal(await held(), true);
+  await g.page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.equal((await g.state()).paused, true, 'ukrycie karty pauzuje');
+  assert.equal(await held(), false, 'klawisz nie jest przyklejony');
+  await g.page.evaluate(() => { delete document.hidden; });
+  await g.release('KeyD');
+  await g.tap('Escape');
+  assert.equal((await g.state()).paused, false);
+  await g.hold('KeyD');
+  await g.page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal((await g.state()).paused, true, 'utrata fokusu pauzuje');
+  assert.equal(await held(), false);
+  await g.release('KeyD');
+  assert.deepEqual(g.errors, []);
+});
