@@ -18,8 +18,7 @@ const Range = (() => {
   }
 
   function leave(game) {
-    game.state = 'play';
-    for (const p of game.players) { p.x = game.rangeExit.x; p.y = game.rangeExit.y; p.vx = 0; p.vy = 0; }
+    game.exitMini();
   }
 
   function fire(c) {
@@ -64,6 +63,7 @@ const Range = (() => {
   }
 
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     if (ready > 0) { ready--; return; }
     if (end) {
       if (end > 0) { if (--end === 0) leave(game); return; }

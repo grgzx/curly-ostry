@@ -98,7 +98,7 @@ test('invaders: czysta logika (siatka, osłony, punktacja, warunek wygranej) bez
   assert.ok(I.overlap(0, 0, 4, 4, 3, 3, 4, 4) && !I.overlap(0, 0, 4, 4, 4, 0, 4, 4));
 });
 
-test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc nic nie zmienia', async (t) => {
+test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc wychodzi bez nagrody', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit2');
@@ -148,7 +148,7 @@ test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc
   assert.deepEqual(ctrl.shots, ['p1', 'p2'], 'C i kropka strzelają bananami obu graczy');
   assert.deepEqual(ctrl.score, [0, 40], 'wspólny wynik: 30 + 10');
 
-  for (let i = 0; i < 3; i++) { await g.tap('Escape'); await g.wait(30); }
+  await g.tap('Escape'); await g.wait(30);
   const after = await g.page.evaluate(() => ({
     state: Game.state,
     mini: ((Save.read().lv || {})['jungle-2'] || {}).mini,
@@ -156,7 +156,7 @@ test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc
     hp: Game.players.map(p => p.hp),
     score: Invaders.score,
   }));
-  assert.equal(after.state, 'invaders', 'Esc nie wychodzi z podgry');
+  assert.equal(after.state, 'play', 'Esc wychodzi z podgry');
   assert.equal(after.mini, undefined, 'nic nie zapisano');
   assert.equal(after.gifts, 0);
   assert.deepEqual(after.hp, [3, 3], 'kawałki tortu nietknięte');
@@ -164,7 +164,7 @@ test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc
   assert.deepEqual(g.errors, []);
 });
 
-test('invaders: Esc nie działa też na planszy „Gotowi?” i po przegranej', async (t) => {
+test('invaders: Esc wychodzi także z planszy „Gotowi?” i po przegranej', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1');
@@ -176,6 +176,7 @@ test('invaders: Esc nie działa też na planszy „Gotowi?” i po przegranej', 
     const out = {};
     Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
     out.ready = Game.state;
+    Invaders.start(Game); Game.state = 'invaders';
     Engine.step(200);
     Invaders.ships[0].lives = 1;
     Invaders.hitShip(Invaders.ships[0]);
@@ -185,9 +186,9 @@ test('invaders: Esc nie działa też na planszy „Gotowi?” i po przegranej', 
     out.lost = Game.state;
     return out;
   });
-  assert.equal(r.ready, 'invaders');
+  assert.equal(r.ready, 'play');
   assert.ok(r.end < 0, 'przegrana');
-  assert.equal(r.lost, 'invaders', 'Esc nie przerywa planszy „Spróbuj jeszcze raz!”');
+  assert.equal(r.lost, 'play', 'Esc kończy planszę „Spróbuj jeszcze raz!”');
   assert.deepEqual(g.errors, []);
 });
 

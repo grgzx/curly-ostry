@@ -212,7 +212,8 @@ Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min)
 
 **Zasady podgier (obowiązują wszystkie, decyzja Głównego Testera):**
 - **Podgra to przerywnik: krótka (ok. 1 minuta, najwyżej 1,5), łatwa i przyjemna.** Progi wygranej i trudność są łagodne, tak by 11-latek wygrywał przy drugiej–trzeciej próbie, a często za pierwszym razem.
-- **Po wejściu do podgry trzeba ją dograć do końca.** Nie ma Esc, nie ma „Pomiń”, nie ma wyjścia w środku. Każda podgra **kończy się sama** (czas, liczba zadań albo limit prób na zadanie, po którym pokazuje się rozwiązanie i gra idzie dalej), więc nikt nie utknie.
+- **Z podgry można wyjść ręcznie klawiszem Esc** (bez nagrody i bez kary w tortach, w dowolnym momencie, także na „Gotowi?” i po przegranej); nie ma przycisku „Pomiń”. Każda podgra i tak **kończy się sama** (czas, liczba zadań albo limit prób na zadanie, po którym pokazuje się rozwiązanie i gra idzie dalej), więc nikt nie utknie. **Po wyjściu z podgry (Esc albo koniec) obie małpy stają po prawej stronie wejścia**, na twardym gruncie, żeby nie musiały jej obchodzić (`Game.exitMini`).
+- **Intro:** Ostry cieszy się z tortu (skacze, nuty), po porwaniu się złości (czerwona twarz, tupie, „#!?”), a w scenie pościgu biegnie z małpami animowanym biegiem (`Intro.ostryPose`).
 - **Przegrana nie blokuje drogi:** to po prostu brak 3 prezentów. Można iść dalej, a potem wrócić i wejść jeszcze raz (prezenty tylko za pierwszą wygraną). Podgry nie są bramą do dalszej części poziomu.
 - Po przegranej plansza końcowa pokazuje „Spróbuj jeszcze raz!” i od razu ją powtarza albo wraca do poziomu (decyzja gracza klawiszem banana).
 

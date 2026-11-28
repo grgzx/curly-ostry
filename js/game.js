@@ -286,7 +286,35 @@ const Game = {
     for (const t of this.level.things) {
       const def = THINGS[t.type];
       if (t.taken || !def || !def.onTouch) continue;
-      if (aabb(p, (def.box || THING_BOX)(t))) def.onTouch(this, p, t);
+      const box = (def.box || THING_BOX)(t);
+      if (!aabb(p, box)) continue;
+      const before = this.state;
+      def.onTouch(this, p, t);
+      if (before === 'play' && this.state !== 'play') this.miniEntry = { right: box.x + box.w, y: p.y + p.h };
+    }
+  },
+
+  // Po wyjściu z podgry obie małpy stają po prawej stronie wejścia, na twardym gruncie.
+  exitMini() {
+    this.state = 'play';
+    const e = this.miniEntry, lv = this.level;
+    if (!e || !lv) return;
+    const feet = Math.floor(e.y / TS);
+    const fits = (x, y, p) => {
+      for (let tx = Math.floor(x / TS); tx <= Math.floor((x + p.w - 1) / TS); tx++) {
+        for (let ty = Math.floor(y / TS); ty <= Math.floor((y + p.h - 1) / TS); ty++) if (lv.solid(tx, ty) || lv.hazard(tx, ty)) return false;
+        const g = Math.floor((y + p.h) / TS);
+        if (!(lv.solid(tx, g) || lv.oneWay(tx, g))) return false;
+      }
+      return true;
+    };
+    for (let dx = 4; dx <= 96; dx += 4) {
+      for (const dy of [0, -TS, TS, 2 * TS, -2 * TS, 3 * TS, 4 * TS]) {
+        const spots = this.players.map((p, i) => ({ x: e.right + dx + i * 14, y: Math.floor((feet * TS + dy) / TS) * TS - p.h }));
+        if (!this.players.every((p, i) => fits(spots[i].x, spots[i].y, p))) continue;
+        this.players.forEach((p, i) => { p.x = spots[i].x; p.y = spots[i].y; p.vx = 0; p.vy = 0; p.hook = null; });
+        return;
+      }
     }
   },
 

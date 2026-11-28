@@ -166,7 +166,7 @@ const Race = (() => {
     bikes.push(makeBike(two ? 'p2' : 'bot', 'prosty', !two, D.startBack[1].back, D.startBack[1].lat));
   }
 
-  function leave(game) { game.state = 'play'; }
+  function leave(game) { game.exitMini(); }
 
   function surfaceOf(b) {
     if (b.air > 0) return 'air';
@@ -266,6 +266,7 @@ const Race = (() => {
   }
 
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     if (ready > 0) {
       ready--;
       if (ready === 150 || ready === 100 || ready === 50) Audio_.play('slotstop');

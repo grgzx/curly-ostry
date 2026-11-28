@@ -47,7 +47,7 @@ const Patterns = (() => {
     phase = 'idle'; hint = '';
   }
 
-  function leave(game) { clear(game); if (game.state === 'pattern') game.state = 'play'; }
+  function leave(game) { clear(game); if (game.state === 'pattern') game.exitMini(); }
 
   function confine(game) {
     for (const p of game.players) {
@@ -92,6 +92,7 @@ const Patterns = (() => {
   }
 
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     const enemies = game.enemies;
     game.enemies = [];
     game.updatePlay();

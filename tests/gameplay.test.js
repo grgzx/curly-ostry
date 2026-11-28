@@ -376,3 +376,40 @@ test('każda liana i hak są w zasięgu chwytu po skoku z jakiegoś miejsca do s
   });
   assert.deepEqual(bad, []);
 });
+
+test('po wyjściu z podgry obie małpy stoją po prawej stronie wejścia, na gruncie, poza kolcami', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  const r = await g.page.evaluate(() => {
+    const out = [];
+    const kinds = { jungle: 'dictation', beach: 'pattern', city: 'range', cave: 'atlas', tower: 'fractions' };
+    for (let i = 0; i < LEVELS.length; i++) {
+      const lv = LEVELS[i];
+      Game.start(i, true);
+      const th = Game.level.things.find(x => ['dictation', 'pattern', 'rangebooth', 'worldmap', 'caketable', 'codeboard', 'arcade', 'bikeshop'].includes(x.type));
+      if (!th) continue;
+      const box = (THINGS[th.type].box || THING_BOX)(th);
+      Game.players.forEach((p, k) => { p.x = box.x + 4 + k * 4; p.y = box.y + box.h - p.h; p.vx = p.vy = 0; });
+      Game.miniEntry = { right: box.x + box.w, y: box.y + box.h };
+      Game.state = 'range';
+      Game.exitMini();
+      out.push({
+        id: lv.id, type: th.type, state: Game.state,
+        right: Game.players.every(p => p.x >= box.x + box.w),
+        clear: Game.players.every(p => {
+          for (let tx = Math.floor(p.x / TS); tx <= Math.floor((p.x + p.w - 1) / TS); tx++) for (let ty = Math.floor(p.y / TS); ty <= Math.floor((p.y + p.h - 1) / TS); ty++) if (Game.level.solid(tx, ty) || Game.level.hazard(tx, ty)) return false;
+          return true;
+        }),
+      });
+    }
+    return out;
+  });
+  assert.ok(r.length >= 7, 'sprawdzono poziomy z podgrami: ' + r.length);
+  for (const e of r) {
+    assert.equal(e.state, 'play');
+    assert.ok(e.right, 'po prawej: ' + e.id + ' ' + e.type);
+    assert.ok(e.clear, 'nie w ścianie ani kolcach: ' + e.id + ' ' + e.type);
+  }
+  assert.deepEqual(g.errors, []);
+});

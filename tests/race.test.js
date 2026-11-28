@@ -117,14 +117,13 @@ test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc nic nie zm
   const after = await g.page.evaluate(() => ({
     state: Game.state, paused: Game.paused, t: Race.t, mini: ((Save.read().lv || {})['beach-2'] || {}).mini, gifts: Game.miniGifts('beach-2'), hp: Game.players.map(p => p.hp),
   }));
-  assert.equal(after.state, 'race', 'Esc nie wychodzi z wyścigu');
+  assert.equal(after.state, 'play', 'Esc wychodzi z wyścigu');
   assert.ok(!after.paused);
-  assert.ok(after.t > before.t, 'wyścig toczy się dalej');
   assert.equal(after.mini, undefined, 'nic nie zapisane przed końcem');
   assert.equal(after.gifts, 0);
   assert.deepEqual(after.hp, [3], 'kawałki tortu nietknięte');
-  await g.page.evaluate(() => { Engine.virtualPress('Escape'); Race.update(Game); Engine.virtualRelease('Escape'); });
-  assert.equal(await g.page.evaluate(() => Game.state), 'race', 'Esc nie działa też na planszy „Gotowi?”');
+  await g.page.evaluate(() => { Game.state = 'race'; Race.start(Game); Engine.virtualPress('Escape'); Race.update(Game); Engine.virtualRelease('Escape'); });
+  assert.equal(await g.page.evaluate(() => Game.state), 'play', 'Esc działa też na planszy „Gotowi?”');
   assert.deepEqual(g.errors, []);
 });
 

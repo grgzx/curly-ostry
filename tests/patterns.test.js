@@ -305,30 +305,19 @@ test('tablica: bez klawisza po przegranej gra sama wraca do poziomu po ok. 4 s, 
   assert.deepEqual(g.errors, []);
 });
 
-test('tablica: nie ma wyjścia w środku (Esc to tylko pauza, nic nie kończy ani nie daje nagrody)', async t => {
+test('tablica: Esc wychodzi z podgry bez nagrody i kary, małpy stają po prawej', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => { press(); Engine.step(2); answer(true); Engine.step(1); });
+  const entry = await g.page.evaluate(() => Game.miniEntry && Game.miniEntry.right);
   await g.tap('Escape');
-  const mid = await g.page.evaluate(() => ({ state: Game.state, phase: Patterns.phase, opts: !!pat.opts, mini: ((Save.read().lv || {})['beach-1'] || {}).mini }));
-  assert.equal(mid.state, 'pattern');
-  assert.equal(mid.phase, 'good');
-  assert.equal(mid.opts, true);
-  assert.equal(mid.mini, undefined);
-  const frozen = await g.page.evaluate(() => { const t = Patterns.taskT, i = Patterns.idx; Engine.step(300); return { same: Patterns.idx === i, state: Game.state, paused: Game.paused }; });
-  assert.equal(frozen.state, 'pattern');
-  assert.equal(frozen.same, true, 'w pauzie zadanie stoi');
-  await g.tap('Escape');
-  const after = await g.page.evaluate(() => { Engine.step(100); return { state: Game.state, paused: Game.paused, idx: Patterns.idx, right: Patterns.right }; });
-  assert.equal(after.paused, false);
-  assert.equal(after.state, 'pattern');
-  assert.equal(after.idx, 1);
-  assert.equal(after.right, 1);
-  const noExit = await g.page.evaluate(() => {
-    const out = [];
-    for (const k of ['Escape', 'Escape', 'Space', 'Enter', 'KeyV']) { window.tap(k); Engine.step(5); out.push(Game.state); }
-    return out;
-  });
-  assert.deepEqual(noExit, ['pattern', 'pattern', 'pattern', 'pattern', 'pattern']);
+  const out = await g.page.evaluate(() => ({ state: Game.state, paused: Game.paused, mini: ((Save.read().lv || {})['beach-1'] || {}).mini, gifts: Game.miniGifts('beach-1'), hp: Game.players.map(p => p.hp), xs: Game.players.map(p => p.x), phase: Patterns.phase }));
+  assert.equal(out.state, 'play');
+  assert.equal(out.paused, false);
+  assert.equal(out.mini, undefined);
+  assert.equal(out.gifts, 0);
+  assert.equal(out.phase, 'idle');
+  assert.ok(out.hp.every(h => h === 3));
+  if (entry) assert.ok(out.xs.every(x => x >= entry - 1), 'małpy stoją po prawej stronie wejścia');
   assert.deepEqual(g.errors, []);
 });
 

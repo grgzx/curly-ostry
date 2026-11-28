@@ -159,7 +159,7 @@ async function begin(g) {
   await g.page.evaluate(() => { press('KeyS'); Engine.step(Atlas.READY_T + 2); });
 }
 
-test('mapa świata: wejście ↓ / S, sterowanie P1, Esc nic nie zmienia', async (t) => {
+test('mapa świata: wejście ↓ / S, sterowanie P1, Esc wychodzi bez nagrody', async (t) => {
   const g = await enter(t, false, 5);
   await g.shot('atlas-worldmap');
   const st = await g.page.evaluate(() => {
@@ -192,15 +192,15 @@ test('mapa świata: wejście ↓ / S, sterowanie P1, Esc nic nie zmienia', async
   assert.ok(ctrl.a2 < ctrl.a1, 'D celuje bardziej w prawo');
   assert.deepEqual(ctrl.bananas, ['curly'], 'C rzuca bananem');
 
-  // Esc w karcie startowej i w trakcie pytania: nic się nie dzieje
+  // Esc w trakcie pytania wychodzi bez nagrody i kary
   const esc = await g.page.evaluate(() => {
     const out = {};
-    for (let i = 0; i < 5; i++) { Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape'); }
+    Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
     out.state = Game.state; out.paused = Game.paused; out.idx = Atlas.idx; out.right = Atlas.right;
     out.save = saved(); out.gifts = Game.miniGifts('cave-2'); out.hp = Game.players.map(p => p.hp);
     return out;
   });
-  assert.equal(esc.state, 'atlas', 'Esc nie wychodzi z podgry');
+  assert.equal(esc.state, 'play', 'Esc wychodzi z podgry');
   assert.equal(esc.paused, false, 'Esc nie włącza pauzy w podgrze');
   assert.equal(esc.save, undefined, 'nic nie zapisane w trakcie');
   assert.equal(esc.gifts, 0);
@@ -208,15 +208,14 @@ test('mapa świata: wejście ↓ / S, sterowanie P1, Esc nic nie zmienia', async
   assert.deepEqual(g.errors, []);
 });
 
-test('mapa świata: Esc na karcie startowej też nic nie zmienia', async (t) => {
+test('mapa świata: Esc na karcie startowej też wychodzi', async (t) => {
   const g = await enter(t, false, 6);
   const r = await g.page.evaluate(() => {
     press('KeyS');
     Engine.virtualPress('Escape'); Engine.step(3); Engine.virtualRelease('Escape');
     return { state: Game.state, ready: Atlas.ready, paused: Game.paused };
   });
-  assert.equal(r.state, 'atlas');
-  assert.ok(r.ready > 0 && r.ready < 120, 'odliczanie idzie dalej');
+  assert.equal(r.state, 'play');
   assert.equal(r.paused, false);
   assert.deepEqual(g.errors, []);
 });

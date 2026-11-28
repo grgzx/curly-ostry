@@ -14,7 +14,7 @@ const Coder = (() => {
     idx = 0; score = 0; result = null; marks = []; newBoard(); game.state = 'coder';
     Audio_.play('checkpoint');
   }
-  function leave(game) { game.state = 'play'; }
+  function leave(game) { game.exitMini(); }
   function retry() { idx = 0; score = 0; result = null; marks = []; newBoard(); Audio_.play('checkpoint'); }
   function next(game, solved) {
     marks.push(solved); if (solved) score++;
@@ -34,6 +34,7 @@ const Coder = (() => {
     else message = 'Maksymalnie 16 poleceń. Użyj pętli!';
   }
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     const hit = action => game.players.some(p => Engine.hit(p.id, action));
     if (phase === 'end') {
       if (!result.won && timer <= RETRY_DELAY - 20 && hit('action')) { retry(); return; }

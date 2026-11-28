@@ -6,36 +6,75 @@ const Intro = (() => {
     { lines: ['Curly i Prosty pomogą Ostremu!', 'Odzyskajcie tort i wszystkie świeczki!'], draw: sceneChase },
   ];
 
-  let ostry = null;
-  function ostrySprite() {
-    if (ostry) return ostry;
-    ostry = makeSprite([
-      '......yy........',
-      '.....kyyk.......',
-      '.....kmmk.......',
-      '....kmmwmk......',
-      '...kmwmmmmk.....',
-      '..kmmmmwmmmk....',
-      '..kkkkkkkkkk....',
-      '..khhhhhhhhk....',
-      '.khhhhhhhhhhk...',
-      '.khooooooohhk...',
-      '.kooeooeooook...',
-      '.kooooooooook...',
-      '..koooommoook...',
-      '...kooooook.....',
-      '...kkbbbbkk.....',
-      '..kbbbbbbbbk....',
-      '.kobbbbbbbbok...',
-      '.kobbbbbbbbok...',
-      '..kkbbbbbbkk....',
-      '...kbbkkbbk.....',
-      '...kBBk.kBBk....',
-      '...kBBk.kBBk....',
-      '..kkkkk.kkkkk...',
-    ], 16, 24);
-    return ostry;
+  const OSTRY_ROWS = [
+    '......yy........',
+    '.....kyyk.......',
+    '.....kmmk.......',
+    '....kmmwmk......',
+    '...kmwmmmmk.....',
+    '..kmmmmwmmmk....',
+    '..kkkkkkkkkk....',
+    '..khhhhhhhhk....',
+    '.khhhhhhhhhhk...',
+    '.khooooooohhk...',
+    '.kooeooeooook...',
+    '.kooooooooook...',
+    '..koooommoook...',
+    '...kooooook.....',
+    '...kkbbbbkk.....',
+    '..kbbbbbbbbk....',
+    '.kobbbbbbbbok...',
+    '.kobbbbbbbbok...',
+    '..kkbbbbbbkk....',
+    '...kbbkkbbk.....',
+    '...kBBk.kBBk....',
+    '...kBBk.kBBk....',
+    '..kkkkk.kkkkk...',
+  ];
+
+  const ostryCache = {};
+  function ostryPose(face = 'normal', body = 'stand') {
+    const key = face + '/' + body;
+    if (ostryCache[key]) return ostryCache[key];
+    const rows = OSTRY_ROWS.map(r => r.padEnd(16, '.').split(''));
+    const set = (x, y, c) => { rows[y][x] = c; };
+    if (face === 'happy') {
+      for (const x of [4, 7]) { set(x, 9, 'e'); set(x, 10, 'o'); }
+      for (let x = 4; x <= 8; x++) set(x, 11, 'e');
+      set(5, 12, 'R'); set(6, 12, 'R'); set(7, 12, 'R'); set(4, 12, 'o'); set(8, 12, 'o');
+      set(3, 11, 'm'); set(9, 11, 'm');
+    } else if (face === 'angry') {
+      for (let y = 9; y <= 13; y++) for (let x = 2; x <= 11; x++) if (rows[y][x] === 'o') rows[y][x] = 'r';
+      set(3, 9, 'k'); set(4, 9, 'k'); set(7, 9, 'k'); set(8, 9, 'k');
+      set(4, 10, 'e'); set(7, 10, 'e');
+      for (let x = 4; x <= 8; x++) set(x, 12, 'k');
+      set(3, 13, 'k'); set(9, 13, 'k');
+    }
+    if (body === 'up') {
+      set(2, 16, 'b'); set(2, 17, 'b'); set(11, 16, 'b'); set(11, 17, 'b');
+      set(1, 15, 'o'); set(0, 14, 'o'); set(0, 13, 'o'); set(0, 12, 'o');
+      set(12, 15, 'o'); set(13, 14, 'o'); set(13, 13, 'o'); set(13, 12, 'o');
+    } else if (body === 'fist') {
+      set(2, 16, 'b'); set(2, 17, 'b'); set(11, 16, 'b'); set(11, 17, 'b');
+      set(1, 15, 'o'); set(0, 14, 'o'); set(0, 13, 'o'); set(1, 13, 'o');
+      set(12, 15, 'o'); set(13, 14, 'o'); set(13, 13, 'o'); set(12, 13, 'o');
+    } else if (body.startsWith('run')) {
+      const legs = {
+        run1: ['..kbbkkkkbbk....', '.kBBk....kBBk...', 'kBBk......kBBk..', 'kkkk......kkkkk.'],
+        run2: ['...kbbbbbbk.....', '...kBBBBBBk.....', '...kBBBBBBk.....', '..kkkkkkkkkk....'],
+        run3: ['...kbbkkbbk.....', '....kBBkkBBk....', '.....kBBBBk.....', '....kkkkkkkk....'],
+      }[body];
+      for (let k = 0; k < 4; k++) rows[19 + k] = legs[k].padEnd(16, '.').split('');
+      const up = body === 'run1';
+      set(2, 16, 'b'); set(2, 17, 'b'); set(11, 16, 'b'); set(11, 17, 'b');
+      if (up) { set(1, 15, 'o'); set(0, 14, 'o'); set(12, 17, 'o'); set(12, 18, 'o'); }
+      else if (body === 'run3') { set(12, 15, 'o'); set(13, 14, 'o'); set(1, 17, 'o'); set(1, 18, 'o'); }
+      else { set(1, 17, 'o'); set(12, 17, 'o'); }
+    }
+    ostryCache[key] = makeSprite(rows.map(r => r.join('')), 16, 24);
+    return ostryCache[key];
   }
+  function ostrySprite() { return ostryPose('normal', 'stand'); }
 
   let kong = null;
   function kongSprite() {
@@ -89,7 +128,12 @@ const Intro = (() => {
     cake(ctx, 160, 108, 1, Math.min(11, Math.floor(t / 6)));
     ctx.drawImage(Sprites.curly.standR, 70, 108, 40, 48);
     ctx.drawImage(Sprites.prosty.standL, 280, 108, 40, 48);
-    ctx.drawImage(ostrySprite(), 122, 112, 32, 48);
+    const hop = Math.round(Math.abs(Math.sin(t * 0.22)) * 7);
+    ctx.drawImage(ostryPose('happy', Math.floor(t / 14) % 2 ? 'up' : 'stand'), 122, 112 - hop, 32, 48);
+    if (t > 12) for (let k = 0; k < 3; k++) {
+      const tw = (t * 0.1 + k * 2.1) % 6;
+      if (tw < 3) drawText(ctx, '♪', 112 + k * 28, 96 - hop - Math.round(tw * 6), 8, '#ffd23f', 'center');
+    }
   }
 
   function sceneGrab(ctx, t) {
@@ -101,9 +145,17 @@ const Intro = (() => {
     else cake(ctx, 190 + (t - 44) * 4, 100, 1, 11);
     ctx.drawImage(Sprites.curly.standR, 70, 108, 40, 48);
     ctx.drawImage(Sprites.prosty.standL, 280, 108, 40, 48);
-    ctx.drawImage(ostrySprite(), 122, 112, 32, 48);
+    const mad = t > 44;
+    const shake = mad ? Math.round(Math.sin(t * 1.6) * 2) : 0;
+    const jump = mad ? Math.round(Math.abs(Math.sin(t * 0.5)) * 5) : 0;
+    ctx.drawImage(mad ? ostryPose('angry', 'fist') : ostryPose('happy', 'stand'), 122 + shake, 112 - jump, 32, 48);
     ctx.drawImage(kongSprite(), Math.round(kx), 84, 48, 72);
-    if (t > 44 && t < 90) drawText(ctx, '!', 138, 92, 24, '#ff7fb0', 'center');
+    if (mad) for (let k = 0; k < 3; k++) {
+      const tw = (t * 0.12 + k * 1.7) % 4;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.8 - tw * 0.2).toFixed(2) + ')';
+      ctx.fillRect(126 + k * 12 + Math.round(Math.sin(t * 0.3 + k) * 2), 108 - jump - Math.round(tw * 6), 4, 4);
+    }
+    if (t > 44) drawText(ctx, '#!?', 138 + shake, 94 - jump, 16, '#ff5050', 'center');
   }
 
   const WORLDS = [
@@ -170,14 +222,20 @@ const Intro = (() => {
     ctx.fillStyle = '#1f5a3a'; ctx.fillRect(0, 120, W, 60);
     ctx.fillStyle = '#4cd23c'; ctx.fillRect(0, 150, W, 6);
     ctx.fillStyle = '#9a8460'; ctx.fillRect(0, 156, W, 60);
-    const x = -40 + t * 2.4;
-    const frames = ['run1', 'run2', 'run3', 'run2'];
-    const f = frames[Math.floor(t / 5) % 4];
-    ctx.drawImage(Sprites.curly[f + 'R'], x, 108, 40, 48);
-    ctx.drawImage(Sprites.prosty[f + 'R'], x - 40, 108, 40, 48);
-    ctx.drawImage(ostrySprite(), x - 84, 108, 32, 48);
-    ctx.drawImage(kongSprite(), x + 130, 84, 48, 72);
-    ctx.drawImage(Sprites.cake, x + 146, 122, 24, 24);
+    const x = Math.min(100 + t * 1.6, 176);
+    const stride = Math.floor(t / 5) % 4;
+    const f = ['run1', 'run2', 'run3', 'run2'][stride];
+    ctx.fillStyle = '#7a6a48';
+    for (let i = 0; i < 12; i++) ctx.fillRect(((i * 40 - t * 4) % (W + 40) + W + 40) % (W + 40) - 20, 162 + (i % 3) * 10, 14, 2);
+    ctx.fillStyle = '#2f7a3a';
+    for (let i = 0; i < 6; i++) ctx.fillRect(((i * 80 - t * 2) % (W + 80) + W + 80) % (W + 80) - 40, 132, 30, 18);
+    const bob = stride % 2 ? 0 : 2;
+    ctx.drawImage(Sprites.curly[f + 'R'], x, 108 - bob, 40, 48);
+    ctx.drawImage(Sprites.prosty[f + 'R'], x - 40, 108 - bob, 40, 48);
+    ctx.drawImage(ostryPose('angry', f), x - 84, 108 - bob, 32, 48);
+    ctx.drawImage(kongSprite(), x + 112, 84 - bob, 48, 72);
+    ctx.drawImage(Sprites.cake, x + 128, 122 - bob, 24, 24);
+    if (t > 40) drawText(ctx, 'ODDAWAJ TORT!', x - 60, 78 - bob, 8, '#ff5050', 'center');
   }
 
   let scene = 0, t = 0, typed = 0, onDone = null, active = false;
@@ -214,5 +272,5 @@ const Intro = (() => {
     drawText(ctx, (scene + 1) + '/' + SCENES.length + '   Esc - pomiń', 16, H - 14, 8, '#aaa');
   }
 
-  return { start, update, draw, ostrySprite, kongSprite };
+  return { start, update, draw, ostrySprite, ostryPose, kongSprite };
 })();

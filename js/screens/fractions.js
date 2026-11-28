@@ -57,7 +57,7 @@ const Fractions = (() => {
     newQuestion();
   }
 
-  function leave(game) { game.state = 'play'; }
+  function leave(game) { game.exitMini(); }
 
   function spawnPops(x, y, color, n) {
     for (let i = 0; i < (n || 10); i++) {
@@ -120,6 +120,7 @@ const Fractions = (() => {
   }
 
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     if (ready > 0) { ready--; return; }
     if (phase === 'end') {
       if (end > 0) { if (--end <= 0) leave(game); return; }

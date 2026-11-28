@@ -42,7 +42,7 @@ const Dictation = (() => {
     phase = 'idle'; hint = '';
   }
 
-  function leave(game) { clear(game); if (game.state === 'dictation') game.state = 'play'; }
+  function leave(game) { clear(game); if (game.state === 'dictation') game.exitMini(); }
 
   function confine(game) {
     const tx = Math.round(thing.x / TS);
@@ -88,6 +88,7 @@ const Dictation = (() => {
   }
 
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     const enemies = game.enemies;
     game.enemies = [];
     game.updatePlay();

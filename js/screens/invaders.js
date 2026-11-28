@@ -132,7 +132,7 @@ const Invaders = (() => {
     ships = game.players.map((p, i) => ({ id: p.id, kind: p.kind, x: two ? W / 2 + (i ? 40 : -40) : W / 2, y: SHIP_Y, lives: LIVES, dead: false, gone: false, respawnT: 0, invuln: 0, cd: 0, lean: 0 }));
   }
 
-  function leave(game) { game.state = 'play'; }
+  function leave(game) { game.exitMini(); }
 
   function finish(game, won, why) {
     finished = true;
@@ -289,6 +289,7 @@ const Invaders = (() => {
   }
 
   function update(game) {
+    if (Engine.keyHit('Escape')) { leave(game); return; }
     if (ready > 0) { ready--; return; }
     if (end) {
       tickFx();

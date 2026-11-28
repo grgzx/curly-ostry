@@ -61,31 +61,28 @@ test('strzelnica zapisuje nagrodę tylko za pierwszą wygraną', async (t) => {
   assert.deepEqual(g.errors, []);
 });
 
-test('strzelnica: Esc nic nie zmienia, ani na „Gotowi?”, ani w rundzie, ani po przegranej', async (t) => {
+test('strzelnica: Esc wychodzi na „Gotowi?”, w rundzie i po przegranej, bez nagrody i kary', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1');
   const r = await g.page.evaluate(() => {
-    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(2);
-    Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
     const esc = () => { Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape'); };
+    const open = () => { Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(2); Game.miniEntry = { right: 100, y: 100 }; Game.state = 'range'; Range.start(Game); };
     const out = {};
-    esc(); out.ready = [Game.state, Game.paused];
-    Engine.step(RANGE_DATA.ready + 20);
-    esc(); out.play = [Game.state, Game.paused];
-    Engine.step(RANGE_DATA.duration);
+    open(); esc(); out.ready = [Game.state, Game.paused];
+    open(); Engine.step(RANGE_DATA.ready + 20); esc(); out.play = [Game.state, Game.paused];
+    open(); Engine.step(RANGE_DATA.ready + RANGE_DATA.duration + 20);
     out.end = Range.end;
-    esc(); out.lost = [Game.state, Game.paused, Range.end < 0];
-    out.save = Save.read().lv['city-2'].mini.range;
+    esc(); out.lost = [Game.state, Game.paused];
+    out.save = ((Save.read().lv || {})['city-2'] || {}).mini;
     out.gifts = Game.miniGifts('city-2');
     out.hp = Game.players.map(p => p.hp);
     return out;
   });
-  assert.deepEqual(r.ready, ['range', false]);
-  assert.deepEqual(r.play, ['range', false]);
+  assert.deepEqual(r.ready, ['play', false]);
+  assert.deepEqual(r.play, ['play', false]);
   assert.ok(r.end < 0, 'bez trafień runda kończy się przegraną');
-  assert.deepEqual(r.lost, ['range', false, true]);
-  assert.deepEqual(r.save, { won: false, best: 0 });
+  assert.deepEqual(r.lost, ['play', false]);
   assert.equal(r.gifts, 0);
   assert.deepEqual(r.hp, [3]);
   assert.deepEqual(g.errors, []);
@@ -149,7 +146,7 @@ test('strzelnica: po przegranej banan powtarza rundę, a bez klawisza wraca do p
   assert.deepEqual(g.errors, []);
 });
 
-test('budka uruchamia strzelnicę, Esc nic nie zmienia, a dwa celowniki są w 2P z jednym progiem', async (t) => {
+test('budka uruchamia strzelnicę, Esc wychodzi, a dwa celowniki są w 2P z jednym progiem', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit2');
@@ -169,6 +166,6 @@ test('budka uruchamia strzelnicę, Esc nic nie zmienia, a dwa celowniki są w 2P
   await g.page.evaluate(() => { Range.start(Game); Game.state = 'range'; });
   await g.shot('range-fps');
   await g.tap('Escape');
-  assert.equal((await g.state()).state, 'range');
+  assert.equal((await g.state()).state, 'play', 'Esc wychodzi ze strzelnicy');
   assert.deepEqual(g.errors, []);
 });

@@ -269,32 +269,19 @@ test('dyktando: losowanie jest deterministyczne i bez powtórek, dane mają 45�
   assert.deepEqual(g.errors, []);
 });
 
-test('dyktando: nie ma wyjścia w środku (Esc to tylko pauza, nic nie kończy ani nie daje nagrody)', async t => {
+test('dyktando: Esc wychodzi z podgry bez nagrody i kary, małpy stają po prawej', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => { press(); Engine.step(2); answer(true); Engine.step(1); });
+  const entry = await g.page.evaluate(() => Game.miniEntry && Game.miniEntry.right);
   await g.tap('Escape');
-  const mid = await g.page.evaluate(() => ({ state: Game.state, phase: Dictation.phase, opts: !!dict.opts, mini: ((Save.read().lv || {})['jungle-3'] || {}).mini, paused: Game.paused }));
-  assert.equal(mid.state, 'dictation');
-  assert.equal(mid.phase, 'good');
-  assert.equal(mid.opts, true);
-  assert.equal(mid.mini, undefined);
-  assert.equal(mid.paused, true);
-  const frozen = await g.page.evaluate(() => { const i = Dictation.idx; Engine.step(300); return { same: Dictation.idx === i, state: Game.state }; });
-  assert.equal(frozen.state, 'dictation');
-  assert.equal(frozen.same, true, 'w pauzie słowo stoi');
-  await g.tap('Escape');
-  const after = await g.page.evaluate(() => { Engine.step(100); return { state: Game.state, paused: Game.paused, idx: Dictation.idx, right: Dictation.right, hp: Game.players[0].hp }; });
-  assert.equal(after.paused, false);
-  assert.equal(after.state, 'dictation');
-  assert.equal(after.idx, 1);
-  assert.equal(after.right, 1);
-  assert.equal(after.hp, 3);
-  const noExit = await g.page.evaluate(() => {
-    const out = [];
-    for (const k of ['Escape', 'Escape', 'Space', 'Enter', 'KeyV']) { window.tap(k); Engine.step(5); out.push(Game.state); }
-    return out;
-  });
-  assert.deepEqual(noExit, ['dictation', 'dictation', 'dictation', 'dictation', 'dictation']);
+  const out = await g.page.evaluate(() => ({ state: Game.state, paused: Game.paused, mini: ((Save.read().lv || {})['jungle-3'] || {}).mini, gifts: Game.miniGifts('jungle-3'), hp: Game.players.map(p => p.hp), xs: Game.players.map(p => p.x), phase: Dictation.phase }));
+  assert.equal(out.state, 'play');
+  assert.equal(out.paused, false);
+  assert.equal(out.mini, undefined);
+  assert.equal(out.gifts, 0);
+  assert.equal(out.phase, 'idle');
+  assert.ok(out.hp.every(h => h === 3));
+  if (entry) assert.ok(out.xs.every(x => x >= entry - 1), 'małpy stoją po prawej stronie wejścia');
   assert.deepEqual(g.errors, []);
 });
 

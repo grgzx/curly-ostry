@@ -190,7 +190,6 @@ const THINGS = {
     onTouch(game, p, t) {
       if (Engine.frame < t.nextEntry || game.state !== 'play') return;
       t.nextEntry = Engine.frame + 90;
-      game.rangeExit = { x: t.x - 18, y: t.y + 12 };
       game.state = 'range';
       Range.start(game);
     },

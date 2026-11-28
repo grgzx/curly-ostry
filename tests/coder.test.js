@@ -123,21 +123,16 @@ test('programowanie: tablica, wejście S i ↓, wspólny edytor 2P, Esc nie wych
   assert.deepEqual(g.errors, []);
 });
 
-test('programowanie: nie ma wyjścia w środku (Esc nic nie zmienia, także w trakcie i na końcu)', async t => {
+test('programowanie: Esc wychodzi z podgry bez nagrody i bez kary', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => coderKey('KeyS'));
-  const snap = () => g.page.evaluate(() => JSON.stringify([Game.state, Game.paused, Coder.snapshot]));
-  const before = await snap();
   await g.page.evaluate(() => coderKey('Escape'));
-  assert.equal(await snap(), before, 'Esc w edytorze');
-  await g.page.evaluate(() => { for (const c of CoderData[0].solution) coderChoose(c); coderKey('KeyW'); coderKey('KeyC'); Engine.step(30); coderKey('Escape'); });
-  const run = await g.page.evaluate(() => [Game.state, Game.paused, Coder.snapshot.phase]);
-  assert.deepEqual(run, ['coder', false, 'run']);
-  const end = await g.page.evaluate(() => { Engine.step(2000); return coderSolve([0, 1, 2, 3]); });
-  assert.equal(end.snapshot.phase, 'end');
-  await g.page.evaluate(() => coderKey('Escape'));
-  assert.equal((await g.state()).state, 'coder');
-  assert.equal(await g.page.evaluate(() => Game.paused), false);
+  const out = await g.page.evaluate(() => ({ state: Game.state, paused: Game.paused, hp: Game.players.map(p => p.hp), gifts: Game.miniGifts(Game.level.id), mini: ((Save.read().lv || {})[Game.level.id] || {}).mini }));
+  assert.equal(out.state, 'play');
+  assert.equal(out.paused, false);
+  assert.deepEqual(out.hp, [3]);
+  assert.equal(out.gifts, 0);
+  assert.equal(out.mini, undefined);
   assert.deepEqual(g.errors, []);
 });
 
@@ -178,10 +173,15 @@ test('programowanie: wygrana 4/4 w 2P, nagroda tylko raz i trwały rekord', asyn
   assert.equal(first.gifts, 3);
   await g.shot('coder-wygrana');
   const second = await g.page.evaluate(() => {
-    Engine.step(220); coderKey('KeyS');
-    return coderSolve([], false);
+    Engine.step(220);
+    const board = Game.level.things.find(th => th.type === 'codeboard');
+    const right = Game.players.map(p => p.x);
+    Game.players.forEach((p, i) => { p.x = board.x + 8 + i * 2; p.y = board.y + 32 - p.h; p.vx = p.vy = 0; });
+    coderKey('KeyS');
+    return { ...coderSolve([], false), right };
   });
   assert.deepEqual(second.saved, { won: true, best: 4 });
+  assert.ok(second.right.every(x => x > 0));
   assert.equal(second.snapshot.result.first, false);
   assert.equal(second.gifts, 3);
   await g.page.reload();

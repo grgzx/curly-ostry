@@ -191,7 +191,7 @@ test('ułamki: budka stoi na osiągalnej platformie wieży, komnata areny bez zm
   assert.deepEqual(g.errors, []);
 });
 
-test('ułamki: wejście ↓ / S, Esc nic nie zmienia, brak wyjścia w środku', async t => {
+test('ułamki: wejście ↓ / S, Esc wychodzi bez nagrody i kary', async t => {
   const g = await enter(t);
   await g.shot('fractions-booth');
   const r = await g.page.evaluate(() => {
@@ -200,8 +200,7 @@ test('ułamki: wejście ↓ / S, Esc nic nie zmienia, brak wyjścia w środku', 
     out.after = Game.state; out.ready = Fractions.ready; out.throwers = Fractions.throwers.length;
     Engine.step(Fractions.READY_T + 2);
     out.phase = Fractions.phase;
-    // Esc w karcie i w trakcie pytania: nic się nie dzieje
-    for (let i = 0; i < 5; i++) { Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape'); }
+    Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
     out.stillState = Game.state; out.stillPaused = Game.paused; out.idx = Fractions.idx;
     out.save = ((Save.read().lv || {})['tower-1'] || {}).mini;
     out.hp = Game.players.map(p => p.hp);
@@ -212,11 +211,10 @@ test('ułamki: wejście ↓ / S, Esc nic nie zmienia, brak wyjścia w środku', 
   assert.ok(r.ready > 0);
   assert.equal(r.throwers, 1);
   assert.equal(r.phase, 'ask');
-  assert.equal(r.stillState, 'fractions', 'Esc nie wychodzi z podgry');
+  assert.equal(r.stillState, 'play', 'Esc wychodzi z podgry');
   assert.equal(r.stillPaused, false, 'Esc nie włącza pauzy w podgrze');
   assert.equal(r.idx, 0);
   assert.equal(r.save, undefined, 'nic nie zapisane w trakcie');
-  await g.shot('fractions-ask');
   assert.deepEqual(g.errors, []);
 });
 
