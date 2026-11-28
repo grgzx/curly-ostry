@@ -19,15 +19,16 @@
     const vy0 = perched(b) ? -3.4 : -4.4;
     const air = (Math.sqrt(vy0 * vy0 + 0.5 * dy) - vy0) / 0.25;
     b.vy = vy0;
-    const tx = p ? p.cx + p.vx * 8 : b.cx + b.dir * 70;
+    const tx = p ? p.cx : b.cx + b.dir * 70;
     b.vx = Math.max(-SPEED[b.phase], Math.min(SPEED[b.phase], (tx - b.cx) / air));
     if (b.vx) b.dir = b.vx > 0 ? 1 : -1;
   }
 
   function touchCheck(b, game) {
+    // kontakt nurkowania = surowe ciało (mniejsze niż rysunek); objcicie = proud bez okna
     for (const p of game.players) {
       if (p.dead || p.invuln > 0) continue;
-      if (aabb({ x: b.x - 8, y: b.y - 6, w: b.w + 16, h: b.h + 12 }, p)) b.contact = true;
+      if (aabb({ x: b.x, y: b.y, w: b.w, h: b.h }, p)) b.contact = true;
     }
   }
 
