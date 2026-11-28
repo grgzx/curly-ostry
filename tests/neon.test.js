@@ -58,14 +58,15 @@ async function start(t, two = false) {
         return this.letters().find(t => t.w === w && t.i < word.len && word.en[t.i] !== word.en[word.progress]);
       },
       burn(w, pi = 0) {
-        for (let e = 0; e < 4; e++) this.jumpFor(this.wrongLetter(w), pi);
+        for (let e = 0; e < 3; e++) this.jumpFor(this.wrongLetter(w), pi);
       },
+      press(key) { Engine.virtualPress(key); Engine.step(1); Engine.virtualRelease(key); },
     };
   }, two);
   return g;
 }
 
-test('neon: pięć szyldów, wejście bez zmiany widoku, deterministyczne słowa', async t => {
+test('neon: trzy szyldy, wejście bez zmiany widoku, deterministyczne słowa', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const T = window.neonTest, n = Game.level.neon;
@@ -76,24 +77,26 @@ test('neon: pięć szyldów, wejście bez zmiany widoku, deterministyczne słowa
       signs: T.signs().length,
       letters: T.letters().length,
       active: n.active, done: n.done, state: Game.state, paused: Game.paused,
-      fresh: n.words.map(w => ({ progress: w.progress, errors: w.errors, burned: w.burned, done: w.done })),
+      fresh: n.words.map(w => ({ progress: w.progress, errors: w.errors, revealed: w.revealed, done: w.done })),
       idle: T.letters().every(t => t.state === 'idle'),
       fromPool: n.words.every(w => WORDS_EN.some(q => q[0] === w.pl && q[1] === w.en && q[2] === w.phon && q[3] === w.icon)),
       distinct: new Set(words).size,
-      lens: n.words.every(w => w.len >= 3 && w.len <= 6),
+      lens: n.words.every(w => w.len >= 3 && w.len <= 5),
+      pool: WORDS_EN.every(q => q[1].length >= 3 && q[1].length <= 5),
     };
   });
-  assert.equal(r.signs, 5);
-  assert.equal(r.letters, 30);
-  assert.equal(r.words.length, 5);
+  assert.equal(r.signs, 3);
+  assert.equal(r.letters, 18);
+  assert.equal(r.words.length, 3);
   assert.ok(r.fromPool, 'słowa pochodzą z WORDS_EN');
-  assert.equal(r.distinct, 5, 'bez powtórek w jednym podejściu');
-  assert.ok(r.lens, 'długości 3-6 liter');
+  assert.equal(r.distinct, 3, 'bez powtórek w jednym podejściu');
+  assert.ok(r.lens, 'długości 3-5 liter');
+  assert.ok(r.pool, 'cała pula to słowa 3-5 liter');
   assert.equal(r.active, true);
   assert.equal(r.done, false);
   assert.equal(r.state, 'play', 'podgra bez zmiany stanu gry');
   assert.equal(r.paused, false);
-  assert.deepEqual(r.fresh, [0, 1, 2, 3, 4].map(() => ({ progress: 0, errors: 0, burned: false, done: false })));
+  assert.deepEqual(r.fresh, [0, 1, 2].map(() => ({ progress: 0, errors: 0, revealed: false, done: false })));
   assert.ok(r.idle);
   await g.shot('neon-signs');
   // ten sam seed na świeżej stronie daje te same słowa
@@ -108,13 +111,13 @@ test('neon: pięć szyldów, wejście bez zmiany widoku, deterministyczne słowa
   // struktura poziomu z nowymi rzeczami dalej bez zastrzeżeń
   const info = await g.page.evaluate(ANALYZE);
   assert.deepEqual(info.errors, []);
-  assert.equal(info.counts.neonword, 5);
-  assert.equal(info.counts.letter, 30);
+  assert.equal(info.counts.neonword, 3);
+  assert.equal(info.counts.letter, 18);
   assert.deepEqual(g.errors, []);
   assert.deepEqual(g2.errors, []);
 });
 
-test('neon: składanie po kolei, serce za słowo, wygrana i nagroda tylko raz', async t => {
+test('neon: składanie po kolei, serce za słowo, wygrana (2 z 3) i nagroda tylko raz', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const T = window.neonTest, n = Game.level.neon;
@@ -124,35 +127,44 @@ test('neon: składanie po kolei, serce za słowo, wygrana i nagroda tylko raz', 
     T.spell(0);
     const heart = p.hp;
     const word0 = { done: n.words[0].done, slots: n.words[0].slots.join(''), en: n.words[0].en };
-    T.spell(1); T.spell(2); T.spell(3);
-    T.burn(4);
-    const win = { done: n.done, active: n.active, score: n.result.score, won: n.result.won, first: n.first };
+    T.spell(1);
+    const midOpen = n.active && !n.done;
+    T.burn(2);
+    const win = { done: n.done, active: n.active, score: n.result.score, won: n.result.won, first: n.first, panel: n.panel };
     const saved = ((Save.read().lv || {})['city-1'] || {}).mini;
     const gifts = Game.miniGifts('city-1');
+    Engine.step(Neon.WON_T + 5);
+    const closed = { panel: n.panel, state: Game.state };
     T.enter(0);
     const restart = { done: n.done, active: n.active, progress: n.words.map(w => w.progress), idle: T.letters().every(t => t.state === 'idle') };
-    T.spell(0); T.spell(1); T.spell(2); T.spell(3); T.spell(4);
+    T.spell(0); T.spell(1); T.spell(2);
     const again = { score: n.result.score, won: n.result.won, first: n.first, saved: ((Save.read().lv || {})['city-1'] || {}).mini, gifts: Game.miniGifts('city-1') };
-    return { heart, word0, win, saved, gifts, restart, again };
+    return { heart, word0, midOpen, win, saved, gifts, closed, restart, again };
   });
   assert.equal(r.heart, 2, 'serce (kawałek tortu) za złożone słowo');
   assert.equal(r.word0.done, true);
   assert.equal(r.word0.slots, r.word0.en, 'litery ułożyły się w słowo');
-  assert.deepEqual(r.win, { done: true, active: false, score: 4, won: true, first: true });
-  assert.deepEqual(r.saved, { angielski: { won: true, best: 4 } }, 'wynik w lv[city-1].mini.angielski');
+  assert.equal(r.midOpen, true, 'próba trwa do rozstrzygnięcia ostatniego słowa');
+  assert.equal(r.win.done, true);
+  assert.equal(r.win.active, false);
+  assert.equal(r.win.score, 2, 'wygrana już przy 2 złożonych słowach');
+  assert.deepEqual([r.win.won, r.win.first], [true, true]);
+  assert.ok(r.win.panel > 0, 'plansza wygranej');
+  assert.deepEqual(r.saved, { angielski: { won: true, best: 2 } }, 'wynik w lv[city-1].mini.angielski');
   assert.equal(r.gifts, 3, 'trzy prezenty za pierwszą wygraną');
-  assert.deepEqual(r.restart, { done: false, active: true, progress: [0, 0, 0, 0, 0], idle: true });
-  assert.equal(r.again.score, 5);
+  assert.deepEqual(r.closed, { panel: 0, state: 'play' }, 'plansza znika sama, bez zmiany widoku');
+  assert.deepEqual(r.restart, { done: false, active: true, progress: [0, 0, 0], idle: true });
+  assert.equal(r.again.score, 3);
   assert.equal(r.again.won, true);
   assert.equal(r.again.first, false, 'druga wygrana bez nowych prezentów');
-  assert.deepEqual(r.again.saved, { angielski: { won: true, best: 5 } });
+  assert.deepEqual(r.again.saved, { angielski: { won: true, best: 3 } });
   assert.equal(r.again.gifts, 3);
   await g.page.evaluate(() => window.neonTest.standUnder(window.neonTest.letters()[0]));
   await g.shot('neon-win');
   assert.deepEqual(g.errors, []);
 });
 
-test('neon: zła litera bez kary w tortach, podpowiedź po dwóch, przegrana po wypaleniu', async t => {
+test('neon: zła litera bez kary w tortach, podpowiedź po dwóch, po trzech błędach pokazane słowo', async t => {
   const g = await start(t);
   const r1 = await g.page.evaluate(() => {
     const T = window.neonTest, n = Game.level.neon;
@@ -167,50 +179,106 @@ test('neon: zła litera bez kary w tortach, podpowiedź po dwóch, przegrana po 
   const r2 = await g.page.evaluate(() => {
     const T = window.neonTest, n = Game.level.neon;
     T.jumpFor(T.wrongLetter(0));
-    T.jumpFor(T.wrongLetter(0));
-    const burned = { burned: n.words[0].burned, errors: n.words[0].errors, done: n.done, active: n.active };
-    for (let w = 1; w < 5; w++) T.burn(w);
-    return {
-      burned,
-      loss: { done: n.done, score: n.result.score, won: n.result.won, first: n.first },
-      saved: ((Save.read().lv || {})['city-1'] || {}).mini,
-      gifts: Game.miniGifts('city-1'),
-    };
+    const w = n.words[0];
+    return { revealed: w.revealed, errors: w.errors, slots: w.slots.join(''), en: w.en, done: n.done, active: n.active, hp: Game.players[0].hp };
   });
-  assert.deepEqual(r2.burned, { burned: true, errors: 4, done: false, active: true }, 'słowo przepala się po czterech błędach');
-  assert.deepEqual(r2.loss, { done: true, score: 0, won: false, first: false });
-  assert.deepEqual(r2.saved, { angielski: { won: false, best: 0 } }, 'przegrana zapisuje wynik, ale bez wygranej');
-  assert.equal(r2.gifts, 0);
-  await g.shot('neon-burn');
+  assert.equal(r2.revealed, true, 'po trzech błędach słowo jest pokazane');
+  assert.equal(r2.errors, 3);
+  assert.equal(r2.slots, r2.en, 'szyld pokazuje rozwiązanie');
+  assert.equal(r2.done, false, 'gra idzie dalej do pozostałych słów');
+  assert.equal(r2.hp, 3);
+  await g.shot('neon-reveal');
   assert.deepEqual(g.errors, []);
 });
 
-test('neon: Esc wychodzi bez nagrody i bez kary, ↓ zaczyna nową próbę', async t => {
+test('neon: przegrana to brak prezentów, bez kary; banan powtarza, bez klawisza powrót po ok. 4 s', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const T = window.neonTest, n = Game.level.neon;
-    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    T.enter(0);
+    const firstWords = n.words.map(w => w.en);
+    T.spell(0);
+    T.burn(1); T.burn(2);
+    const loss = { done: n.done, score: n.result.score, won: n.result.won, first: n.first, panelOn: n.panel > 0 };
+    const saved = ((Save.read().lv || {})['city-1'] || {}).mini;
+    const gifts = Game.miniGifts('city-1');
+    const hpAfter = Game.players[0].hp;
+    Engine.step(30);
+    T.press('KeyC');
+    const retry = { active: n.active, done: n.done, panel: n.panel, newWords: n.words.map(w => w.en).join() !== firstWords.join(), idle: T.letters().every(t => t.state === 'idle') };
+    return { loss, saved, gifts, hpAfter, retry };
+  });
+  assert.deepEqual(r.loss, { done: true, score: 1, won: false, first: false, panelOn: true });
+  assert.deepEqual(r.saved, { angielski: { won: false, best: 1 } }, 'przegrana zapisuje wynik, ale bez wygranej');
+  assert.equal(r.gifts, 0);
+  assert.equal(r.hpAfter, 3, 'bez kary w tortach');
+  assert.deepEqual([r.retry.active, r.retry.done, r.retry.panel], [true, false, 0], 'banan powtarza podgrę');
+  assert.ok(r.retry.newWords, 'nowe słowa w powtórce');
+  assert.ok(r.retry.idle);
+  await g.shot('neon-retry');
+  const r2 = await g.page.evaluate(() => {
+    const T = window.neonTest, n = Game.level.neon;
+    for (const w of [0, 1, 2]) T.burn(w);
+    const shown = n.panel;
+    Engine.step(Neon.RETRY_T + 5);
+    return { shown, panel: n.panel, active: n.active, done: n.done, state: Game.state, won: n.result.won, saved: ((Save.read().lv || {})['city-1'] || {}).mini };
+  });
+  assert.ok(r2.shown > 0);
+  assert.deepEqual([r2.panel, r2.active, r2.done, r2.state, r2.won], [0, false, true, 'play', false], 'bez klawisza plansza znika sama');
+  assert.deepEqual(r2.saved, { angielski: { won: false, best: 1 } }, 'gorszy wynik nie nadpisuje rekordu');
+  assert.deepEqual(g.errors, []);
+});
+
+test('neon: Esc nic nie zmienia ani w próbie, ani na planszy końcowej; poza podgrą pauzuje', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const T = window.neonTest, n = Game.level.neon;
+    T.press('Escape');
     const pausedOutside = Game.paused;
-    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    T.press('Escape');
     const unpaused = !Game.paused;
     T.enter(0);
     T.jumpFor(T.letters().find(t => t.w === 0 && t.i === 0));
-    const mid = { active: n.active, progress: n.words[0].progress };
-    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
-    const out = {
-      active: n.active, done: n.done, cancelled: n.cancelled, paused: Game.paused, state: Game.state,
-      hp: Game.players[0].hp,
-      saved: (((Save.read().lv || {})['city-1'] || {}).mini) || null,
-    };
-    T.enter(0);
-    const restart = { done: n.done, active: n.active, progress: n.words[0].progress, idle: T.letters().every(t => t.state === 'idle') };
-    return { pausedOutside, unpaused, mid, out, restart };
+    const snap = () => JSON.stringify({ a: n.active, d: n.done, p: n.words.map(w => [w.progress, w.errors, w.revealed, w.done]), paused: Game.paused, state: Game.state, hp: Game.players[0].hp, saved: (Save.read().lv || {})['city-1'] || null });
+    const before = snap();
+    T.press('Escape'); T.press('Escape');
+    const after = snap();
+    T.burn(1); T.burn(2); T.spell(0);
+    const onPanel = n.panel > 0;
+    const panelBefore = snap();
+    T.press('Escape');
+    const panelAfter = snap();
+    return { pausedOutside, unpaused, before, after, onPanel, panelBefore, panelAfter };
   });
   assert.equal(r.pausedOutside, true, 'Esc poza podgrą dalej pauzuje');
   assert.equal(r.unpaused, true);
-  assert.deepEqual(r.mid, { active: true, progress: 1 });
-  assert.deepEqual(r.out, { active: false, done: true, cancelled: true, paused: false, state: 'play', hp: 3, saved: null }, 'wyjście bez nagrody, bez kary i bez pauzy');
-  assert.deepEqual(r.restart, { done: false, active: true, progress: 0, idle: true }, 'nowa próba po wyjściu');
+  assert.equal(r.after, r.before, 'Esc w próbie nic nie zmienia');
+  assert.equal(r.onPanel, true);
+  assert.equal(r.panelAfter, r.panelBefore, 'Esc na planszy końcowej nic nie zmienia');
+  assert.deepEqual(g.errors, []);
+});
+
+test('neon: kończy się sama w skończonym czasie, bez żadnego ruchu graczy', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const T = window.neonTest, n = Game.level.neon;
+    T.enter(0);
+    const fresh = { active: n.active, done: n.done };
+    Engine.step(Neon.TIME + 5);
+    const timeout = { active: n.active, done: n.done, score: n.result.score, won: n.result.won, revealed: n.words.map(w => w.revealed), slots: n.words.every(w => w.slots.join('') === w.en), panelOn: n.panel > 0 };
+    const gifts = Game.miniGifts('city-1');
+    Engine.step(Neon.RETRY_T + 5);
+    return { fresh, timeout, gifts, panel: n.panel, state: Game.state, hp: Game.players[0].hp, limitS: Neon.TIME / 60 };
+  });
+  assert.deepEqual(r.fresh, { active: true, done: false });
+  assert.deepEqual(r.timeout.revealed, [true, true, true], 'po czasie wszystkie słowa pokazane');
+  assert.ok(r.timeout.slots);
+  assert.deepEqual([r.timeout.active, r.timeout.done, r.timeout.score, r.timeout.won, r.timeout.panelOn], [false, true, 0, false, true]);
+  assert.equal(r.gifts, 0);
+  assert.equal(r.panel, 0, 'plansza znika sama');
+  assert.equal(r.state, 'play');
+  assert.equal(r.hp, 3);
+  assert.ok(r.limitS <= 90, 'limit czasu najwyżej 1,5 minuty');
   assert.deepEqual(g.errors, []);
 });
 
@@ -221,9 +289,7 @@ test('neon: dwie małpy składają wspólny wynik', async t => {
     T.enter(0, 0);
     T.spell(0, 1);
     T.spell(1, 0);
-    T.spell(2, 1);
-    T.spell(3, 0);
-    T.burn(4, 1);
+    T.burn(2, 1);
     return {
       players: Game.players.length,
       win: { done: n.done, score: n.result.score, won: n.result.won },
@@ -232,8 +298,8 @@ test('neon: dwie małpy składają wspólny wynik', async t => {
     };
   });
   assert.equal(r.players, 2);
-  assert.deepEqual(r.win, { done: true, score: 4, won: true }, 'litery obu graczy liczą się do jednego wyniku');
-  assert.deepEqual(r.saved, { angielski: { won: true, best: 4 } });
+  assert.deepEqual(r.win, { done: true, score: 2, won: true }, 'litery obu graczy liczą się do jednego wyniku');
+  assert.deepEqual(r.saved, { angielski: { won: true, best: 2 } });
   assert.equal(r.gifts, 3);
   await g.page.evaluate(() => window.neonTest.standUnder(window.neonTest.letters()[0], 1));
   await g.shot('neon-coop');
@@ -271,7 +337,7 @@ test('neon: każda litera osiągalna w skoku i nietykalna na stojąco', async t 
     };
     return { reach, calm };
   });
-  assert.equal(r.reach.length, 30);
+  assert.equal(r.reach.length, 18);
   for (const q of r.reach) {
     assert.equal(q.standing, false, 'litera ' + q.w + '/' + q.i + ' dotykalna na stojąco');
     assert.equal(q.air, true, 'litera ' + q.w + '/' + q.i + ' nieosiągalna w skoku');
