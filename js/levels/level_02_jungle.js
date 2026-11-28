@@ -48,8 +48,8 @@ defineLevel({
     L.add('vine', 209, 15, { len: 44 });
     L.add('vine', 212, 15, { len: 44 });
 
-    for (const [x, y] of [[14, 27], [62, 25], [78, 25], [90, 25], [126, 25], [170, 15], [190, 21], [224, 27]]) L.add('dachshund', x, y);
-    for (const [x, y] of [[24, 27], [44, 25], [115, 27], [133, 25], [158, 15], [200, 21], [232, 27]]) L.add('hedgehog', x, y);
+    for (const [x, y] of [[14, 27], [62, 25], [78, 25], [90, 25], [137, 25], [170, 15], [190, 21], [224, 27]]) L.add('dachshund', x, y);
+    for (const [x, y] of [[24, 27], [44, 25], [115, 27], [143, 25], [158, 15], [200, 21], [232, 27]]) L.add('hedgehog', x, y);
     L.add('parrot', 55, 21);
     L.add('parrot', 105, 23);
     L.add('parrot', 163, 11);
@@ -69,6 +69,7 @@ defineLevel({
     L.add('gift', 176, 14);
     L.add('gift', 210, 20);
     L.add('cake', 67, 29); // ukryty za wodospadem, na dnie jamy
+    L.add('dictation', 124, 21, { gy: 26 }); // papuga dyktuje na płaskim odcinku 119–129
     L.add('checkpoint', 38, 24, { n: 1 });
     L.add('checkpoint', 76, 24, { n: 2 });
     L.add('checkpoint', 112, 26, { n: 3 });

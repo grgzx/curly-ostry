@@ -21,7 +21,7 @@ class Level {
     return this.grid[y][x];
   }
   solid(x, y) { const c = this.get(x, y); return c === '#' || c === 'G' || c === 'B'; }
-  oneWay(x, y) { const c = this.get(x, y); return c === '=' || c === 'L'; }
+  oneWay(x, y) { const c = this.get(x, y); return c === '=' || c === 'L' || c === 'F'; }
   hazard(x, y) { return this.get(x, y) === '^'; }
   water(x, y) { return this.get(x, y) === '~'; }
 

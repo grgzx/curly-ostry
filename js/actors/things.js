@@ -7,6 +7,7 @@
 
 const THING_BOX = t => ({ x: t.x, y: t.y, w: 12, h: 14 });
 const SLOT_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
+const DICTATION_BOX = t => ({ x: t.x - 16, y: t.gy * TS - 32, w: 48, h: 32 });
 const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
 
 function drawThingSprite(bobbing) {
@@ -99,6 +100,16 @@ const THINGS = {
   },
   slot1: slotThing,
   slot2: slotThing,
+  dictation: {
+    box: DICTATION_BOX,
+    init(game, t) { Dictation.init(game, t); t.near = 0; },
+    onTouch(game, p, t) {
+      if (game.state !== 'play') return;
+      t.near = 2;
+      if (Engine.hit(p.id, 'down')) Dictation.start(game, t);
+    },
+    draw: (ctx, t, game) => Dictation.drawWorld(ctx, t, game),
+  },
   rangebooth: {
     box: RANGE_BOX,
     init(game, t) { t.nextEntry = 0; },
