@@ -7,12 +7,16 @@ const Engine = (() => {
 
   const keys = {};
   const pressed = {};
+  function virtualPress(code) {
+    if (!keys[code]) pressed[code] = true;
+    keys[code] = true;
+  }
+  function virtualRelease(code) { keys[code] = false; }
   window.addEventListener('keydown', e => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash'].includes(e.code)) e.preventDefault();
-    if (!keys[e.code]) pressed[e.code] = true;
-    keys[e.code] = true;
+    virtualPress(e.code);
   });
-  window.addEventListener('keyup', e => { keys[e.code] = false; });
+  window.addEventListener('keyup', e => virtualRelease(e.code));
 
   let onLoseFocus = null;
   function loseFocus() {
@@ -42,10 +46,14 @@ const Engine = (() => {
   }
   function keyHit(code) { return !!pressed[code]; }
 
+  let scale = 1;
   function resize() {
-    const s = Math.max(1, Math.min(Math.floor(window.innerWidth / W), Math.floor(window.innerHeight / H)));
-    canvas.style.width = W * s + 'px';
-    canvas.style.height = H * s + 'px';
+    const fit = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const whole = Math.floor(fit);
+    scale = whole >= 1 && whole / fit > 0.85 ? whole : fit;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = Math.floor(W * scale * dpr + 1e-6) / dpr + 'px';
+    canvas.style.height = Math.floor(H * scale * dpr + 1e-6) / dpr + 'px';
   }
   window.addEventListener('resize', resize);
   resize();
@@ -75,7 +83,8 @@ const Engine = (() => {
   }
 
   return {
-    ctx, canvas, held, hit, keyHit, setSolo, start, stats,
+    ctx, canvas, held, hit, keyHit, setSolo, start, stats, virtualPress, virtualRelease,
+    get scale() { return scale; },
     onLoseFocus(fn) { onLoseFocus = fn; },
   };
 })();

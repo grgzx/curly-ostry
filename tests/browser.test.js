@@ -499,3 +499,43 @@ test('utrata widoczności karty i fokusu pauzuje grę i zwalnia klawisze', async
   await g.release('KeyD');
   assert.deepEqual(g.errors, []);
 });
+
+test('skala: całkowita, gdy mieści się z zapasem, inaczej ułamkowa na całe okno', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const size = async () => (await g.wait(100), g.page.evaluate(() => ({ w: parseFloat(Engine.canvas.style.width), h: parseFloat(Engine.canvas.style.height), s: Engine.scale })));
+  let r = await size();
+  assert.deepEqual([r.w, r.h, r.s], [1152, 648, 3], 'okno 3x: skala całkowita');
+  await g.page.setViewportSize({ width: 1000, height: 600 });
+  r = await size();
+  assert.ok(r.s > 2.5 && r.s < 2.7, 'skala ułamkowa zamiast 2x: ' + r.s);
+  assert.ok(Math.abs(r.w - 384 * r.s) < 1 && Math.abs(r.h - 216 * r.s) < 1, 'proporcje 16:9 zachowane');
+  assert.ok(r.w <= 1000 && r.h <= 600 && (r.w > 990 || r.h > 590), 'wypełnia okno');
+  await g.page.setViewportSize({ width: 800, height: 380 });
+  r = await size();
+  assert.ok(Math.abs(r.h - 380) < 1 && r.w < 800, 'telefon w poziomie: dopasowanie do wysokości');
+  assert.equal(await g.page.evaluate(() => getComputedStyle(Engine.canvas).imageRendering), 'pixelated');
+  await g.page.setViewportSize({ width: 800, height: 450 });
+  r = await size();
+  assert.equal(r.s, 2, '800x450: 2x mieści się z zapasem > 85%');
+  assert.deepEqual(g.errors, []);
+});
+
+test('wirtualne przyciski: virtualPress porusza gracza i działa jak klawisz', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  await g.wait(200);
+  const x0 = (await g.state()).players[0].x;
+  await g.page.evaluate(() => Engine.virtualPress('KeyD'));
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'right')), true);
+  await g.wait(400);
+  await g.page.evaluate(() => Engine.virtualRelease('KeyD'));
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'right')), false);
+  assert.ok((await g.state()).players[0].x > x0 + 10, 'gracz idzie w prawo');
+  await g.page.evaluate(() => Engine.virtualPress('ShiftLeft'));
+  await g.wait(100);
+  assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 1, 'virtualPress daje hit (bumerang)');
+  await g.page.evaluate(() => Engine.virtualRelease('ShiftLeft'));
+  assert.deepEqual(g.errors, []);
+});
