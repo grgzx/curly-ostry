@@ -17,7 +17,11 @@ test('intro pokazuje się raz i da się je pominąć', async (t) => {
   assert.equal(await g.page.evaluate(() => Save.read().introSeen), true);
   await g.page.evaluate(() => { Game.state = 'title'; });
   await g.tap('Digit1');
-  assert.equal((await g.state()).state, 'play', 'drugi raz bez intra');
+  assert.equal((await g.state()).state, 'intro', 'nowa gra (bez postępu) znów pokazuje intro');
+  await g.tap('Escape');
+  await g.page.evaluate(() => { Save.update(s => { s.lv = { 'jungle-2': { done: true } }; }); Game.state = 'title'; });
+  await g.tap('Digit1');
+  assert.equal((await g.state()).state, 'play', 'kontynuacja z postępem bez intra');
   assert.deepEqual(g.errors, []);
 });
 
@@ -76,12 +80,24 @@ test('menu startowe: Kontynuuj wznawia od pierwszego niezaliczonego poziomu', as
 });
 
 test('menu startowe: bez zapisu Kontynuuj jest wyszarzone, Nowa gra startuje od poziomu 1', async (t) => {
-  const g = await launch();
+  const g = await launch({ skipIntro: false });
   t.after(() => g.close());
   await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
   await g.tap('Enter');
   await g.tap('Enter');
+  assert.equal(await g.page.evaluate(() => Game.state), 'intro', 'nowa gra pokazuje intro, nawet gdy zapis je pamięta');
+  await g.tap('Escape');
   assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), await g.page.evaluate(() => LEVEL_ORDER[0]));
+  assert.deepEqual(g.errors, []);
+});
+
+test('menu startowe: kontynuacja z postępem nie pokazuje intro', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => Save.update(s => { s.introSeen = true; s.lv = { 'jungle-2': { done: true } }; }));
+  await g.tap('Enter');
+  await g.tap('Enter');
+  assert.equal(await g.page.evaluate(() => Game.state), 'play');
   assert.deepEqual(g.errors, []);
 });
 

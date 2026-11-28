@@ -23,11 +23,13 @@ test('ukryty start: L, numer poziomu i liczba graczy uruchamiają wybrany poziom
 });
 
 test('ukryty start: bez L zwykłe 1 i 2 działają jak dotąd, Esc anuluje', async (t) => {
-  const g = await launch();
+  const g = await launch({ skipIntro: false });
   t.after(() => g.close());
   await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
   await g.page.evaluate(() => { Game.state = 'title'; });
   await g.tap('KeyL'); await g.tap('Escape'); await g.tap('Digit1');
+  assert.equal(await g.page.evaluate(() => Game.state), 'intro', 'bez postępu zwykłe 1 zaczyna od intra');
+  await g.tap('Escape');
   const r = await g.page.evaluate(() => ({ state: Game.state, i: Game.levelIndex }));
   assert.equal(r.state, 'play');
   assert.equal(r.i, 0);

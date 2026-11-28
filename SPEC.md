@@ -223,8 +223,8 @@ Wspólne zasady:
 - 2P: gracze współpracują, a wynik jest wspólny (poza wyścigiem, który jest z natury rywalizacją).
 
 **Nagrody za podgry (nowe zasady):**
-- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica (6), Asteroids (1), tort na ułamki (10), programowanie małpy (3), który kontynent (9) i ciągi i wzory (4). Razem **30 prezentów**. Wolne poziomy zostały w ten sposób zapełnione, więc każdy poziom 1–10 ma po jednej podgrze. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
-- **Co to znaczy „wygrać”:** wyścig: pierwsze miejsce (w 1P przed botem); ortografia: co najmniej 6 z 8 dyktand; angielski: złożone co najmniej 4 z 5 słów; tabliczka: otwarte wszystkie bramy trasy głównej bez więcej niż 3 pomyłek; strzelnica: patrz niżej. Próg jest łagodny, bo to prezent urodzinowy.
+- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica (6), kokosowa inwazja w stylu Space Invaders (1), tort na ułamki (10), programowanie małpy (3), który kontynent (9) i ciągi i wzory (4). Razem **30 prezentów**. Wolne poziomy zostały w ten sposób zapełnione, więc każdy poziom 1–10 ma po jednej podgrze. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
+- **Co to znaczy „wygrać”:** wyścig: pierwsze miejsce (w 1P przed botem); ortografia: co najmniej 4 z 5 dyktand; angielski: złożone co najmniej 2 z 3 słów; tabliczka: wszystkie 5 bram otwartych bez więcej niż 3 pomyłek; ułamki: 4 z 5; programowanie: 3 plansze; kontynenty: 4 z 6; wzory: 4 z 5; inwazja: 240 punktów albo wszystkie wrogowie; strzelnica: patrz niżej. Próg jest łagodny, bo to prezent urodzinowy.
 - **Raz na zapis.** Trzy prezenty padają tylko za pierwszą wygraną danej podgry. Powtórki służą poprawie rekordu (`lv[id].mini[nazwa] = { won, best }`), ale nie dają nowych prezentów, więc nie da się ich nabijać.
 - **Prezenty z podgier wchodzą do tej samej sumy co prezenty z poziomów** (suma z zapisu, w finale: `Σ lv[*].gifts + Σ lv[*].mini[*].won × 3`). Nie znikają po Game over, bo zapisują się od razu po wygranej, nie dopiero po końcu poziomu.
 - **Wejście do podgry:** podgry będące stanem gry (wyścig, strzelnica) startują, gdy **małpa wbiegnie w strefę wejścia** (budka, wypożyczalnia): nie trzeba niczego naciskać. Po krótkiej planszy „Gotowi?” wchodzi nowy widok. W 2P wystarczy, że wbiegnie jeden gracz, podgra obejmuje obu, a na czas podgry reszta poziomu stoi (wrogowie nie atakują). W podgrze nie ma Esc ani „Pomiń”: kończy się sama. Podgry będące elementem poziomu (ortografia, angielski, tabliczka) nie przełączają widoku, a nagrodę wypłacają po wypełnieniu progu.
@@ -257,10 +257,10 @@ Pomysł: **neonowe szyldy i zbieranie liter**, pasujące do miasta nocą.
 - W mieście są **sklepiki z neonem**: pojawia się obrazek (pixel-art ikona: pies, tort, banan, kapelusz, rower, deszcz) i polski opis, np. „pies”. Na platformach poziomu **rozrzucone są neonowe litery**. Gracze mają **zebrać litery w kolejności** słowa angielskiego (`D`, `O`, `G`), a szyld zapala się litera po literze. Zła litera mruga na czerwono i wraca na miejsce.
 - Po złożeniu słowa szyld czyta je dźwiękiem (krótki syntetyczny odgłos plus napis fonetyczny, bez mowy, bo gra nie ma plików audio) i daje serce (kawałek tortu). Za wygraną całej podgry (co najmniej 4 z 5 słów) dostajecie **3 prezenty**.
 - Słówka tematyczne: zwierzęta, jedzenie, kolory, czasowniki z gry (jump, run, throw), ok. 40 słów w danych, poziom A1–A2. W 2P można zbierać różne litery jednocześnie.
-- **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/neon.js` (logika i render). Ikony słów w `js/gfx/sprites.js`.
+- **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/actors/neon.js` (logika i render). Ikony słów w `js/gfx/sprites.js`.
 
-#### Podgra 5 — Asteroids na automacie (poziom 1, dżungla „Ogonowe Huśtawki”)
-Obok automatów „jednoręki bandyta” stoi **automat arkadowy** z grą w stylu Asteroids (stan gry `asteroids`, `js/screens/asteroids.js`). Wejście: podejść i nacisnąć ↓ / S.
+#### Podgra 5 — kokosowa inwazja na automacie (poziom 1, dżungla „Ogonowe Huśtawki”; zamiast pierwotnego Asteroids)
+Obok automatów „jednoręki bandyta” stoi **automat arkadowy** z grą w stylu Space Invaders (stan gry `invaders`, `js/screens/invaders.js`). Wejście: podejść i nacisnąć ↓ / S.
 - **Gra:** statek w kształcie małpy w kosmosie, ekran zawija się na krawędziach. Lewo/prawo obracają, skok (W / ↑) daje ciąg, banan (C / `.`) strzela bananami. **Asteroidy to kokosy**: duże pękają na średnie, średnie na małe. Trafienie w statek odbiera jedno z 3 żyć (krótka nietykalność po odrodzeniu), po utracie ostatniego koniec gry. Raz na poziom leci spodek z ufo, który strzela do gracza.
 - **Czas i wygrana:** 60 s. Wygrana to **co najmniej 1500 punktów** (duży kokos 20, średni 50, mały 100, ufo 200). Za pierwszą wygraną **3 prezenty** jak w innych podgrach (`Game.awardMini('asteroids', punkty, wygrana)`), rekord zapisuje się w `lv[id].mini.asteroids.best`.
 - **2P:** dwa statki (Curly i Prosty) współpracują na wspólny wynik, każdy ma własne 3 życia.
@@ -404,7 +404,7 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 ## 11. Mapa-tort i ekrany
 
 1. **Ekran tytułowy** (zrobiony w stylu oryginału) — złote „CURLY” wśród pni, kolorowe „Monkey” nad animowaną wodą, małpy po bokach, wybór 1 lub 2 graczy, podpowiedź sterowania, reset zapisu pod R (potwierdzenie T/Enter). Docelowo przycisk „zacznij od nowa” przeniesie się na mapę-tort.
-2. **Intro** (raz na zapis, Spacja/Enter dalej, Esc pomija; tekst pojawia się po literce) — 4 sceny:
+2. **Intro** (przy każdej nowej grze, czyli „Nowa gra” albo pierwszym starcie bez postępu; „Kontynuuj” i ukryty start je pomijają; Spacja/Enter dalej, Esc pomija; tekst pojawia się po literce) — 4 sceny:
    1. „Dzień urodzin Ostrego! Na gości czeka już tort z 11 świeczkami.” (Ostry w czapce stoi między małpami przy torcie)
    2. „Nagle wpada King Kong, porywa tort i ucieka! Biedny Ostry został z pustym stołem.” (Kong wbiega z prawej i zabiera tort)
    3. „Kong wspina się na szczyt Wieży Torciakowej, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, King Kong z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
@@ -537,16 +537,15 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Refaktor 9: `tests/browser.test.js` podzielony na `core`, `gameplay`, `screens`, `sw` |
 | ✔ | Refaktor 10: usunięty martwy kod, poprawione rozjazdy w dokumentach |
 | ◐ | Motywy trasy per świat: plaża (liny, driftwood, deski, tratwy), miasto (kable, dźwigary, kratownica, windy i gondole), jaskinia (korzenie, stemple, kamienna półka, płyty), wieża (wstążki, rolady, wafel, talerzyki); dżungla bez zmian (`js/gfx/themes.js`) |
-| ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
-| ○ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) |
+| ◐ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu (w pracy u pomocnika, jeszcze niescalone) |
+| ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) i kartki ze zdaniem zwierzaka (w pracy u pomocnika, jeszcze niescalone) |
 | ◐ | Tryb dotyku: skalowanie i wejście wirtualne są, brak narysowanych przycisków (tylko 1P) |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
-| ○ | Kartki ze zdaniem zwierzaka między poziomami |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
-| ○ | Podgra: wyścig rowerowy z widokiem z góry (poziom 5) |
-| ○ | Podgra: ortografia, papuga dyktuje, zapadające się platformy (poziom 2) |
-| ○ | Podgra: angielskie słówka, neonowe litery (poziom 6) |
-| ○ | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) |
+| ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc wychodzi bez nagrody i kary, a małpy stają po prawej wejścia |
+| ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, złości, biegnie) |
+| ✔ | Czytelność: ciemny pas pod HUD, panele przegranej ułamków i pasków ciągów, szyldy miasta, kolce-gwiazdki, organy kolejkowe, celebracja strzelnicy |
+| ✔ | Nowe tła plaży (wyspa z latarnią, żaglówka, fale, mewy) i jaskini (kryształy, kurz, mgła); poprawka `cave-2` kol. 30–33 |
 | ○ | Oprawa kubistyczna w stylu Picassa (poziom 9), tło „Gwiaździsta noc” Van Gogha na poziomie 7 |
 
 Sprzeczności z wcześniejszymi wersjami speca rozstrzygnięte w v0.4: **game over i timer jednak są** (wcześniej „zero game over, brak timera”); **depnięcie wroga już nie zabija**; **Prosty ma banan**, więc jego „deptanie” przestało być unikatem; **poziomy mają być dłuższe niż 1–3 min**.

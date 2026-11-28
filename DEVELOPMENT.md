@@ -41,11 +41,11 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/actors/entities.js` | gracze (ruch, graplin, liany, dash) i bumerang |
 | `js/actors/enemies.js` | wrogowie (`ENEMY_DEFS` z polem `ai`, `ENEMY_AI`) i ich pociski |
 | `js/actors/things.js` | rejestr obiektów poziomu `THINGS` (zbieranie, rysowanie, init) |
-| `js/screens/intro.js` | intro: 4 sceny z tekstem, raz na zapis (`introSeen`); eksportuje `ostrySprite()` |
+| `js/screens/intro.js` | intro: 4 sceny z tekstem, przy każdej nowej grze (`Game.begin(…, replayIntro)`; „Kontynuuj” i ukryty start pomijają); eksportuje `ostrySprite()` i `ostryPose()` |
 | `js/screens/slots.js` | automaty „jednoręki bandyta” (stan `slots`), PvP na małpy |
 | `js/actors/boss.js` | boss Ostry (`Boss`) i jego prezenty (`BossGift`) |
 | `js/actors/miniboss.js` | wspólna część mini bossów (`MiniBoss`, rejestr `MINIBOSSES`, brama, pasek zdrowia, kopuła nad świeczką) |
-| `js/actors/miniboss_<id>.js` | jeden mini boss na plik (dziś `miniboss_jamnik.js`: Wielki Jamnik) |
+| `js/actors/miniboss_<id>.js` | jeden mini boss na plik (10 plików: jamnik, papuga, krab, rekin, klaun, kocur, żaby, nietoperz, cukiernik, goryl) |
 | `js/screens/finale.js` | finał (stan `finale`), etapy `intro`, `sing`, `blow`, `gifts` (wysyp prezentów), `fire` (fajerwerki), `end` (plansza na dowolny klawisz z dziećmi i listą zespołu `TEAM`) |
 | `js/screens/states.js` | rejestr stanów gry `STATES` (`update(game)`, `draw(game, ctx)`) |
 | `js/game.js` | logika rozgrywki, walka, przejścia między poziomami, ekran tytułowy (stany są w `STATES`) |
@@ -73,7 +73,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 - start gry, bieg, skok, bumerang (leci i wraca), pauzę i wyjście z pauzy do menu,
 - dwóch graczy na jednej klawiaturze,
 - zapis postępu i reset po potwierdzeniu,
-- intro: pokazuje się raz, da się je pominąć i obejrzeć do końca,
+- intro: pokazuje się przy nowej grze (nie przy kontynuacji), da się je pominąć i obejrzeć do końca,
 - game over, czas poziomu i historię wyników,
 - muzykę (gra w rozgrywce, nie na tytule i nie w pauzie),
 - poziom 1 (samo bieganie w prawo go nie przechodzi) i przejście 1 → 2,
@@ -89,7 +89,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v52`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v53`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `v` (2), `maxHp`, `lv[id]` (`done`, `gifts`, `best`, `history`), `mute`, `introSeen`. Reset („Nowa gra” na tytule, potwierdzenie T/Enter) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -143,14 +143,14 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Poziomy 3–6 (Dżungla, Plaża ×2, Miasto: Dachy), tła plaży i „Gwiaździstej nocy”, wróg `rolldog` | ✔ | `js/levels/level_03_…06_*.js`, `tests/levels_3_6.test.js` (graf osiągalności, zrzuty). Wygląd i trudność niesprawdzone ręcznie |
 | Poziomy 6, 8, 10 (miasto nocą, jaskinia, wieża) | ✔ | `js/levels/level_06_city.js`, `level_08_cave.js`, `level_10_tower.js`, testy `tests/level_07.test.js`, `level_08.test.js`, `level_10.test.js` (graf osiągalności). Wygląd widziany na zrzutach, trudność i przejście ręczne niesprawdzone; graf nie uwzględnia sufitów |
 | Poziom 9 (jaskinia z wodą, kubizm) | ✔ | `js/levels/level_09_cubist.js`, `js/backgrounds/bg_cubist.js`, `tests/level_09.test.js`. Wygląd tła i czytelność platform na gęstym tle niesprawdzone na żywo |
-| Podgra: wyścig rowerowy z góry (poziom 5) | ○ | opis w SPEC „Podgry i dodatki”, plik `js/screens/race.js` |
-| Podgra: ortografia, papuga dyktuje (poziom 2) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
-| Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/screens/neon.js`, `js/words_en.js` |
-| Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ○ | `js/actors/math.js` |
-| Podgra: tort na ułamki (poziom 10), programowanie małpy (3), który kontynent (9), ciągi i wzory (4) | ○ | SPEC „Podgra 7–10”, pliki `js/screens/fractions.js`, `coder.js`, `atlas.js`, `js/actors/patterns.js` |
-| Podgra: Asteroids na automacie arkadowym (poziom 1) | ○ | `js/screens/asteroids.js`, SPEC „Podgra 5” |
+| Podgra: wyścig rowerowy z góry (poziom 5) | ◐ | opis w SPEC „Podgry i dodatki”, plik `js/screens/race.js` |
+| Podgra: ortografia, papuga dyktuje (poziom 2) | ◐ | `js/screens/spelling.js`, dane `js/words_pl.js` |
+| Podgra: angielskie słówka, neonowe litery (poziom 7) | ◐ | `js/actors/neon.js`, `js/words_en.js` |
+| Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ◐ | `js/actors/math.js` |
+| Podgra: tort na ułamki (poziom 10), programowanie małpy (3), który kontynent (9), ciągi i wzory (4) | ◐ | SPEC „Podgra 7–10”, pliki `js/screens/fractions.js`, `coder.js`, `atlas.js`, `js/actors/patterns.js` |
+| Podgra: kokosowa inwazja (styl Space Invaders) na automacie arkadowym (poziom 1) | ◐ | `js/screens/invaders.js`, SPEC „Podgra 5” |
 | Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 6) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
-| Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), pozostałe podgry jeszcze nie istnieją |
+| Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), wszystkie 10 podgier istnieje; Esc wychodzi z nich bez nagrody i kary, a małpy stają po prawej wejścia (`Game.exitMini`) |
 | Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 7) | ○ | poziom 7, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
 
 ## Do zrobienia

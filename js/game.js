@@ -41,8 +41,8 @@ const Game = {
     }
   },
 
-  begin(twoPlayers, index = 0) {
-    if (Save.read().introSeen) return this.start(index, twoPlayers);
+  begin(twoPlayers, index = 0, replayIntro = false) {
+    if (Save.read().introSeen && !replayIntro) return this.start(index, twoPlayers);
     this.state = 'intro';
     Intro.start(() => {
       Save.update(s => { s.introSeen = true; });
@@ -82,7 +82,7 @@ const Game = {
     if (this.hiddenStart(m)) return;
     const ok = Engine.keyHit('Enter') || Engine.keyHit('Space');
     const idx = () => m.newGame || !can ? 0 : this.continueIndex();
-    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) { this.begin(Engine.keyHit('Digit2'), can ? this.continueIndex() : 0); return; }
+    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) { this.begin(Engine.keyHit('Digit2'), can ? this.continueIndex() : 0, !can); return; }
     if (m.step === 'main') {
       if (!ok) return;
       if (m.sel === 0) { m.newGame = false; m.step = 'players'; m.sel = 0; m.moved = true; }
@@ -90,7 +90,7 @@ const Game = {
       else { m.newGame = true; m.step = 'players'; m.sel = 0; m.moved = true; }
     } else {
       if (Engine.keyHit('Escape')) { m.step = 'main'; m.sel = can ? 0 : 1; m.moved = false; return; }
-      if (ok) this.begin(m.sel === 1, idx());
+      if (ok) this.begin(m.sel === 1, idx(), !!m.newGame);
     }
   },
 

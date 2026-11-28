@@ -57,6 +57,7 @@ Pozostałe klawisze:
 - **Automaty na poziomie 1:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (C / `.`). Zwycięzca dostaje pełny tort.
 - **Walka z King Kongiem** (poziom 11): trzeba go nakarmić bananami, pięć trafień i trzy fazy. **Poczekaj na gwiazdki i zielony kapelusz — wtedy rzuć bananem!** Okazje pojawiają się po mega-skoku lub rzucie; poza nimi tarcza odbija banana. Wskok działa tylko w oknie pierwszej fazy, później kolce odbijają i zabierają tort. Unikaj zapowiadanych prezentów, przeskakuj fale, rozbijaj paczki i odpędzaj jamniki bananem. Po drugim i czwartym śmiechu spada leczenie. Finał pozostaje ten sam: „Sto lat”, dmuchanie 11 świeczek (W / ↑ / Spacja, pomaga każdy gracz) i fajerwerki zależne od prezentów. Pomiar sprawnego bota: około minuty; trudność dla człowieka wymaga oceny podczas gry.
 - **Wielki Jamnik** (koniec poziomu „Prosta Ścieżka”): świeczka jest pod szklaną kopułą, a po wbiegnięciu na arenę zamyka się brama. Uciekaj przed szarżą (zapowiada ją „!”), a gdy jamnik ogłuszony uderzy w ścianę, rzuć banan. Wskok na jamnika boli.
+- **Intro** pokazuje się przy każdej nowej grze (Esc je pomija); „Kontynuuj” od razu wraca do gry.
 - Masz **3 kawałki tortu** zdrowia, a po drodze można zdobyć kolejne, do **5**. Gdy stracą je wszyscy gracze, jest GAME OVER i poziom zaczyna się od nowa.
 - W trybie dwóch graczy ten, kto odpadnie, odradza się przy partnerze.
 
@@ -67,7 +68,7 @@ Gra to czysty HTML, JS i Canvas, bez zależności i bez budowania. Szczegóły p
 ```sh
 npm install      # tylko narzędzia do testów
 npm run check    # sprawdza składnię plików JS
-npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome), 64 testy
+npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome), ok. 340 testów
 ```
 
 Testy uruchamiają Chrome'a przez `playwright-core` i zapisują zrzuty ekranu do `tests/out/`. Ścieżkę do innej przeglądarki podaje zmienna `CHROME_PATH`.

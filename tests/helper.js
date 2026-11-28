@@ -29,7 +29,11 @@ async function launch(opts = {}) {
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
   await page.goto(url);
   await page.waitForFunction(() => typeof Game !== 'undefined');
-  if (opts.skipIntro !== false) await page.evaluate(() => Save.update(s => { s.introSeen = true; }));
+  if (opts.skipIntro !== false) await page.evaluate(() => {
+    Save.update(s => { s.introSeen = true; });
+    const begin = Game.begin.bind(Game);
+    Game.begin = (two, index) => begin(two, index, false);
+  });
   return {
     page, context, errors, url,
     async close() { await browser.close(); server.close(); },
