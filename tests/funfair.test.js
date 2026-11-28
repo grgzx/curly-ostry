@@ -36,7 +36,7 @@ test('wesołe miasteczko: budka i dekoracje osiągalne, arena Klauna bez zmian',
   const info = await g.page.evaluate(ANALYZE);
   assert.deepEqual(info.errors, []);
   assert.equal(info.reach.rangebooth, true);
-  for (const type of ['ferris', 'carousel', 'coaster', 'tickets', 'cottoncandy', 'lanterns']) {
+  for (const type of ['ferris', 'carousel', 'coaster', 'tickets', 'cottoncandy', 'lanterns', 'organ']) {
     assert.equal(info.counts[type], 1);
     assert.equal(info.reach[type], true);
   }
@@ -56,6 +56,8 @@ test('wesołe miasteczko: budka i dekoracje osiągalne, arena Klauna bez zmian',
   await g.shot('funfair-booth');
   await g.page.evaluate(() => { Camera.x = 230 * TS; Camera.y = 13 * TS; Game.draw(document.querySelector('canvas').getContext('2d')); });
   await g.shot('funfair-carousel');
+  await g.page.evaluate(() => { Camera.x = 222 * TS; Camera.y = 13 * TS; Game.draw(document.querySelector('canvas').getContext('2d')); });
+  await g.shot('funfair-organ');
   assert.deepEqual(g.errors, []);
 });
 
@@ -161,5 +163,29 @@ test('strzelnica w poziomie: drugi gracz wchodzi za obu, osobne sterowanie i wsp
   await g.page.evaluate(win);
   assert.equal(await g.page.evaluate(() => Game.miniGifts('city-2')), 3);
   await g.shot('funfair-range-2p');
+  assert.deepEqual(g.errors, []);
+});
+
+test('organy kolejkowe: migają lampki, rysunek zależy tylko od klatek', async t => {
+  const g = await launch(); t.after(() => g.close());
+  await start(g);
+  const r = await g.page.evaluate(() => {
+    const organ = Game.level.things.find(x => x.type === 'organ');
+    const draw = () => {
+      Camera.x = organ.x - W / 2; Camera.y = organ.y - 100;
+      const calls = [];
+      const ctx = new Proxy({}, { get: (_, key) => (...args) => calls.push([key, ...args]), set: (_, key, v) => { calls.push(['set', key, v]); return true; } });
+      Backgrounds.funfair.draw(ctx, Game.level);
+      return JSON.stringify(calls);
+    };
+    Camera.x = organ.x - W / 2; Camera.y = organ.y - 100;
+    const a = draw(); Engine.step(10); const b = draw(); Engine.step(14); const c = draw();
+    const fills = JSON.parse(a).filter(q => q[0] === 'fillRect').length;
+    return { a, b, c, again: draw() === c, fills, pipes: JSON.parse(a).filter(q => q[0] === 'set' && q[2] === '#e9cb82').length };
+  });
+  assert.notEqual(r.a, r.b, 'lampki zmieniają się z klatkami');
+  assert.notEqual(r.b, r.c);
+  assert.ok(r.again, 'rysunek zależy tylko od Engine.frame');
+  assert.ok(r.pipes >= 9, 'są piszczałki');
   assert.deepEqual(g.errors, []);
 });

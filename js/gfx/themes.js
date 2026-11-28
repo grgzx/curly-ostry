@@ -1,6 +1,6 @@
 // Wygląd elementów trasy (liany, kłody, kafel '=', ruchome platformy, wodospady) per świat.
 // Wybór idzie po polu `theme` w TILESETS; same hitboxy i zachowanie są w world.js, level.js i entities.js.
-const Themes = { vine: {}, log: {}, plat: {}, mplat: {}, fall: {} };
+const Themes = { vine: {}, log: {}, plat: {}, mplat: {}, fall: {}, spike: {} };
 
 function themeKey(kind) {
   const ts = Game.level && TILESETS[Game.level.tileset];
@@ -312,6 +312,22 @@ Themes.mplat.saucer = (ctx, x, y, w) => {
   ctx.fillStyle = '#ffffff';
   for (let i = 4; i < w - 6; i += 8) ctx.fillRect(x + i, y - 1, 4, 1);
   ctx.fillStyle = '#ff4f90'; ctx.fillRect(x + (w >> 1), y - 2, 2, 2);
+};
+
+// Kolce rysują się tym samym kaflem '^' (16 × 9 px, hitbox w game.js); motyw zmienia tylko obrazek. Brak motywu = klasyczne kolce.
+Themes.spike.stars = () => {
+  const star = [
+    '...oo...',
+    '..owwo..',
+    '..owyo..',
+    'oowwyyoo',
+    'owwyyyyo',
+    '.oyyyyo.',
+    '.oyooyo.',
+    'oyo..oyo',
+    'oo....oo',
+  ];
+  return makeSprite(star.map(r => r + r), 16, 9, { o: '#14141e', w: '#fff4b8', y: '#ffd23f' });
 };
 
 const FALL_PAL = {

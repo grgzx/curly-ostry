@@ -1,3 +1,7 @@
+const SIGN_FONT = 8;
+// Pasy wysokości szyldów dla warstw 1 i 2: szyldy z różnych warstw nie mogą się na siebie nałożyć przy żadnym przesunięciu paralaksy.
+const SIGN_BANDS = [null, [64, 124], [126, 186]];
+
 Backgrounds.city = {
   build() {
     const r = seeded(71);
@@ -34,24 +38,36 @@ Backgrounds.city = {
           g.fillStyle = r() < 0.45 ? '#25304b' : depth === 0 ? '#526078' : neon[(n + wx + wy) % 3];
           g.fillRect(x + wx, wy, 2, depth === 0 ? 2 : 3);
         }
-        if (depth > 0 && n % 2 === 0) {
+        if (depth > 0) {
           const color = neon[(n + depth) % 3];
-          const sx = x + 4, sy = y + 12, sw = w - 12;
-          g.fillStyle = '#090e24'; g.fillRect(sx - 1, sy - 1, sw + 2, 12);
-          g.fillStyle = color;
-          g.fillRect(sx, sy, sw, 1); g.fillRect(sx, sy + 9, sw, 1);
-          g.fillRect(sx, sy, 1, 10); g.fillRect(sx + sw - 1, sy, 1, 10);
           const words = ['BAR', 'KINO', 'TAXI', 'PIZZA', 'HOTEL', 'DISCO', 'CAFE', 'BANAN'];
-          g.font = 'bold 8px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
-          const word = words.map((_, i) => words[(n + i) % words.length]).find(t => g.measureText(t).width <= sw - 4);
-          if (word) { g.fillStyle = '#e5ffff'; g.fillText(word, sx + sw / 2, sy + 1); }
-          g.textAlign = 'left';
-          signs.push({ x: sx, y: sy, w: sw, color, depth, phase: n * 3 + depth });
-          // Połamane odbicia neonów w mokrej ulicy, nie pełne lustrzane wieże.
-          for (let ry = base + 2; ry < H; ry += 3) {
-            g.fillStyle = ry % 2 ? '#49304f' : '#254451';
-            g.fillRect(sx + ((ry + n) % 5) - 2, ry, sw - ((ry + n) % 7), 1);
+          g.font = 'bold ' + SIGN_FONT + 'px monospace'; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+          const room = w - 7;
+          const fit = t => Math.ceil(g.measureText(t).width) + 6;
+          const word = words.map((_, i) => words[(n + i) % words.length]).find(t => fit(t) <= room);
+          const band = SIGN_BANDS[depth];
+          const sh = 11, sy = band ? Math.min(Math.max(y + 12, band[0]), band[1] - sh) : 0;
+          if (word && x + w <= 384 && sy >= y + 2 && sy + sh <= base - 2) {
+            const sw = fit(word), sx = x + 2 + ((room - sw) >> 1);
+            g.fillStyle = '#090e24'; g.fillRect(sx - 1, sy - 1, sw + 2, sh + 2);
+            g.fillStyle = color;
+            g.fillRect(sx, sy, sw, 1); g.fillRect(sx, sy + sh - 1, sw, 1);
+            g.fillRect(sx, sy, 1, sh); g.fillRect(sx + sw - 1, sy, 1, sh);
+            const cx = sx + sw / 2, baseline = sy + 8, m = g.measureText(word);
+            g.fillStyle = '#e5ffff'; g.fillText(word, cx, baseline);
+            g.textAlign = 'left';
+            signs.push({
+              x: sx, y: sy, w: sw, h: sh, color, depth, phase: n * 3 + depth, text: word, size: SIGN_FONT,
+              ink: { x0: cx - m.actualBoundingBoxLeft, x1: cx + m.actualBoundingBoxRight, y0: baseline - m.actualBoundingBoxAscent, y1: baseline + m.actualBoundingBoxDescent },
+              building: { x, y, w: w - 3, bottom: base },
+            });
+            // Połamane odbicia neonów w mokrej ulicy, nie pełne lustrzane wieże.
+            for (let ry = base + 2; ry < H; ry += 3) {
+              g.fillStyle = ry % 2 ? '#49304f' : '#254451';
+              g.fillRect(sx + ((ry + n) % 5) - 2, ry, sw - ((ry + n) % 7), 1);
+            }
           }
+          g.textAlign = 'left';
         }
         g.fillStyle = '#090e24'; g.fillRect(x, base, w - 3, 2);
         x += w;
@@ -77,7 +93,7 @@ Backgrounds.city = {
         const dim = Math.floor(now / 180 + s.phase) % 29 === 0;
         for (let x = off + s.x; x < W; x += 384) {
           ctx.fillStyle = dim ? '#49304f' : s.color;
-          ctx.fillRect(x + 2, s.y + 9, s.w - 4, 1);
+          ctx.fillRect(x + 2, s.y + s.h - 1, s.w - 4, 1);
           ctx.fillRect(x + 3, 204 + s.phase % 5, s.w - 6, 1);
         }
       }

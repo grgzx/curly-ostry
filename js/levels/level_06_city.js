@@ -60,6 +60,7 @@ defineLevel({
     L.add('tickets', 225, 20);
     L.add('cottoncandy', 240, 20);
     L.add('lanterns', 229, 20);
+    L.add('organ', 230, 20);
     L.add('rangebooth', 222, 18.5);
 
     for (const [x, y, len] of [
