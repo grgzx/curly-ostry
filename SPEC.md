@@ -216,7 +216,7 @@ Wspólne zasady:
 - 2P: gracze współpracują, a wynik jest wspólny (poza wyścigiem, który jest z natury rywalizacją).
 
 **Nagrody za podgry (nowe zasady):**
-- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica (6) i Asteroids (1). Razem **18 prezentów**. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
+- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica (6), Asteroids (1), tort na ułamki (10), programowanie małpy (3), który kontynent (9) i ciągi i wzory (4). Razem **30 prezentów**. Wolne poziomy zostały w ten sposób zapełnione, więc każdy poziom 1–10 ma po jednej podgrze. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
 - **Co to znaczy „wygrać”:** wyścig: pierwsze miejsce (w 1P przed botem); ortografia: co najmniej 6 z 8 dyktand; angielski: złożone co najmniej 4 z 5 słów; tabliczka: otwarte wszystkie bramy trasy głównej bez więcej niż 3 pomyłek; strzelnica: patrz niżej. Próg jest łagodny, bo to prezent urodzinowy.
 - **Raz na zapis.** Trzy prezenty padają tylko za pierwszą wygraną danej podgry. Powtórki służą poprawie rekordu (`lv[id].mini[nazwa] = { won, best }`), ale nie dają nowych prezentów, więc nie da się ich nabijać.
 - **Prezenty z podgier wchodzą do tej samej sumy co prezenty z poziomów** (suma z zapisu, w finale: `Σ lv[*].gifts + Σ lv[*].mini[*].won × 3`). Nie znikają po Game over, bo zapisują się od razu po wygranej, nie dopiero po końcu poziomu.
@@ -258,6 +258,18 @@ Obok automatów „jednoręki bandyta” stoi **automat arkadowy** z grą w styl
 - **Czas i wygrana:** 60 s. Wygrana to **co najmniej 1500 punktów** (duży kokos 20, średni 50, mały 100, ufo 200). Za pierwszą wygraną **3 prezenty** jak w innych podgrach (`Game.awardMini('asteroids', punkty, wygrana)`), rekord zapisuje się w `lv[id].mini.asteroids.best`.
 - **2P:** dwa statki (Curly i Prosty) współpracują na wspólny wynik, każdy ma własne 3 życia.
 - **Grafika:** wektorowo w kodzie, jak na automacie arkadowym (świecące linie, scanlines), bez plików obrazów. Esc wraca do poziomu bez nagrody i bez kary.
+
+#### Podgra 7 — tort na ułamki (poziom 10, wieża tortu)
+W komnacie przed szczytem stoi **okrągły tort pocięty na równe kawałki** (od 2 do 12). Pytanie na tablicy: „zaznacz 3/8”, „która część jest większa: 1/3 czy 1/4?”, później „1/4 + 2/4”, „połowa z 3/6” i procenty („25% tortu”). Odpowiedź to **trafienie bananem w kawałki** (zaznaczone świecą). Zła odpowiedź: kawałki znikają i pojawia się nowy tort, po dwóch błędach podpowiedź rysuje, ile to jest. 8 pytań, wygrana przy co najmniej 6 poprawnych. Technika: stan `fractions`, `js/screens/fractions.js`, dane w kodzie; wejście: budka z tortem w komnacie.
+
+#### Podgra 8 — programowanie małpy (poziom 3, dżungla „Skrzeczy i Kolce”)
+Widok z góry na **siatkę z gąszczem** (mały labirynt z kamieniami i bananami). Gracz układa **program ze strzałek** (↑ krok, ← obrót w lewo, → obrót w prawo, skok przez kamień), potem uruchamia, a małpa wykonuje go **krok po kroku**. Cel: dojść do banana. Poziomy: najpierw 4–6 poleceń, potem **pętla „powtórz N razy”**, a na końcu **warunek** („jeśli kamień, to skocz”). 6 plansz, wygrana przy co najmniej 5. Bez kary za błąd: małpa wraca na start, a program zostaje do poprawy. Technika: stan `coder`, `js/screens/coder.js`, interpreter jako osobna funkcja z testami (czysta logika).
+
+#### Podgra 9 — który kontynent (poziom 9, jaskinia „Niska Woda”)
+Na ścianie jaskini wisi **mapa świata** (kontynenty jako płaskie kolorowe płaszczyzny w stylu kubizmu). Pytanie: „gdzie żyje kangur?”, „na którym kontynencie leży Egipt?”, później **stolice** („Stolica Francji?”: Paryż, Rzym, Madryt). Odpowiedź to **trafienie bananem w kontynent lub bąbel z nazwą**. 10 pytań, wygrana przy co najmniej 8. Zwierzęta i flagi to ikony z kodu. Technika: stan `atlas`, `js/screens/atlas.js`, dane w `js/geo_data.js`.
+
+#### Podgra 10 — ciągi i wzory (poziom 4, plaża „Bananowa Zatoka”)
+Na plaży stoją **tablice z ciągiem**: „2, 4, 8, ?”, „A, C, E, ?”, kształty (koło, kwadrat, koło, kwadrat, ?) i proste szyfry (A=1, B=2). Dwie–trzy **platformy z odpowiedziami**, a poprawną wybiera się **wskoczeniem**. Zła odpowiedź: platforma opada (bez kary w tortach), po dwóch błędach podpowiedź pokazuje regułę (np. „razy 2”). 8 zadań z rosnącą trudnością, wygrana przy co najmniej 6. Technika: obiekt poziomu `pattern` w `js/actors/patterns.js` (jak ortografia), generator zadań z ziarnem, test poprawności reguł.
 
 #### Podgra 6 — strzelnica w wesołym miasteczku (poziom 6, miasto „Neonowy Deszcz”)
 Pomysł: w środku poziomu 6 (po przejściu głównych dachów, przed ostatnim odcinkiem) jest **wesołe miasteczko**, a w nim **strzelnica**, w której widok zmienia się na **pierwszoosobowy (FPS)**: patrzysz oczami małpy przez ladę na rząd **metalowych kaczek**, tak jak w jarmarcznych strzelnicach.
