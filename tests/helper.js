@@ -28,7 +28,7 @@ async function launch(opts = {}) {
     state: () => page.evaluate(() => {
       const p = Game.players[0];
       return {
-        state: Game.state, paused: Game.paused, level: Game.levelIndex, bananas: Game.bananas, gifts: Game.gifts, maxHp: Game.maxHp,
+        state: Game.state, paused: Game.paused, level: Game.levelIndex, gifts: Game.gifts, maxHp: Game.maxHp,
         players: Game.players.map(q => ({ x: q.x, y: q.y, hp: q.hp, dead: q.dead, onGround: q.onGround, hook: !!q.hook, dashT: q.dashT })),
         enemies: Game.enemies.filter(e => !e.dead).length,
         p1: p ? { x: p.x, y: p.y } : null,

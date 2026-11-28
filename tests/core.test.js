@@ -166,7 +166,7 @@ test('utrata widoczności karty i fokusu pauzuje grę i zwalnia klawisze', async
 test('skala: całkowita, gdy mieści się z zapasem, inaczej ułamkowa na całe okno', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  const size = async () => (await g.wait(100), g.page.evaluate(() => ({ w: parseFloat(Engine.canvas.style.width), h: parseFloat(Engine.canvas.style.height), s: Engine.scale })));
+  const size = async () => (await g.page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))), await g.wait(100), g.page.evaluate(() => ({ w: parseFloat(Engine.canvas.style.width), h: parseFloat(Engine.canvas.style.height), s: Engine.scale })));
   let r = await size();
   assert.deepEqual([r.w, r.h, r.s], [1152, 648, 3], 'okno 3x: skala całkowita');
   await g.page.setViewportSize({ width: 1000, height: 600 });

@@ -83,7 +83,6 @@ class Enemy {
     this.vx = 0; this.vy = 0; this.dir = -1;
     this.t = Math.floor(Engine.rand() * 100);
     this.dead = false; this.onGround = false;
-    this.stompable = d.stomp;
   }
 
   nearest(game) {

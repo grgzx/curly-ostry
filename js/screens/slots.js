@@ -176,5 +176,5 @@ const Slots = (() => {
     }
   }
 
-  return { start, update, draw, rollTriple, PULLS, get firstId() { return firstId; }, get machines() { return machines; } };
+  return { start, update, draw, rollTriple, get firstId() { return firstId; }, get machines() { return machines; } };
 })();

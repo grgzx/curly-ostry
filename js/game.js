@@ -21,7 +21,6 @@ const Game = {
   result: null,
   gifts: 0,
   checkpointX: null,
-  flash: 0,
   paused: false,
   doneT: 0,
   boss: null,

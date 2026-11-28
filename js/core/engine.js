@@ -103,7 +103,7 @@ const Engine = (() => {
   }
 
   return {
-    ctx, canvas, held, hit, keyHit, setSolo, start, stats, virtualPress, virtualRelease,
+    canvas, held, hit, keyHit, setSolo, start, stats, virtualPress, virtualRelease,
     get scale() { return scale; },
     get frame() { return frameNo; },
     step, seed, rand,
@@ -117,7 +117,6 @@ function aabb(a, b) {
 
 function moveBody(b, level) {
   b.onGround = false;
-  b.hitCeil = false;
   b.x += b.vx;
   if (b.x < 0) { b.x = 0; b.vx = 0; }
   const x0 = Math.floor(b.x / TS), x1 = Math.floor((b.x + b.w - 0.01) / TS);
@@ -141,7 +140,7 @@ function moveBody(b, level) {
       const oneWay = level.oneWay(tx, ty) && b.vy > 0 && !b.drop && (b.y + b.h - b.vy) <= ty * TS + 0.5;
       if (solid || oneWay) {
         if (b.vy > 0) { b.y = ty * TS - b.h; b.onGround = true; }
-        else if (b.vy < 0 && solid) { b.y = (ty + 1) * TS; b.hitCeil = true; }
+        else if (b.vy < 0 && solid) { b.y = (ty + 1) * TS; }
         b.vy = 0;
       }
     }

@@ -23,13 +23,13 @@ const Finale = (() => {
     ['G7', 'G7', 'G7', 'C'],
   ];
   const STAGE = ['intro', 'sing', 'blow', 'fire'];
-  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, done, total, cast, onEnd, fanfareQ;
+  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
 
   function start(giftsTotal, end) {
-    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = []; done = 0;
+    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = [];
     total = giftsTotal; onEnd = end; fanfareQ = [];
     cast = [
       { s: () => Sprites.curly.standR, w: 20, h: 24, x: -40, tx: 8 },
@@ -85,7 +85,7 @@ const Finale = (() => {
     Audio_.play('boom');
   }
 
-  function blowNow(by) {
+  function blowNow() {
     if (lit <= 0) return;
     lit--;
     Audio_.play('puff');
@@ -120,9 +120,9 @@ const Finale = (() => {
       if (t % 40 === 0) burst(60 + Engine.rand() * 264, 30 + Engine.rand() * 40, 10);
     } else if (stage === 2) {
       blowIdle++;
-      for (const p of Game.players) if (!p.dead && Engine.hit(p.id, 'jump')) blowNow(p.id);
-      if (Engine.keyHit('Space') || Engine.keyHit('Enter')) blowNow('x');
-      if (blowIdle > 300 && blowIdle % 30 === 0) blowNow('auto');
+      for (const p of Game.players) if (!p.dead && Engine.hit(p.id, 'jump')) blowNow();
+      if (Engine.keyHit('Space') || Engine.keyHit('Enter')) blowNow();
+      if (blowIdle > 300 && blowIdle % 30 === 0) blowNow();
     } else {
       fw++;
       const every = Math.max(7, 34 - total * 2);
@@ -210,5 +210,5 @@ const Finale = (() => {
     }
   }
 
-  return { start, update, draw, get stage() { return STAGE[stage]; }, get lit() { return lit; } };
+  return { start, update, draw, get stage() { return STAGE[stage]; } };
 })();
