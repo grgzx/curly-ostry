@@ -22,6 +22,8 @@ var GAME_FILES = [
   'js/screens/range_data.js',
   'js/screens/range.js',
   'js/actors/boss.js',
+  'js/actors/miniboss.js',
+  'js/actors/miniboss_jamnik.js',
   'js/screens/finale.js',
   'js/screens/states.js',
   'js/levels/level_01_jungle.js',

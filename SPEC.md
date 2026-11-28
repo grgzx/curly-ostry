@@ -177,7 +177,7 @@ Na platformie na środkowym piętrze poziomu 1 (kafle 84 i 89, wiersz 12) stoją
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
 - Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
 
-### Mini bossy na końcu poziomów 1–10 (nowe, do zrobienia)
+### Mini bossy na końcu poziomów 1–10 (w toku: zrobiony szkielet i Wielki Jamnik)
 
 Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świeczki. Poziom 11 zostaje walką z Ostrym. Mini bossy uczą wzorców walki stopniowo, a Ostry jest ich ukoronowaniem.
 
@@ -189,13 +189,13 @@ Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świecz
 - **Serca:** na arenie pojawia się 1 serce po drugim trafieniu bossa (w losowej kolumnie).
 - **2P:** boss celuje w bliższego gracza, zdrowie graczy jest osobne, wystarczy, że banan któregokolwiek gracza trafi w oknie. Gdy jeden gracz zginie, drugi walczy dalej (zwykłe zasady odradzania).
 - **Pokonany:** boss się przewraca, konfetti, napis „Pokonany!”, brama się otwiera, kopuła pęka. W czasie „czas poziomu” liczy się też walka.
-- **Technika:** `js/actors/miniboss.js` (rejestr `MINIBOSSES[id] = { name, hp, arena, init, update, draw, attacks }`, wspólna część: brama, pasek zdrowia, okno podatności, tarcza, kopuła nad świeczką, hitboxy, 2P), plik poziomu dodaje `L.add('arena', x, y, { boss: 'id' })`. Każdy mini boss to osobny wpis i rysunek w kodzie. Test automatyczny: dla każdego poziomu 1–10 walka da się wywołać, boss ginie po zadanych trafieniach, a świeczka przed pokonaniem bossa nie kończy poziomu.
+- **Technika:** `js/actors/miniboss.js` (klasa `MiniBoss`, rejestr `MINIBOSSES[id] = { name, hp, w, h, init, begin, update, draw, head, pause?, harmless? }`; wspólna część: brama z kafli `B`, kamera zablokowana na arenie, pasek zdrowia, okno podatności, tarcza-kapelusz, kopuła nad świeczką, serce, 2P). Każdy boss ma osobny plik `js/actors/miniboss_<id>.js` z wpisem i rysunkiem w kodzie. Poziom dodaje `L.add('arena', x, y, { boss: 'id' })` (strefa wejścia to kolumna `x`, układ areny jest opisany na górze `miniboss.js`), a świeczka w tym poziomie jest zamknięta (`Level.candleLocked`). Walka toczy się w stanie `play`, a `Game.miniboss` jest aktualizowany obok `Game.boss`. Testy: `tests/miniboss.test.js` (wspólne zachowanie na `jungle-1` i trasa przez arenę).
 
 **Lista (propozycja nazw, do akceptacji):**
 
 | Poziom | Mini boss | Pomysł na wzorzec |
 | --- | --- | --- |
-| 1 Prosta Ścieżka | Wielki Jamnik | szarża z jednej ściany na drugą (okno po uderzeniu w ścianę), w fazie 2 dwa kroki |
+| 1 Prosta Ścieżka (id `jungle-1`) | Wielki Jamnik ✔ | szarża z jednej ściany na drugą (okno po uderzeniu w ścianę), w fazie 2 dwie szarże pod rząd i skoki, w fazie 3 przywołuje jamnika-pomocnika (maks. 1) |
 | 2 Ogonowe Huśtawki | Goryl Kaskader | huśta się na linach nad areną i zrzuca kokosy, okno gdy ląduje |
 | 3 Skrzeczy i Kolce | Wielka Papuga | nurkowanie po łuku, deszcz piór, okno po wbiciu się w ziemię |
 | 4 Bananowa Zatoka | Krab Gigant | boczne szczypce, fale po piasku (przeskok), okno po chybionym uderzeniu |
@@ -465,6 +465,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Strzał: P1 lewy Shift, P2 prawy Shift; strzela też Prosty |
 | ✔ | Strzelnica w wesołym miasteczku: budka `rangebooth`, widok FPS, trzy rzędy metalowych kaczek, balon z amunicją i wspólny wynik dla 2P |
 | ✔ | Nagroda za wygraną strzelnicy: 3 prezenty raz na zapis, wynik podgry zapisany w `lv[id].mini.range` |
+| ✔ | Mini boss: szkielet (`js/actors/miniboss.js`: brama, kopuła nad świeczką, pasek zdrowia, okno podatności, serce po 2. trafieniu, 2P) i Wielki Jamnik na poziomie `jungle-1`; 8 testów w `tests/miniboss.test.js`, pozostałe 9 mini bossów ○ |
 | ✔ | Finał: spektakularny wysyp wszystkich prezentów (fizyka paczek, złote trójki z podgier, dźwięk „plum”) i fajerwerki w trzech falach |
 | ✔ | Plansza końcowa czeka na dowolny klawisz (blokada ok. 1 s, Esc nie zamyka), `Engine.anyKeyHit()`; 8 dzieci i przewijana lista zespołu |
 | ✔ | Klawisze: P1 banan `C`, huśtawka `V`; P2 banan `.`, huśtawka `,`, drwina `/` |

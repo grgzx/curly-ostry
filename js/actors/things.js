@@ -77,13 +77,18 @@ const THINGS = {
     draw: drawSign,
   },
   candle: {
+    init(game, t) { game.level.candleLocked = game.level.things.some(o => o.type === 'arena'); },
     onTouch(game, p, t) {
+      if (game.level.candleLocked) return;
       t.taken = true; Audio_.play('candle'); game.spawnFx('conf', t.x, t.y);
       game.state = 'done'; game.doneT = 90;
       game.saveProgress();
       game.recordTime();
     },
-    draw: drawThingSprite(false),
+    draw(ctx, t, game) { drawThingSprite(false)(ctx, t); drawDome(ctx, t, game); },
+  },
+  arena: {
+    init(game, t) { game.miniboss = new MiniBoss(t); },
   },
   hook: { draw: drawThingSprite(false) },
   vine: {

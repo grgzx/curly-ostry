@@ -1,4 +1,4 @@
-const CACHE = 'curly-ostry-v32';
+const CACHE = 'curly-ostry-v33';
 importScripts('js/files.js');
 const FILES = ['./', './index.html', './js/files.js'].concat(GAME_FILES.map(f => './' + f));
 

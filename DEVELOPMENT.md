@@ -44,11 +44,13 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/screens/intro.js` | intro: 4 sceny z tekstem, raz na zapis (`introSeen`); eksportuje `ostrySprite()` |
 | `js/screens/slots.js` | automaty „jednoręki bandyta” (stan `slots`), PvP na małpy |
 | `js/actors/boss.js` | boss Ostry (`Boss`) i jego prezenty (`BossGift`) |
+| `js/actors/miniboss.js` | wspólna część mini bossów (`MiniBoss`, rejestr `MINIBOSSES`, brama, pasek zdrowia, kopuła nad świeczką) |
+| `js/actors/miniboss_<id>.js` | jeden mini boss na plik (dziś `miniboss_jamnik.js`: Wielki Jamnik) |
 | `js/screens/finale.js` | finał (stan `finale`), etapy `intro`, `sing`, `blow`, `gifts` (wysyp prezentów), `fire` (fajerwerki), `end` (plansza na dowolny klawisz z dziećmi i listą zespołu `TEAM`) |
 | `js/screens/states.js` | rejestr stanów gry `STATES` (`update(game)`, `draw(game, ctx)`) |
 | `js/game.js` | logika rozgrywki, walka, przejścia między poziomami, ekran tytułowy (stany są w `STATES`) |
 | `sw.js` | cache dla trybu offline |
-| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce: `core.test.js` (start, zapis, pętla, skala, wejście wirtualne, `Engine`), `gameplay.test.js`, `boss.test.js` (fazy, ataki, arena, 2P), `screens.test.js` (intro, finał, menu), `sw.test.js`, testy poziomów (`level_*.test.js`, `levels_3_6.test.js`, wspólne `level_kit.js`), `themes.test.js` (motywy trasy, wspólne `theme_kit.js`), `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem |
+| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce: `core.test.js` (start, zapis, pętla, skala, wejście wirtualne, `Engine`), `gameplay.test.js`, `boss.test.js` (fazy, ataki, arena, 2P), `miniboss.test.js` (mini bossy: brama, kopuła, okno podatności, porażka, 2P), `screens.test.js` (intro, finał, menu), `sw.test.js`, testy poziomów (`level_*.test.js`, `levels_3_6.test.js`, wspólne `level_kit.js`), `themes.test.js` (motywy trasy, wspólne `theme_kit.js`), `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem |
 
 ## Codzienny cykl pracy
 
@@ -65,7 +67,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 
 ## Testowanie w przeglądarce
 
-`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **106 testów** (podtesty łącznie) (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
+`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **114 testów** (podtesty łącznie) (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
 
 - ładowanie bez błędów, rozmiar canvasu i ekran tytułowy,
 - start gry, bieg, skok, bumerang (leci i wraca), pauzę i wyjście z pauzy do menu,
@@ -87,7 +89,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v32`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v33`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `v` (2), `maxHp`, `lv[id]` (`done`, `gifts`, `best`, `history`), `mute`, `introSeen`. Reset („Nowa gra” na tytule, potwierdzenie T/Enter) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -112,6 +114,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Liany, kłody, ruchome platformy, wodospady | ✔ | platforma pionowa niesie gracza (test) |
 | Przejście poziom → następny poziom | ✔ | Spacja na ekranie wyniku |
 | Automaty (2 w 2P z PvP, 1 w 1P) | ✔ | zasady PvP niezatwierdzone |
+| Mini bossy: szkielet i Wielki Jamnik (`jungle-1`) | ◐ | `js/actors/miniboss.js`, `miniboss_jamnik.js`, arena i checkpoint 7 w poziomie `jungle-1`, 8 testów. Bot bez uników przegrywa 30/30; rozsądny wygrywa 24/30 w 14,5–116 s (średnio 41 s). Wygląd, dźwięk i czucie niesprawdzone przez człowieka. Pozostałe 9 mini bossów ○ |
 | Boss Ostry (5 śmiechów, 3 fazy) | ◐ | Tarcza-kapelusz, okna po atakach, 24 klatki śmiechu, 10 testów. Bot bez uników przegrywa 30/30; przewidujący wygrywa 30/30 w 62–76,5 s. Średnia strata 0,067 zamiast założonych 1–2: ten cel nieosiągnięty. Wygląd, dźwięk i czucie nieocenione |
 | Finał „Sto lat”, świeczki, fajerwerki, napisy | ◐ | trzecia linia melodii mogła wyjść niedokładnie |
 | Finał: wysyp prezentów, fajerwerki w 3 falach, plansza na dowolny klawisz, 8 dzieci, lista zespołu | ◐ | `tests/finale.test.js` (liczby, blokada klawisza, pętla listy); wygląd, rytm i dźwięk „plum” niesprawdzone okiem i uchem |
@@ -198,6 +201,14 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 - **Audio:** obiekt `Audio_` (nie `Audio`, bo koliduje z wbudowanym). `Audio_.play(nazwa)`, `Audio_.note(midi, czas, akord)`, `Audio_.music(on)` wołane co klatkę. Dźwięki z opóźnieniem (fanfara) idą przez kolejkę klatek w `Finale`.
 - Kafle `W` i `L` rysuje `drawTiles`, nie obraz z tilesetu.
 - **Motywy trasy:** liana, kłoda, kafel `=`, ruchoma platforma i wodospad rysują się według `TILESETS[tileset].theme` (`vine`, `log`, `plat`, `mplat`, `fall`) z mapy `Themes` w `js/gfx/themes.js`. Nowy świat = nowe wpisy w `Themes` i pole `theme`; `if (tileset === …)` w rysowaniu nie dopisujemy. Pojedynczą platformę można przebrać opcją `skin` w `L.add('mplat', …)`. Referencyjne skróty kadrów dżungli są w `tests/theme_kit.js`.
+
+## Jak dodać kolejnego mini bossa
+
+1. Plik `js/actors/miniboss_<id>.js` z wpisem `MINIBOSSES.<id> = { name, hp, w, h, init, begin, update, draw, head }` w IIFE (nazwy globalne muszą być unikalne, pilnuje tego `structure.test.js`). Dopisz plik w `js/files.js` po `miniboss.js`. Kontrakt opisuje komentarz na górze `miniboss.js`. W skrócie: `init(b)` ustawia `b.x/b.y/b.dir`, `begin(b)` wybiera pierwszy stan (`b.go('idle')`), `update(b, game)` kończy się `b.body(game)`, okno podatności to `b.window = klatki`, zapowiedź `b.warn(napis, klatki)`, `head(b)` to punkt, w którym siada kapelusz, a `draw(b, ctx)` rysuje ciało w kodzie (nakładki robi `MiniBoss`). Losowość tylko przez `Engine.rand`, czas w klatkach.
+2. W poziomie: ostatni odcinek ok. 24 kafli płaskiej ziemi, checkpoint przed areną, `L.add('arena', x, y, { boss: '<id>' })` (x, y to kolumna i wiersz kafla stojącego tuż nad ziemią, zob. układ areny w `miniboss.js`) i świeczka w kolumnie `x + 21`. Świeczka jest sama zamykana, gdy poziom ma `arena`. Za areną potrzebna jest ściana (`L.wall`).
+3. Test: dołóż do `tests/miniboss.test.js` przypadki dla nowego bossa (wejście zamyka bramę, banan poza oknem odbija się, w oknie zdejmuje 1, po pokonaniu świeczka kończy poziom). `ANALYZE` w `tests/level_kit.js` nie dochodzi do świeczki przez arenę (brama i kopuła), więc poziom z areną sprawdzaj od ostatniego checkpointu przed nią, jak test jungle-1.
+4. Symulacja trudności: skrypt poza repo wzorowany na `sim_boss.cjs` (bot bez uników i rozsądny, 30 ziaren). Cel: bez uników traci co najmniej 2 kawałki tortu lub przegrywa, rozsądny traci 0–1.
+5. Zaktualizuj SPEC (lista mini bossów, §18), tabelę „Stan prac” i README.
 
 ## Pułapki, na które już wpadliśmy
 

@@ -24,6 +24,7 @@ const Game = {
   paused: false,
   doneT: 0,
   boss: null,
+  miniboss: null,
   shakeT: 0,
   shakeX: 0,
   shakeY: 0,
@@ -108,6 +109,7 @@ const Game = {
     if (twoPlayers) this.players.push(new Player('p2', 'prosty', s.x * TS + 16, s.y * TS));
     this.platforms = [];
     this.boss = this.level.boss ? new Boss() : null;
+    this.miniboss = null;
     this.shakeT = 0;
     for (const t of this.level.things) {
       if (ENEMY_DEFS[t.type]) this.enemies.push(new Enemy(t.type, t.x, t.y));
@@ -138,6 +140,7 @@ const Game = {
     const partner = !fromFall && this.players.find(q => q !== p && !q.dead && q.onGround);
     let x, y;
     if (partner) { x = partner.x; y = partner.y - 8; }
+    else if (this.miniboss && this.miniboss.gateClosed) { x = this.miniboss.lo + 8; y = this.miniboss.gy - 40; }
     else if (fromFall && p.safeX !== undefined) { x = p.safeX; y = p.safeY - 4; }
     else if (this.checkpointX !== null) { x = this.checkpointX; y = this.checkpointY; }
     else { x = this.level.start.x * TS; y = this.level.start.y * TS; }
@@ -196,6 +199,7 @@ const Game = {
 
     this.checkCombat();
     if (this.boss) { this.boss.update(this); this.boss.interact(this); }
+    if (this.miniboss) { this.miniboss.update(this); this.miniboss.interact(this); }
     if (this.shakeT > 0) {
       this.shakeT--;
       this.shakeX = Math.round((Engine.rand() - 0.5) * 4); this.shakeY = Math.round((Engine.rand() - 0.5) * 4);
@@ -205,7 +209,8 @@ const Game = {
     this.fx = this.fx.filter(f => f.life > 0);
 
     const alive = this.players.filter(p => !p.dead);
-    updateCamera(L, alive);
+    if (this.miniboss && this.miniboss.active) this.miniboss.lockCamera();
+    else updateCamera(L, alive);
     this.tetherPlayers(alive);
   },
 
@@ -381,6 +386,7 @@ const Game = {
     }
     for (const e of this.enemies) if (!e.dead) e.draw(ctx);
     if (this.boss) this.boss.draw(ctx);
+    if (this.miniboss) this.miniboss.draw(ctx);
     for (const b of this.boomerangs) b.draw(ctx);
     for (const s of this.shots) s.draw(ctx);
     for (const p of this.players) { p.drawTail(ctx); p.draw(ctx); }
@@ -393,6 +399,7 @@ const Game = {
     if (this.boss) this.boss.drawHUD(ctx);
     const candles = Object.values(Save.read().lv || {}).filter(v => v.done).length;
     drawText(ctx, 'Poziom ' + (this.levelIndex + 1) + '/' + LEVELS.length + '  Świeczki ' + candles + '/' + LEVELS.length, W / 2, 14, 8, '#ffeaa8', 'center');
+    if (this.miniboss) this.miniboss.drawHUD(ctx);
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) this.drawPause(ctx);
