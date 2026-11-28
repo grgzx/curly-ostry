@@ -41,24 +41,20 @@ const Game = {
     }
   },
 
-  begin(twoPlayers, index = 0) {
-    if (Save.read().introSeen) return this.start(index, twoPlayers);
+  begin(twoPlayers) {
+    this.twoPlayers = twoPlayers;
+    Engine.setSolo(!twoPlayers);
+    if (Save.read().introSeen) return CakeMap.open(this);
     this.state = 'intro';
     Intro.start(() => {
       Save.update(s => { s.introSeen = true; });
-      this.start(index, twoPlayers);
+      CakeMap.open(this);
     });
   },
 
   hasProgress() {
     const s = Save.read();
     return Object.values(s.lv || {}).some(v => v.done) || (s.maxHp || 3) > 3;
-  },
-
-  continueIndex() {
-    const lv = Save.read().lv || {};
-    const i = LEVELS.findIndex(l => !(lv[l.id] && lv[l.id].done));
-    return i < 0 ? LEVELS.length - 1 : i;
   },
 
   updateTitle() {
@@ -81,8 +77,7 @@ const Game = {
     }
     if (this.hiddenStart(m)) return;
     const ok = Engine.keyHit('Enter') || Engine.keyHit('Space');
-    const idx = () => m.newGame || !can ? 0 : this.continueIndex();
-    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) { this.begin(Engine.keyHit('Digit2'), can ? this.continueIndex() : 0); return; }
+    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) { this.begin(Engine.keyHit('Digit2')); return; }
     if (m.step === 'main') {
       if (!ok) return;
       if (m.sel === 0) { m.newGame = false; m.step = 'players'; m.sel = 0; m.moved = true; }
@@ -90,7 +85,7 @@ const Game = {
       else { m.newGame = true; m.step = 'players'; m.sel = 0; m.moved = true; }
     } else {
       if (Engine.keyHit('Escape')) { m.step = 'main'; m.sel = can ? 0 : 1; m.moved = false; return; }
-      if (ok) this.begin(m.sel === 1, idx());
+      if (ok) this.begin(m.sel === 1);
     }
   },
 
@@ -501,16 +496,16 @@ const Game = {
     }
     if (this.doneT <= 0) {
       const more = this.levelIndex + 1 < LEVELS.length;
-      drawText(ctx, more ? 'Spacja - następny poziom   Esc - menu' : 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
+      drawText(ctx, more ? 'Spacja - dalej   Esc - mapa' : 'Spacja - wróć do menu', W / 2, H - 14, 8, '#ccc', 'center');
     }
   },
 
   updateDone() {
     if (--this.doneT > 0) return;
     if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
-      if (this.levelIndex + 1 < LEVELS.length) this.start(this.levelIndex + 1, this.twoPlayers);
+      if (this.levelIndex + 1 < LEVELS.length) Card.show(this, this.levelIndex, () => CakeMap.open(this, this.levelIndex + 1));
       else this.state = 'title';
-    } else if (Engine.keyHit('Escape')) this.state = 'title';
+    } else if (Engine.keyHit('Escape')) CakeMap.open(this, this.levelIndex);
   },
 
   updateGameOver() {
@@ -550,7 +545,7 @@ const Game = {
     let info = 'Esc - wstecz';
     if (m.step === 'main') {
       info = can ? 'Postęp: poziomy ' + done + '/' + LEVEL_ORDER.length + ', tort ' + (save.maxHp || 3) + '/5' : 'Brak zapisu - zacznij nową grę';
-    } else if (!m.newGame && can) info = 'Poziom ' + (this.continueIndex() + 1) + ': ' + LEVELS[this.continueIndex()].name;
+    }
     if (!this.confirmReset) drawText(ctx, info, W / 2, 164, 8, '#ffd23f', 'center');
     if (!this.confirmReset) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
     drawText(ctx, 'P1: A D W S, C - banan, V - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
