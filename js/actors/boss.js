@@ -70,6 +70,7 @@ class Boss {
 
   beginAttack(name) {
     this.state = name; this.lastAttack = name; this.t = 0; this.vx = 0;
+    Audio_.play('checkpoint');
   }
 
   rest() {
@@ -247,6 +248,14 @@ class Boss {
         const ty = Math.round(this.y + 12 - Camera.y);
         ctx.fillRect(Math.round(this.x + 3 - Camera.x), ty + (this.t % 10), 2, 3);
         ctx.fillRect(Math.round(this.x + 15 - Camera.x), ty + ((this.t + 5) % 10), 2, 3);
+      }
+    }
+    if (['throw', 'mega', 'rain', 'summon'].includes(this.state) && this.t < (this.state === 'summon' ? 40 : 32)) {
+      const warning = { throw: 'PREZENTY!', mega: this.phase >= 2 ? 'SKOK + FALA!' : 'SKOK!', rain: 'DESZCZ!', summon: 'JAMNIKI!' };
+      drawText(ctx, '! ' + warning[this.state], Math.max(54, Math.min(W - 54, this.x + 10 - Camera.x)), Math.max(48, this.y - 18 - Camera.y), 8, this.t % 10 < 5 ? '#fff' : '#ffd23f', 'center');
+      if (this.t % 10 < 5) {
+        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+        ctx.fillRect(Math.round(this.x - Camera.x), Math.round(this.y - Camera.y), this.w, this.h);
       }
     }
     for (const g of this.gifts) g.draw(ctx);
