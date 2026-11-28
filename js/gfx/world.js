@@ -4,6 +4,7 @@ class MovingPlatform {
     this.x0 = t.x; this.y0 = t.y; this.x = t.x; this.y = t.y;
     this.axis = t.axis || 'x'; this.range = t.range * TS; this.speed = t.speed || 0.6;
     this.d = 0; this.dir = 1; this.dx = 0; this.dy = 0; this.wait = 0;
+    this.skin = t.skin;
   }
 
   update() {
@@ -19,19 +20,8 @@ class MovingPlatform {
   }
 
   draw(ctx) {
-    const x = Math.round(this.x - Camera.x), y = Math.round(this.y - Camera.y), w = this.w;
-    ctx.fillStyle = '#3a2810'; ctx.fillRect(x, y, w, 10);
-    ctx.fillStyle = '#8b5a2b'; ctx.fillRect(x + 1, y + 1, w - 2, 8);
-    ctx.fillStyle = '#b8843f'; ctx.fillRect(x + 1, y + 1, w - 2, 2);
-    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x + 1, y + 6, w - 2, 3);
-    ctx.fillStyle = '#6a4420';
-    for (let i = 6; i < w - 8; i += 9) ctx.fillRect(x + i, y + 4, 5, 1);
-    ctx.fillStyle = '#e0c890'; ctx.fillRect(x, y + 1, 4, 8); ctx.fillRect(x + w - 4, y + 1, 4, 8);
-    ctx.fillStyle = '#b8945a'; ctx.fillRect(x + 1, y + 3, 2, 4); ctx.fillRect(x + w - 3, y + 3, 2, 4);
-    ctx.fillStyle = '#3a2810'; ctx.fillRect(x, y, 4, 1); ctx.fillRect(x, y + 9, 4, 1);
-    ctx.fillRect(x + w - 4, y, 4, 1); ctx.fillRect(x + w - 4, y + 9, 4, 1);
-    ctx.fillStyle = '#4cd23c';
-    for (let i = 8; i < w - 8; i += 14) ctx.fillRect(x + i, y - 1, 3, 1);
+    const x = Math.round(this.x - Camera.x), y = Math.round(this.y - Camera.y);
+    Themes.mplat[this.skin || themeKey('mplat')](ctx, x, y, this.w);
   }
 }
 
@@ -41,43 +31,30 @@ function drawVine(ctx, t, players, time) {
   const p = players.find(q => q.hook && q.hook.ref === t && !q.dead);
   if (p) { ex = p.cx; ey = p.y + 3; }
   const n = Math.max(1, Math.floor(Math.hypot(ex - sx, ey - sy) / 2));
+  const th = Themes.vine[themeKey('vine')];
   for (let i = 0; i <= n; i++) {
     const f = i / n;
     const x = Math.round(sx + (ex - sx) * f - Camera.x), y = Math.round(sy + (ey - sy) * f - Camera.y);
-    ctx.fillStyle = '#145018'; ctx.fillRect(x - 1, y, 3, 2);
-    ctx.fillStyle = '#3fa34d'; ctx.fillRect(x, y, 1, 2);
-    if (i % 6 === 3) {
-      const side = (i / 6) % 2 ? 1 : -1;
-      for (let k = 0; k < 6; k++) {
-        const w = k === 0 || k === 5 ? 1 : 3;
-        ctx.fillStyle = '#145018'; ctx.fillRect(x + side * (k + 1) - (w > 1 ? 1 : 0), y + k * 1.5 | 0, w, 2);
-        if (w > 1) { ctx.fillStyle = k % 2 ? '#4cd23c' : '#7be85a'; ctx.fillRect(x + side * (k + 1), y + (k * 1.5 | 0), 1, 2); }
-      }
-    }
+    th.seg(ctx, x, y, i, n, t);
   }
+  th.cap(ctx, Math.round(sx - Camera.x), Math.round(sy - Camera.y));
 }
 
 function drawWaterfallTile(ctx, px, py, fr) {
-  ctx.fillStyle = '#2f6be0'; ctx.fillRect(px, py, TS, TS);
+  const c = Themes.fall[themeKey('fall')];
+  ctx.fillStyle = c.base; ctx.fillRect(px, py, TS, TS);
   for (let y = 0; y < TS; y += 4) {
     const k = ((y >> 2) + fr) % 4;
-    ctx.fillStyle = k === 0 ? '#ffffff' : k === 1 ? '#9fd0ff' : '#3f86f0';
+    ctx.fillStyle = k === 0 ? c.f0 : k === 1 ? c.f1 : c.f2;
     ctx.fillRect(px, py + y, TS, 2);
-    ctx.fillStyle = '#1f4ab8';
+    ctx.fillStyle = c.dot;
     for (let x = (k % 2) * 4; x < TS; x += 8) ctx.fillRect(px + x, py + y + 2, 3, 2);
   }
-  ctx.fillStyle = '#1f3a9c'; ctx.fillRect(px, py, 1, TS); ctx.fillRect(px + TS - 1, py, 1, TS);
+  ctx.fillStyle = c.edge; ctx.fillRect(px, py, 1, TS); ctx.fillRect(px + TS - 1, py, 1, TS);
 }
 
 function drawLogTile(ctx, px, py, first, last) {
-  ctx.fillStyle = '#3a2810'; ctx.fillRect(px, py, TS, 11);
-  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(px, py + 1, TS, 9);
-  ctx.fillStyle = '#b8843f'; ctx.fillRect(px, py + 1, TS, 2);
-  ctx.fillStyle = '#5a3a1a'; ctx.fillRect(px, py + 7, TS, 3);
-  ctx.fillStyle = '#6a4420'; ctx.fillRect(px + 3, py + 4, 5, 1); ctx.fillRect(px + 10, py + 5, 4, 1);
-  if (first) { ctx.fillStyle = '#e0c890'; ctx.fillRect(px, py + 1, 4, 9); ctx.fillStyle = '#b8945a'; ctx.fillRect(px + 1, py + 3, 2, 4); }
-  if (last) { ctx.fillStyle = '#e0c890'; ctx.fillRect(px + TS - 4, py + 1, 4, 9); ctx.fillStyle = '#b8945a'; ctx.fillRect(px + TS - 3, py + 3, 2, 4); }
-  ctx.fillStyle = '#4cd23c'; ctx.fillRect(px + 6, py - 1, 3, 1);
+  Themes.log[themeKey('log')](ctx, px, py, first, last);
 }
 
 function mkCanvas(w, h) {
