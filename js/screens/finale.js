@@ -22,6 +22,7 @@ const Finale = (() => {
     ['C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'E7', 'E7', 'E7', 'E7'],
     ['G7', 'G7', 'G7', 'C'],
   ];
+  const THANKS = 'Specjalne podziękowania dla szefa produkcji: Matiego';
   const STAGE = ['intro', 'sing', 'blow', 'fire'];
   let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ, giftInfo;
 
@@ -205,10 +206,10 @@ const Finale = (() => {
     }
     if (stage === 3) {
       drawText(ctx, 'Wszystkiego najlepszego, Ostry!', W / 2, 14, 16, '#ffd23f', 'center');
-      drawText(ctx, 'Specjalne podziękowania dla szefa produkcji: Ostrego', W / 2, 36, 8, '#ff7fb0', 'center');
+      drawText(ctx, THANKS, W / 2, 36, 8, '#ff7fb0', 'center');
       if (t > 240) drawText(ctx, 'Spacja - wróć do menu', W / 2, 196, 8, '#ccc', 'center');
     }
   }
 
-  return { start, update, draw, get stage() { return STAGE[stage]; } };
+  return { start, update, draw, THANKS, get stage() { return STAGE[stage]; } };
 })();
