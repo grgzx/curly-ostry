@@ -44,7 +44,7 @@ test('gra w przeglądarce', async (t) => {
 
   await t.test('bumerang leci i wraca', async () => {
     await g.wait(600);
-    await g.tap('ShiftLeft');
+    await g.tap('KeyC');
     await g.wait(100);
     assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 1);
     await g.step(120);
@@ -196,10 +196,10 @@ test('wirtualne przyciski: virtualPress porusza gracza i działa jak klawisz', a
   await g.page.evaluate(() => Engine.virtualRelease('KeyD'));
   assert.equal(await g.page.evaluate(() => Engine.held('p1', 'right')), false);
   assert.ok((await g.state()).players[0].x > x0 + 10, 'gracz idzie w prawo');
-  await g.page.evaluate(() => Engine.virtualPress('ShiftLeft'));
+  await g.page.evaluate(() => Engine.virtualPress('KeyC'));
   await g.wait(100);
   assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 1, 'virtualPress daje hit (bumerang)');
-  await g.page.evaluate(() => Engine.virtualRelease('ShiftLeft'));
+  await g.page.evaluate(() => Engine.virtualRelease('KeyC'));
   assert.deepEqual(g.errors, []);
 });
 

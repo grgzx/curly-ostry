@@ -105,7 +105,7 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 - **Kawałki tortu na trasie** (w kodzie: `heart`) — podniesienie odnawia 1 kawałek (do aktualnego maksimum, 3–5). Wyglądają jak kawałek tortu, nie jak serce.
 - **Banany to broń** (pocisk-bumerang), **nie znajdźki** — nie ma ich na trasie ani w liczniku.
 - **Świece (11)** — cel fabularny, po jednej na koniec poziomu.
-- **Prezenty** — ukryte; im więcej zebranych w całej grze, tym mocniejsze fajerwerki w finale (suma z zapisu). Plan to 3 × 11 = 33, a obecnie poziomy 1 i 2 mają po 5, więc docelową liczbę ustalimy po zrobieniu wszystkich poziomów.
+- **Prezenty** — ukryte; im więcej zebranych w całej grze, tym mocniejsze fajerwerki w finale (suma z zapisu). Plan to 3 × 11 = 33 ukrytych prezentów na poziomach plus **15 prezentów za podgry** (5 podgier po 3, patrz „Nagrody za podgry”), razem około 48. Obecnie poziomy 1 i 2 mają po 5, więc docelową liczbę ustalimy po zrobieniu wszystkich poziomów.
 
 ### Power-up (jeden, żeby nie rozdmuchiwać zakresu)
 - **Balon** — trzymanie skoku = podwójny skok na baloniku; balon pęka z komicznym „POP!". *Kod i sprite są, ale balonów nie ma jeszcze na żadnym poziomie.*
@@ -119,13 +119,13 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 | Ruch | A / D | ← / → |
 | Skok | W | ↑ |
 | Kucanie / czołganie | S | ↓ |
-| Rzut bananem (bumerang), obaj gracze | lewy Shift | `.` (kropka) |
-| Huśtawka na lianach i ogonie (Curly) / huśtawka i Dash (Prosty) | `` ` `` (backtick, trzymaj = zwisaj) | `/` |
-| Drwina (easter egg, nie blokuje sterowania) | T | `,` (przecinek) |
+| Rzut bananem (bumerang), obaj gracze | C | `.` (kropka) |
+| Huśtawka na lianach i ogonie (Curly) / huśtawka i Dash (Prosty) | V (trzymaj = zwisaj) | `,` (przecinek) |
+| Drwina (easter egg, nie blokuje sterowania) | T | `/` |
 | Pauza | Esc | Esc |
 | W pauzie | Q = wyjście do menu (postęp poziomu przepada), M = dźwięk | |
 
-Strzał miał lewy i prawy Shift (prośba testerów), graplin przeszedł na Spację, a w v0.5 na prośbę testera: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka i dash P2 na `/`, a drwina P2 przeniesiona na `,`. Spacja, Enter i prawy Shift służą już tylko do menu.
+Strzał miał lewy i prawy Shift (prośba testerów), graplin przeszedł na Spację, a w v0.5 na prośbę testera: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka i dash P2 na `/`, a drwina P2 przeniesiona na `,`. Później, na kolejną prośbę testera: banan P1 na `C`, huśtawka P1 na `V`, huśtawka i dash P2 na `,`, a drwina P2 wróciła na `/`. Spacja, Enter i prawy Shift służą już tylko do menu.
 
 **Tryb 1-osobowy:** gra się Curlym tymi samymi klawiszami co P1; dodatkowo strzałki działają jak A/D/W/S.
 **Dotyk (tablet/telefon):** wirtualne przyciski, **tylko tryb 1-osobowy**.
@@ -154,7 +154,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | 4 | Plaża: Bananowa Zatoka | plaża | żaba |
 | 5 | Plaża: Fala za Falą | plaża | żaba + jamnik na przewrotkach, **podgra: wyścig rowerowy** |
 | 6 | Miasto: Dachy | miasto nocą | Jack Russell, ruchome platformy |
-| 7 | Miasto: Neonowy Deszcz | miasto nocą | Jack Russell + papugi, **podgra: angielskie słówka** |
+| 7 | Miasto: Neonowy Deszcz | miasto nocą | Jack Russell + papugi, **wesołe miasteczko ze strzelnicą (podgra: kaczki w widoku FPS)**, **podgra: angielskie słówka** |
 | 8 | Jaskinia: Echo Kolców | jaskinia | jeż na max, ciemniejsza paleta, **podgra: tabliczka mnożenia** |
 | 9 | Jaskinia: Niska Woda | jaskinia | żaby, kolce, ślizg, **oprawa kubistyczna (styl Picassa)** |
 | 10 | Wieża: Schody Torciakowe | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
@@ -173,25 +173,32 @@ Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co 
 Na platformie na środkowym piętrze poziomu 2 (kafle 84 i 89, wiersz 12) stoją **automaty z małpami**:
 - **Tryb 2P:** dwa automaty (czerwony dla Curly'ego, niebieski dla Prostego). Wystarczy, że **którykolwiek** gracz podejdzie i wciśnie ↓ / S, a gra przechodzi na ekran automatów dla **obu** graczy naraz — to **PvP: kto wyciągnie więcej małp**.
 - **Tryb 1P:** jeden automat. Do nagrody trzeba wyciągnąć co najmniej 8 małp.
-- **Zasady rundy:** każdy gracz ma **10 ciągnięć** (lewy Shift lub `` ` `` dla P1, `.` lub `/` dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
+- **Zasady rundy:** każdy gracz ma **10 ciągnięć** (C lub V dla P1, `.` lub `,` dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
 - Automaty można zagrać **raz na podejście do poziomu**; po grze są przyciemnione.
 
 ### Podgry i dodatki (propozycje, do zrobienia)
 
-Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą jest prezent albo kawałek tortu. Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
+Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą są **3 prezenty dla Ostrego** (patrz „Nagrody za podgry”). Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
 
 Wspólne zasady:
 - Pytania i słowa są w danych (tablica w osobnym pliku), po polsku, dla 11-latka. Po złej odpowiedzi **nie ma kary w tortach**: błąd kosztuje tylko czas albo powtórkę. Po dwóch błędach z rzędu gra podpowiada (na przykład wyświetla regułę).
 - Pasek postępu i licznik poprawnych odpowiedzi na górze ekranu. Wynik zapisuje się w `Save` jak czas poziomu (`lv[id].quiz`).
 - 2P: gracze współpracują, a wynik jest wspólny (poza wyścigiem, który jest z natury rywalizacją).
 
+**Nagrody za podgry (nowe zasady):**
+- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (3), angielski (7), tabliczka mnożenia (8) i strzelnica (7). Razem **15 prezentów**. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
+- **Co to znaczy „wygrać”:** wyścig: pierwsze miejsce (w 1P przed botem); ortografia: co najmniej 6 z 8 dyktand; angielski: złożone co najmniej 4 z 5 słów; tabliczka: otwarte wszystkie bramy trasy głównej bez więcej niż 3 pomyłek; strzelnica: patrz niżej. Próg jest łagodny, bo to prezent urodzinowy.
+- **Raz na zapis.** Trzy prezenty padają tylko za pierwszą wygraną danej podgry. Powtórki służą poprawie rekordu (`lv[id].mini[nazwa] = { won, best }`), ale nie dają nowych prezentów, więc nie da się ich nabijać.
+- **Prezenty z podgier wchodzą do tej samej sumy co prezenty z poziomów** (suma z zapisu, w finale: `Σ lv[*].gifts + Σ lv[*].mini[*].won × 3`). Nie znikają po Game over, bo zapisują się od razu po wygranej, nie dopiero po końcu poziomu.
+- **Wejście do podgry:** podgry będące stanem gry (wyścig, strzelnica) startują, gdy **małpa wbiegnie w strefę wejścia** (budka, wypożyczalnia): nie trzeba niczego naciskać. Po krótkiej planszy „Gotowi?” wchodzi nowy widok. W 2P wystarczy, że wbiegnie jeden gracz, podgra obejmuje obu, a na czas podgry reszta poziomu stoi (wrogowie nie atakują). Esc w podgrze wraca do poziomu bez nagrody i bez kary. Podgry będące elementem poziomu (ortografia, angielski, tabliczka) nie przełączają widoku, a nagrodę wypłacają po wypełnieniu progu.
+
 #### Podgra 1 — wyścig rowerowy (poziom 5, plaża)
 Małpy docierają do **wypożyczalni rowerów** na promenadzie. Po wciśnięciu ↓ / S widok zmienia się na **widok z góry**, jak w Micro Machines z lat 90.: jeden ekran z całym torem (pętla wokół wydm i palm), małpy na rowerach.
 - **Zawodnicy:** 2P: Curly kontra Prosty. 1P: Curly kontra Prosty sterowany przez grę (wzorzec trudności: „gumka”, bot nie ucieka zbyt daleko i nie zostaje zbyt w tyle). Opcjonalnie jamnik na deskorolce jako trzeci bot.
 - **Sterowanie** (jak w grze): lewo/prawo skręcają, skok = gaz, kucanie = hamulec, klawisz banana zostawia na torze **skórkę od banana**, na której przeciwnik się obraca. Skręt jest obrotem o dowolny kąt, rower ma bezwładność.
 - **Tor:** 3 okrążenia, ok. 60–90 s. Piasek poza torem zwalnia, kałuże i parasole są przeszkodami, rampa daje skok z małym przyspieszeniem, na mecie szachownica.
-- **Koniec:** kto pierwszy minie metę trzeci raz, **skacze z radości** (animacja skoku, konfetti, dźwięk), po 2–3 s widok wraca do platformówki i poziom toczy się dalej. Przegrany macha ogonem. Nagroda: zwycięzca dostaje prezent (w 1P tylko po pokonaniu bota). Esc przerywa wyścig bez nagrody.
+- **Koniec:** kto pierwszy minie metę trzeci raz, **skacze z radości** (animacja skoku, konfetti, dźwięk), po 2–3 s widok wraca do platformówki i poziom toczy się dalej. Przegrany macha ogonem. Nagroda: zwycięzca dostaje **3 prezenty** za pierwszą wygraną (w 1P tylko po pokonaniu bota; w 2P prezenty dostaje wspólna pula, bo prezenty są dla Ostrego, a nie dla gracza). Esc przerywa wyścig bez nagrody.
 - **Technika:** `js/screens/race.js`, stan gry `race`, własny render z góry (tor w kodzie, kafle 16 × 16, ten sam ekran 384 × 216).
 
 #### Podgra 2 — tabliczka mnożenia do 100 (poziom 8, jaskinia „Echo Kolców”)
@@ -212,9 +219,26 @@ Pomysł: **papuga dyktuje słowo, a małpy wybierają literę wchodząc w odpowi
 #### Podgra 4 — angielskie słówka (poziom 7, miasto „Neonowy Deszcz”)
 Pomysł: **neonowe szyldy i zbieranie liter**, pasujące do miasta nocą.
 - W mieście są **sklepiki z neonem**: pojawia się obrazek (pixel-art ikona: pies, tort, banan, kapelusz, rower, deszcz) i polski opis, np. „pies”. Na platformach poziomu **rozrzucone są neonowe litery**. Gracze mają **zebrać litery w kolejności** słowa angielskiego (`D`, `O`, `G`), a szyld zapala się litera po literze. Zła litera mruga na czerwono i wraca na miejsce.
-- Po złożeniu słowa szyld czyta je dźwiękiem (krótki syntetyczny odgłos plus napis fonetyczny, bez mowy, bo gra nie ma plików audio) i daje nagrodę (serce lub prezent).
+- Po złożeniu słowa szyld czyta je dźwiękiem (krótki syntetyczny odgłos plus napis fonetyczny, bez mowy, bo gra nie ma plików audio) i daje serce (kawałek tortu). Za wygraną całej podgry (co najmniej 4 z 5 słów) dostajecie **3 prezenty**.
 - Słówka tematyczne: zwierzęta, jedzenie, kolory, czasowniki z gry (jump, run, throw), ok. 40 słów w danych, poziom A1–A2. W 2P można zbierać różne litery jednocześnie.
 - **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/neon.js` (logika i render). Ikony słów w `js/gfx/sprites.js`.
+
+#### Podgra 6 — strzelnica w wesołym miasteczku (poziom 7, miasto „Neonowy Deszcz”)
+Pomysł: w środku poziomu 7 (po przejściu głównych dachów, przed ostatnim odcinkiem) jest **wesołe miasteczko**, a w nim **strzelnica**, w której widok zmienia się na **pierwszoosobowy (FPS)**: patrzysz oczami małpy przez ladę na rząd **metalowych kaczek**, tak jak w jarmarcznych strzelnicach.
+
+**Wesołe miasteczko (oprawa poziomu, odcinek ok. 40 kafli):**
+- Na tle: **diabelski młyn** z wolno obracającymi się gondolami i żarówkami, **karuzela z konikami** (animacja obrotu, paralaksa), tor **kolejki górskiej** w oddali, girlandy lampionów, balony, baloniki na sznurkach, **kasa biletowa**, **budka z watą cukrową**. Wszystko w neonowej palecie poziomu 7 (różowy, turkus, żółć), z odbiciami w kałużach.
+- Na trasie: kilka **ruchomych platform w kształcie gondoli** (użycie istniejących `mplat`, z motywem „gondola”, nie z dżunglowym drewnem), **kolce w postaci rozsypanych ostrych gwiazdek** (istniejące kolce, inny rysunek) i dwóch przeciwników z poziomu. Dźwięk: organy kolejkowe (krótka pętla chiptune w tle, tylko w tym odcinku).
+- **Strefa wejścia:** budka z neonowym napisem **STRZELNICA** i kaczką na dachu. Małpa, która **wbiegnie w drzwi budki**, uruchamia podgrę (bez wciskania klawisza, jak w zasadach nagród). Budkę da się odwiedzić wielokrotnie, ale 3 prezenty są tylko za pierwszą wygraną.
+
+**Podgra (widok FPS):**
+- **Widok:** ekran 384 × 216, pseudo-3D rysowane w kodzie (bez Three.js): pasiasty namiot, **trzy rzędy kaczek** na szynach w różnych głębokościach (skala 1,0 / 0,7 / 0,5, im dalej, tym mniejsze i szybsze), lada z przodu, na dole **łapy małpy z bananem-bumerangiem** (animacja odrzutu). Rząd przedni jedzie w prawo, środkowy w lewo, tylny szybko w prawo, na końcu szyny kaczki zawracają.
+- **Cele:** metalowe kaczki z **odblaskiem i dźwiękiem „dzyń”** po trafieniu (kaczka się przewraca, potem podnosi). Kaczka srebrna = **1 pkt**, **złota** (mała, szybka, rzadka) = **3 pkt**, **kaczka z kapeluszem urodzinowym** (nie strzelać do niej, to „ochrona Ostrego”) = **−2 pkt** i cofnięcie się o jeden banan w magazynku. Między kaczkami czasem przelatuje **balon z amunicją** (trafiony daje 2 banany więcej).
+- **Sterowanie:** celownik porusza się klawiszami ruchu (P1: A/D/W/S, P2: strzałki), strzał to klawisz banana (P1: C, P2: `.`). Opcjonalnie w 1P także **mysz** (celowanie) i lewy przycisk (strzał). Banan leci po łuku (krótki lot, **opóźnienie 0,25 s**), więc trzeba **celować z wyprzedzeniem** na ruchomą kaczkę. Celownik ma lekki rozrzut przy szybkim ruchu.
+- **Runda:** **45 sekund** i **15 bananów** w magazynku (przeładowanie 0,6 s po 5). 2P: każdy gracz ma własny celownik (kolor bananów), a wynik jest wspólny (współpraca). Pasek wyniku i czasu u góry, licznik bananów po bokach.
+- **Wygrana:** **co najmniej 14 punktów w 1P** i **co najmniej 20 w 2P** (dwóch graczy ma więcej celowników, ale i więcej pomyłek). Wygrana to **3 prezenty** (za pierwszym razem), nowy rekord wynik jest zapisywany. Przy przegranej widać tabliczkę „Spróbuj jeszcze raz!” z przyciskiem Spacja, bez kary w tortach, bez limitu podejść.
+- **Radość:** po wygranej małpa **skacze z radości**, kaczki wszystkie naraz „dzwonią” i tańczą, spada konfetti, a **pluszowy miś (nagroda)** ląduje na ladzie. Po 2–3 s widok wraca do wesołego miasteczka, a na ekranie widać trzy prezenty lecące do licznika.
+- **Technika:** stan `range` w `js/screens/range.js` (wpis w `STATES`), dane kaczek i tabelę punktów w `js/screens/range_data.js`, obiekt poziomu `rangebooth` jako wpis w `THINGS` (`onTouch` przełącza stan, `draw` rysuje budkę). Oprawa wesołego miasteczka (`ferris`, `carousel`, `coaster`, `cottoncandy` jako dekoracje paralaksy) w `js/backgrounds/bg_funfair.js`, ułożona w poziomie przez `L.add`. Generator rozmieszczenia kaczek bierze `Engine.rand` (z ziarnem), więc test jest deterministyczny. **Test:** z ziarnem 1 strzały w znane punkty trafiają w znane kaczki, wygrana daje 3 prezenty raz, drugie wejście nie daje kolejnych.
 
 #### Oprawa 5 — kubizm w stylu Picassa (poziom 9, jaskinia „Niska Woda”)
 Jaskinia staje się **galerią malowideł**: poziom 9 dostaje oprawę wizualną w duchu kubizmu (Picasso, lata 1907–1920). Nie zmienia to mechaniki, ale zmienia wygląd.
@@ -302,6 +326,13 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany pod dwie osoby.
 
 **Finał (zrobiony, `js/screens/finale.js`):** tort stoi na scenie, wchodzą Curly, Prosty, jamnik, Jack Russell, żaba, jeż i papuga. Gra „Sto lat” chiptune'em (melodia G E G E G A G F E F / F D F D F G F E D E / jeszcze raz… / Niech żyje nam!), sylaby podświetlają się na dole. Potem 11 świeczek do zdmuchnięcia — każdy gracz może „pomóc” klawiszem skoku (albo Spacja / Enter); po 5 s bezczynności gasną same. Fajerwerki są tym gęstsze, im więcej prezentów w całym zapisie. Napis: **„Wszystkiego najlepszego, Ostry!”** + „Specjalne podziękowania dla szefa produkcji: Ostrego”. Esc przewija śpiew. Spacja wraca do menu.
+
+**Wielki wysyp prezentów (do zrobienia, rozszerzenie finału):** po zdmuchnięciu świeczek **wszystkie zebrane prezenty (z poziomów i z podgier, do ok. 48) wysypują się na scenę** dla Ostrego.
+- **Wysyp:** z góry ekranu spada **strumień kolorowych paczek** (liczba paczek = suma prezentów w zapisie, każda ma losowy kolor kokardki, rozmiar i obrót), odbijają się od podłogi i od siebie (prosta fizyka: grawitacja, odbicia, tarcie), wsuwają się pod tort i **układają w górę wokół Ostrego**. Rośnie stos, a przy każdej paczce krótki dźwięk „plum” w tonacji melodii „Sto lat” (kolejne paczki wznoszą się po skali, więc wysyp brzmi jak arpeggio).
+- **Wielkie paczki z podgier:** prezenty z podgier (3 za każdą) są większe i złote, spadają jako **trójka** z własną fanfarą. Dzięki temu widać, ile podgier wygrano.
+- **Fajerwerki w trzech falach:** (1) salwa przy zdmuchnięciu świeczek, (2) **seria do rytmu wysypu**: każda paczka z podgry odpala rakietę w kolorze podgry (rower, ortografia, angielski, tabliczka, strzelnica), (3) **finał z wielkim bukietem**: kilkanaście rakiet naraz, kaskada złotych „wierzb”, serca i napis „11” ułożony z iskier. Gęstość i liczba rakiet rosną z liczbą prezentów (jak w obecnym finale), a przy komplecie prezentów dochodzi **złoty deszcz** i rozbłysk ekranu.
+- **Czas:** wysyp ok. 8–12 s, fajerwerki ciągną się jeszcze ok. 10 s, potem napisy i Spacja. Esc przyspiesza.
+- **Technika:** rozszerzenie `js/screens/finale.js` (etap `gifts` po `blow`), paczki jako cząstki z prostym kolizjownikiem, liczone w klatkach (`Engine.rand`, bez `setTimeout`), limit cząstek ~120, żeby nie zwolnić gry. Test: finał z 48 prezentami kończy się bez błędów w konsoli, liczba paczek równa sumie z zapisu.
 
 *Do sprawdzenia przez słuch:* trzecia linia melodii („Jeszcze raz…”) jest zapisana z nut literowych znalezionych w sieci i mogła wyjść niedokładnie.
 
@@ -393,6 +424,10 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | --- | --- |
 | ✔ | Banany to pocisk (bumerang), nie znajdźki; usunięte z trasy i z HUD |
 | ✔ | Strzał: P1 lewy Shift, P2 prawy Shift; strzela też Prosty |
+| ○ | Strzelnica w wesołym miasteczku na poziomie 7 (podgra z widokiem FPS, metalowe kaczki) |
+| ○ | Nagroda za wygraną podgry: 3 prezenty (raz na zapis), do finału liczą się razem z prezentami z poziomów |
+| ○ | Finał: spektakularny wysyp wszystkich prezentów i fajerwerki w trzech falach |
+| ✔ | Klawisze: P1 banan `C`, huśtawka `V`; P2 banan `.`, huśtawka `,`, drwina `/` |
 | ✔ | Graplin przeniesiony na Spację, drwina P2 na `/` (później: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka P2 na `/`, drwina P2 na `,`) |
 | ✔ | Wrogowie giną tylko od banana; skok na wroga nie zabija (dotyk boli) |
 | ✔ | Przerysowane małpy: uszy, pyszczek, brzuch, widoczny ogon zakręcony do góry |

@@ -28,8 +28,8 @@ const Engine = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) loseFocus(); });
 
   const BINDINGS = {
-    p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['ShiftLeft'], special: ['Backquote'], taunt: ['KeyT'] },
-    p2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], action: ['Period'], special: ['Slash'], taunt: ['Comma'] },
+    p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['KeyC'], special: ['KeyV'], taunt: ['KeyT'] },
+    p2: { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'], action: ['Period'], special: ['Comma'], taunt: ['Slash'] },
   };
   const SOLO_EXTRA = { left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['ArrowUp'], down: ['ArrowDown'] };
 

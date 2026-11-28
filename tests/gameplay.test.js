@@ -43,7 +43,7 @@ test('huśtawka: ` łapie lianę P1, a / łapie lianę P2', async (t) => {
     return v ? { x: v.x, y: v.y, len: v.len } : null;
   });
   assert.ok(li, 'poziom 1 ma liany');
-  for (const [i, key] of [[0, 'Backquote'], [1, 'Slash']]) {
+  for (const [i, key] of [[0, 'KeyV'], [1, 'Comma']]) {
     await g.page.evaluate(({ li, i }) => {
       const p = Game.players[i];
       Game.players.forEach(q => { q.invuln = 1e9; q.vx = 0; q.vy = 0; q.hook = null; q.x = li.x + 20; q.y = li.y + li.len - 30; });
@@ -176,7 +176,7 @@ test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   assert.equal((await g.state()).state, 'slots', 'jeden gracz uruchamia grę dla obu');
   await g.shot('08-automat');
   await g.page.evaluate(() => { Engine.rand = () => 0.05; });
-  for (let i = 0; i < 10; i++) { await g.tap('ShiftLeft'); await g.step(40); }
+  for (let i = 0; i < 10; i++) { await g.tap('KeyC'); await g.step(40); }
   await g.page.evaluate(() => { Engine.rand = () => 0.9; });
   for (let i = 0; i < 10; i++) { await g.tap('Period'); await g.step(40); }
   await g.step(70);

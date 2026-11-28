@@ -133,7 +133,7 @@ const Slots = (() => {
       drawText(ctx, m.last === 3 ? 'JACKPOT! +3' : '+' + m.last, cx, 128 - 40, m.last === 3 ? 16 : 8, '#ffd23f', 'center');
     }
     if (m.pulls < PULLS) {
-      const hint = m.id === 'p1' ? 'lewy Shift / `' : '. / /';
+      const hint = m.id === 'p1' ? 'C / V' : '. / ,';
       drawText(ctx, hint + ' - ciągnij', cx, 192, 8, '#ccc', 'center');
     } else if (!finished(m)) drawText(ctx, '...', cx, 192, 8, '#ccc', 'center');
     else drawText(ctx, 'Gotowe!', cx, 192, 8, '#7fff9a', 'center');
