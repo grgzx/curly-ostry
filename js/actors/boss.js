@@ -1,7 +1,8 @@
 class BossGift {
-  constructor(x, y, vx, vy) {
+  constructor(x, y, vx, vy, falling = false) {
     this.x = x; this.y = y; this.vx = vx; this.vy = vy;
     this.w = 10; this.h = 10; this.dead = false; this.life = 420; this.bounces = 0; this.t = 0;
+    this.falling = falling;
   }
   update(level) {
     this.t++;
@@ -11,7 +12,8 @@ class BossGift {
     this.y += this.vy;
     if (level.solid(Math.floor((this.x + 5) / TS), Math.floor((this.y + 10) / TS)) && this.vy > 0) {
       this.y = Math.floor((this.y + 10) / TS) * TS - 10;
-      this.vy = -3.1; this.bounces++;
+      if (this.falling) this.dead = true;
+      else { this.vy = -3.1; this.bounces++; }
     }
     if (--this.life <= 0 || this.bounces > 5) this.dead = true;
   }
@@ -29,6 +31,7 @@ class Boss {
     this.laughs = 0; this.state = 'walk'; this.t = 0; this.timer = 70;
     this.inv = 0; this.stun = 0; this.hop = 0;
     this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
+    this.waves = []; this.rain = []; this.safeColumns = []; this.lastAttack = null;
   }
 
   get phase() { return this.laughs >= 4 ? 3 : this.laughs >= 2 ? 2 : 1; }
@@ -38,18 +41,57 @@ class Boss {
     let best = null, bd = 1e9;
     for (const p of game.players) {
       if (p.dead) continue;
-      const d = Math.abs(p.cx - (this.x + this.w / 2));
+      const d = Math.hypot(p.cx - (this.x + this.w / 2), p.cy - (this.y + this.h / 2));
       if (d < bd) { bd = d; best = p; }
     }
     return best;
   }
 
   laugh(game) {
-    this.laughs++; this.inv = 90; this.gifts = []; this.mega = null;
+    this.laughs++; this.inv = 90; this.gifts = []; this.waves = []; this.rain = []; this.mega = null;
     Audio_.play('laugh');
     game.spawnFx('conf', this.x + 10, this.y);
     if (this.laughs >= 5) { this.state = 'done'; this.doneT = 170; this.vx = 0; }
     else { this.state = 'laugh'; this.stun = 50; this.vx = 0; }
+  }
+
+  chooseAttack() {
+    const choices = [['throw', 4], ['mega', 3]];
+    if (this.phase >= 2) choices.push(['rain', 4]);
+    if (this.phase === 3) choices.push(['summon', 2]);
+    const available = choices.filter(([name]) => name !== this.lastAttack);
+    let r = Engine.rand() * available.reduce((n, c) => n + c[1], 0);
+    const chosen = available.find(c => (r -= c[1]) < 0) || available[0];
+    this.beginAttack(chosen[0]);
+  }
+
+  beginAttack(name) {
+    this.state = name; this.lastAttack = name; this.t = 0; this.vx = 0;
+  }
+
+  rest() {
+    this.state = 'walk'; this.timer = this.phase === 3 ? 35 : 65; this.hop = 0;
+  }
+
+  planRain(game) {
+    this.safeColumns = game.players.filter(p => !p.dead).map(p => Math.max(1, Math.min(22, Math.floor(p.cx / TS))));
+    const columns = [];
+    for (let c = 1; c <= 22; c++) if (!this.safeColumns.some(s => Math.abs(s - c) <= 1)) columns.push(c);
+    const count = 5 + Math.floor(Engine.rand() * 4);
+    this.rain = [];
+    for (let i = 0; i < count; i++) {
+      const c = columns.splice(Math.floor(Engine.rand() * columns.length), 1)[0];
+      this.rain.push({ column: c, wait: 40 });
+    }
+  }
+
+  summon(game) {
+    const count = Math.min(2 - game.enemies.filter(e => !e.dead && e.type === 'rolldog').length, 1 + Math.floor(Engine.rand() * 2));
+    for (let i = 0; i < count; i++) {
+      const x = i === 0 ? 16 : W - 44;
+      const e = new Enemy('rolldog', x, 160); e.dir = i === 0 ? 1 : -1;
+      game.enemies.push(e);
+    }
   }
 
   update(game) {
@@ -58,6 +100,10 @@ class Boss {
     if (this.inv > 0) this.inv--;
     for (const g of this.gifts) g.update(L);
     this.gifts = this.gifts.filter(g => !g.dead);
+    for (const r of this.rain) if (--r.wait === 0) this.gifts.push(new BossGift(r.column * TS + 3, -12, 0, 2, true));
+    this.rain = this.rain.filter(r => r.wait > 0);
+    for (const wave of this.waves) { wave.x += wave.vx; wave.life--; }
+    this.waves = this.waves.filter(wave => wave.life > 0 && wave.x > 0 && wave.x < W);
 
     if (this.state === 'done') {
       this.vx = 0;
@@ -82,26 +128,31 @@ class Boss {
           this.hop = 0; this.vy = -3.3; this.vx = this.dir * (fast ? 1.7 : 1.1);
         }
       }
-      if (--this.timer <= 0) {
-        const r = Engine.rand();
-        if (fast && r < 0.4) { this.state = 'mega'; this.t = 0; this.vx = 0; }
-        else { this.state = 'throw'; this.t = 0; this.vx = 0; }
-      }
+      if (--this.timer <= 0 && this.onGround) this.chooseAttack();
     } else if (this.state === 'throw') {
       if (this.onGround) this.vx = 0;
       if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1;
-      if (this.t === 22) this.throwGifts(game, p);
-      if (this.t > (fast ? 40 : 54)) { this.state = 'walk'; this.timer = fast ? 45 : 80; this.hop = 20; }
+      if (this.t === 32) this.throwGifts(game, p);
+      if (this.t > 64) this.rest();
+    } else if (this.state === 'rain') {
+      this.vx = 0;
+      if (this.t === 1) this.planRain(game);
+      if (this.t > 110) this.rest();
+    } else if (this.state === 'summon') {
+      this.vx = 0;
+      if (this.t === 40) this.summon(game);
+      if (this.t > 70) this.rest();
     } else if (this.state === 'mega') {
-      if (this.t < 26) { this.vx = 0; if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1; }
-      else if (this.t === 26) {
-        this.vy = -7.4;
-        const air = 2 * 7.4 / GRAV;
+      if (this.t < 32) { this.vx = 0; if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1; }
+      else if (this.t === 32) {
+        this.vy = this.phase === 3 ? -6.5 : -7.4;
+        const air = 2 * -this.vy / GRAV;
         const goal = p ? p.cx : (this.dir > 0 ? W - 40 : 40);
-        this.vx = Math.max(-3.6, Math.min(3.6, (goal - (this.x + this.w / 2)) / air));
+        this.vx = Math.max(-4.2, Math.min(4.2, (goal - (this.x + this.w / 2)) / air));
         Audio_.play('dash');
-      } else if (this.t > 30 && this.onGround) {
-        this.vx = 0; this.state = 'walk'; this.timer = 40; this.hop = 0;
+      } else if (this.t > 36 && this.onGround) {
+        this.vx = 0; this.rest();
+        if (this.phase >= 2) for (const dir of [-1, 1]) this.waves.push({ x: this.x + 4, y: 170, w: 14, h: 6, vx: dir * (this.phase === 3 ? 2.8 : 2.2), life: 180 });
         Audio_.play('stomp');
         game.spawnFx('pop', this.x + 10, this.y + this.h);
         game.shakeT = 14;
@@ -116,6 +167,12 @@ class Boss {
   throwGifts(game, p) {
     const cx = this.x + this.w / 2, y = this.y + 14;
     const fast = this.phase >= 2;
+    if (this.phase === 3) {
+      const dx = p ? p.cx + p.vx * 12 - cx : this.dir * 60, dy = p ? p.cy - y : 0;
+      const angle = Math.atan2(dy, dx);
+      for (const spread of [-0.3, 0, 0.3]) this.gifts.push(new BossGift(cx - 5, y, Math.cos(angle + spread) * 2.8, Math.sin(angle + spread) * 2.8 - 0.8));
+      Audio_.play('throw'); return;
+    }
     this.gifts.push(new BossGift(cx - 5, y, this.dir * (fast ? 2.1 : 1.6), -2.6));
     if (fast) {
       this.gifts.push(new BossGift(cx - 5, y, this.dir * 1.2, -3.8));
@@ -152,6 +209,7 @@ class Boss {
       if (g.dead) continue;
       for (const p of game.players) if (!p.dead && aabb(p, g)) { if (p.hurt(game, g.vx > 0 ? 1 : -1)) g.dead = true; }
     }
+    for (const wave of this.waves) for (const p of game.players) if (!p.dead && aabb(p, wave)) p.hurt(game, Math.sign(wave.vx));
   }
 
   draw(ctx) {
@@ -188,6 +246,15 @@ class Boss {
       }
     }
     for (const g of this.gifts) g.draw(ctx);
+    for (const r of this.rain) {
+      ctx.fillStyle = Math.floor(r.wait / 5) % 2 ? '#ff7fb0' : '#ffd23f';
+      ctx.fillRect(r.column * TS - Camera.x, 173 - Camera.y, TS, 3);
+      drawText(ctx, '!', r.column * TS + 8 - Camera.x, 150 - Camera.y, 10, '#ffd23f', 'center');
+    }
+    for (const wave of this.waves) {
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(Math.round(wave.x - Camera.x), wave.y - Camera.y, wave.w, wave.h);
+      ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(wave.x + 3 - Camera.x), wave.y - 2 - Camera.y, 8, 3);
+    }
   }
 
   drawHUD(ctx) {

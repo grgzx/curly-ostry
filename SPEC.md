@@ -319,9 +319,9 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 W fazie 1 rozśmiesza banan lub wskok na głowę (nauka). W fazach 2–3 kapelusz ma kolce: wskok odbija i kosztuje kawałek tortu, rozśmiesza wyłącznie banan.
 
-- **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze, rzuca, skacze… Po każdym śmiechu ma ok. 1,5 s nietykalności.
-- **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey) i robi „mega-skoki” na gracza z drżeniem ekranu.
-- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `laugh`, `done`).
+- **Faza 1:** rzuty prezentów i mega-skoki; **faza 2:** dodatkowo niskie fale po lądowaniu i deszcz 5–8 paczek (znaczniki 40 klatek, wolne miejsce przy każdym graczu); **faza 3:** wachlarz trzech naprowadzanych prezentów, szybszy mega-skok, przywołanie 1–2 jamników na rolkach (maksymalnie dwa żywe) i przerwy około 35 klatek.
+- Ataki wybierane ważoną losowością, bez dwóch identycznych z rzędu. Zapowiedź trwa co najmniej 30 klatek. Fale przeskakuje się, paczki można rozbić bananem, jamniki odpędza banan.
+- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `rain`, `summon`, `laugh`, `done`).
 
 W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany pod dwie osoby.
 
