@@ -216,7 +216,7 @@ Wspólne zasady:
 - 2P: gracze współpracują, a wynik jest wspólny (poza wyścigiem, który jest z natury rywalizacją).
 
 **Nagrody za podgry (nowe zasady):**
-- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (2), angielski (6), tabliczka mnożenia (8) i strzelnica (6). Razem **15 prezentów**. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
+- **Wygrana w każdej podgrze daje 3 prezenty „dla Ostrego”.** Podgry z nagrodą: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica (6) i Asteroids (1). Razem **18 prezentów**. Kubizm (9) to sama oprawa wizualna i nagrody nie ma, a automaty z poziomu 2 zostają osobnym easter eggiem (1 prezent przy co najmniej 8 małpach).
 - **Co to znaczy „wygrać”:** wyścig: pierwsze miejsce (w 1P przed botem); ortografia: co najmniej 6 z 8 dyktand; angielski: złożone co najmniej 4 z 5 słów; tabliczka: otwarte wszystkie bramy trasy głównej bez więcej niż 3 pomyłek; strzelnica: patrz niżej. Próg jest łagodny, bo to prezent urodzinowy.
 - **Raz na zapis.** Trzy prezenty padają tylko za pierwszą wygraną danej podgry. Powtórki służą poprawie rekordu (`lv[id].mini[nazwa] = { won, best }`), ale nie dają nowych prezentów, więc nie da się ich nabijać.
 - **Prezenty z podgier wchodzą do tej samej sumy co prezenty z poziomów** (suma z zapisu, w finale: `Σ lv[*].gifts + Σ lv[*].mini[*].won × 3`). Nie znikają po Game over, bo zapisują się od razu po wygranej, nie dopiero po końcu poziomu.
@@ -245,12 +245,19 @@ Pomysł: **papuga dyktuje słowo, a małpy wybierają literę wchodząc w odpowi
 - Słowa dobrane do wieku (ó/u, rz/ż, ch/h, ą/om-on, ę/em-en, „nie” z czasownikami), ok. 60–80 słów w danych, po 6–8 na poziom, losowane bez powtórek w obrębie podejścia.
 - **Technika:** nowe obiekty poziomu `dictation` (słowo, poprawna litera, opcje) w `js/spelling.js`, zapadające się platformy w silniku (`js/gfx/world.js`). Dane słów w osobnym pliku `js/words_pl.js`.
 
-#### Podgra 4 — angielskie słówka (poziom 6, miasto „Neonowy Deszcz”)
+#### Podgra 4 — angielskie słówka (poziom 7, miasto „Dachy” nocą; przeniesione z poziomu 6, który ma strzelnicę)
 Pomysł: **neonowe szyldy i zbieranie liter**, pasujące do miasta nocą.
 - W mieście są **sklepiki z neonem**: pojawia się obrazek (pixel-art ikona: pies, tort, banan, kapelusz, rower, deszcz) i polski opis, np. „pies”. Na platformach poziomu **rozrzucone są neonowe litery**. Gracze mają **zebrać litery w kolejności** słowa angielskiego (`D`, `O`, `G`), a szyld zapala się litera po literze. Zła litera mruga na czerwono i wraca na miejsce.
 - Po złożeniu słowa szyld czyta je dźwiękiem (krótki syntetyczny odgłos plus napis fonetyczny, bez mowy, bo gra nie ma plików audio) i daje serce (kawałek tortu). Za wygraną całej podgry (co najmniej 4 z 5 słów) dostajecie **3 prezenty**.
 - Słówka tematyczne: zwierzęta, jedzenie, kolory, czasowniki z gry (jump, run, throw), ok. 40 słów w danych, poziom A1–A2. W 2P można zbierać różne litery jednocześnie.
 - **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/neon.js` (logika i render). Ikony słów w `js/gfx/sprites.js`.
+
+#### Podgra 5 — Asteroids na automacie (poziom 1, dżungla „Ogonowe Huśtawki”)
+Obok automatów „jednoręki bandyta” stoi **automat arkadowy** z grą w stylu Asteroids (stan gry `asteroids`, `js/screens/asteroids.js`). Wejście: podejść i nacisnąć ↓ / S.
+- **Gra:** statek w kształcie małpy w kosmosie, ekran zawija się na krawędziach. Lewo/prawo obracają, skok (W / ↑) daje ciąg, banan (C / `.`) strzela bananami. **Asteroidy to kokosy**: duże pękają na średnie, średnie na małe. Trafienie w statek odbiera jedno z 3 żyć (krótka nietykalność po odrodzeniu), po utracie ostatniego koniec gry. Raz na poziom leci spodek z ufo, który strzela do gracza.
+- **Czas i wygrana:** 60 s. Wygrana to **co najmniej 1500 punktów** (duży kokos 20, średni 50, mały 100, ufo 200). Za pierwszą wygraną **3 prezenty** jak w innych podgrach (`Game.awardMini('asteroids', punkty, wygrana)`), rekord zapisuje się w `lv[id].mini.asteroids.best`.
+- **2P:** dwa statki (Curly i Prosty) współpracują na wspólny wynik, każdy ma własne 3 życia.
+- **Grafika:** wektorowo w kodzie, jak na automacie arkadowym (świecące linie, scanlines), bez plików obrazów. Esc wraca do poziomu bez nagrody i bez kary.
 
 #### Podgra 6 — strzelnica w wesołym miasteczku (poziom 6, miasto „Neonowy Deszcz”)
 Pomysł: w środku poziomu 6 (po przejściu głównych dachów, przed ostatnim odcinkiem) jest **wesołe miasteczko**, a w nim **strzelnica**, w której widok zmienia się na **pierwszoosobowy (FPS)**: patrzysz oczami małpy przez ladę na rząd **metalowych kaczek**, tak jak w jarmarcznych strzelnicach.
