@@ -157,9 +157,9 @@ const THINGS = {
     draw(ctx, t) {
       const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
       const lamp = Math.floor(Engine.frame / 12) % 2;
-      ctx.fillStyle = '#130d22'; ctx.fillRect(x - 6, y - 4, 44, 11);
+      ctx.fillStyle = '#080d20'; ctx.fillRect(x - 10, y - 5, 52, 13);
       for (let i = 0; i < 8; i++) { ctx.fillStyle = (i + lamp) % 2 ? '#ffd23f' : '#fff4b8'; ctx.fillRect(x - 4 + i * 5, y - 2, 2, 2); }
-      drawText(ctx, 'STRZELNICA', x + 16, y - 3, 7, '#32c8d0', 'center');
+      drawText(ctx, 'STRZELNICA', x + 16, y, 8, '#f4ffff', 'center');
       ctx.fillStyle = '#251a39'; ctx.fillRect(x, y + 14, 32, 26);
       for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff4d6' : '#ff4f9a'; ctx.fillRect(x + i * 8, y + 8, 8, 10); }
       ctx.fillStyle = '#32c8d0'; ctx.fillRect(x - 2, y + 18, 36, 5);

@@ -41,6 +41,7 @@ Backgrounds.city = {
           g.fillStyle = color;
           g.fillRect(sx, sy, sw, 1); g.fillRect(sx, sy + 9, sw, 1);
           g.fillRect(sx, sy, 1, 10); g.fillRect(sx + sw - 1, sy, 1, 10);
+          g.fillStyle = '#e5ffff';
           for (let k = 3; k < sw - 3; k += 4) {
             g.fillRect(sx + k, sy + 3, 1, 4); g.fillRect(sx + k, sy + 3, 3, 1);
           }
@@ -87,6 +88,7 @@ Backgrounds.city = {
       ctx.fillStyle = i % 3 ? '#526078' : '#7a9aac';
       for (let k = 0; k < drop.len; k++) ctx.fillRect(x - (k >> 2), y + k, 1, 1);
     }
+    if (Game.level && Game.level.funfair) Backgrounds.funfair.draw(ctx, Game.level);
     ctx.restore();
   },
 };

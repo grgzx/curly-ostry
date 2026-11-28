@@ -3,6 +3,7 @@ defineLevel({
   name: 'Miasto: Neonowy Deszcz',
   tileset: 'city',
   bg: 'city',
+  funfair: { from: 202, to: 242 },
   w: 300,
   h: 32,
   build(L) {
@@ -52,6 +53,14 @@ defineLevel({
     L.add('mplat', 165, 26, { w: 4, axis: 'y', range: 7, speed: 0.7 });
     L.add('mplat', 211, 19, { w: 4, axis: 'x', range: 7, speed: 0.8, skin: 'gondola' });
     L.add('mplat', 242, 21, { w: 3, axis: 'y', range: 5, speed: 0.65 });
+
+    L.add('coaster', 204, 16);
+    L.add('ferris', 216, 20);
+    L.add('carousel', 237, 20);
+    L.add('tickets', 225, 20);
+    L.add('cottoncandy', 240, 20);
+    L.add('lanterns', 229, 20);
+    L.add('rangebooth', 222, 18.5);
 
     for (const [x, y, len] of [
       [49, 21, 48], [55, 23, 44], [89, 20, 48], [97, 15, 48],
