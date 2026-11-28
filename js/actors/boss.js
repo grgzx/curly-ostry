@@ -31,7 +31,7 @@ class Boss {
     this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
   }
 
-  get phase() { return this.laughs >= 2 ? 2 : 1; }
+  get phase() { return this.laughs >= 4 ? 3 : this.laughs >= 2 ? 2 : 1; }
   get over() { return this.state === 'done'; }
 
   nearest(game) {
@@ -48,8 +48,8 @@ class Boss {
     this.laughs++; this.inv = 90; this.gifts = []; this.mega = null;
     Audio_.play('laugh');
     game.spawnFx('conf', this.x + 10, this.y);
-    if (this.laughs >= 3) { this.state = 'done'; this.doneT = 170; this.vx = 0; }
-    else { this.state = 'laugh'; this.stun = 90; this.vx = 0; }
+    if (this.laughs >= 5) { this.state = 'done'; this.doneT = 170; this.vx = 0; }
+    else { this.state = 'laugh'; this.stun = 50; this.vx = 0; }
   }
 
   update(game) {
@@ -68,7 +68,7 @@ class Boss {
     }
 
     const p = this.nearest(game);
-    const fast = this.phase === 2;
+    const fast = this.phase >= 2;
     this.vy = Math.min(MAXFALL, this.vy + GRAV);
 
     if (this.state === 'laugh') {
@@ -115,7 +115,7 @@ class Boss {
 
   throwGifts(game, p) {
     const cx = this.x + this.w / 2, y = this.y + 14;
-    const fast = this.phase === 2;
+    const fast = this.phase >= 2;
     this.gifts.push(new BossGift(cx - 5, y, this.dir * (fast ? 2.1 : 1.6), -2.6));
     if (fast) {
       this.gifts.push(new BossGift(cx - 5, y, this.dir * 1.2, -3.8));
@@ -180,8 +180,8 @@ class Boss {
 
   drawHUD(ctx) {
     drawText(ctx, 'Rozśmiesz Ostrego!', W / 2, 16, 8, '#ffd23f', 'center');
-    for (let i = 0; i < 3; i++) {
-      const x = W / 2 - 24 + i * 18;
+    for (let i = 0; i < 5; i++) {
+      const x = W / 2 - 42 + i * 18;
       ctx.fillStyle = i < this.laughs ? '#ffd23f' : 'rgba(255,255,255,0.25)';
       ctx.beginPath(); ctx.arc(x + 6, 36, 6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#1a0f1f';

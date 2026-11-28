@@ -315,7 +315,7 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 **Arena:** szczyt Wieży Torciakowej — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; walkę uruchamia się przez `Game.start(LEVELS.findIndex(l => l.boss), …)`.
 
-**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Wskok na głowę = Ostry parska śmiechem (1 z 3). Trzecie depnięcie = śmieje się do łez, siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**.
+**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu ma 90 klatek nietykalności i 50 klatek śmiechu.
 
 > **Zrobione:** boss rozśmiesza się od **banana albo wskoku na głowę** (wyjątek od zasady, że skok nie zabija zwykłych wrogów). Po każdym śmiechu chwila nietykalności. Do potwierdzenia przez testerów.
 
