@@ -136,9 +136,6 @@ const Atlas = (() => {
     newQuestion();
   }
 
-  // marks trzymamy w tablicy o stałej długości (pasek postępu)
-  function marks() { if (!marks.arr || marks.arr.length !== ROUNDS) marks.arr = new Array(ROUNDS).fill(null); return marks.arr; }
-
   function leave(game) { game.state = 'play'; }
 
   function spawnPops(x, y, color, n) {
@@ -287,7 +284,7 @@ const Atlas = (() => {
       else if (fl) drawText(ctx, c.name, MAP.x + c.center[0], MAP.y + c.center[1] - 4, 8, '#ff9f9f', 'center');
       else if (isAns && hintOn) drawText(ctx, c.name, MAP.x + c.center[0], MAP.y + c.center[1] - 4, 8, '#ffd23f', 'center');
     }
-    // rama na wierzchu: Antarktyda wygląda, jakby wychodziła zza mapy
+    // rama na wierzchu: kontynenty nie wychodzą poza kartę mapy
     ctx.strokeStyle = '#3a2c22'; ctx.lineWidth = 2; ctx.strokeRect(MAP.x - 1, MAP.y - 1, MAP.w + 2, MAP.h + 2);
     ctx.fillStyle = '#8a6a3a';
     ctx.fillRect(MAP.x - 3, MAP.y - 3, 3, 3); ctx.fillRect(MAP.x + MAP.w, MAP.y - 3, 3, 3);

@@ -22,7 +22,7 @@ const GEO_QUESTIONS = [
   { q: 'Na którym kontynencie leżą Chiny?', a: 'azja', flag: 'chiny', hint: 'Chiny to największy kraj Azji.' },
   { q: 'Na którym kontynencie leży Polska?', a: 'europa', flag: 'polska', hint: 'Polska leży w środku Europy.' },
   { q: 'Na którym kontynencie leżą Indie?', a: 'azja', flag: 'indie', hint: 'Indie leżą w Azji, na wielkim półwyspie.' },
-  { q: 'Na którym kontynencie leży Australia... i Nowa Zelandia?', a: 'australia', flag: 'australia', hint: 'Nowa Zelandia to wyspy koło Australii.' },
+  { q: 'Na którym kontynencie leży Nowa Zelandia?', a: 'australia', flag: 'australia', hint: 'Nowa Zelandia to wyspy koło Australii.' },
   // kontynenty: miejsca
   { q: 'Gdzie leży pustynia Sahara?', a: 'afryka', icon: 'pustynia', hint: 'Sahara to największa pustynia świata, w Afryce.' },
   { q: 'Gdzie rośnie las amazoński?', a: 'ameryka-poludniowa', icon: 'las', hint: 'Las amazoński rośnie w Brazylii, w Ameryce Południowej.' },
