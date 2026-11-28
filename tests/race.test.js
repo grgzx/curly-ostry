@@ -83,7 +83,7 @@ test('wyścig: sam bot przejeżdża dwa okrążenia w 35–50 s bez zderzeń i b
 });
 
 async function enter(g, two) {
-  await g.tap(two ? 'Digit2' : 'Digit1');
+  await g.tap(two ? 'Digit2' : 'Digit1'); await g.tap('Space');
   await g.page.evaluate(two => {
     Game.start(LEVELS.findIndex(l => l.id === 'beach-2'), two);
     Engine.seed(11);
@@ -360,7 +360,7 @@ test('wyścig 2P: limit 90 s bez mety kończy się przegraną bez nagrody, a nag
 test('poziom beach-2 z wypożyczalnią: struktura, płaski grunt pod budką, koniec poziomu bez zmian', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'beach-2'), false); });
   const info = await g.page.evaluate(`(${ANALYZE.toString()})()`);
   assert.equal(info.counts.bikeshop, 1, 'jedna wypożyczalnia');

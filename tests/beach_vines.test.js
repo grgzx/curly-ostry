@@ -7,7 +7,7 @@ const { launch } = require('./helper');
 test('plaża: z każdej liany da się zeskoczyć na trasę po obu stronach', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     const out = [];
     const inp = { dir: 0, jump: false, hit: false, special: false };

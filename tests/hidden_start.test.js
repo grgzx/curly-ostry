@@ -28,6 +28,8 @@ test('ukryty start: bez L zwykłe 1 i 2 działają jak dotąd, Esc anuluje', asy
   await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
   await g.page.evaluate(() => { Game.state = 'title'; });
   await g.tap('KeyL'); await g.tap('Escape'); await g.tap('Digit1');
+  assert.equal(await g.page.evaluate(() => Game.state), 'cakemap');
+  await g.tap('Space');
   const r = await g.page.evaluate(() => ({ state: Game.state, i: Game.levelIndex }));
   assert.equal(r.state, 'play');
   assert.equal(r.i, 0);

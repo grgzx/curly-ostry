@@ -6,7 +6,7 @@ const { checkLevel } = require('./level_kit');
 test('poziom 10 (wieża): struktura, wykonalność, tło', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
   const info = await checkLevel(t, g, 'tower-1', { tag: 'l10', minW: 40, minH: 96, minNodes: 80, minCheckpoints: 6 });
 

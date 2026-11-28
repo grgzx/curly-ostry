@@ -15,7 +15,7 @@ test('gra w przeglądarce', async (t) => {
   });
 
   await t.test('start jednego gracza', async () => {
-    await g.tap('Digit1');
+    await g.tap('Digit1'); await g.tap('Space');
     await g.wait(200);
     const s = await g.state();
     assert.equal(s.state, 'play');
@@ -75,7 +75,7 @@ test('zapis i reset postępu', async (t) => {
   await g.page.reload();
   await g.page.waitForFunction(() => typeof Game !== 'undefined');
   assert.equal(await g.page.evaluate(() => Save.read().maxHp), 4, 'zapis przeżywa przeładowanie');
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   assert.equal((await g.state()).maxHp, 4, 'gra czyta zapisane zdrowie');
   await g.page.evaluate(() => { Game.state = 'title'; });
   await g.tap('ArrowDown');
@@ -93,7 +93,7 @@ test('muzyka gra w trakcie rozgrywki, nie na tytule i nie na pauzie', async (t) 
   t.after(() => g.close());
   const on = () => g.page.evaluate(() => Audio_.musicOn);
   assert.equal(await on(), false, 'cicho na ekranie tytułowym');
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(600);
   assert.equal(await on(), true, 'gra po starcie');
   const s0 = await g.page.evaluate(() => Audio_.musicStep);
@@ -111,7 +111,7 @@ test('muzyka gra w trakcie rozgrywki, nie na tytule i nie na pauzie', async (t) 
 test('pętla gry przeżywa wyjątek w update i draw, a licznik błędów rośnie', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(async () => {
     const wait = ms => new Promise(res => setTimeout(res, ms));
     const update = Game.update, draw = Game.draw;
@@ -142,7 +142,7 @@ test('utrata widoczności karty i fokusu pauzuje grę i zwalnia klawisze', async
   const held = () => g.page.evaluate(() => Engine.held('p1', 'right'));
   await g.page.evaluate(() => window.dispatchEvent(new Event('blur')));
   assert.equal((await g.state()).paused, false, 'na ekranie tytułowym nie ma pauzy');
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.hold('KeyD');
   assert.equal(await held(), true);
   await g.page.evaluate(() => {
@@ -187,7 +187,7 @@ test('skala: całkowita, gdy mieści się z zapasem, inaczej ułamkowa na całe 
 test('wirtualne przyciski: virtualPress porusza gracza i działa jak klawisz', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(200);
   const x0 = (await g.state()).players[0].x;
   await g.page.evaluate(() => Engine.virtualPress('KeyD'));
@@ -244,7 +244,7 @@ test('Engine: licznik klatek, step i generator z ziarnem', async (t) => {
   assert.equal(r.same, true, 'to samo ziarno daje ten sam ciąg');
   assert.equal(r.diff, true);
   assert.ok(r.min >= 0 && r.max < 1);
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const d = await g.page.evaluate(() => {
     const run = () => { Engine.seed(7); Game.fx = []; Game.spawnFx('conf', 0, 0); return JSON.stringify(Game.fx.map(f => [f.vx, f.vy])); };
     return run() === run();

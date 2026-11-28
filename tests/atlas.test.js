@@ -116,7 +116,7 @@ test('atlas: czysta logika (wielokąty, dane pytań, celowanie) bez przeglądark
 async function enter(t, two, seed) {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap(two ? 'Digit2' : 'Digit1');
+  await g.tap(two ? 'Digit2' : 'Digit1'); await g.tap('Space');
   await g.page.evaluate(([two, seed]) => {
     Engine.seed(seed);
     Game.start(LEVELS.findIndex(l => l.id === 'cave-2'), two);
@@ -445,7 +445,7 @@ test('atlas: rysowanie wszystkich pytań i stanów bez błędów konsoli', async
 test('poziom cave-2 z mapą świata: struktura i umiejscowienie', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'cave-2'), false); });
   const info = await g.page.evaluate(ANALYZE);
   assert.deepEqual(info.errors, [], 'struktura poziomu bez zarzutów');

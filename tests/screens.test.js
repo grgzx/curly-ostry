@@ -13,11 +13,11 @@ test('intro pokazuje się raz i da się je pominąć', async (t) => {
   await g.tap('Space');
   assert.equal((await g.state()).state, 'intro', 'spacja przechodzi dalej, nie startuje gry');
   await g.tap('Escape');
-  assert.equal((await g.state()).state, 'play');
+  assert.equal((await g.state()).state, 'cakemap', 'po intro jest mapa-tort');
   assert.equal(await g.page.evaluate(() => Save.read().introSeen), true);
   await g.page.evaluate(() => { Game.state = 'title'; });
   await g.tap('Digit1');
-  assert.equal((await g.state()).state, 'play', 'drugi raz bez intra');
+  assert.equal((await g.state()).state, 'cakemap', 'drugi raz bez intra, od razu mapa');
   assert.deepEqual(g.errors, []);
 });
 
@@ -29,7 +29,10 @@ test('intro da się obejrzeć do końca', async (t) => {
     await g.wait(900);
     await g.tap('Space');
   }
-  const s = await g.state();
+  let s = await g.state();
+  assert.equal(s.state, 'cakemap');
+  await g.tap('Space');
+  s = await g.state();
   assert.equal(s.state, 'play');
   assert.equal(s.players.length, 2);
   assert.deepEqual(g.errors, []);
@@ -62,7 +65,7 @@ test('finał: "Sto lat" ma akompaniament (bas, akordy, perkusja) do każdej nuty
   assert.deepEqual(g.errors, []);
 });
 
-test('menu startowe: Kontynuuj wznawia od pierwszego niezaliczonego poziomu', async (t) => {
+test('menu startowe: Kontynuuj otwiera mapę z zaznaczonym pierwszym niezaliczonym poziomem', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.page.evaluate(() => Save.update(s => { s.introSeen = true; s.lv = { 'jungle-1': { done: true } }; }));
@@ -70,8 +73,10 @@ test('menu startowe: Kontynuuj wznawia od pierwszego niezaliczonego poziomu', as
   assert.equal(await g.page.evaluate(() => Game.menu.step), 'players');
   await g.tap('ArrowDown');
   await g.tap('Enter');
-  const st = await g.page.evaluate(() => ({ state: Game.state, id: Game.level.id, two: Game.twoPlayers }));
-  assert.deepEqual(st, { state: 'play', id: 'jungle-2', two: true });
+  const st = await g.page.evaluate(() => ({ state: Game.state, id: LEVELS[CakeMap.sel].id, two: Game.twoPlayers }));
+  assert.deepEqual(st, { state: 'cakemap', id: 'jungle-2', two: true });
+  await g.tap('Space');
+  assert.equal(await g.page.evaluate(() => Game.level.id), 'jungle-2');
   assert.deepEqual(g.errors, []);
 });
 
@@ -81,6 +86,8 @@ test('menu startowe: bez zapisu Kontynuuj jest wyszarzone, Nowa gra startuje od 
   await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
   await g.tap('Enter');
   await g.tap('Enter');
+  assert.equal(await g.page.evaluate(() => Game.state), 'cakemap');
+  await g.tap('Space');
   assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), await g.page.evaluate(() => LEVEL_ORDER[0]));
   assert.deepEqual(g.errors, []);
 });

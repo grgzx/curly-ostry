@@ -101,7 +101,7 @@ test('invaders: czysta logika (siatka, osłony, punktacja, warunek wygranej) bez
 test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc wychodzi bez nagrody', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), true);
     Game.enemies.forEach(e => e.dead = true);
@@ -167,7 +167,7 @@ test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc
 test('invaders: Esc wychodzi także z planszy „Gotowi?” i po przegranej', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false);
     Engine.seed(3);
@@ -195,7 +195,7 @@ test('invaders: Esc wychodzi także z planszy „Gotowi?” i po przegranej', as
 test('invaders: bot strzelający wygrywa w 1P szybko, zapis i nagroda tylko raz', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await enter(g, true, 1);
   const one = await g.page.evaluate(`(() => {${BOT}
     const f = runBot(60 * 100);
@@ -234,7 +234,7 @@ test('invaders: bot strzelający wygrywa w 1P szybko, zapis i nagroda tylko raz'
 test('invaders: zestrzelenie wszystkich też wygrywa (bez progu punktów) i zbieranie progu kończy wcześniej', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await enter(g, true, 5);
   const r = await g.page.evaluate(() => {
     Engine.step(130);
@@ -271,7 +271,7 @@ test('invaders: zestrzelenie wszystkich też wygrywa (bez progu punktów) i zbie
 test('invaders: bez żadnego wejścia gra kończy się przegraną w skończonym czasie', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await enter(g, true, 4);
   const r = await g.page.evaluate(() => {
     let f = 0;
@@ -293,7 +293,7 @@ test('invaders: bez żadnego wejścia gra kończy się przegraną w skończonym 
 test('invaders: wrogi strzał kruszy osłonę, a po dwóch trafieniach cegiełka znika', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await enter(g, true, 12);
   const r = await g.page.evaluate(() => {
     Engine.step(130);
@@ -316,7 +316,7 @@ test('invaders: wrogi strzał kruszy osłonę, a po dwóch trafieniach cegiełka
 test('invaders: przegrana, banan powtarza grę, a bez klawisza po ok. 4 s wraca do poziomu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await enter(g, true, 8);
   const lose = await g.page.evaluate(() => {
     Engine.step(130);
@@ -374,7 +374,7 @@ test('invaders: przegrana, banan powtarza grę, a bez klawisza po ok. 4 s wraca 
 test('invaders: najeźdźcy nisko = przegrana, a 2P wygrywa wspólnie', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await enter(g, false, 9);
   const low = await g.page.evaluate(() => {
     Engine.step(130);
@@ -402,7 +402,7 @@ test('invaders: najeźdźcy nisko = przegrana, a 2P wygrywa wspólnie', async (t
 test('invaders: wrogowie strzelają rzadko i wolno, ufo leci i jest punktowane, ziarno daje te same strzały', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const run = seed => g.page.evaluate((seed) => {
     Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false);
     Engine.seed(seed);
@@ -438,7 +438,7 @@ test('invaders: wrogowie strzelają rzadko i wolno, ufo leci i jest punktowane, 
 test('poziom jungle-2 z automatem: struktura i osiągalność', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false); });
   const info = await g.page.evaluate(ANALYZE);
   assert.deepEqual(info.errors, [], 'struktura poziomu bez zarzutów');
@@ -470,7 +470,7 @@ test('poziom jungle-2 z automatem: struktura i osiągalność', async (t) => {
 test('stare zapisy: klucz asteroids nie liczy się do prezentów, invaders tak', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false);
     Save.update(s => { s.lv = { 'jungle-2': { mini: { asteroids: { won: true, best: 1500 } } } }; });
