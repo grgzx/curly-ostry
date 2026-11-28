@@ -38,6 +38,36 @@ test('poziom 9: struktura, wykonalność, tło kubistyczne', async (t) => {
     assert.ok(!r.waterSolid);
   });
 
+  await t.test('podłoga pod odłamkiem 30–33 ma miejsce na skok (nie tunel o 2 kafle)', async () => {
+    const idx = await g.page.evaluate(() => LEVELS.findIndex(l => l.id === 'cave-2'));
+    await g.page.evaluate(i => Game.start(i, false), idx);
+    const r = await g.page.evaluate(() => {
+      const L = Game.level;
+      const low = [];
+      for (let x = 0; x < L.w; x++) for (let y = 2; y < L.h; y++) {
+        if (!(L.solid(x, y) || L.oneWay(x, y)) || L.solid(x, y - 1) || L.oneWay(x, y - 1)) continue;
+        let free = 0;
+        while (y - 1 - free >= 0 && !L.solid(x, y - 1 - free)) free++;
+        if (free >= 1 && free < 3) low.push(x + ',' + y + ':' + free);
+      }
+      Game.enemies.length = 0;
+      const p = Game.players[0];
+      p.invuln = 1e9; p.hook = null;
+      p.x = 31 * TS + 3; p.y = 27 * TS - 20; p.vx = 0; p.vy = 0;
+      Engine.step(3);
+      const y0 = p.y, onGround = p.onGround;
+      Engine.virtualPress('KeyW');
+      let top = p.y;
+      for (let i = 0; i < 40; i++) { Engine.step(1); top = Math.min(top, p.y); if (i === 20) Engine.virtualRelease('KeyW'); }
+      Engine.virtualRelease('KeyW');
+      return { low, onGround, rise: y0 - top, gap: L.get(31, 24) + L.get(31, 25) + L.get(31, 26) };
+    });
+    assert.deepEqual(r.low, [], 'wolna wysokość nad podłogą poniżej 3 kafli');
+    assert.ok(r.onGround, 'gracz stoi w przejściu pod odłamkiem');
+    assert.ok(r.rise >= 24, 'skok w przejściu unosi co najmniej 24 px: ' + r.rise);
+    assert.equal(r.gap, '...', 'rzędy 24–26 w kolumnie 31 są wolne');
+  });
+
   await t.test('tło: zbudowane, nie jednolite, warstwy się przesuwają', async () => {
     const r = await g.page.evaluate(() => {
       const bg = Game.bg;
