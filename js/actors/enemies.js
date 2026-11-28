@@ -81,7 +81,7 @@ class Enemy {
     this.x = tx; this.y = ty + TS - d.h;
     this.baseY = this.y;
     this.vx = 0; this.vy = 0; this.dir = -1;
-    this.t = Math.floor(Math.random() * 100);
+    this.t = Math.floor(Engine.rand() * 100);
     this.dead = false; this.onGround = false;
     this.stompable = d.stomp;
   }

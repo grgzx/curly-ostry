@@ -67,13 +67,33 @@ const Engine = (() => {
       if (t - lastLog >= 1000) { lastLog = t; console.error('Błąd w pętli gry:', e); }
     }
   }
+  let frameNo = 0, updateFn = null;
+  function tick(t) {
+    guard(updateFn, t);
+    for (const k in pressed) delete pressed[k];
+    frameNo++;
+  }
+  // n klatek logiki bez czekania na rAF (do testów); bez rysowania
+  function step(n = 1) { for (let i = 0; i < n; i++) tick(performance.now()); }
+
+  let rngState = 1;
+  function seed(n) { rngState = (n >>> 0) || 1; }
+  function rand() {
+    rngState = (rngState + 0x6D2B79F5) >>> 0;
+    let z = rngState;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  }
+  seed(Math.random() * 4294967296);
+
   function start(update, draw) {
+    updateFn = update;
     function frame(t) {
       acc += Math.min(100, t - last);
       last = t;
       while (acc >= STEP) {
-        guard(update, t);
-        for (const k in pressed) delete pressed[k];
+        tick(t);
         acc -= STEP;
       }
       guard(() => draw(ctx), t);
@@ -85,6 +105,8 @@ const Engine = (() => {
   return {
     ctx, canvas, held, hit, keyHit, setSolo, start, stats, virtualPress, virtualRelease,
     get scale() { return scale; },
+    get frame() { return frameNo; },
+    step, seed, rand,
     onLoseFocus(fn) { onLoseFocus = fn; },
   };
 })();

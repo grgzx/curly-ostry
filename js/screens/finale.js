@@ -71,10 +71,10 @@ const Finale = (() => {
 
   function burst(x, y, n, big) {
     const cols = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#7fff9a', '#ffffff', '#ff9f43'];
-    const c = cols[Math.floor(Math.random() * cols.length)];
+    const c = cols[Math.floor(Engine.rand() * cols.length)];
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, s = (big ? 1.2 : 0.8) * (0.4 + Math.random());
-      parts.push({ x, y, vx: Math.cos(a) * s * 1.6, vy: Math.sin(a) * s * 1.6, life: 50 + Math.random() * 30, c });
+      const a = Engine.rand() * Math.PI * 2, s = (big ? 1.2 : 0.8) * (0.4 + Engine.rand());
+      parts.push({ x, y, vx: Math.cos(a) * s * 1.6, vy: Math.sin(a) * s * 1.6, life: 50 + Engine.rand() * 30, c });
     }
     Audio_.play('boom');
   }
@@ -110,7 +110,7 @@ const Finale = (() => {
         if (noteI >= seq.length) { stage = 2; t = 0; }
         else if (seq[noteI].li !== n.li) noteT = -14;
       }
-      if (t % 40 === 0) burst(60 + Math.random() * 264, 30 + Math.random() * 40, 10);
+      if (t % 40 === 0) burst(60 + Engine.rand() * 264, 30 + Engine.rand() * 40, 10);
     } else if (stage === 2) {
       blowIdle++;
       for (const p of Game.players) if (!p.dead && Engine.hit(p.id, 'jump')) blowNow(p.id);
@@ -119,7 +119,7 @@ const Finale = (() => {
     } else {
       fw++;
       const every = Math.max(7, 34 - total * 2);
-      if (fw % every === 0) burst(40 + Math.random() * 304, 20 + Math.random() * 80, 24 + Math.min(30, total * 2), true);
+      if (fw % every === 0) burst(40 + Engine.rand() * 304, 20 + Engine.rand() * 80, 24 + Math.min(30, total * 2), true);
       if (t > 240 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) onEnd();
     }
     for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.99; p.life--; }

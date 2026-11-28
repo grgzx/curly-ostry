@@ -47,7 +47,7 @@ test('gra w przeglądarce', async (t) => {
     await g.tap('ShiftLeft');
     await g.wait(100);
     assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 1);
-    await g.wait(1800);
+    await g.step(120);
     assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 0, 'bumerang powinien wrócić');
   });
 
@@ -200,9 +200,9 @@ test('po game over Spacja wraca do ostatniego checkpointu z zachowanymi prezenta
     const p = Game.players[0]; p.hp = 1; p.invuln = 0; p.hurt(Game, 1);
     return { x: cp.x, y: cp.y - 8 };
   });
-  await g.wait(1800);
+  await g.step(120);
   assert.equal((await g.state()).state, 'gameover');
-  await g.wait(800);
+  await g.step(60);
   await g.tap('Space');
   const after = await g.page.evaluate(() => ({ state: Game.state, x: Game.players[0].x, y: Game.players[0].y, gifts: Game.gifts, time: Game.time, taken: Game.level.things.find(t => t.type === 'gift').taken, hp: Game.players[0].hp }));
   assert.equal(after.state, 'play');
@@ -219,10 +219,10 @@ test('game over po stracie wszystkich kawałków tortu', async (t) => {
   t.after(() => g.close());
   await g.tap('Digit1');
   await g.page.evaluate(() => { Game.players[0].hp = 1; Game.players[0].invuln = 0; Game.players[0].hurt(Game, 1); });
-  await g.wait(1800);
+  await g.step(120);
   assert.equal((await g.state()).state, 'gameover');
   await g.shot('06-gameover');
-  await g.wait(800);
+  await g.step(60);
   await g.tap('Space');
   const s = await g.state();
   assert.equal(s.state, 'play');
@@ -234,8 +234,8 @@ test('czas poziomu i historia wyników', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1');
-  await g.wait(500);
-  assert.ok(await g.page.evaluate(() => Game.time) > 10, 'licznik czasu rośnie');
+  await g.step(30);
+  assert.ok(await g.page.evaluate(() => Game.time) >= 30, 'licznik czasu rośnie');
   for (const frames of [3000, 2000]) {
     await g.page.evaluate(f => { Game.time = f; Game.recordTime(); }, frames);
   }
@@ -324,11 +324,11 @@ test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   await g.wait(100);
   assert.equal((await g.state()).state, 'slots', 'jeden gracz uruchamia grę dla obu');
   await g.shot('08-automat');
-  await g.page.evaluate(() => { Math.random = () => 0.05; });
-  for (let i = 0; i < 10; i++) { await g.tap('ShiftLeft'); await g.wait(700); }
-  await g.page.evaluate(() => { Math.random = () => 0.9; });
-  for (let i = 0; i < 10; i++) { await g.tap('Period'); await g.wait(700); }
-  await g.wait(1200);
+  await g.page.evaluate(() => { Engine.rand = () => 0.05; });
+  for (let i = 0; i < 10; i++) { await g.tap('ShiftLeft'); await g.step(40); }
+  await g.page.evaluate(() => { Engine.rand = () => 0.9; });
+  for (let i = 0; i < 10; i++) { await g.tap('Period'); await g.step(40); }
+  await g.step(70);
   const sc = await g.page.evaluate(() => Slots.machines.map(m => m.score));
   assert.deepEqual(sc, [30, 0], 'P1 trafił same małpy, P2 żadnej');
   assert.equal(await g.page.evaluate(() => Slots.firstId), 'p1', 'pierwszy z trzema małpami skacze z radości');
@@ -537,5 +537,30 @@ test('wirtualne przyciski: virtualPress porusza gracza i działa jak klawisz', a
   await g.wait(100);
   assert.equal(await g.page.evaluate(() => Game.boomerangs.length), 1, 'virtualPress daje hit (bumerang)');
   await g.page.evaluate(() => Engine.virtualRelease('ShiftLeft'));
+  assert.deepEqual(g.errors, []);
+});
+
+test('Engine: licznik klatek, step i generator z ziarnem', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const f0 = await g.page.evaluate(() => { const f = Engine.frame; Engine.step(10); return Engine.frame - f; });
+  assert.ok(f0 >= 10, 'step(10) dodaje co najmniej 10 klatek: ' + f0);
+  const r = await g.page.evaluate(() => {
+    Engine.seed(42); const a = [Engine.rand(), Engine.rand(), Engine.rand()];
+    Engine.seed(42); const b = [Engine.rand(), Engine.rand(), Engine.rand()];
+    Engine.seed(43); const c = Engine.rand();
+    let min = 1, max = 0;
+    for (let i = 0; i < 1000; i++) { const x = Engine.rand(); min = Math.min(min, x); max = Math.max(max, x); }
+    return { same: JSON.stringify(a) === JSON.stringify(b), diff: c !== a[0], min, max };
+  });
+  assert.equal(r.same, true, 'to samo ziarno daje ten sam ciąg');
+  assert.equal(r.diff, true);
+  assert.ok(r.min >= 0 && r.max < 1);
+  await g.tap('Digit1');
+  const d = await g.page.evaluate(() => {
+    const run = () => { Engine.seed(7); Game.fx = []; Game.spawnFx('conf', 0, 0); return JSON.stringify(Game.fx.map(f => [f.vx, f.vy])); };
+    return run() === run();
+  });
+  assert.equal(d, true, 'efekty są deterministyczne po Engine.seed');
   assert.deepEqual(g.errors, []);
 });

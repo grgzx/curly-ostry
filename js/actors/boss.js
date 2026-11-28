@@ -83,7 +83,7 @@ class Boss {
         }
       }
       if (--this.timer <= 0) {
-        const r = Math.random();
+        const r = Engine.rand();
         if (fast && r < 0.4) { this.state = 'mega'; this.t = 0; this.vx = 0; }
         else { this.state = 'throw'; this.t = 0; this.vx = 0; }
       }

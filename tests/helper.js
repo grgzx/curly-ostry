@@ -38,6 +38,7 @@ async function launch(opts = {}) {
     release: (code) => page.keyboard.up(code),
     async tap(code, ms = 60) { await page.keyboard.down(code); await page.waitForTimeout(ms); await page.keyboard.up(code); },
     wait: ms => page.waitForTimeout(ms),
+    step: n => page.evaluate(n => Engine.step(n), n),
   };
 }
 

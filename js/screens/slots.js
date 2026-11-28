@@ -26,15 +26,15 @@ const Slots = (() => {
   Sprites.slot2 = worldSprite('#2f6be0', '#7fd6ff');
 
   function roll() {
-    const r = Math.random();
+    const r = Engine.rand();
     if (r < 0.3) return 0;
     return 1 + Math.min(3, Math.floor((r - 0.3) / 0.7 * 4));
   }
 
   function rollTriple() {
-    if (Math.random() < JACKPOT) return [0, 0, 0];
+    if (Engine.rand() < JACKPOT) return [0, 0, 0];
     const res = [roll(), roll(), roll()];
-    if (res.every(s => s === 0)) res[Math.floor(Math.random() * 3) % 3] = 1 + Math.floor(Math.random() * 4) % 4;
+    if (res.every(s => s === 0)) res[Math.floor(Engine.rand() * 3) % 3] = 1 + Math.floor(Engine.rand() * 4) % 4;
     return res;
   }
 

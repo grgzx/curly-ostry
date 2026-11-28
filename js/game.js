@@ -26,13 +26,15 @@ const Game = {
   doneT: 0,
   boss: null,
   shakeT: 0,
+  shakeX: 0,
+  shakeY: 0,
 
   spawnFx(kind, x, y) {
     if (kind === 'pop') {
-      for (let i = 0; i < 6; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 2, life: 25, c: '#ff7fb0' });
+      for (let i = 0; i < 6; i++) this.fx.push({ x, y, vx: (Engine.rand() - 0.5) * 3, vy: -Engine.rand() * 2, life: 25, c: '#ff7fb0' });
     } else {
       const cols = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#3fa34d', '#ffffff'];
-      for (let i = 0; i < 12; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * 4, vy: -Math.random() * 3 - 1, life: 40, c: cols[i % 5], g: 0.12 });
+      for (let i = 0; i < 12; i++) this.fx.push({ x, y, vx: (Engine.rand() - 0.5) * 4, vy: -Engine.rand() * 3 - 1, life: 40, c: cols[i % 5], g: 0.12 });
     }
   },
 
@@ -193,7 +195,10 @@ const Game = {
 
     this.checkCombat();
     if (this.boss) { this.boss.update(this); this.boss.interact(this); }
-    if (this.shakeT > 0) this.shakeT--;
+    if (this.shakeT > 0) {
+      this.shakeT--;
+      this.shakeX = Math.round((Engine.rand() - 0.5) * 4); this.shakeY = Math.round((Engine.rand() - 0.5) * 4);
+    }
 
     for (const f of this.fx) { f.x += f.vx; f.y += f.vy; f.vy += f.g || 0.05; f.life--; }
     this.fx = this.fx.filter(f => f.life > 0);
@@ -327,7 +332,7 @@ const Game = {
   drawScene(ctx) {
     const L = this.level;
     ctx.save();
-    if (this.shakeT > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 4));
+    if (this.shakeT > 0) ctx.translate(this.shakeX, this.shakeY);
     drawBackground(ctx, L);
     drawTiles(ctx, L);
     for (const m of this.platforms) m.draw(ctx);
