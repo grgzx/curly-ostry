@@ -48,6 +48,29 @@
         ctx.fillStyle = '#fff4b8'; ctx.fillRect(x - 1, y + 2, 2, 4);
       }
     },
+    organ(ctx, time) {
+      const beat = Math.floor(time / 10) % 4;
+      for (let i = 0; i < 9; i++) {
+        const h = 12 + Math.round(Math.abs(Math.sin(i * 1.3 + 0.4)) * 14) + (i === 4 ? 4 : 0), x = -21 + i * 5;
+        ctx.fillStyle = '#6b5a2a'; ctx.fillRect(x, -34 - h, 4, h);
+        ctx.fillStyle = '#e9cb82'; ctx.fillRect(x, -34 - h, 3, h);
+        ctx.fillStyle = '#fff4b8'; ctx.fillRect(x, -34 - h, 1, h);
+        ctx.fillStyle = '#090e24'; ctx.fillRect(x + 1, -34 - h + 3, 2, 3);
+      }
+      ctx.fillStyle = '#090e24'; ctx.fillRect(-25, -35, 50, 35);
+      ctx.fillStyle = '#3a2447'; ctx.fillRect(-23, -33, 46, 33);
+      ctx.fillStyle = '#7a3a5a'; ctx.fillRect(-23, -33, 46, 3); ctx.fillRect(-23, -4, 46, 4);
+      ctx.fillStyle = '#090e24'; ctx.fillRect(-9, -26, 18, 22);
+      ctx.fillStyle = '#251a39'; ctx.fillRect(-8, -25, 16, 21);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i === beat ? '#fff4b8' : colors[i % 3]; ctx.fillRect(-6 + (i % 2) * 7, -22 + (i >> 1) * 8, 5, 5);
+      }
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = Math.floor(time / 14 + i) % 3 === 0 ? '#fff4b8' : colors[i % 3];
+        ctx.fillRect(-22 + i * 5, -32, 2, 2); ctx.fillRect(-22 + i * 5, -3, 2, 2);
+      }
+      for (const sx of [-20, 17]) { ctx.fillStyle = '#e9cb82'; ctx.fillRect(sx, -27, 3, 20); ctx.fillStyle = colors[sx > 0 ? 2 : 1]; ctx.fillRect(sx, -24 + (beat % 2) * 8, 3, 3); }
+    },
     tickets(ctx) { stall(ctx, 'KASA', false); },
     cottoncandy(ctx) { stall(ctx, 'WATA', true); },
   };
