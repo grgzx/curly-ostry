@@ -2,7 +2,7 @@ defineLevel({
   id: 'jungle-2',
   name: 'Dżungla: Ogonowe Huśtawki',
   tileset: 'jungle',
-  w: 240,
+  w: 272,
   h: 32,
   build(L) {
     L.ground(0, 27, 28);
@@ -12,6 +12,9 @@ defineLevel({
     L.ground(147, 170, 24);
     L.ground(181, 195, 22);
     L.ground(221, 239, 8);
+    L.ground(240, 241, 10);
+    L.ground(242, 271, 12);
+    L.wall(270, 0, 11);
     L.start = { x: 2, y: 26 };
 
     [[51, 24], [55, 22], [59, 20], [63, 18], [67, 16]].forEach(([x, y]) => L.log(x, y, 3));
@@ -67,6 +70,9 @@ defineLevel({
     L.add('checkpoint', 148, 22, { n: 4 });
     L.add('checkpoint', 183, 20, { n: 5 });
     L.add('checkpoint', 222, 6, { n: 6 });
-    L.add('candle', 237, 6);
+    L.add('checkpoint', 243, 10, { n: 7 });
+    L.add('arena', 247, 11, { boss: 'goryl' });
+    for (const x of [251, 258, 265]) L.add('vine', x, 3, { len: 40 });
+    L.add('candle', 268, 11);
   },
 });
