@@ -306,11 +306,7 @@ const Neon = (() => {
     ctx.globalAlpha = w.burned ? 0.35 : 1;
     if (ICONS[w.icon]) ctx.drawImage(ICONS[w.icon], x - 12, y + 4, 24, 24);
     drawText(ctx, w.pl, x + 2, y + 29, 7, w.done ? '#fff' : '#cfc7e8', 'center');
-    if (w.done) drawText(ctx, w.en + ' [' + w.phon + ']', x + 2, y + 37, 7, col, 'center');
-    else if (n.active && w.wrongRun >= HINT) {
-      const shown = w.en.split('').map((c, i) => i < w.progress ? c : c.toLowerCase()).join('');
-      drawText(ctx, shown + ' [' + w.phon + ']', x + 2, y + 37, 7, '#7fff9a', 'center');
-    }
+    if (w.done) drawText(ctx, w.en, x + 2, y + 37, 7, col, 'center');
     ctx.globalAlpha = 1;
     const x0 = x + 2 - (w.len - 1) * 7;
     for (let i = 0; i < w.len; i++) {
@@ -345,10 +341,10 @@ const Neon = (() => {
       return;
     }
     const bad = t.flash > 0 || t.state === 'reject' || t.state === 'back';
-    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#0d0a1c'; ctx.fillRect(cx - 7, cy - 6 + bob, 14, 15);
     ctx.fillStyle = bad ? '#ff5a5a' : col;
-    ctx.fillRect(cx - 7, cy - 6 + bob, 14, 15);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(cx - 7, cy - 6 + bob, 14, 1); ctx.fillRect(cx - 7, cy + 8 + bob, 14, 1);
+    ctx.fillRect(cx - 7, cy - 6 + bob, 1, 15); ctx.fillRect(cx + 6, cy - 6 + bob, 1, 15);
     const lit = bad ? ((Engine.frame >> 2) % 2 ? '#ff5a5a' : '#8d2b3a') : (Engine.frame >> 4) % 2 ? col : '#fff4d6';
     drawText(ctx, w.en[t.i], cx, cy - 5 + bob, 10, lit, 'center');
     if (t.flash > 0) t.flash--;
@@ -366,9 +362,9 @@ const Neon = (() => {
     if (n.active) text = 'NEONY ' + done + '/' + ROUNDS + ' (trzeba ' + WIN + ')   Esc - wyjdź';
     else if (n.done && n.cancelled) text = 'Słówka pominięte. Bez kary! ↓ / S - nowa próba';
     else if (n.done && n.result) {
-      text = (n.result.won ? 'Wygrana!' : 'Prawie!') + ' złożone słowa: ' + n.result.score + '/' + ROUNDS;
-      if (n.result.won) text += n.first ? '  +3 prezenty!' : '  Nagroda już jest w zapisie.';
-      text += '  ↓ / S - nowa próba';
+      text = (n.result.won ? 'Wygrana!' : 'Prawie!') + ' Słowa: ' + n.result.score + '/' + ROUNDS;
+      if (n.result.won) text += n.first ? '  +3 prezenty!' : '  Nagroda już zapisana.';
+      text += '  ↓ / S - jeszcze raz';
     } else text = '↓ / S przy szyldzie - angielskie słówka';
     drawText(ctx, text, W / 2, 31, 8, '#fff4b8', 'center');
     const seg = (W - 56) / ROUNDS;
