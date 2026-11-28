@@ -1,8 +1,9 @@
 // Podgra „Angielskie słówka” (poziom 7, miasto nocą): neonowe szyldy na dachach
 // i litery zbierane w kolejności angielskiego słowa. Element poziomu bez zmiany
-// widoku: 5 szyldów, po złożeniu słowa serce, wygrana (4 z 5) daje 3 prezenty.
+// widoku: 3 szyldy, po złożeniu słowa serce, wygrana (2 z 3) daje 3 prezenty.
+// Bez Esc i bez wyjścia: próba kończy się sama (złożone lub pokazane słowa albo czas).
 const Neon = (() => {
-  const ROUNDS = 5, WIN = 4, HINT = 2, BURN = 4;
+  const ROUNDS = 3, WIN = 2, HINT = 2, BURN = 3, TIME = 75 * 60, RETRY_T = 240, WON_T = 150;
   const COLORS = ['#ff6ba8', '#32c8d0', '#ffd23f', '#7fff9a', '#b98cff'];
   const used = new Set();
 
@@ -57,17 +58,9 @@ const Neon = (() => {
       '............', '.NN......NN.', '.NnNNNNNNnN.', '.NnnnnnnnnN.', '.NnwnnnnwnN.', '.NnnnnnnnnN.',
       '..NooooooN..', '..NokkooN...', '..NooooooN..', '...nn..nn...', '...NN..NN...', '............',
     ], 12, 12),
-    monkey: makeSprite([
-      '............', '.nn......nn.', '.non....non.', '..nnnnnnnn..', '..nttttttn..', '..ntkttktn..',
-      '..nttttttn..', '..nttttttn..', '...ntktn....', '....ttt.....', '...nn.nn....', '............',
-    ], 12, 12),
     cake: makeSprite([
       '............', '.....rr.....', '.....ww.....', '.....tt.....', '.hhhhhhhhhh.', '.mmmmmmmmmm.',
       '.hhhhhhhhhh.', '.tttttttttt.', '.mmmmmmmmmm.', '.tttttttttt.', '..tttttttt..', '............',
-    ], 12, 12),
-    banana: makeSprite([
-      '............', '.........yy.', '.......yyyy.', '.....yyyyy..', '....yyyy....', '..yyyyy.....',
-      '.yyyy.......', '.yyy........', '.Nyy........', '.NN.........', '............', '............',
     ], 12, 12),
     apple: makeSprite([
       '............', '.....N......', '.....Ngg....', '...rrrrrr...', '..rrrrrrrr..', '.rrwrrrrrrr.',
@@ -103,7 +96,6 @@ const Neon = (() => {
     pink: makeSprite(drop('m'), 12, 12),
     black: makeSprite(drop('S'), 12, 12),
     white: makeSprite(drop('w'), 12, 12),
-    yellow: makeSprite(drop('y'), 12, 12),
     jump: makeSprite([
       '............', '..o.....o...', '...o...o....', '....ooo.....', '....rrr.....', '...rrrrr....',
       '....rrr.....', '....o.o.....', '...oo..oo...', '............', '............', '............',
@@ -166,15 +158,16 @@ const Neon = (() => {
   const lettersOf = game => game.level.things.filter(t => t.type === 'letter');
   const signOf = (game, w) => signs(game).find(s => s.w === w);
 
+  function pickWords() {
+    return pickEnWords(ROUNDS, used).map(i => {
+      const [pl, en, phon, icon] = WORDS_EN[i];
+      return { pl, en, phon, icon, len: en.length, progress: 0, errors: 0, wrongRun: 0, revealed: false, done: false, slots: new Array(en.length).fill(null), readT: 0 };
+    });
+  }
+
   function init(game, t) {
     if (!game.level.neon) {
-      game.level.neon = {
-        active: false, done: false, cancelled: false, result: null, first: false,
-        words: pickEnWords(ROUNDS, used).map(i => {
-          const [pl, en, phon, icon] = WORDS_EN[i];
-          return { pl, en, phon, icon, len: en.length, progress: 0, errors: 0, wrongRun: 0, burned: false, done: false, slots: new Array(en.length).fill(null), readT: 0 };
-        }),
-      };
+      game.level.neon = { active: false, done: false, result: null, first: false, t: 0, panel: 0, played: false, words: pickWords() };
     }
     t.flash = 0;
   }
@@ -183,33 +176,47 @@ const Neon = (() => {
 
   function startAttempt(game) {
     const n = game.level.neon;
-    n.active = true; n.done = false; n.cancelled = false; n.result = null; n.first = false;
-    for (const w of n.words) {
-      w.progress = 0; w.errors = 0; w.wrongRun = 0; w.burned = false; w.done = false;
-      w.slots = new Array(w.len).fill(null); w.readT = 0;
-    }
+    // kolejne podejścia dostają nowe słowa
+    if (n.played) n.words = pickWords();
+    n.played = true;
+    n.active = true; n.done = false; n.result = null; n.first = false; n.t = 0; n.panel = 0;
     for (const t of lettersOf(game)) resetLetter(t);
     for (const s of signs(game)) s.flash = 0;
     Audio_.play('checkpoint');
   }
 
-  // Esc w trakcie podgry: wyjście bez nagrody i bez kary (jak przy bramach z tabliczki)
+  // W trakcie próby (i na planszy końcowej) Esc nic nie robi: podgrę trzeba dograć do końca
   function escape(game) {
     const n = game.level && game.level.neon;
-    if (!n || !n.active || game.paused) return false;
-    n.active = false; n.done = true; n.cancelled = true;
-    for (const t of lettersOf(game)) if (t.state !== 'fly') resetLetter(t);
-    return true;
+    return !!n && !game.paused && (n.active || n.panel > 0);
   }
 
-  function finishCheck(game) {
+  function reveal(w) {
+    w.revealed = true;
+    for (let i = 0; i < w.len; i++) w.slots[i] = w.en[i];
+  }
+
+  function finishCheck(game, timeout) {
     const n = game.level.neon;
-    if (n.done || !n.words.every(w => w.done || w.burned)) return;
+    if (n.done) return;
+    if (timeout) for (const w of n.words) if (!w.done && !w.revealed) reveal(w);
+    if (!n.words.every(w => w.done || w.revealed)) return;
     n.done = true; n.active = false;
     const score = n.words.filter(w => w.done).length;
     const won = score >= WIN;
     n.result = { score, won };
     n.first = game.awardMini('angielski', score, won);
+    n.panel = won ? WON_T : RETRY_T;
+  }
+
+  // czas próby i plansza końcowa; po przegranej klawisz banana powtarza, po ~4 s plansza znika
+  function tick(game) {
+    const n = game.level.neon;
+    if (n.active && ++n.t >= TIME) finishCheck(game, true);
+    if (n.panel > 0) {
+      if (n.result && !n.result.won && n.panel < RETRY_T - 20 && game.players.some(p => !p.dead && Engine.hit(p.id, 'action'))) { startAttempt(game); return; }
+      n.panel--;
+    }
   }
 
   function completeWord(game, w, wi, p) {
@@ -233,7 +240,7 @@ const Neon = (() => {
     const n = game.level.neon;
     if (!n || !n.active || n.done || t.state !== 'idle' || t.blocked) return;
     const w = n.words[t.w];
-    if (!w || w.done || w.burned || t.i >= w.len) return;
+    if (!w || w.done || w.revealed || t.i >= w.len) return;
     if (w.en[t.i] === w.en[w.progress]) {
       t.state = 'fly'; t.p = 0; t.slot = w.progress;
       w.progress++; w.wrongRun = 0;
@@ -243,11 +250,12 @@ const Neon = (() => {
       t.state = 'reject'; t.p = 0; t.flash = 30;
       w.errors++; w.wrongRun++;
       Audio_.play('catch');
-      if (w.errors >= BURN) { w.burned = true; Audio_.play('puff'); finishCheck(game); }
+      if (w.errors >= BURN) { reveal(w); Audio_.play('puff'); finishCheck(game); }
     }
   }
 
   function updateSign(game, t) {
+    if (t.w === 0) tick(game);
     if (t.flash > 0) t.flash--;
     const w = game.level.neon.words[t.w];
     if (w.readT > 0) {
@@ -270,7 +278,7 @@ const Neon = (() => {
     }
     const n = game.level.neon;
     const s = signOf(game, t.w);
-    if (!s || (n.cancelled && t.state !== 'fly')) { resetLetter(t); return; }
+    if (!s) { resetLetter(t); return; }
     const back = { x: t.homeX, y: t.homeY }, board = { x: s.x + 2, y: s.y + 18 };
     t.p += 1 / (t.state === 'fly' ? 22 : 14);
     if (t.p >= 1) {
@@ -297,31 +305,30 @@ const Neon = (() => {
     const col = COLORS[t.w % COLORS.length];
     ctx.fillStyle = '#1c1430'; ctx.fillRect(x, y + 44, 4, 36);
     ctx.fillStyle = '#0d0a1c'; ctx.fillRect(x - 20, y, 44, 44);
-    let frame = w.burned ? '#4b435f' : col;
+    let frame = w.revealed ? '#4b435f' : col;
     if (t.flash > 0 && (Engine.frame >> 2) % 2 === 0) frame = '#ff5a5a';
-    else if (n.active && !w.done && !w.burned && (Engine.frame >> 3) % 2 === 0) frame = '#fff4d6';
+    else if (n.active && !w.done && !w.revealed && (Engine.frame >> 3) % 2 === 0) frame = '#fff4d6';
     ctx.fillStyle = frame;
     ctx.fillRect(x - 20, y, 44, 2); ctx.fillRect(x - 20, y + 42, 44, 2);
     ctx.fillRect(x - 20, y, 2, 44); ctx.fillRect(x + 22, y, 2, 44);
-    ctx.globalAlpha = w.burned ? 0.35 : 1;
+    ctx.globalAlpha = w.revealed ? 0.55 : 1;
     if (ICONS[w.icon]) ctx.drawImage(ICONS[w.icon], x - 12, y + 4, 24, 24);
     drawText(ctx, w.pl, x + 2, y + 29, 7, w.done ? '#fff' : '#cfc7e8', 'center');
-    if (w.done) drawText(ctx, w.en, x + 2, y + 37, 7, col, 'center');
+    if (w.done || w.revealed) drawText(ctx, w.en, x + 2, y + 37, 7, w.revealed ? '#8f86b8' : col, 'center');
     ctx.globalAlpha = 1;
     const x0 = x + 2 - (w.len - 1) * 7;
     for (let i = 0; i < w.len; i++) {
       const sx = Math.round(x0 + i * 14), sy = y + 46;
       ctx.fillStyle = '#0d0a1c'; ctx.fillRect(sx - 6, sy, 12, 12);
-      const cur = n.active && !w.done && !w.burned && i === w.progress;
+      const cur = n.active && !w.done && !w.revealed && i === w.progress;
       ctx.strokeStyle = cur && (Engine.frame >> 3) % 2 === 0 ? '#fff' : '#3b3158';
       ctx.strokeRect(sx - 5.5, sy + 0.5, 11, 11);
-      if (w.slots[i]) drawText(ctx, w.slots[i], sx, sy + 2, 9, w.burned ? '#6b5f7a' : col, 'center');
-      else if (w.burned) drawText(ctx, 'x', sx, sy + 2, 9, '#8d5060', 'center');
+      if (w.slots[i]) drawText(ctx, w.slots[i], sx, sy + 2, 9, w.revealed ? '#8f86b8' : col, 'center');
       else if (cur) drawText(ctx, '_', sx, sy + 3, 9, '#8f86b8', 'center');
     }
     if (t.near > 0 && game.state === 'play') {
       t.near--;
-      const msg = n.active ? null : n.done ? '↓ / S - nowa próba' : '↓ / S - angielskie słówka';
+      const msg = n.active || n.panel > 0 ? null : n.done ? '↓ / S - nowa próba' : '↓ / S - angielskie słówka';
       if (msg) drawText(ctx, msg, x + 2, y - 12, 8, '#ffd23f', 'center');
     }
   }
@@ -332,7 +339,7 @@ const Neon = (() => {
     const col = COLORS[t.w % COLORS.length];
     const cx = Math.round(t.x - Camera.x) + 6, cy = Math.round(t.y - Camera.y) + 7;
     const bob = t.state === 'idle' ? Math.round(Math.sin(Engine.frame / 16 + t.w * 2 + t.i) * 2) : 0;
-    if (!n.active || w.done || w.burned) {
+    if (!n.active || w.done || w.revealed) {
       // poza próbą litera nie zdradza znaku: tylko przygaszona neonowa kulka
       ctx.globalAlpha = 0.35;
       ctx.fillStyle = col;
@@ -350,28 +357,47 @@ const Neon = (() => {
     if (t.flash > 0) t.flash--;
   }
 
+  function drawPanel(ctx, n, game) {
+    const won = n.result.won;
+    ctx.fillStyle = 'rgba(19,13,34,0.9)'; ctx.fillRect(56, 62, W - 112, 76);
+    ctx.fillStyle = won ? '#7fff9a' : '#ff9f9f';
+    ctx.fillRect(56, 62, W - 112, 1); ctx.fillRect(56, 137, W - 112, 1);
+    if (won) {
+      drawText(ctx, 'WYGRANA!', W / 2, 68, 14, '#7fff9a', 'center');
+      drawText(ctx, 'Słowa: ' + n.result.score + ' z ' + ROUNDS, W / 2, 92, 8, '#fff', 'center');
+      drawText(ctx, n.first ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 106, 8, '#ffd23f', 'center');
+    } else {
+      drawText(ctx, 'Spróbuj jeszcze raz!', W / 2, 68, 14, '#ff9f9f', 'center');
+      drawText(ctx, 'Słowa: ' + n.result.score + ' z ' + ROUNDS + ' (trzeba ' + WIN + ')', W / 2, 92, 8, '#fff', 'center');
+      drawText(ctx, game.players.length > 1 ? 'Banan (C albo kropka) - jeszcze raz' : 'Banan (C) - jeszcze raz', W / 2, 106, 8, '#ffd23f', 'center');
+      drawText(ctx, 'Albo za chwilę wrócisz do gry: ' + Math.ceil(n.panel / 60), W / 2, 120, 8, '#ccc', 'center');
+    }
+  }
+
   function drawHUD(ctx, game) {
     const n = game.level && game.level.neon;
     if (!n) return;
+    if (n.panel > 0 && n.result) { drawPanel(ctx, n, game); return; }
     const near = signs(game).some(s => game.players.some(p => !p.dead && Math.abs(p.cx - (s.x + 2)) < 12 * TS && Math.abs(p.cy - (s.y + 40)) < 8 * TS));
-    if (!near) return;
+    if (!near && !n.active) return;
     const done = n.words.filter(w => w.done).length;
-    const hint = n.active && n.words.find(w => !w.done && !w.burned && w.wrongRun >= HINT);
+    const hint = n.active && n.words.find(w => !w.done && !w.revealed && w.wrongRun >= HINT);
     ctx.fillStyle = '#171326'; ctx.fillRect(18, 29, W - 36, hint ? 46 : 32);
     let text;
-    if (n.active) text = 'NEONY ' + done + '/' + ROUNDS + ' (trzeba ' + WIN + ')   Esc - wyjdź';
-    else if (n.done && n.cancelled) text = 'Słówka pominięte. Bez kary! ↓ / S - nowa próba';
-    else if (n.done && n.result) {
-      text = (n.result.won ? 'Wygrana!' : 'Prawie!') + ' Słowa: ' + n.result.score + '/' + ROUNDS;
-      if (n.result.won) text += n.first ? '  +3 prezenty!' : '  Nagroda już zapisana.';
-      text += '  ↓ / S - jeszcze raz';
-    } else text = '↓ / S przy szyldzie - angielskie słówka';
+    if (n.active) text = 'NEONY ' + done + '/' + ROUNDS + ' (trzeba ' + WIN + ')';
+    else if (n.done && n.result) text = 'Słowa: ' + n.result.score + '/' + ROUNDS + '  ↓ / S - jeszcze raz';
+    else text = '↓ / S przy szyldzie - angielskie słówka';
     drawText(ctx, text, W / 2, 31, 8, '#fff4b8', 'center');
+    if (n.active) {
+      const left = Math.max(0, 1 - n.t / TIME);
+      ctx.fillStyle = '#0d0a1c'; ctx.fillRect(28, 40, W - 56, 2);
+      ctx.fillStyle = left > 0.2 ? '#7fd6ff' : '#ff9f9f'; ctx.fillRect(28, 40, Math.round((W - 56) * left), 2);
+    }
     const seg = (W - 56) / ROUNDS;
     for (let i = 0; i < ROUNDS; i++) {
       const w = n.words[i];
       ctx.fillStyle = '#0d0a1c'; ctx.fillRect(28 + i * seg, 43, seg - 2, 4);
-      ctx.fillStyle = w.done ? '#7fff9a' : w.burned ? '#8d5060' : n.active ? COLORS[i] : '#3b3158';
+      ctx.fillStyle = w.done ? '#7fff9a' : w.revealed ? '#8f86b8' : n.active ? COLORS[i] : '#3b3158';
       ctx.fillRect(29 + i * seg, 44, seg - 4, 2);
     }
     if (hint) drawText(ctx, 'Podpowiedź: ' + hint.pl + ' = ' + hint.en + ' [' + hint.phon + ']', W / 2, 49, 8, '#7fff9a', 'center');
@@ -391,5 +417,5 @@ const Neon = (() => {
     draw: drawLetter,
   };
 
-  return { escape, drawHUD, icons: ICONS, ROUNDS, WIN, BURN };
+  return { escape, drawHUD, icons: ICONS, ROUNDS, WIN, BURN, TIME, RETRY_T, WON_T };
 })();
