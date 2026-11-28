@@ -70,7 +70,7 @@ defineLevel({
     L.add('cake', 112, 28); // ukryty na balkonie pod trasą ruchomej platformy
     L.add('balloon', 94, 21);
 
-    // podgra „Angielskie słówka”: pięć neonowych szyldów na dachach,
+    // podgra „Angielskie słówka”: trzy neonowe szyldy na dachach,
     // litery wiszą trzy kafle nad dachem (do zebrania w skoku)
     L.add('neonword', 9, 21, { w: 0 });
     for (const [x, i] of [[5, 0], [6, 1], [7, 2], [11, 3], [12, 4], [13, 5]]) L.add('letter', x, 23, { w: 0, i });
@@ -78,10 +78,6 @@ defineLevel({
     for (const [x, i] of [[29, 0], [30, 1], [31, 2], [35, 3], [36, 4], [37, 5]]) L.add('letter', x, 23, { w: 1, i });
     L.add('neonword', 91, 17, { w: 2 });
     for (const [x, i] of [[88, 0], [89, 1], [93, 2], [94, 3], [95, 4], [96, 5]]) L.add('letter', x, 19, { w: 2, i });
-    L.add('neonword', 121, 19, { w: 3 });
-    for (const [x, i] of [[119, 0], [123, 1], [124, 2], [125, 3], [126, 4], [127, 5]]) L.add('letter', x, 21, { w: 3, i });
-    L.add('neonword', 181, 14, { w: 4 });
-    for (const [x, i] of [[177, 0], [178, 1], [179, 2], [183, 3], [184, 4], [185, 5]]) L.add('letter', x, 16, { w: 4, i });
     L.add('checkpoint', 40, 24, { n: 1 });
     L.add('checkpoint', 81, 24, { n: 2 });
     L.add('checkpoint', 118, 22, { n: 3 });

@@ -1,5 +1,5 @@
 // Słówka do podgry „Angielskie słówka” (neonowe szyldy na dachach miasta).
-// Format: [polski opis, angielskie słowo, wymowa dla 11-latka, klucz ikony].
+// Format: [polski opis, angielskie słowo (3-5 liter), wymowa dla 11-latka, klucz ikony].
 // Ikony (pixel-mapy 12×12) rysuje js/actors/neon.js.
 const WORDS_EN = [
   ['pies', 'DOG', 'dok', 'dog'],
@@ -13,9 +13,7 @@ const WORDS_EN = [
   ['świnia', 'PIG', 'pig', 'pig'],
   ['pszczoła', 'BEE', 'bi', 'bee'],
   ['miś', 'BEAR', 'ber', 'bear'],
-  ['małpa', 'MONKEY', 'manki', 'monkey'],
   ['tort', 'CAKE', 'kejk', 'cake'],
-  ['banan', 'BANANA', 'banana', 'banana'],
   ['jabłko', 'APPLE', 'apl', 'apple'],
   ['chleb', 'BREAD', 'bred', 'bread'],
   ['mleko', 'MILK', 'milk', 'milk'],
@@ -29,7 +27,6 @@ const WORDS_EN = [
   ['różowy', 'PINK', 'pink', 'pink'],
   ['czarny', 'BLACK', 'blek', 'black'],
   ['biały', 'WHITE', 'łajt', 'white'],
-  ['żółty', 'YELLOW', 'jeloł', 'yellow'],
   ['skakać', 'JUMP', 'dżamp', 'jump'],
   ['biegać', 'RUN', 'ran', 'run'],
   ['rzucać', 'THROW', 'sroł', 'throw'],
