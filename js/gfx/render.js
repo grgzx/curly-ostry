@@ -59,7 +59,16 @@ function drawSprite(ctx, img, x, y) {
   ctx.drawImage(img, Math.round(x - Camera.x), Math.round(y - Camera.y));
 }
 
+const HUD_BAND_H = 25;
+
+// Ciemny pas pod napisami HUD, żeby były czytelne na jasnych liściach i pniach w każdym świecie.
+function drawHUDBand(ctx) {
+  ctx.fillStyle = 'rgba(13,9,28,0.62)'; ctx.fillRect(0, 0, W, HUD_BAND_H);
+  ctx.fillStyle = 'rgba(13,9,28,0.3)'; ctx.fillRect(0, HUD_BAND_H, W, 1);
+}
+
 function drawHUD(ctx, players, time) {
+  drawHUDBand(ctx);
   players.forEach((p, i) => {
     const bx = i === 0 ? 4 : W - 4 - Game.maxHp * 12;
     for (let h = 0; h < Game.maxHp; h++) {
