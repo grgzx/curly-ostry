@@ -23,6 +23,7 @@ var GAME_FILES = [
   'js/screens/slots.js',
   'js/screens/range_data.js',
   'js/screens/range.js',
+  'js/screens/asteroids.js',
   'js/actors/boss.js',
   'js/actors/miniboss.js',
   'js/actors/miniboss_jamnik.js',

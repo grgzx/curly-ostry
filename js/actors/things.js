@@ -8,6 +8,7 @@
 const THING_BOX = t => ({ x: t.x, y: t.y, w: 12, h: 14 });
 const SLOT_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
+const ARCADE_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 
 function drawThingSprite(bobbing) {
   return (ctx, t) => {
@@ -99,6 +100,39 @@ const THINGS = {
   },
   slot1: slotThing,
   slot2: slotThing,
+  arcade: {
+    box: ARCADE_BOX,
+    init(game, t) { t.nextEntry = 0; },
+    onTouch(game, p, t) {
+      if (game.state !== 'play') return;
+      t.nearT = 2;
+      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
+      t.nextEntry = Engine.frame + 90;
+      Audio_.play('spin');
+      game.state = 'asteroids';
+      Asteroids.start(game);
+    },
+    draw(ctx, t) {
+      const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
+      ctx.fillStyle = '#1b1030'; ctx.fillRect(x - 2, y, 30, 32);
+      ctx.fillStyle = '#2a1a4e'; ctx.fillRect(x, y + 2, 26, 28);
+      ctx.fillStyle = '#130d22'; ctx.fillRect(x, y, 26, 7);
+      const lamp = Math.floor(Engine.frame / 10) % 2;
+      for (let i = 0; i < 4; i++) { ctx.fillStyle = (i + lamp) % 2 ? '#32c8d0' : '#ffd23f'; ctx.fillRect(x + 2 + i * 6, y + 2, 3, 3); }
+      ctx.fillStyle = '#04040d'; ctx.fillRect(x + 3, y + 10, 20, 14);
+      ctx.strokeStyle = '#7fff9a'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x + 6, y + 13); ctx.lineTo(x + 13, y + 20); ctx.lineTo(x + 20, y + 13); ctx.stroke();
+      ctx.strokeStyle = '#e8b06a';
+      ctx.beginPath(); ctx.moveTo(x + 15, y + 16); ctx.lineTo(x + 19, y + 15); ctx.lineTo(x + 20, y + 18); ctx.lineTo(x + 16, y + 19); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(x + 5, y + 12, 1, 1); ctx.fillRect(x + 19, y + 22, 1, 1);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      for (let sy = y + 10; sy < y + 24; sy += 3) ctx.fillRect(x + 3, sy, 20, 1);
+      ctx.fillStyle = '#130d22'; ctx.fillRect(x, y + 25, 26, 5);
+      ctx.fillStyle = '#e0392b'; ctx.fillRect(x + 4, y + 26, 3, 3);
+      ctx.fillStyle = '#555'; ctx.fillRect(x + 20, y + 26, 2, 3);
+      if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - ASTEROIDY', x + 12, y - 12, 8, '#32c8d0', 'center'); }
+    },
+  },
   rangebooth: {
     box: RANGE_BOX,
     init(game, t) { t.nextEntry = 0; },
