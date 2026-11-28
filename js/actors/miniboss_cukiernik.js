@@ -1,14 +1,17 @@
 // Cukiernik (poziom tower-1): miotacz ciastek i bitej śmietany, wałek toczony
-// po ziemi, deszcz cukierków i tortowe pułapki na kaflach podłogi. Okno
-// podatności otwiera się, gdy poślizgnie się na własnej śmietanie albo gdy
-// odbity od ściany wałek podetnie mu nogi. W fazie 3 dorzuca tort-bombę
-// z opóźnionym wybuchem. Bita śmietana na podłodze jest zdradliwa tylko dla
-// niego samego — gracz chodzi po niej swobodnie.
+// po ziemi, deszcz cukierków i tortowe pułapki na kaflach podłogi. Depcze za
+// graczem do bliskiego dystansu rzutu. Okno podatności otwiera się, gdy
+// poślizgnie się na własnej śmietanie (świeża ląduje tuż za graczem —
+// cofnięcie po jej upadku wabia go prosto na plamę) albo gdy odbity od ściany
+// wałek podetnie mu nogi. W fazie 3 dorzuca tort-bombę z opóźnionym wybuchem.
+// Bita śmietana na podłodze jest zdradliwa tylko dla niego samego — gracz
+// chodzi po niej swobodnie.
 (() => {
   const WINDOW = [0, 78, 66, 54];        // długość okna podatności w fazie
   const PAUSE = [0, 72, 56, 44];         // kroczenie między atakami
   const TELE = [0, 34, 30, 26];          // zapowiedź ataku (wałek: ok. pół sekundy)
-  const SHUFFLE = [0, 0.45, 0.55, 0.7];  // prędkość kroczenia za graczem
+  const SHUFFLE = [0, 1.0, 1.1, 1.2];    // kroczenie za graczem (linia zatrzymania 110 px)
+  const CREAM = 420;                     // żywotność plamy śmietany (klatek)
   const PINSPD = [0, 2.0, 2.3, 2.6];     // prędkość wałka w drodze do ściany
   const G = 0.12;                        // grawitacja pocisków cukiernika
 
@@ -64,7 +67,10 @@
 
   function throwCream(b, game, p) {
     const dx = p ? p.cx - b.cx : b.dir * 80;
-    b.proj.push({ kind: 'cream', x: b.cx - 4 + b.dir * 10, y: b.y - 2, vx: clamp(dx / 62, -2.1, 2.1), vy: -4.4, w: 8, h: 8, life: 300 });
+    // /78 = rzeczywisty czas lotu kłębu (78 klatek): plama spada u stóp gracza,
+    // a nie kilkadziesiąt pikseli za nim — świeża śmietana zawsze leży tam, gdzie
+    // cukiernik dojdzie w pościgu za cofającym się graczem
+    b.proj.push({ kind: 'cream', x: b.cx - 4 + b.dir * 10, y: b.y - 2, vx: clamp(dx / 78, -2.1, 2.1), vy: -4.4, w: 8, h: 8, life: 300 });
     Audio_.play('puff');
   }
 
@@ -79,8 +85,23 @@
     b.rainMarks = [];
     const n = 3 + b.phase;
     const p = b.nearest(game);
+    // znaczniki trzymają od siebie co najmniej 40 px: dwie kolumny cukierków
+    // wypadające na sąsiednych kaflach (np. 14 px od siebie) nie do minięcia
+    // dla gracza szerokiego na 12 px. Po wyczerpaniu prób bierzemy pozycję
+    // najbardziej odosobnioną od już wylosowanych
+    const pick = () => {
+      let best = null, bestGap = -1;
+      for (let i = 0; i < 12; i++) {
+        const x = b.lo + 14 + Engine.rand() * (b.hi - b.lo - 28);
+        let gap = 1e9;
+        for (const mk of b.rainMarks) gap = Math.min(gap, Math.abs(mk.x - x));
+        if (gap >= 40) return x;
+        if (gap > bestGap) { bestGap = gap; best = x; }
+      }
+      return best;
+    };
     for (let i = 0; i < n; i++) {
-      const x = i === 0 && p ? p.cx : b.lo + 14 + Engine.rand() * (b.hi - b.lo - 28);
+      const x = i === 0 && p ? p.cx : pick();
       b.rainMarks.push({ x: clamp(x, b.lo + 12, b.hi - 12), at: 26 + Math.floor(Engine.rand() * 34) });
     }
   }
@@ -95,7 +116,7 @@
       pr.vy = Math.min(3.4, pr.vy + G);
       pr.x += pr.vx; pr.y += pr.vy;
       if (pr.kind === 'cream' && pr.y >= b.gy - 5) {
-        b.cream.push({ x: clamp(pr.x, b.lo + 10, b.hi - 10), life: 300 });
+        b.cream.push({ x: clamp(pr.x, b.lo + 10, b.hi - 10), life: CREAM });
         if (b.cream.length > 6) b.cream.shift();
         pr.life = 0;
         Audio_.play('puff');
@@ -190,7 +211,7 @@
         for (const p of game.players) {
           if (!p.dead && Math.hypot(p.cx - cx, p.cy - (b.gy - 10)) < 44) p.hurt(game, p.cx < cx ? -1 : 1);
         }
-        for (const t of [-26, 26]) b.cream.push({ x: clamp(cx + t, b.lo + 10, b.hi - 10), life: 300 });
+        for (const t of [-26, 26]) b.cream.push({ x: clamp(cx + t, b.lo + 10, b.hi - 10), life: CREAM });
         if (b.cream.length > 6) b.cream.splice(0, b.cream.length - 6);
       }
     }
@@ -288,8 +309,17 @@
 
       if (b.state === 'idle') {
         const p = b.nearest(game);
-        if (p) b.dir = p.cx > b.cx ? 1 : -1;
-        b.vx = b.dir * SHUFFLE[ph];
+        if (p) {
+          const dx = p.cx - b.cx;
+          b.dir = dx > 0 ? 1 : -1;
+          // cukiernik depcze za graczem i zatrzymuje się na dystansie rzutu — do ciała
+          // nigdy nie dochodzi (linia zatrzymania jest poza zasięgiem kontaktu), a
+          // gracza nie da się zepchnąć w narożnik: kto cofa się pod ścianę, sam się
+          // tam zapędza. Śmietana ląduje u stóp gracza, więc cofnięcie po jej
+          // upadku wabia cukiernika na własną plamę — poślizg otwiera okno.
+          const ad = Math.abs(dx);
+          b.vx = ad > 110 ? b.dir * SHUFFLE[ph] : 0;
+        } else b.vx = 0;
         b.body(game);
         const patch = b.cream.find(c => b.x + b.w > c.x - 9 && b.x < c.x + 9);
         if (patch && b.onGround) { slip(b, game, patch); return; }

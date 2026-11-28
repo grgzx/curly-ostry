@@ -146,13 +146,13 @@ test('cukiernik: poślizg na własnej śmietanie otwiera okno i zjada plamę', a
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, p = Game.players[0];
-    p.x = m.mid; p.y = m.gy - 20; p.vx = 0; p.vy = 0;
+    // gracz na drugim końcu areny — cukiernik wychodzi mu naprzeciw i musi wejść na plamę
+    p.x = m.lo + 40; p.y = m.gy - 20; p.vx = 0; p.vy = 0;
     m.go('idle'); m.timer = 999;
-    // plama przed nosem cukiernika, kroczy właśnie w tę stronę (do gracza)
     m.cream.push({ x: m.x - 30, life: 300 });
     let slipped = false, win = 0, state = '';
     for (let i = 0; i < 300; i++) {
-      p.x = m.mid; p.vy = 0; Engine.step(1);
+      p.x = m.lo + 40; p.vy = 0; Engine.step(1);
       if (m.state === 'slip') slipped = true;
       if (m.state === 'stun' && m.window > 0) { win = m.window; state = m.state; break; }
     }
