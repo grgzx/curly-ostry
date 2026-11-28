@@ -64,7 +64,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 
 ## Testowanie w przeglądarce
 
-`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie są **72 testy** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
+`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **75 testów** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
 
 - ładowanie bez błędów, rozmiar canvasu i ekran tytułowy,
 - start gry, bieg, skok, bumerang (leci i wraca), pauzę i wyjście z pauzy do menu,
@@ -111,7 +111,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Liany, kłody, ruchome platformy, wodospady | ✔ | platforma pionowa niesie gracza (test) |
 | Przejście poziom → następny poziom | ✔ | Spacja na ekranie wyniku |
 | Automaty (2 w 2P z PvP, 1 w 1P) | ✔ | zasady PvP niezatwierdzone |
-| Boss Ostry (5 śmiechów, 3 fazy) | ◐ | Ataki, zapowiedzi, kolczasty kapelusz, arena i 7 testów gotowe. Cel trudności i czasu 2–3 min NIEOSIĄGNIĘTY: bot bez uników wygrywa 30/30 w 12,3 s bez strat; bot unikający 30/30 w 14,8–22,3 s, średnio 1,2 straconego kawałka (0–3). Wygląd, dźwięk i czucie nieocenione |
+| Boss Ostry (5 śmiechów, 3 fazy) | ◐ | Tarcza-kapelusz, okna po atakach, 24 klatki śmiechu, 10 testów. Bot bez uników przegrywa 30/30; przewidujący wygrywa 30/30 w 62–76,5 s. Średnia strata 0,067 zamiast założonych 1–2: ten cel nieosiągnięty. Wygląd, dźwięk i czucie nieocenione |
 | Finał „Sto lat”, świeczki, fajerwerki, napisy | ◐ | trzecia linia melodii mogła wyjść niedokładnie |
 | Poziomy 3–10 (plaża, miasto, jaskinia, wieża) | ✔ | patrz wiersze poniżej i `js/levels/` |
 | Tła i tilesety poza dżunglą | ✔ | `js/backgrounds/bg_*.js` |
@@ -175,7 +175,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 
 ## Otwarte decyzje (do potwierdzenia przez użytkownika)
 
-1. **Balans bossa:** wskok jest wyjątkiem tylko w fazie 1, później działa wyłącznie banan. Symulacja 30 ziaren na bot pokazuje, że pięć śmiechów i 90 klatek nietykalności nie zapewnia docelowych 2–3 minut. Eksperyment z tarczą i oknami podatności odrzucony (oba boty przegrywały), nie ma go w kodzie. Potrzebny dalszy projekt rytmu walki i test człowieka. Skrypt pomiarowy poza repo: `sim_boss.cjs` w katalogu tymczasowym zadania; bot nie zastępuje człowieka.
+1. **Balans bossa:** zatwierdzone okna i tarcza są już w kodzie. Wskok tylko w oknie fazy 1. Skrypt poza repo: `sim_boss.cjs` w katalogu tymczasowym zadania, wyniki `sim_boss_after.txt`; `BOSS_BEFORE=1` uruchamia te same boty na poprzedniej klasie z `boss_before.js`. Bot bez uników pozostał niezmieniony; rozsądny dostał planowanie uniku na 60 klatek (co 6 klatek wybiera ruch/skok), rozbijanie zagrożeń i rzuty do bossa tylko w oknach. Nie zmienia zdrowia, nietykalności ani pozycji, nie używa losowości planera. To silniejszy bot, dlatego tabelę porównawczą w SPEC przeliczono także na starej klasie (30 ziaren). Cele procentowe i czas osiągnięte, średnie straty niższe niż plan. Bot nie zastępuje testu człowieka; potrzebne ręczne przejście i ocena czytelności.
 2. **PvP w automacie:** 10 ciągnięć na gracza, wygrywa więcej małp. Alternatywa: runda na czas (np. 20 s). Użytkownik nie odpowiedział, więc zostało 10 ciągnięć.
 3. **Tekst intro sceny 4:** „Curly i Prosty ruszają w pościg. Odzyskajcie wszystkie świeczki!” (roboczy).
 4. **Liczba prezentów:** ustalić po zbudowaniu wszystkich poziomów.
