@@ -4,6 +4,7 @@
   const WINDOW = [0, 80, 62, 50];
   const PAUSE = [0, 60, 45, 36];
   const TONGUE = [0, 90, 110, 130];
+  const FILL = [0, 1, 2, 2];
   const HOP = [0, -7, -7, -6.2];
   const OUT = 7, HOLD = 12, BACK = 10;
   const MOUTH_Y = 14, MOUTH_H = 6;
@@ -26,10 +27,12 @@
 
   function choose(b, game) {
     const ph = b.phase;
-    const opts = ph === 1 ? [['far', 3], ['tongue', 2]]
-      : ph === 2 ? [['far', 2], ['aim', 2], ['tongue', 2]]
-        : [['triple', 3], ['aim', 1], ['tongue', 2]];
-    if (ph >= 2 && b.helpers(game) < 2) opts.push(['summon', ph === 2 ? 2 : 1]);
+    const heavy = b.fill <= 0;
+    const opts = heavy ? (ph === 3 ? [['triple', 1]] : [['far', 1]])
+      : ph === 1 ? [['tongue', 1]]
+        : [['aim', 2], ['tongue', 2]];
+    if (!heavy && ph >= 2 && b.helpers(game) < 2) opts.push(['summon', 2]);
+    if (!heavy) b.fill--;
     const avail = opts.filter(o => o[0] !== b.last);
     const list = avail.length ? avail : opts;
     let r = Engine.rand() * list.reduce((n, o) => n + o[1], 0);
@@ -72,8 +75,11 @@
     if (b.seq.length) {
       b.tx = target(b, b.seq[0], game);
       b.go('squat'); b.warn('JESZCZE RAZ!', 22);
+    } else if (b.next === 'aim') {
+      b.go('idle'); b.timer = PAUSE[b.phase];
     } else {
       b.window = WINDOW[b.phase];
+      b.fill = FILL[b.phase];
       b.go('stun');
       Audio_.play('banana');
     }
@@ -191,7 +197,7 @@
     name: 'Żabi Król', hp: 4, w: 40, h: 22, harmless: ['stun'],
 
     init(b) {
-      b.x = b.hi - b.w - 10; b.y = b.gy - b.h; b.dir = -1; b.last = null; b.tl = 0;
+      b.x = b.hi - b.w - 10; b.y = b.gy - b.h; b.dir = -1; b.last = null; b.tl = 0; b.fill = 1;
     },
 
     begin(b) { b.go('idle'); b.timer = 45; },
