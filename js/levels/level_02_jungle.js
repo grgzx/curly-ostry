@@ -1,72 +1,80 @@
 defineLevel({
-  id: 'jungle-2',
-  name: 'Dżungla: Ogonowe Huśtawki',
+  id: 'jungle-3',
+  name: 'Dżungla: Skrzeczy i Kolce',
   tileset: 'jungle',
-  w: 240,
+  w: 248,
   h: 32,
   build(L) {
-    L.ground(0, 27, 28);
-    L.ground(35, 50, 26);
-    L.ground(71, 95, 14);
-    L.ground(104, 125, 12);
-    L.ground(147, 170, 24);
-    L.ground(181, 195, 22);
-    L.ground(221, 239, 8);
+    L.ground(0, 33, 28);
+    L.ground(34, 66, 26);
+    L.ground(67, 70, 30); // dno jamy z ukrytym tortem
+    L.waterfall(67, 67, 26, 29);
+    L.ground(71, 96, 26);
+    L.ground(100, 118, 28);
+    L.ground(119, 150, 26);
+    L.ground(151, 178, 16);
+    L.waterfall(179, 179, 16, 21);
+    L.ground(182, 205, 22);
+    L.ground(214, 247, 28);
+    L.waterfall(206, 206, 22);
     L.start = { x: 2, y: 26 };
 
-    [[51, 24], [55, 22], [59, 20], [63, 18], [67, 16]].forEach(([x, y]) => L.log(x, y, 3));
-    [[127, 14], [131, 16], [135, 18], [139, 20], [143, 22]].forEach(([x, y]) => L.log(x, y, 3));
-    [[197, 20], [201, 18], [205, 16], [209, 14], [213, 12], [217, 10]].forEach(([x, y]) => L.log(x, y, 3));
-    L.waterfall(130, 130, 10, 23);
-    L.waterfall(138, 138, 16, 23);
+    // wyjście z jamy (kłoda + liana) i przejście górą przez wodospad
+    L.log(68, 28, 3);
+    L.add('vine', 68, 20, { len: 46 });
+    L.add('vine', 70, 20, { len: 46 });
+    L.add('vine', 70, 22, { len: 40 });
 
-    L.spikes(41, 42, 25);
-    L.spikes(76, 77, 13);
-    L.spikes(111, 112, 11);
-    L.spikes(120, 121, 11);
-    L.spikes(153, 154, 23);
-    L.spikes(163, 164, 23);
-    L.spikes(202, 202, 17);
-    L.spikes(206, 206, 15);
-    L.spikes(214, 214, 11);
-    L.spikes(228, 229, 7);
+    L.log(50, 24, 3);
+    L.log(88, 24, 3);
+    L.log(114, 26, 3);
+    // schody z kłód na górne piętro
+    L.log(138, 24, 3);
+    L.log(141, 22, 3);
+    L.log(144, 20, 3);
+    L.log(147, 18, 3);
 
-    L.add('vine', 29, 21, { len: 40 });
-    L.add('vine', 33, 21, { len: 40 });
-    L.add('vine', 158, 16, { len: 40 });
-    L.add('vine', 173, 17, { len: 40 });
-    L.add('vine', 177, 17, { len: 40 });
-    L.add('vine', 180, 17, { len: 40 });
-    L.add('mplat', 96, 14, { w: 3, axis: 'x', range: 4, speed: 0.6 });
+    L.spikes(30, 31, 27);
+    L.spikes(47, 48, 25);
+    L.spikes(82, 83, 25);
+    L.spikes(93, 94, 25);
+    L.spikes(106, 107, 27);
+    L.spikes(130, 131, 25);
+    L.spikes(172, 173, 15);
+    L.spikes(195, 196, 21);
+    L.spikes(228, 229, 27);
 
-    for (const x of [12, 20]) L.add('dachshund', x, 27);
-    for (const x of [38, 45, 48]) L.add('dachshund', x, 25);
-    for (const x of [75, 79, 93]) L.add('dachshund', x, 13);
-    for (const x of [108, 114, 118, 123]) L.add('dachshund', x, 11);
-    for (const x of [150, 156, 160, 167]) L.add('dachshund', x, 23);
-    for (const x of [185, 190]) L.add('dachshund', x, 21);
-    for (const x of [225, 231, 236]) L.add('dachshund', x, 7);
+    L.add('mplat', 207, 21, { w: 3, axis: 'x', range: 3, speed: 0.6 });
+    L.add('vine', 209, 15, { len: 44 });
+    L.add('vine', 212, 15, { len: 44 });
 
-    L.add('slot1', 84, 12);
-    L.add('slot2', 89, 12);
+    for (const [x, y] of [[14, 27], [62, 25], [78, 25], [90, 25], [126, 25], [170, 15], [190, 21], [224, 27]]) L.add('dachshund', x, y);
+    for (const [x, y] of [[24, 27], [44, 25], [115, 27], [133, 25], [158, 15], [200, 21], [232, 27]]) L.add('hedgehog', x, y);
+    L.add('parrot', 55, 21);
+    L.add('parrot', 105, 23);
+    L.add('parrot', 163, 11);
+    L.add('parrot', 188, 18);
 
-    L.add('gift', 31, 17);
-    L.add('gift', 65, 16);
-    L.add('gift', 91, 12);
-    L.add('gift', 159, 18);
-    L.add('gift', 178, 14);
-    L.add('heart', 47, 25);
-    L.add('heart', 79, 13);
-    L.add('heart', 116, 11);
-    L.add('heart', 157, 23);
-    L.add('heart', 188, 21);
-    L.add('heart', 232, 7);
-    L.add('checkpoint', 36, 24, { n: 1 });
-    L.add('checkpoint', 73, 12, { n: 2 });
-    L.add('checkpoint', 106, 10, { n: 3 });
-    L.add('checkpoint', 148, 22, { n: 4 });
-    L.add('checkpoint', 183, 20, { n: 5 });
-    L.add('checkpoint', 222, 6, { n: 6 });
-    L.add('candle', 237, 6);
+    L.add('heart', 8, 27);
+    L.add('heart', 60, 25);
+    L.add('heart', 89, 23);
+    L.add('heart', 108, 27);
+    L.add('heart', 148, 17);
+    L.add('heart', 156, 15);
+    L.add('heart', 198, 21);
+    L.add('heart', 226, 27);
+    L.add('gift', 51, 23);
+    L.add('gift', 69, 22);
+    L.add('gift', 115, 25);
+    L.add('gift', 176, 14);
+    L.add('gift', 210, 20);
+    L.add('cake', 67, 29); // ukryty za wodospadem, na dnie jamy
+    L.add('checkpoint', 38, 24, { n: 1 });
+    L.add('checkpoint', 76, 24, { n: 2 });
+    L.add('checkpoint', 112, 26, { n: 3 });
+    L.add('checkpoint', 148, 24, { n: 4 });
+    L.add('checkpoint', 184, 20, { n: 5 });
+    L.add('checkpoint', 220, 26, { n: 6 });
+    L.add('candle', 244, 26);
   },
 });

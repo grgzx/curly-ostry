@@ -81,6 +81,6 @@ test('menu startowe: bez zapisu Kontynuuj jest wyszarzone, Nowa gra startuje od 
   await g.page.evaluate(() => Save.update(s => { s.introSeen = true; }));
   await g.tap('Enter');
   await g.tap('Enter');
-  assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), 'jungle-1');
+  assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), await g.page.evaluate(() => LEVEL_ORDER[0]));
   assert.deepEqual(g.errors, []);
 });

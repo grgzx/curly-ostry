@@ -7,7 +7,7 @@ test('strzelnica ma deterministyczne kaczki i trafienia punktowane', async (t) =
   t.after(() => g.close());
   await g.tap('Digit1');
   const first = await g.page.evaluate(() => {
-    Game.start(6, false); Engine.seed(1); Range.start(Game);
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(1); Range.start(Game);
     return Range.ducks.map(d => [d.row, Math.round(d.x), d.kind]);
   });
   const second = await g.page.evaluate(() => {
@@ -34,7 +34,7 @@ test('strzelnica zapisuje nagrodę tylko za pierwszą wygraną', async (t) => {
   t.after(() => g.close());
   await g.tap('Digit1');
   const won = await g.page.evaluate(() => {
-    Game.start(6, false); Range.start(Game);
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Range.start(Game);
     const score = () => { const d = Range.ducks.find(q => q.kind === 'silver'); d.down = 0; Range.hitAt(d.x, RANGE_DATA.rows[d.row].y); };
     for (let i = 0; i < 14; i++) score();
     for (let i = 0; i < RANGE_DATA.duration + 62; i++) Range.update(Game);
@@ -56,7 +56,7 @@ test('budka uruchamia strzelnicę, Esc wraca do poziomu, a dwa celowniki są w 2
   t.after(() => g.close());
   await g.tap('Digit2');
   await g.page.evaluate(() => {
-    Game.start(6, true);
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), true);
     Game.level.things.push({ type: 'rangebooth', x: 80, y: 80 });
     const booth = Game.level.things.at(-1); THINGS.rangebooth.init(Game, booth);
   });

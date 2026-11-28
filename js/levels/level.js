@@ -41,7 +41,7 @@ class Level {
   add(type, x, y, extra) { this.things.push(Object.assign({ type, x: x * TS, y: y * TS }, extra || {})); }
 }
 
-const LEVEL_ORDER = ['jungle-1', 'jungle-2', 'jungle-3', 'beach-1', 'beach-2', 'city-1', 'city-2', 'cave-1', 'cave-2', 'tower-1', 'boss'];
+const LEVEL_ORDER = ['jungle-2', 'jungle-3', 'jungle-1', 'beach-1', 'beach-2', 'city-2', 'city-1', 'cave-1', 'cave-2', 'tower-1', 'boss'];
 const LEVEL_DEFS = {};
 const LEVELS = [];
 

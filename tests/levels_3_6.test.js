@@ -8,6 +8,12 @@ const LEVEL_NAMES = [
   'Plaża: Fala za Falą',
   'Miasto: Dachy',
 ];
+const EXPECTED_ORDER = [
+  'Dżungla: Ogonowe Huśtawki', 'Dżungla: Skrzeczy i Kolce', 'Dżungla: Prosta Ścieżka',
+  'Plaża: Bananowa Zatoka', 'Plaża: Fala za Falą',
+  'Miasto: Neonowy Deszcz', 'Miasto: Dachy',
+  'Jaskinia: Echo Kolców', 'Jaskinia: Niska Woda', 'Wieża: Schody Torciakowe', 'Wieża: Szczyt',
+];
 
 const { ANALYZE } = require('./level_kit');
 
@@ -19,8 +25,7 @@ test('poziomy 3-6: struktura, wykonalność i wygląd', async (t) => {
 
   await t.test('kolejność poziomów w rejestrze', async () => {
     const order = await g.page.evaluate(() => LEVELS.map(l => l.name));
-    assert.deepEqual(order.slice(0, 2), ['Dżungla: Prosta Ścieżka', 'Dżungla: Ogonowe Huśtawki']);
-    assert.deepEqual(order.slice(2, 6), LEVEL_NAMES);
+    assert.deepEqual(order, EXPECTED_ORDER);
     assert.equal(order[order.length - 1], 'Wieża: Szczyt', 'boss zostaje ostatni');
   });
 
@@ -28,7 +33,7 @@ test('poziomy 3-6: struktura, wykonalność i wygląd', async (t) => {
     await t.test(LEVEL_NAMES[i], async () => {
       const e0 = g.errors.length;
       const idx = await g.page.evaluate(n => LEVELS.findIndex(l => l.name === n), LEVEL_NAMES[i]);
-      assert.ok(idx >= 2, 'poziom zdefiniowany po poziomie 2');
+      assert.ok(idx >= 1, 'poziom jest w rejestrze');
       await g.page.evaluate(i => Game.start(i, false), idx);
       await g.wait(500);
       assert.equal((await g.state()).state, 'play');

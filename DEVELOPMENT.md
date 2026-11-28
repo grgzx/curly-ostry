@@ -87,7 +87,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v30`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v31`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `v` (2), `maxHp`, `lv[id]` (`done`, `gifts`, `best`, `history`), `mute`, `introSeen`. Reset („Nowa gra” na tytule, potwierdzenie T/Enter) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -117,7 +117,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Finał: wysyp prezentów, fajerwerki w 3 falach, plansza na dowolny klawisz, 8 dzieci, lista zespołu | ◐ | `tests/finale.test.js` (liczby, blokada klawisza, pętla listy); wygląd, rytm i dźwięk „plum” niesprawdzone okiem i uchem |
 | Poziomy 3–10 (plaża, miasto, jaskinia, wieża) | ✔ | patrz wiersze poniżej i `js/levels/` |
 | Tła i tilesety poza dżunglą | ✔ | `js/backgrounds/bg_*.js` |
-| Motywy trasy per świat (liany, kłody, platformy, kafel `=`, wodospady) | ◐ | `js/gfx/themes.js`, `TILESETS[...].theme`, `skin: 'gondola'` w `mplat` (poziom 7); dżungla bez zmian (test skrótów kadrów). Wygląd widziany tylko przez zrzuty w `tests/out/theme-*`, ocena testera |
+| Motywy trasy per świat (liany, kłody, platformy, kafel `=`, wodospady) | ◐ | `js/gfx/themes.js`, `TILESETS[...].theme`, `skin: 'gondola'` w `mplat` (poziom 6); dżungla bez zmian (test skrótów kadrów). Wygląd widziany tylko przez zrzuty w `tests/out/theme-*`, ocena testera |
 | Wrogowie żaba, jeż, papuga, Jack Russell na poziomach | ○ | kod i sprite'y są, poziomów z nimi nie ma |
 | Złoty kawałek tortu (`cake`), balony, zapadające się platformy | ○ | `cake` i `balloon` mają kod, zapadających się platform brak |
 | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) | ○ | |
@@ -137,15 +137,15 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Testy na tablecie i telefonie, balans trudności | ○ | |
 | Łamigłówki Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód (poziomy 6–10) | ○ | opis w SPEC „Łamigłówki”, plik `js/actors/puzzle.js`, test rozwiązalności |
 | Poziomy 3–6 (Dżungla, Plaża ×2, Miasto: Dachy), tła plaży i „Gwiaździstej nocy”, wróg `rolldog` | ✔ | `js/levels/level_03_…06_*.js`, `tests/levels_3_6.test.js` (graf osiągalności, zrzuty). Wygląd i trudność niesprawdzone ręcznie |
-| Poziomy 7, 8, 10 (miasto nocą, jaskinia, wieża) | ✔ | `js/levels/level_07_city.js`, `level_08_cave.js`, `level_10_tower.js`, testy `tests/level_07.test.js`, `level_08.test.js`, `level_10.test.js` (graf osiągalności). Wygląd widziany na zrzutach, trudność i przejście ręczne niesprawdzone; graf nie uwzględnia sufitów |
+| Poziomy 6, 8, 10 (miasto nocą, jaskinia, wieża) | ✔ | `js/levels/level_06_city.js`, `level_08_cave.js`, `level_10_tower.js`, testy `tests/level_07.test.js`, `level_08.test.js`, `level_10.test.js` (graf osiągalności). Wygląd widziany na zrzutach, trudność i przejście ręczne niesprawdzone; graf nie uwzględnia sufitów |
 | Poziom 9 (jaskinia z wodą, kubizm) | ✔ | `js/levels/level_09_cubist.js`, `js/backgrounds/bg_cubist.js`, `tests/level_09.test.js`. Wygląd tła i czytelność platform na gęstym tle niesprawdzone na żywo |
 | Podgra: wyścig rowerowy z góry (poziom 5) | ○ | opis w SPEC „Podgry i dodatki”, plik `js/screens/race.js` |
-| Podgra: ortografia, papuga dyktuje (poziom 3) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
-| Podgra: angielskie słówka, neonowe litery (poziom 7) | ○ | `js/screens/neon.js`, `js/words_en.js` |
+| Podgra: ortografia, papuga dyktuje (poziom 2) | ○ | wymaga zapadających się platform, dane `js/words_pl.js` |
+| Podgra: angielskie słówka, neonowe litery (poziom 6) | ○ | `js/screens/neon.js`, `js/words_en.js` |
 | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ○ | `js/actors/math.js` |
-| Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 7) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
+| Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 6) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
 | Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), pozostałe podgry jeszcze nie istnieją |
-| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 6) | ○ | poziom 6 robi osobny agent, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
+| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 7) | ○ | poziom 7, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
 
 ## Do zrobienia
 
@@ -156,13 +156,13 @@ Kolejność sugerowana. Pierwsze zadanie ma zawsze pierwszeństwo.
 | 1 | **Wnioski z testów użytkownika** | Zapytaj, co zgłosił, i napraw, zanim ruszysz nowe poziomy. Jego uwagi są najcenniejszym źródłem prawdy. Sprawdzić zwłaszcza: wykonalność poziomów 1–2, uczciwość bossa, czucie huśtawki, brzmienie muzyki i „Sto lat” |
 | 2 | **Poziomy 3–10** | Zgodnie z tabelą w §9 specu: dżungla 3, plaża 4–5, miasto 6–7, jaskinia 8–9, wieża 10. Każdy 3–5 min, wielopiętrowy (`h: 32` lub więcej). Wzorzec: `LEVELS[0]` i `LEVELS[1]` w `js/levels/level.js`. Do każdego test (ładuje się, da się dojść do świeczki) |
 | 3 | **Tła i tilesety** | Pełne tło ma dziś tylko dżungla. Dla plaży, miasta, jaskini i wieży trzeba osobnych warstw tła w stylu `buildBackground('jungle')` oraz palet w `TILESETS` |
-| 4 | **Rozstawić elementy** | Złoty kawałek tortu na poziomach 3 i 6, balony, wrogowie (żaba od 4, papuga i jeż od 3, Jack Russell od 6). Dopisać zapadające się platformy (z oryginału) |
+| 4 | **Rozstawić elementy** | Złoty kawałek tortu na poziomach 3 i 7, balony, wrogowie (żaba od 4, papuga i jeż od 3, Jack Russell od 6). Dopisać zapadające się platformy (z oryginału) |
 | 5 | ~~Przestawić bossa na koniec~~ | Zrobione: boss to poziom 11 (`id: 'boss'`). Nowe poziomy wstawiaj przed nim. `Game.beatBoss` korzysta z `level.boss`, nie z indeksu, a testy szukają go przez `LEVELS.findIndex(l => l.boss)` |
 | 6 | **Mapa-tort** | Tort z 11 świeczkami, zaliczony poziom = świecąca świeca, wybór poziomu, „zacznij od nowa”. Dziś `Game.begin` od razu startuje poziom 0 |
 | 7 | **Muzyka adaptacyjna** | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/core/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
 | 8 | **Tryb dotyku** | Narysować wirtualne przyciski (tylko 1P) i podpiąć je pod `Engine.virtualPress`/`virtualRelease`. Skalowanie do okna jest zrobione, ale nie sprawdzone na telefonie |
 | 9 | **Kartki między poziomami** | 1 zdanie od zwierzaka z danego poziomu (żartobliwe, bez imion) |
-| 10 | **Podgry** | Pięć podgier opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (3), angielski (7), tabliczka mnożenia (8), strzelnica w wesołym miasteczku (7). Kubizm (9) jest tylko oprawą (tłem), nie podgrą. Wygrana podgry = 3 prezenty (raz na zapis), a finał wysypuje wszystkie prezenty i odpala fajerwerki. Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/screens/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |
+| 10 | **Podgry** | Pięć podgier opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (2), angielski (6), tabliczka mnożenia (8), strzelnica w wesołym miasteczku (7). Kubizm (9) jest tylko oprawą (tłem), nie podgrą. Wygrana podgry = 3 prezenty (raz na zapis), a finał wysypuje wszystkie prezenty i odpala fajerwerki. Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/screens/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |
 | 11 | **Łamigłówki** | Skrzynie, płyty naciskowe, dźwignie (banan), kruche bloki, beczki, głazy, lód, teleporty, magnesy. Opisane w SPEC („Łamigłówki w stylu Boulder Dash / Robbo”). Najpierw `Crate` i płyta z drzwiami (poziom 6), restart pokoju (R), test rozwiązalności, potem reszta na poziomach 7–10. Uwaga na `tetherPlayers` w 2P |
 | 12 | **Doszlifowanie** | Grafika postaci względem screenshotów oryginału, balans, ostateczna liczba prezentów (plan 3 × 11 = 33, dziś poziomy 1–2 mają po 5), testy na laptopie i tablecie |
 
@@ -202,7 +202,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 ## Pułapki, na które już wpadliśmy
 
 - **Zrzuty ekranu:** po zrobieniu zrzutu skopiuj go pod nową nazwę i czytaj w osobnym kroku. Odczyt równolegle z `cp` zawodzi. Tymczasowe skrypty trzymaj poza repo.
-- **Testy z teleportacją:** w 2P działa „gumka” (`tetherPlayers`), więc przenieś **obu** graczy, inaczej partner cię ściągnie. Test automatów używa pozycji z poziomu 2 (kafle 85–87, wiersz 12), więc zmiana układu poziomu 2 go psuje.
+- **Testy z teleportacją:** w 2P działa „gumka” (`tetherPlayers`), więc przenieś **obu** graczy, inaczej partner cię ściągnie. Test automatów używa pozycji z poziomu 1 (`jungle-2`) (kafle 85–87, wiersz 12), więc zmiana układu poziomu 2 go psuje.
 - **Nazwa cache w teście** trzeba zmieniać razem z `sw.js`.
 
 ## Historia (commity na `master`)

@@ -110,7 +110,7 @@ test('czas poziomu i historia wyników', async (t) => {
   for (const frames of [3000, 2000]) {
     await g.page.evaluate(f => { Game.time = f; Game.recordTime(); }, frames);
   }
-  const l0 = await g.page.evaluate(() => Save.read().lv['jungle-1']);
+  const l0 = await g.page.evaluate(() => Save.read().lv[Game.level.id]);
   assert.equal(l0.best, 33333, 'najlepszy czas to krótszy z dwóch');
   assert.equal(l0.history.length, 2);
   assert.deepEqual(g.errors, []);
@@ -166,7 +166,7 @@ test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit2');
-  await g.page.evaluate(() => { Game.start(1, true); Game.enemies.forEach(e => e.dead = true); });
+  await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), true); Game.enemies.forEach(e => e.dead = true); });
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 2, 'dwa automaty w 2P');
   await g.page.evaluate(() => { const p = Game.players[0]; p.x = 85 * 16 + 4; p.y = 12 * 16 - 8; p.vy = 0; const q = Game.players[1]; q.x = 87 * 16; q.y = 12 * 16 - 8; q.vy = 0; Camera.x = 85 * 16 - 190; Camera.y = 8 * 16; });
@@ -206,7 +206,7 @@ test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1');
-  await g.page.evaluate(() => Game.start(1, false));
+  await g.page.evaluate(() => Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false));
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 1);
   assert.deepEqual(g.errors, []);
