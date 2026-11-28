@@ -76,12 +76,13 @@ const MathGates = (() => {
     if (m.done && !gates(game).some(t => game.players.some(p => !p.dead && Math.abs(p.cx - t.x) < 112 && Math.abs(p.cy - t.y - 16) < 72))) return;
     ctx.fillStyle = '#171326'; ctx.fillRect(18, 29, W - 36, m.active && m.streak >= 2 ? 47 : 32);
     const total = gates(game).length;
-    let text = 'Bramy ' + m.opened + '/' + total + '  Pomyłki ' + m.errors + '/3';
+    let text = 'Bramy ' + m.opened + '/' + total + '  Pomyłki ' + m.errors + '/3' + (m.active && !m.done ? '   Esc - pomiń' : '');
     if (m.done) text = m.cancelled ? 'Bramy pominięte. Bez kary!' : m.errors <= 3 ? (m.first ? 'Brawo! +3 prezenty dla Ostrego!' : 'Brawo! Nagroda już jest w zapisie.') : 'Trasa otwarta! Po nagrodę spróbuj od nowa.';
     drawText(ctx, text, W / 2, 31, 8, '#fff4b8', 'center');
     ctx.fillStyle = '#4b435f'; ctx.fillRect(28, 43, W - 56, 3);
     ctx.fillStyle = '#7fff9a'; ctx.fillRect(28, 43, (W - 56) * m.opened / total, 3);
-    drawText(ctx, m.done ? '↓ / S przy bramie - nowa próba' : 'Traf liczbę bananem! Esc - pomiń bez nagrody', W / 2, 49, 7, '#fff', 'center');
+    if (m.active && !m.done) drawText(ctx, m.active.task.a + ' × ' + m.active.task.b + ' = ?', W / 2, 49, 9, '#ffd23f', 'center');
+    else drawText(ctx, m.done ? '↓ / S przy bramie - nowa próba' : 'Traf liczbę bananem! Esc - pomiń bez nagrody', W / 2, 49, 7, '#fff', 'center');
     if (m.active && m.streak >= 2) drawText(ctx, m.active.task.hint, W / 2, 63, 8, '#7fff9a', 'center');
   }
 
