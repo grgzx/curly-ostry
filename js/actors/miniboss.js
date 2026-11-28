@@ -71,7 +71,7 @@ class MiniBoss {
       if (!p.dead && p.x < this.lo) { p.x = this.lo + 4 + i * 14; p.vx = 0; p.hook = null; }
     });
     for (const e of game.enemies) {
-      if (!e.dead && e.x + e.w > this.zx && e.x < this.lo) { e.dead = true; game.spawnFx('pop', e.x + e.w / 2, e.y); }
+      if (!e.dead && e.x + e.w > this.zx && e.x < this.hi) { e.dead = true; game.spawnFx('pop', e.x + e.w / 2, e.y); }
     }
     this.setGate(game, true);
     game.shakeT = 12;
