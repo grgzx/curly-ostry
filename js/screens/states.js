@@ -12,6 +12,7 @@ const STATES = {
   slots: { update: () => Slots.update(), draw: (g, ctx) => Slots.draw(ctx) },
   range: { update: g => Range.update(g), draw: (g, ctx) => Range.draw(ctx) },
   asteroids: { update: g => Asteroids.update(g), draw: (g, ctx) => Asteroids.draw(ctx) },
+  dictation: { update: g => Dictation.update(g), draw: (g, ctx) => { g.drawScene(ctx); Dictation.drawOverlay(ctx); } },
   finale: { update: () => Finale.update(), draw: (g, ctx) => Finale.draw(ctx) },
   done: {
     update: g => g.updateDone(),
