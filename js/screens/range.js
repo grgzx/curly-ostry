@@ -60,13 +60,18 @@ const Range = (() => {
     const won = score >= target();
     firstPrize = game.awardMini('range', score, won);
     shots = [];
-    if (won) end = RANGE_DATA.winFrames; else { end = -1; retry = RANGE_DATA.retryFrames; lock = RANGE_DATA.retryLock; }
+    if (won) { end = RANGE_DATA.winFrames; Audio_.play('cheer'); } else { end = -1; retry = RANGE_DATA.retryFrames; lock = RANGE_DATA.retryLock; }
   }
 
   function update(game) {
     if (ready > 0) { ready--; return; }
     if (end) {
-      if (end > 0) { if (--end === 0) leave(game); return; }
+      if (end > 0) {
+        const age = RANGE_DATA.winFrames - end;
+        if (age === 24 || age === 48) Audio_.play('ding');
+        if (--end === 0) leave(game);
+        return;
+      }
       if (lock > 0) lock--;
       else if (cursors.some(c => Engine.hit(c.id, 'action'))) { start(game); return; }
       if (--retry <= 0) leave(game);
@@ -100,7 +105,8 @@ const Range = (() => {
     const r = RANGE_DATA.rows[d.row], s = r.scale, x = Math.round(d.x), y = Math.round(r.y);
     const shade = d.row === 0 ? 1 : d.row === 1 ? 0.78 : 0.55;
     const col = d.kind === 'gold' ? '#ffd23f' : '#b8c7d1';
-    ctx.save(); ctx.translate(x, y + 5); ctx.scale(s, s); ctx.rotate(d.down ? Math.min(1.35, (76 - d.down) / 22) : 0);
+    const hop = end > 0 && !d.down ? -Math.round(Math.abs(Math.sin((RANGE_DATA.winFrames - end) / 5 + d.n + d.row)) * 5) : 0;
+    ctx.save(); ctx.translate(x, y + 5 + hop); ctx.scale(s, s); ctx.rotate(d.down ? Math.min(1.35, (76 - d.down) / 22) : 0);
     ctx.globalAlpha = shade;
     ctx.fillStyle = '#31425b'; ctx.fillRect(-14, 5, 28, 4); ctx.fillStyle = '#667787'; ctx.fillRect(-10, 3, 20, 3);
     ctx.fillStyle = d.flash ? '#fff' : col; ctx.fillRect(-11, -7, 15, 10); ctx.fillRect(2, -13, 7, 10); ctx.fillRect(7, -15, 5, 5);
@@ -120,6 +126,32 @@ const Range = (() => {
   function cursor(ctx, c) {
     const shrink = c.recoil ? 0.7 : 1, x = Math.round(c.x), y = Math.round(c.y);
     ctx.save(); ctx.translate(x, y); ctx.scale(shrink, shrink); ctx.strokeStyle = '#130d22'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.moveTo(0, -10); ctx.lineTo(0, 10); ctx.stroke(); ctx.fillStyle = c.color; ctx.fillRect(-1, -1, 3, 3); if (c.recoil) { ctx.strokeStyle = '#fff4b8'; ctx.strokeRect(-10, -10, 20, 20); } ctx.restore();
+  }
+
+  const CONFETTI = ['#ff4f9a', '#ffd23f', '#32c8d0', '#7fff9a', '#fff4d6', '#7fd6ff'];
+  const BURSTS = [[0, 92, 70, '#ffd23f'], [20, 292, 82, '#ff4f9a'], [42, 192, 52, '#32c8d0'], [66, 76, 112, '#7fff9a'], [86, 312, 108, '#ffd23f']];
+
+  // Konfetti i błyski liczone z wieku rundy (bez stanu i losowości), więc wyglądają tak samo przy każdym powtórzeniu.
+  function celebrate(ctx, age) {
+    for (let i = 0; i < 70; i++) {
+      const delay = (i * 7) % 40, a = age - delay;
+      if (a < 0) continue;
+      const x = (i * 53 + 17) % W + Math.sin(a / 9 + i) * 8, y = -6 + a * (1.6 + (i % 4) * 0.35);
+      if (y > H) continue;
+      ctx.fillStyle = CONFETTI[i % CONFETTI.length];
+      if (i % 3) ctx.fillRect(Math.round(x), Math.round(y), 3, 2); else ctx.fillRect(Math.round(x), Math.round(y), 2, 4);
+    }
+    for (const [start, bx, by, color] of BURSTS) {
+      const a = age - start;
+      if (a < 0 || a > 18) continue;
+      const r = 4 + a * 1.6;
+      ctx.fillStyle = a < 4 ? '#fff' : color;
+      for (let k = 0; k < 8; k++) {
+        const ang = k * Math.PI / 4, len = k % 2 ? 3 : 5;
+        for (let d = 0; d < len; d++) ctx.fillRect(Math.round(bx + Math.cos(ang) * (r + d * 2)), Math.round(by + Math.sin(ang) * (r + d * 2)), 2, 2);
+      }
+    }
+    if (age < 6) { ctx.fillStyle = 'rgba(255,255,255,' + (0.6 - age * 0.1).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
   }
 
   function draw(ctx) {
@@ -149,7 +181,8 @@ const Range = (() => {
       drawText(ctx, 'Celuj przed kaczkę. Omijaj kapelusze!', W / 2, 179, 8, '#fff4d6', 'center');
     }
     if (ready) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(58, 78, 268, 55); drawText(ctx, 'GOTOWI?', W / 2, 88, 16, '#ffd23f', 'center'); drawText(ctx, 'Trafiaj kaczki bananami!', W / 2, 108, 8, '#fff', 'center'); drawText(ctx, goal + ' punktów = 3 prezenty', W / 2, 119, 8, '#7fff9a', 'center'); }
-    if (end) { ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(48, 64, 288, 88); const won = end > 0; drawText(ctx, won ? 'WYGRANA!' : 'SPRÓBUJ JESZCZE RAZ!', W / 2, 76, 16, won ? '#7fff9a' : '#ff9f9f', 'center'); drawText(ctx, 'Wynik: ' + score + (won ? '' : ' z ' + goal), W / 2, 100, 8, '#fff', 'center'); if (won) drawText(ctx, firstPrize ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 114, 8, '#ffd23f', 'center'); if (!won) { drawText(ctx, 'Banan: jeszcze raz', W / 2, 122, 8, '#ffd23f', 'center'); drawText(ctx, 'Za ' + Math.ceil(retry / 60) + ' s wrócisz do miasta', W / 2, 136, 8, '#ccc', 'center'); } }
+    if (end > 0) celebrate(ctx, RANGE_DATA.winFrames - end);
+    if (end) { ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(48, 64, 288, 88); const won = end > 0; drawText(ctx, won ? 'WYGRANA!' : 'SPRÓBUJ JESZCZE RAZ!', W / 2, 76 + (won ? Math.round(Math.sin((RANGE_DATA.winFrames - end) / 4) * 2) : 0), 16, won ? (Math.floor((RANGE_DATA.winFrames - end) / 8) % 2 ? '#7fff9a' : '#fff4b8') : '#ff9f9f', 'center'); drawText(ctx, 'Wynik: ' + score + (won ? '' : ' z ' + goal), W / 2, 100, 8, '#fff', 'center'); if (won) drawText(ctx, firstPrize ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 114, 8, '#ffd23f', 'center'); if (!won) { drawText(ctx, 'Banan: jeszcze raz', W / 2, 122, 8, '#ffd23f', 'center'); drawText(ctx, 'Za ' + Math.ceil(retry / 60) + ' s wrócisz do miasta', W / 2, 136, 8, '#ccc', 'center'); } }
   }
   return { start, update, draw, get end() { return end; }, get retry() { return retry; }, get firstPrize() { return firstPrize; }, get ducks() { return ducks; }, get cursors() { return cursors; }, get score() { return score; }, hitAt };
 })();

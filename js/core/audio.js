@@ -47,6 +47,7 @@ const Audio_ = (() => {
     boom: () => { tone(120, 0.25, 'sawtooth', 0.05, 40); tone(1500, 0.2, 'square', 0.025, 300, 0.02); },
     puff: () => tone(900, 0.18, 'triangle', 0.06, 200),
     respawn: () => tone(300, 0.25, 'triangle', 0.07, 900),
+    cheer: () => { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i > 5 ? 0.35 : 0.11, 'square', 0.06, null, i * 0.09)); tone(262, 0.5, 'triangle', 0.08); },
     ding: () => { tone(1568, 0.12, 'triangle', 0.07); tone(2352, 0.18, 'sine', 0.05, null, 0.04); },
   };
 

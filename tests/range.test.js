@@ -172,3 +172,52 @@ test('budka uruchamia strzelnicę, Esc nic nie zmienia, a dwa celowniki są w 2P
   assert.equal((await g.state()).state, 'range');
   assert.deepEqual(g.errors, []);
 });
+
+test('strzelnica: pełna celebracja po wygranej trwa 2,5 s, gra dźwięk, rysuje konfetti i kończy się sama', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const r = await g.page.evaluate(() => {
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(1);
+    Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
+    const played = [];
+    const play = Audio_.play; Audio_.play = n => { played.push(n); return play(n); };
+    const gold = Range.ducks.find(d => d.kind === 'gold');
+    for (let i = 0; i < 3; i++) { gold.down = 0; Range.hitAt(gold.x, RANGE_DATA.rows[gold.row].y); }
+    Range.hitAt(-100, -100);
+    const silver = Range.ducks.find(d => d.kind === 'silver'); silver.down = 0; Range.hitAt(silver.x, RANGE_DATA.rows[silver.row].y);
+    Engine.step(RANGE_DATA.ready + 3);
+    const trace = () => {
+      const texts = [], fills = new Set(); let rects = 0;
+      const ctx = new Proxy({}, { get: (_, k) => k === 'fillText' ? text => texts.push(text) : k === 'measureText' ? () => ({ width: 0 }) : (...a) => { if (k === 'fillRect') rects++; }, set: (_, k, v) => { if (k === 'fillStyle') fills.add(v); return true; } });
+      Range.draw(ctx);
+      return { texts, rects, colors: fills.size };
+    };
+    const out = { end: Range.end, first: Range.firstPrize };
+    out.early = trace();
+    Engine.step(40); out.mid = trace();
+    Engine.step(Range.end - 6);
+    out.late = trace(); out.beforeLeave = Game.state;
+    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    out.afterEsc = Game.state;
+    Engine.step(5);
+    out.state = Game.state; out.played = played.slice();
+    return out;
+  });
+  assert.ok(r.end > 0 && r.end <= 150, 'celebracja najwyżej 2,5 s');
+  assert.ok(r.early.texts.includes('WYGRANA!') && r.early.texts.includes('+3 PREZENTY!'));
+  assert.ok(r.mid.rects > r.late.rects, 'w środku celebracji więcej konfetti i błysków niż na końcu');
+  assert.ok(r.mid.colors >= 5, 'konfetti ma kilka kolorów');
+  assert.equal(r.beforeLeave, 'range');
+  assert.equal(r.afterEsc, 'range', 'Esc nie przerywa celebracji');
+  assert.equal(r.state, 'play', 'celebracja kończy się sama');
+  assert.equal(r.played.filter(n => n === 'cheer').length, 1, 'fanfara raz');
+  assert.ok(r.played.includes('gift') && r.played.includes('ding'));
+  await g.page.evaluate(() => { Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game); Engine.seed(1); Range.start(Game);
+    const gold = Range.ducks.find(d => d.kind === 'gold'); for (let i = 0; i < 4; i++) { gold.down = 0; Range.hitAt(gold.x, RANGE_DATA.rows[gold.row].y); }
+    Engine.step(RANGE_DATA.ready + 3 + 14); });
+  await g.shot('range-celebration-start');
+  await g.step(40);
+  await g.shot('range-celebration-mid');
+  assert.deepEqual(g.errors, []);
+});
