@@ -84,3 +84,21 @@ test('menu startowe: bez zapisu Kontynuuj jest wyszarzone, Nowa gra startuje od 
   assert.equal(await g.page.evaluate(() => Game.level && Game.level.id), await g.page.evaluate(() => LEVEL_ORDER[0]));
   assert.deepEqual(g.errors, []);
 });
+
+test('fabuła: tort porywa King Kong, a Ostry jest po stronie graczy', async (t) => {
+  const g = await launch({ skipIntro: false });
+  t.after(() => g.close());
+  const text = await g.page.evaluate(async () => {
+    const src = await (await fetch('js/screens/intro.js')).text();
+    return src;
+  });
+  assert.match(text, /King Kong/);
+  assert.match(text, /pomogą Ostremu/);
+  assert.doesNotMatch(text, /Tort będzie TYLKO JEGO/);
+  const sprites = await g.page.evaluate(() => ({ kong: Intro.kongSprite().width + 'x' + Intro.kongSprite().height, hud: typeof Boss }));
+  assert.equal(sprites.kong, '32x48');
+  const boss = await g.page.evaluate(async () => (await (await fetch('js/actors/boss.js')).text()));
+  assert.match(boss, /Nakarm Konga/);
+  assert.doesNotMatch(boss, /Rozśmiesz Ostrego/);
+  assert.deepEqual(g.errors, []);
+});

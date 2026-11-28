@@ -1,9 +1,9 @@
 const Intro = (() => {
   const SCENES = [
     { lines: ['Dzień urodzin Ostrego!', 'Na gości czeka już tort z 11 świeczkami.'], draw: sceneTable },
-    { lines: ['Ale Ostry nagle zrobił się głodny i nie jest sobą!', 'Tort będzie TYLKO JEGO!'], draw: sceneGrab },
-    { lines: ['Ucieka na szczyt Wieży Torciakowej,', 'a świeczki rozsypały się po 11 światach.'], draw: sceneTower },
-    { lines: ['Curly i Prosty ruszają w pościg.', 'Odzyskajcie wszystkie świeczki!'], draw: sceneChase },
+    { lines: ['Nagle wpada King Kong, porywa tort i ucieka!', 'Biedny Ostry został z pustym stołem.'], draw: sceneGrab },
+    { lines: ['Kong wspina się na szczyt Wieży Torciakowej,', 'a świeczki rozsypały się po 11 światach.'], draw: sceneTower },
+    { lines: ['Curly i Prosty pomogą Ostremu!', 'Odzyskajcie tort i wszystkie świeczki!'], draw: sceneChase },
   ];
 
   let ostry = null;
@@ -37,6 +37,29 @@ const Intro = (() => {
     return ostry;
   }
 
+  let kong = null;
+  function kongSprite() {
+    if (kong) return kong;
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 48;
+    const g = c.getContext('2d');
+    const r = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const FUR = '#3d2b1f', DARK = '#26190f', LIGHT = '#5c4331', SKIN = '#c9a07a';
+    r(DARK, 8, 1, 16, 14); r(FUR, 9, 2, 14, 12);
+    r(DARK, 6, 6, 3, 5); r(DARK, 23, 6, 3, 5); r(SKIN, 7, 7, 2, 3); r(SKIN, 23, 7, 2, 3);
+    r(SKIN, 11, 6, 10, 8); r(DARK, 11, 5, 10, 2);
+    r('#fff', 12, 8, 3, 2); r('#fff', 17, 8, 3, 2); r('#111', 13, 8, 2, 2); r('#111', 17, 8, 2, 2);
+    r(DARK, 15, 10, 1, 2); r('#7a4a3a', 12, 12, 8, 2); r('#fff', 13, 12, 1, 1); r('#fff', 15, 12, 1, 1); r('#fff', 17, 12, 1, 1); r('#fff', 19, 12, 1, 1);
+    r(DARK, 3, 15, 26, 21); r(FUR, 4, 16, 24, 19);
+    r(LIGHT, 10, 17, 12, 14); r(SKIN, 12, 19, 8, 9); r(DARK, 15, 19, 2, 9);
+    r(DARK, 0, 17, 6, 22); r(FUR, 1, 18, 4, 20); r(DARK, 26, 17, 6, 22); r(FUR, 27, 18, 4, 20);
+    r(SKIN, 0, 38, 6, 5); r(SKIN, 26, 38, 6, 5);
+    r(DARK, 8, 35, 7, 12); r(FUR, 9, 36, 5, 10); r(DARK, 17, 35, 7, 12); r(FUR, 18, 36, 5, 10);
+    r(DARK, 6, 45, 10, 3); r(DARK, 16, 45, 10, 3);
+    kong = c;
+    return kong;
+  }
+
   function sky(ctx, top, bottom) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, top); g.addColorStop(1, bottom);
@@ -66,22 +89,21 @@ const Intro = (() => {
     cake(ctx, 160, 108, 1, Math.min(11, Math.floor(t / 6)));
     ctx.drawImage(Sprites.curly.standR, 70, 108, 40, 48);
     ctx.drawImage(Sprites.prosty.standL, 280, 108, 40, 48);
-    ctx.drawImage(ostrySprite(), 224, 112, 32, 48);
+    ctx.drawImage(ostrySprite(), 122, 112, 32, 48);
   }
 
   function sceneGrab(ctx, t) {
     sky(ctx, '#2a1a5a', '#5a2a7a');
     ctx.fillStyle = '#7a4a1a'; ctx.fillRect(0, 130, W, 40);
     ctx.fillStyle = '#9a6a2a'; ctx.fillRect(0, 130, W, 4);
-    const run = Math.max(0, t - 40) * 3;
-    const ox = 224 + run;
-    const cx = 160 + Math.min(run, 1000);
-    if (t < 40) cake(ctx, 160, 108, 1, 11);
-    else cake(ctx, cx - 4, 108 - Math.min(10, (t - 40)), 1, 11);
+    const kx = t < 30 ? W + 20 - t * 5.2 : t < 44 ? 224 : 224 + (t - 44) * 4;
+    if (t < 44) cake(ctx, 160, 108, 1, 11);
+    else cake(ctx, 190 + (t - 44) * 4, 100, 1, 11);
     ctx.drawImage(Sprites.curly.standR, 70, 108, 40, 48);
     ctx.drawImage(Sprites.prosty.standL, 280, 108, 40, 48);
-    ctx.drawImage(ostrySprite(), ox, 112, 32, 48);
-    if (t > 40 && t < 80) drawText(ctx, '!', 85, 92, 24, '#ff7fb0', 'center');
+    ctx.drawImage(ostrySprite(), 122, 112, 32, 48);
+    ctx.drawImage(kongSprite(), Math.round(kx), 84, 48, 72);
+    if (t > 44 && t < 90) drawText(ctx, '!', 138, 92, 24, '#ff7fb0', 'center');
   }
 
   const WORLDS = [
@@ -139,7 +161,7 @@ const Intro = (() => {
     const i0 = Math.min(WORLDS.length - 2, Math.floor(prog)), f = prog - i0;
     const ox = WORLDS[i0][0] + (WORLDS[i0 + 1][0] - WORLDS[i0][0]) * f;
     const oy = WORLDS[i0][1] + (WORLDS[i0 + 1][1] - WORLDS[i0][1]) * f - 14 - Math.round(Math.abs(Math.sin(t * 0.25)) * 4);
-    ctx.drawImage(ostrySprite(), Math.round(ox - 8), Math.round(oy - 24), 16, 24);
+    ctx.drawImage(kongSprite(), Math.round(ox - 8), Math.round(oy - 24), 16, 24);
     ctx.drawImage(Sprites.cake, Math.round(ox + 5), Math.round(oy - 16), 8, 8);
   }
 
@@ -153,7 +175,9 @@ const Intro = (() => {
     const f = frames[Math.floor(t / 5) % 4];
     ctx.drawImage(Sprites.curly[f + 'R'], x, 108, 40, 48);
     ctx.drawImage(Sprites.prosty[f + 'R'], x - 40, 108, 40, 48);
-    ctx.drawImage(ostrySprite(), x + 130, 108, 32, 48);
+    ctx.drawImage(ostrySprite(), x - 84, 108, 32, 48);
+    ctx.drawImage(kongSprite(), x + 130, 84, 48, 72);
+    ctx.drawImage(Sprites.cake, x + 146, 122, 24, 24);
   }
 
   let scene = 0, t = 0, typed = 0, onDone = null, active = false;
@@ -190,5 +214,5 @@ const Intro = (() => {
     drawText(ctx, (scene + 1) + '/' + SCENES.length + '   Esc - pomiń', 16, H - 14, 8, '#aaa');
   }
 
-  return { start, update, draw, ostrySprite };
+  return { start, update, draw, ostrySprite, kongSprite };
 })();

@@ -541,7 +541,7 @@ const Finale = (() => {
     ctx.globalAlpha = 1;
     if (stage === S.end) { for (const k of kids) drawKid(ctx, k); }
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash / 18 * 0.55).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
-    if (stage === 0) drawText(ctx, 'Ostry oddaje tort!', W / 2, 40, 16, '#ffd23f', 'center');
+    if (stage === 0) drawText(ctx, 'King Kong oddaje tort!', W / 2, 40, 16, '#ffd23f', 'center');
     if (stage === 1) {
       const l = LINES[line];
       drawText(ctx, 'STO LAT!', W / 2, 20, 16, '#ffd23f', 'center');

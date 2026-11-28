@@ -43,12 +43,12 @@ Nie przejmujemy: drwiny blokującej sterowanie i śmierci od jednego trafienia. 
 **Co zmieniamy świadomie:**
 - ko-op 2-osobowy (oryginał był single-only — to nowość serii),
 - łagodne karanie: kawałki tortu zamiast paska energii, miękkie respawny na checkpointach, ale **jest game over**, gdy wszyscy gracze stracą wszystkie kawałki (patrz §7),
-- fabularny finałowy boss: **Ostry**,
+- fabularny finałowy boss: **King Kong**,
 - cała warstwa „urodzinowa".
 
 ## 3. Wizja w jednym zdaniu
 
-Ostry porwał własny urodzinowy tort i uciekł na szczyt Wieży Torciakowej — Curly i Prosty ścigają go przez 11 pixel-artowych światów, zbierając po drodze 11 świeczek, aż na szczycie staną twarzą w twarz z bossem: samym solenizantem.
+King Kong porwał urodzinowy tort Ostrego i uciekł na szczyt Wieży Torciakowej — Curly i Prosty pomagają Ostremu odzyskać tort: ścigają Konga przez 11 pixel-artowych światów, zbierając po drodze 11 świeczek, aż na szczycie staną twarzą w twarz z bossem.
 
 ## 4. Filary projektowe
 
@@ -60,11 +60,11 @@ Ostry porwał własny urodzinowy tort i uciekł na szczyt Wieży Torciakowej —
 
 ## 5. Fabuła
 
-Ostry (11 lat) nachodzi wielka chciwość: tort z 11 świeczkami ma być **tylko jego**. Porywa tortownicę i ucieka na szczyt Wieży Torciakowej, a świeczki sypią się mu po drodze po 11 światach.
+W dzień 11. urodzin Ostrego do domu wpada **King Kong**, porywa urodzinowy tort z 11 świeczkami i ucieka na szczyt Wieży Torciakowej, a świeczki sypią się mu po drodze po 11 światach. Ostry zostaje z pustym stołem, więc **Curly i Prosty pomagają Ostremu odzyskać tort**.
 
-Curly (a z nim Prosty) rusza w pościg: zbiera świece i prezenty, odpędza bananami zwierzaki, które Ostry „rekrutował" do obrony tortu. Na szczycie czeka boss fight — nie brutalny, ale rozśmieszający. Po przegranej Ostry siada i śmieje się do łez, tort wraca na stół, wszyscy śpiewają „Sto lat", a Ostry zdmuchuje 11 świeczek (gracze mu „pomagają" zdmuchiwać — interakcja w finale).
+Curly (a z nim Prosty) rusza w pościg: zbiera świece i prezenty, odpędza bananami zwierzaki, które Kong „zwerbował" do pilnowania tortu. Na szczycie czeka boss fight — nie brutalny, tylko zabawny: Kong jest głodny, więc trzeba go **nakarmić bananami**. Gdy się naje, siada i oddaje tort, tort wraca na stół, wszyscy śpiewają „Sto lat", a Ostry zdmuchuje 11 świeczek (gracze mu „pomagają" zdmuchiwać — interakcja w finale).
 
-> Solenizant jest finałowym bossem we własnej grze. To jego przywilej urodzinowy.
+> Ostry jest bohaterem i solenizantem po stronie graczy; zły jest tylko King Kong.
 
 ## 6. Pętla rozgrywki
 
@@ -72,7 +72,7 @@ Curly (a z nim Prosty) rusza w pościg: zbiera świece i prezenty, odpędza bana
 2. Biegniesz przez krótki poziom (1–3 min): skok, rzut bananem, huśtawka na ogonie i lianach, zbieranie prezentów. Na górze ekranu leci czas poziomu.
 3. Koniec poziomu = odzyskana świeczka (zapala się na mapie-torcie). Ekran wyniku pokazuje czas, rekord i 5 ostatnich wyników.
 4. Bonus: ukryte prezenty (100% = fajerwerki w finale).
-5. Po 11 poziomach: boss Ostry + wielka scena urodzinowa.
+5. Po 11 poziomach: boss King Kong + wielka scena urodzinowa.
 
 ## 7. Gracze i mechaniki
 
@@ -132,7 +132,7 @@ Strzał miał lewy i prawy Shift (prośba testerów), graplin przeszedł na Spac
 
 ## 8. Wrogowie („Ochota Obronna Tortu")
 
-Zwierzaki „zwerbowane" przez Ostrego. Nikt nie ginie — pokonany zwierzak znika w konfetti i wraca do domu. **Wszystkie pokonuje wyłącznie banan**; skok na zwierzaka go nie zabija, a dotyk boli. Nie ma już podziału na „deptalnych” i „niedeptalnych”.
+Zwierzaki „zwerbowane" przez King Konga. Nikt nie ginie — pokonany zwierzak znika w konfetti i wraca do domu. **Wszystkie pokonuje wyłącznie banan**; skok na zwierzaka go nie zabija, a dotyk boli. Nie ma już podziału na „deptalnych” i „niedeptalnych”.
 
 | Wróg | Zachowanie | Jak go pokonać |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Na platformie na środkowym piętrze poziomu 1 (kafle 84 i 89, wiersz 12) stoją
 
 ### Mini bossy na końcu poziomów 1–10 (w toku: zrobiony szkielet i Wielki Jamnik)
 
-Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świeczki. Poziom 11 zostaje walką z Ostrym. Mini bossy uczą wzorców walki stopniowo, a Ostry jest ich ukoronowaniem.
+Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świeczki. Poziom 11 zostaje walką z King Kongiem. Mini bossy uczą wzorców walki stopniowo, a Kong jest ich ukoronowaniem.
 
 **Zasady wspólne:**
 - **Świeczka jest zamknięta pod szklaną kopułą** (czytelna rysunkiem: kopuła z błyskiem i kłódką), dopóki mini boss nie zostanie pokonany. Dotknięcie kopuły nic nie daje, a poziom nie kończy się bez walki. Po pokonaniu bossa kopuła pęka (dźwięk, konfetti) i świeczka jest do wzięcia.
@@ -363,13 +363,13 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 - **Gumka 2P** (`tetherPlayers`): łamigłówki z płytami wymagają, żeby gracze mogli się rozdzielić na kilka ekranów. Trzeba zwiększyć dozwoloną odległość w pokojach z płytą albo wyłączyć gumkę w tych pokojach.
 - **Trudność dla wieku 11:** zagadki mają dawać „aha!”, a nie wymagać planowania na kilkanaście ruchów. Maksymalnie 3–4 pchnięcia do rozwiązania.
 
-## 10. Boss: Ostry (poziom 11)
+## 10. Boss: King Kong (poziom 11)
 
-**Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
+**Wygląd:** wielki ciemnobrązowy goryl (**King Kong**) z jasną twarzą i klatką piersiową, rysowany w kodzie (`Intro.kongSprite()` w `js/screens/intro.js`, 32×48). Sprite większy od graczy — ma „wagę" bossa. Od fazy 2 na głowie ma kolczastą koronę (dawny „kapelusz" z opisu poniżej). Ostry nie jest już bossem: pojawia się w intro i finale po stronie graczy (`Intro.ostrySprite()`).
 
 **Arena:** szczyt Wieży Torciakowej — jeden ekran (24 × 14 kafli), trzy krótkie platformy i jedna wysoka (wiersz 4), za nim niebo z gwiazdami, księżyc i zamek ze świecami. Jedno leczenie na starcie; po drugim i czwartym śmiechu spada po jednym kawałku tortu w losowej kolumnie. Zdrowie początkowe pochodzi z zapisu (3–5), w 2P jest osobne, ataki wybierają bliższego żywego gracza. To ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; start: `Game.start(LEVELS.findIndex(l => l.boss), …)`.
 
-**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu tylko 24 klatki śmiechu i 20 klatek nietykalności, następnie od razu nowy atak.
+**Zasada walki („licznik sytości", w kodzie nadal `laughs`):** Kong nie ma paska życia. Każde celne trafienie bananem go karmi, a piąte kończy walkę: najedzony Kong siada i oddaje tort. Nie „pokonujemy" go — **karmimy go** (napis HUD „Nakarm Konga bananem!", okrzyki „MNIAM!" / „UGA UGA!", bez łez po ostatnim trafieniu). Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu tylko 24 klatki śmiechu i 20 klatek nietykalności, następnie od razu nowy atak.
 
 **Tarcza-kapelusz i okna:** banan rozśmiesza tylko po mega-lądowaniu lub rzucie, gdy nad głową świecą gwiazdki i kapelusz zmienia kolor. Poza oknem tarcza odbija banana z „dzyń” i iskrami, bez ogłuszenia. Okno fazy 1 trwa 70 klatek, fazy 2: 50 po skoku / 40 po rzucie, fazy 3: 36 / 30. Pierwsze okno pojawia się po pierwszym ataku; później po co najmniej 5/6/7 atakach w fazach 1/2/3 (najbliższy rzut lub mega-skok). Zamknięty kapelusz oznacza fałszywą okazję, nie otwarte okno. Po jednym trafieniu okno zamyka się aż do następnego cyklu. Wskok w fazie 1 również wymaga okna. Przerwy między atakami: 60/45/30 klatek; w fazie 3 deszcz nakłada się na mega-skok.
 
@@ -379,11 +379,11 @@ W fazie 1 rozśmiesza banan lub wskok na głowę (nauka). W fazach 2–3 kapelus
 
 - **Faza 1:** rzuty prezentów i mega-skoki; **faza 2:** dodatkowo niskie fale po lądowaniu i deszcz 5–8 paczek (znaczniki 40 klatek, wolne miejsce przy każdym graczu); **faza 3:** wachlarz trzech naprowadzanych prezentów, szybszy mega-skok, przywołanie 1–2 jamników na rolkach (maksymalnie dwa żywe) i przerwy około 35 klatek.
 - Ataki wybierane ważoną losowością, bez dwóch identycznych z rzędu. Zapowiedź trwa co najmniej 30 klatek. Fale przeskakuje się, paczki można rozbić bananem, jamniki odpędza banan.
-- Dotyk Ostrego i jego prezentów zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `rain`, `summon`, `laugh`, `done`).
+- Dotyk Konga i rzucanych przez niego paczek zabiera kawałek tortu. Stan walki: `Boss` w `js/actors/boss.js` (stany `walk`, `throw`, `mega`, `rain`, `summon`, `laugh`, `done`).
 
 W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany pod dwie osoby.
 
-**Finał (zrobiony, `js/screens/finale.js`):** tort stoi na scenie, wchodzą Curly, Prosty, jamnik, Jack Russell, żaba, jeż i papuga. Gra „Sto lat” chiptune'em (melodia G E G E G A G F E F / F D F D F G F E D E / jeszcze raz… / Niech żyje nam!), sylaby podświetlają się na dole. Potem 11 świeczek do zdmuchnięcia — każdy gracz może „pomóc” klawiszem skoku (albo Spacja / Enter); po 5 s bezczynności gasną same. Fajerwerki są tym gęstsze, im więcej prezentów w całym zapisie. Napis na planszy końcowej: **„Wszystkiego najlepszego, Ostry!”**, pod nim „Specjalne podziękowania dla szefa produkcji: Matiego” i liczba prezentów (w tym z podgier). Esc przewija śpiew i wysyp. Plansza końcowa czeka na **dowolny klawisz** (opis niżej).
+**Finał (zrobiony, `js/screens/finale.js`):** tort stoi na scenie, napis „King Kong oddaje tort!", wchodzą Curly, Prosty, jamnik, Jack Russell, żaba, jeż i papuga. Gra „Sto lat” chiptune'em (melodia G E G E G A G F E F / F D F D F G F E D E / jeszcze raz… / Niech żyje nam!), sylaby podświetlają się na dole. Potem 11 świeczek do zdmuchnięcia — każdy gracz może „pomóc” klawiszem skoku (albo Spacja / Enter); po 5 s bezczynności gasną same. Fajerwerki są tym gęstsze, im więcej prezentów w całym zapisie. Napis na planszy końcowej: **„Wszystkiego najlepszego, Ostry!”**, pod nim „Specjalne podziękowania dla szefa produkcji: Matiego” i liczba prezentów (w tym z podgier). Esc przewija śpiew i wysyp. Plansza końcowa czeka na **dowolny klawisz** (opis niżej).
 
 **Wielki wysyp prezentów (zrobiony, etap `gifts` po `blow`):** po zdmuchnięciu świeczek **wszystkie zebrane prezenty (z poziomów i z podgier, do ok. 48) wysypują się na scenę** dla Ostrego.
 - **Wysyp:** z góry ekranu spada **strumień kolorowych paczek** (liczba paczek = suma prezentów w zapisie, każda ma losowy kolor papieru i kokardki, rozmiar i obrót), odbijają się od podłogi, ścian i od siebie (prosta fizyka własna: grawitacja, odbicia, tarcie, bez bibliotek) i układają się w stos wokół tortu i Ostrego. Przy każdej paczce krótki dźwięk „plum” w tonacji melodii „Sto lat” (kolejne paczki wznoszą się po skali jak arpeggio).
@@ -404,10 +404,10 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 
 1. **Ekran tytułowy** (zrobiony w stylu oryginału) — złote „CURLY” wśród pni, kolorowe „Monkey” nad animowaną wodą, małpy po bokach, wybór 1 lub 2 graczy, podpowiedź sterowania, reset zapisu pod R (potwierdzenie T/Enter). Docelowo przycisk „zacznij od nowa” przeniesie się na mapę-tort.
 2. **Intro** (raz na zapis, Spacja/Enter dalej, Esc pomija; tekst pojawia się po literce) — 4 sceny:
-   1. „Dzień urodzin Ostrego! Na gości czeka już tort z 11 świeczkami.”
-   2. „Ale Ostry nagle zrobił się głodny i nie jest sobą! Tort będzie TYLKO JEGO!”
-   3. „Ucieka na szczyt Wieży Torciakowej, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, Ostry z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
-   4. „Curly i Prosty ruszają w pościg. Odzyskajcie wszystkie świeczki!” (tekst roboczy, do zatwierdzenia).
+   1. „Dzień urodzin Ostrego! Na gości czeka już tort z 11 świeczkami.” (Ostry w czapce stoi między małpami przy torcie)
+   2. „Nagle wpada King Kong, porywa tort i ucieka! Biedny Ostry został z pustym stołem.” (Kong wbiega z prawej i zabiera tort)
+   3. „Kong wspina się na szczyt Wieży Torciakowej, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, King Kong z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
+   4. „Curly i Prosty pomogą Ostremu! Odzyskajcie tort i wszystkie świeczki!” (Ostry, Prosty i Curly biegną za Kongiem, który niesie tort; tekst roboczy, do zatwierdzenia).
 3. **Mapa-tort** *(do zrobienia)* — wielki tort z 11 świeczkami; zaliczony poziom = świecąca świeca. Hover/tap: nazwa poziomu, rekord czasu, prezenty.
 4. **HUD** — kawałki tortu (3–5) po bokach, czas poziomu na środku, licznik prezentów; MUTE, gdy dźwięk wyłączony. Bez licznika bananów.
    - **Pauza (Esc)** pokazuje: Esc = wróć, Q = wyjdź do menu, M = dźwięk.
@@ -455,13 +455,13 @@ Engine (pętla, fizyka z coyote time, tilemapa JSON, render), Curly + Prosty (bi
 5 wrogów, poziomy 4–10 (5 tilesetów = palety), mapa-tort, HUD, zapis, muzyka + SFX, dotyk (jeśli czas). Pierwszy pixel-art tileset (dżungla) jako wzorzec.
 
 **Wieczór 3 — „Boss i świętowanie"**
-Boss Ostry (arena, 2 fazy, licznik śmiechu), finał „Sto lat" + zdmuchiwanie świeczek, intro (3–4 okienka, ~45 min), podmiana brudnej grafiki na pixel art, balans trudności, testy na laptopie i tablecie.
+Boss King Kong (arena, 2 fazy, licznik sytości), finał „Sto lat" + zdmuchiwanie świeczek, intro (3–4 okienka, ~45 min), podmiana brudnej grafiki na pixel art, balans trudności, testy na laptopie i tablecie.
 
 Nic nie obcinamy — realizujemy pełny zakres.
 
 ## 16. Zakres
 
-**MVP na dzień urodzin:** ruch P1/P2 (skok, banan-bumerang, graplin, dash), balon, 5 wrogów, 11 poziomów × 5 tilesetów, boss Ostry, mapa-tort, zapis, intro, finał „Sto lat", pixel art, muzyka chiptune, tryb dotyku (nice-to-have).
+**MVP na dzień urodzin:** ruch P1/P2 (skok, banan-bumerang, graplin, dash), balon, 5 wrogów, 11 poziomów × 5 tilesetów, boss King Kong, mapa-tort, zapis, intro, finał „Sto lat", pixel art, muzyka chiptune, tryb dotyku (nice-to-have).
 
 **v1.1 — po urodzinach (jeśli gra „złapie"):** kostiumy, sala fajerwerków, grywalny Ostry w trybie swobodnym, portale à la Curly Monkey 2, mini-gra imprezowa.
 
@@ -510,7 +510,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
 | ✔ | Poziom 2 przebudowany: 240 × 32 kafle, kilka pięter, automaty na górnym piętrze |
-| ◐ | Boss Ostry: 5 śmiechów, 3 fazy, tarcza i okna podatności 70/50/36 klatek, śmiech 24 klatki, nakładany deszcz i fala; 10 testów bossa. Pełne `npm test`: 75/75, `npm run check` poprawne. Ocena wyglądu, dźwięku i trudności przez człowieka nadal potrzebna |
+| ◐ | Boss King Kong (dawniej Ostry): 5 śmiechów, 3 fazy, tarcza i okna podatności 70/50/36 klatek, śmiech 24 klatki, nakładany deszcz i fala; 10 testów bossa. Pełne `npm test`: 75/75, `npm run check` poprawne. Ocena wyglądu, dźwięku i trudności przez człowieka nadal potrzebna |
 | ◐ | Ponowny pomiar bossa tym samym rozszerzonym skryptem (30 ziaren, 3 kawałki): przed zmianą bez uników 30/30 wygranych, strata 0, 12,3 s; przewidujący 30/30, strata 0, 12–18,4 s. Po zmianie bez uników 0/30, strata średnio 3,37 (z uwzględnieniem leczenia), porażka po 29,2–59,6 s; przewidujący 30/30, strata średnio 0,067, zwycięstwo po 62–76,5 s. Cele ≥70% porażek i ≥90% zwycięstw oraz czas 60–120 s osiągnięte; cel średnich strat 1–2 NIEOSIĄGNIĘTY (bot traci mniej). Bot nie zastępuje człowieka |
 | ✔ | Finał „Sto lat” (`js/screens/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |

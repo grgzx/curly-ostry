@@ -234,7 +234,7 @@ class Boss {
   }
 
   draw(ctx) {
-    const img = Intro.ostrySprite();
+    const img = Intro.kongSprite();
     const laughing = this.state === 'laugh' || this.state === 'done';
     const shake = laughing ? (Math.floor(this.t / 3) % 2 ? 1 : -1) : 0;
     let px = Math.round(this.x - 6 - Camera.x) + shake, py = Math.round(this.y + this.h - 48 - Camera.y);
@@ -269,13 +269,7 @@ class Boss {
       ctx.fillRect(Math.round(this.x - Camera.x), Math.round(this.y - Camera.y), this.w, this.h);
     }
     if (laughing) {
-      drawText(ctx, Math.floor(this.t / 6) % 2 ? 'HA HA HA!' : 'HE HE HE!', Math.round(this.x + 10 - Camera.x), Math.round(this.y - 14 - Camera.y), 8, '#ffd23f', 'center');
-      if (this.state === 'done') {
-        ctx.fillStyle = '#7fd6ff';
-        const ty = Math.round(this.y + 12 - Camera.y);
-        ctx.fillRect(Math.round(this.x + 3 - Camera.x), ty + (this.t % 10), 2, 3);
-        ctx.fillRect(Math.round(this.x + 15 - Camera.x), ty + ((this.t + 5) % 10), 2, 3);
-      }
+      drawText(ctx, Math.floor(this.t / 6) % 2 ? 'MNIAM!' : 'UGA UGA!', Math.round(this.x + 10 - Camera.x), Math.round(this.y - 14 - Camera.y), 8, '#ffd23f', 'center');
     }
     if (['throw', 'mega', 'rain', 'summon'].includes(this.state) && this.t < (this.state === 'summon' ? 40 : 32)) {
       const warning = { throw: 'PREZENTY!', mega: this.phase >= 2 ? 'SKOK + FALA!' : 'SKOK!', rain: 'DESZCZ!', summon: 'JAMNIKI!' };
@@ -298,7 +292,7 @@ class Boss {
   }
 
   drawHUD(ctx) {
-    drawText(ctx, 'Rozśmiesz Ostrego bananem!', W / 2, 16, 8, '#ffd23f', 'center');
+    drawText(ctx, 'Nakarm Konga bananem!', W / 2, 16, 8, '#ffd23f', 'center');
     drawText(ctx, this.window > 0 ? 'TERAZ! BANAN!' : 'Tarcza! Unikaj ataków', W / 2, 47, 8, this.window > 0 ? '#7fff9a' : '#7fd6ff', 'center');
     for (let i = 0; i < 5; i++) {
       const x = W / 2 - 42 + i * 18;
