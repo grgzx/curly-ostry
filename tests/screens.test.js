@@ -63,7 +63,7 @@ test('boss Ostry: trzy śmiechy (banan i wskok) prowadzą do finału "Sto lat"',
   await g.shot('12-finale-swieczki');
   for (let i = 0; i < 11; i++) { await g.tap('KeyW'); await g.wait(60); }
   await g.wait(400);
-  assert.equal(await g.page.evaluate(() => Finale.stage), 'fire');
+  await g.page.waitForFunction(() => Finale.stage === 'fire', null, { timeout: 8000 });
   await g.wait(1200);
   await g.shot('13-finale-fajerwerki');
   assert.deepEqual(g.errors, []);

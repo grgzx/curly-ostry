@@ -23,8 +23,16 @@ const Finale = (() => {
     ['G7', 'G7', 'G7', 'C'],
   ];
   const THANKS = 'Specjalne podziękowania dla szefa produkcji: Matiego';
-  const STAGE = ['intro', 'sing', 'blow', 'fire'];
+  const STAGE = ['intro', 'sing', 'blow', 'gifts', 'fire'];
+  const S = { intro: 0, sing: 1, blow: 2, gifts: 3, fire: 4 };
+  const FLOOR = 196, GRAV = 0.2, MAXB = 120, FAST = 6;
+  const SCALE = [55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
+  const PAPER = ['#7fd6ff', '#ff7fb0', '#7fff9a', '#c9b6ff', '#ffb870', '#f4f4f4'];
+  const BOWS = ['#e0392b', '#3fa34d', '#3f8cff', '#ffd23f', '#ff7fb0', '#c58bff', '#ff9f43', '#ffffff'];
+  const MINI_COL = { race: '#ff9f43', spelling: '#7fff9a', english: '#7fd6ff', math: '#ff7fb0', range: '#c58bff' };
+  const GOLD = '#ffd23f';
   let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ, giftInfo;
+  let bodies, buried, plan, planI, giftT, giftEnd, spawned, fast, expected;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
@@ -32,6 +40,7 @@ const Finale = (() => {
   function start(giftsTotal, end, gifts) {
     t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = [];
     total = giftsTotal; onEnd = end; giftInfo = gifts || { levels: giftsTotal, minis: [] }; fanfareQ = [];
+    setupGifts();
     cast = [
       { s: () => Sprites.curly.standR, w: 20, h: 24, x: -40, tx: 8 },
       { s: () => Sprites.prosty.standR, w: 20, h: 24, x: -80, tx: 50 },
@@ -41,6 +50,116 @@ const Finale = (() => {
       { s: () => Sprites.hedgehog, w: 14, h: 11, x: W + 120, tx: 352 },
       { s: () => Sprites.parrot, w: 12, h: 10, x: W + 160, tx: 320, fly: true },
     ];
+  }
+
+  function setupGifts() {
+    const minis = giftInfo.minis || [];
+    const lv = Math.max(0, giftInfo.levels != null ? giftInfo.levels : total - minis.length * Game.MINI_PRIZE);
+    const events = lv + minis.length;
+    expected = lv + minis.length * Game.MINI_PRIZE;
+    bodies = []; buried = []; plan = []; planI = 0; giftT = 0; spawned = 0; fast = false;
+    const span = events ? Math.min(600, Math.max(60, events * 18)) : 0;
+    let l = 0, m = 0;
+    for (let i = 0; i < events; i++) {
+      const due = m < minis.length && i >= Math.floor((m + 1) * events / (minis.length + 1));
+      const ev = { at: Math.floor(i * span / events) };
+      if (due || l >= lv) ev.mini = minis[m++]; else l++;
+      plan.push(ev);
+    }
+    giftEnd = span + (events ? 90 : 30);
+  }
+
+  function addGift(x, y, gold, mini) {
+    const s = gold ? 17 + Math.floor(Engine.rand() * 5) : 10 + Math.floor(Engine.rand() * 6);
+    const g = {
+      s, r: s * 0.52, gold, a: Engine.rand() * 6.28, va: (Engine.rand() - 0.5) * 0.2,
+      paper: gold ? GOLD : PAPER[Math.floor(Engine.rand() * PAPER.length)],
+      bow: gold ? (MINI_COL[mini] || '#e0392b') : BOWS[Math.floor(Engine.rand() * BOWS.length)],
+    };
+    spawned++;
+    if (bodies.length >= MAXB) {
+      const depth = Math.min(70, 8 + buried.length * 0.5);
+      g.x = 115 + (Engine.rand() + Engine.rand()) * 100; g.y = FLOOR - s / 2 - Engine.rand() * depth; g.a = 0;
+      buried.push(g);
+      return;
+    }
+    g.x = x; g.y = y; g.vx = (Engine.rand() - 0.5) * 0.8; g.vy = 0.5 + Engine.rand();
+    bodies.push(g);
+  }
+
+  function dropX(k) {
+    return Math.max(24, Math.min(360, 205 + Math.sin(k * 0.9) * 75 + (Engine.rand() - 0.5) * 50));
+  }
+
+  function plum(k) {
+    const m = SCALE[Math.min(SCALE.length - 1, Math.floor(k * SCALE.length / Math.max(1, plan.length)))];
+    if (!fast || k % 3 === 0) Audio_.note(m, 0.07, null);
+  }
+
+  function miniFanfare() {
+    [[67, 0], [72, 5], [76, 10]].forEach(([m, d]) => fanfareQ.push({ left: d + 1, fn: () => { Audio_.note(m, 0.12); Audio_.bass(m - 24, 0.14); } }));
+    fanfareQ.push({ left: 17, fn: () => { Audio_.stab([60, 64, 67, 72], 0.3); Audio_.hit('crash', 0.5); } });
+  }
+
+  function spawnDue() {
+    while (planI < plan.length && plan[planI].at <= giftT) {
+      const ev = plan[planI];
+      const x = dropX(planI);
+      if (ev.mini !== undefined) {
+        for (let i = 0; i < Game.MINI_PRIZE; i++) addGift(x + (i - 1) * 22, -24 - i * 14, true, ev.mini);
+        if (!fast || planI % 3 === 0) miniFanfare();
+      } else {
+        addGift(x, -14, false);
+        plum(planI);
+      }
+      planI++;
+    }
+  }
+
+  function physics() {
+    for (const b of bodies) {
+      b.vy += GRAV; b.x += b.vx; b.y += b.vy; b.a += b.va; b.vx *= 0.996;
+    }
+    for (let it = 0; it < 3; it++) {
+      for (let i = 0; i < bodies.length; i++) {
+        const a = bodies[i];
+        for (let j = i + 1; j < bodies.length; j++) {
+          const b = bodies[j];
+          const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r;
+          if (dx > rr || dx < -rr || dy > rr || dy < -rr) continue;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= rr * rr) continue;
+          const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d, ov = rr - d;
+          const ma = a.r * a.r, mb = b.r * b.r, tot = ma + mb;
+          a.x -= nx * ov * mb / tot; a.y -= ny * ov * mb / tot;
+          b.x += nx * ov * ma / tot; b.y += ny * ov * ma / tot;
+          const rx = b.vx - a.vx, ry = b.vy - a.vy, vn = rx * nx + ry * ny;
+          if (vn < 0) {
+            const jn = -1.15 * vn / (1 / ma + 1 / mb);
+            a.vx -= jn * nx / ma; a.vy -= jn * ny / ma; b.vx += jn * nx / mb; b.vy += jn * ny / mb;
+            const vt = rx * -ny + ry * nx, f = vt * 0.2;
+            a.vx += -ny * f * mb / tot; a.vy += nx * f * mb / tot; b.vx -= -ny * f * ma / tot; b.vy -= nx * f * ma / tot;
+          }
+        }
+      }
+      for (const b of bodies) {
+        if (b.y + b.r > FLOOR) {
+          b.y = FLOOR - b.r;
+          if (b.vy > 0) b.vy = b.vy > 1.6 ? -b.vy * 0.3 : 0;
+          b.vx *= 0.8;
+        }
+        if (b.x < b.r + 2) { b.x = b.r + 2; b.vx = Math.abs(b.vx) * 0.3; }
+        if (b.x > W - b.r - 2) { b.x = W - b.r - 2; b.vx = -Math.abs(b.vx) * 0.3; }
+      }
+    }
+    for (const b of bodies) {
+      const quiet = Math.abs(b.vx) + Math.abs(b.vy) < 0.4;
+      b.va += (b.vx / b.r * 0.5 - b.va) * 0.1;
+      if (quiet) {
+        const q = Math.PI / 2, snap = Math.round(b.a / q) * q;
+        b.a += (snap - b.a) * 0.15; b.va *= 0.5;
+      }
+    }
   }
 
   function accompany(n, i, dur) {
@@ -91,13 +210,16 @@ const Finale = (() => {
     lit--;
     Audio_.play('puff');
     blowIdle = 0;
-    if (lit === 0) { stage = 3; t = 0; fanfare(); }
+    if (lit === 0) { stage = S.gifts; t = 0; fanfare(); }
   }
 
   function update() {
     t++;
     runFanfare();
-    if (Engine.keyHit('Escape') && stage < 2) { stage = 2; t = 0; }
+    if (Engine.keyHit('Escape')) {
+      if (stage < S.blow) { stage = S.blow; t = 0; }
+      else if (stage === S.gifts) fast = true;
+    }
     for (const c of cast) {
       const sp = c.fly ? 1.4 : 1.8;
       if (Math.abs(c.x - c.tx) > sp) c.x += Math.sign(c.tx - c.x) * sp; else c.x = c.tx;
@@ -124,7 +246,13 @@ const Finale = (() => {
       for (const p of Game.players) if (!p.dead && Engine.hit(p.id, 'jump')) blowNow();
       if (Engine.keyHit('Space') || Engine.keyHit('Enter')) blowNow();
       if (blowIdle > 300 && blowIdle % 30 === 0) blowNow();
+    } else if (stage === S.gifts) {
+      for (let r = 0; r < (fast ? FAST : 1); r++) {
+        spawnDue(); physics(); giftT++;
+        if (giftT >= giftEnd) { stage = S.fire; t = 0; fw = 0; fast = false; break; }
+      }
     } else {
+      physics();
       fw++;
       const every = Math.max(7, 34 - total * 2);
       if (fw % every === 0) burst(40 + Engine.rand() * 304, 20 + Engine.rand() * 80, 24 + Math.min(30, total * 2), true);
@@ -167,19 +295,35 @@ const Finale = (() => {
     }
   }
 
+  function drawGift(ctx, g) {
+    const h = g.s / 2;
+    ctx.save();
+    ctx.translate(Math.round(g.x), Math.round(g.y));
+    ctx.rotate(g.a);
+    ctx.fillStyle = '#2a1a1a'; ctx.fillRect(-h - 1, -h - 1, g.s + 2, g.s + 2);
+    ctx.fillStyle = g.paper; ctx.fillRect(-h, -h, g.s, g.s);
+    if (g.gold) { ctx.fillStyle = '#fff3a8'; ctx.fillRect(-h, -h, g.s, 2); ctx.fillRect(-h, -h, 2, g.s); }
+    ctx.fillStyle = g.bow;
+    ctx.fillRect(-1, -h, 2, g.s); ctx.fillRect(-h, -1, g.s, 2);
+    ctx.fillRect(-3, -h - 3, 3, 3); ctx.fillRect(1, -h - 3, 3, 3);
+    ctx.restore();
+  }
+
   function draw(ctx) {
     drawBack(ctx);
     drawCake(ctx);
     const os = Intro.ostrySprite();
-    const bounce = stage === 3 ? Math.round(Math.sin(Date.now() / 120) * 3) : 0;
+    const bounce = stage >= S.gifts ? Math.round(Math.sin(Date.now() / 120) * 3) : 0;
     ctx.drawImage(os, 266, 118 + bounce, 40, 60);
     for (const c of cast) {
       const img = c.s();
       const y = c.fly ? 112 + Math.round(Math.sin(Date.now() / 200) * 4) : 170 - c.h * (c.w > 18 ? 2 : 1.5);
       const mul = c.w > 18 ? 2 : 1.5;
-      const jump = (stage === 3 || stage === 1) && !c.fly ? -Math.abs(Math.round(Math.sin(Date.now() / 160 + c.tx) * 4)) : 0;
+      const jump = (stage >= S.gifts || stage === S.sing) && !c.fly ? -Math.abs(Math.round(Math.sin(Date.now() / 160 + c.tx) * 4)) : 0;
       ctx.drawImage(img, Math.round(c.x), Math.round(y + jump), Math.round(c.w * mul), Math.round(c.h * mul));
     }
+    for (const g of buried) drawGift(ctx, g);
+    for (const g of bodies) drawGift(ctx, g);
     for (const p of parts) {
       ctx.globalAlpha = Math.min(1, p.life / 25);
       ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
@@ -204,12 +348,20 @@ const Finale = (() => {
       drawText(ctx, 'W / ↑ / Spacja - dmuchaj (każdy może pomóc)', W / 2, 40, 8, '#fff', 'center');
       drawText(ctx, 'Świeczek zostało: ' + lit, W / 2, 196, 8, '#ffe9a8', 'center');
     }
-    if (stage === 3) {
+    if (stage === S.gifts) {
+      drawText(ctx, 'Prezenty dla Ostrego!', W / 2, 14, 16, GOLD, 'center');
+      drawText(ctx, 'Prezentów: ' + Math.min(spawned, expected) + ' / ' + expected + (fast ? '' : '   (Esc - szybciej)'), W / 2, 36, 8, '#ffe9a8', 'center');
+    }
+    if (stage === S.fire) {
       drawText(ctx, 'Wszystkiego najlepszego, Ostry!', W / 2, 14, 16, '#ffd23f', 'center');
       drawText(ctx, THANKS, W / 2, 36, 8, '#ff7fb0', 'center');
       if (t > 240) drawText(ctx, 'Spacja - wróć do menu', W / 2, 196, 8, '#ccc', 'center');
     }
   }
 
-  return { start, update, draw, THANKS, get stage() { return STAGE[stage]; } };
+  return {
+    start, update, draw, THANKS,
+    get stage() { return STAGE[stage]; },
+    get scene() { return { expected, spawned, bodies: bodies.length, buried: buried.length, gold: bodies.concat(buried).filter(g => g.gold).length }; },
+  };
 })();
