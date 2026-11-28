@@ -11,7 +11,8 @@ test('poziom 10 (wieża): struktura, wykonalność, tło', async (t) => {
   const info = await checkLevel(t, g, 'tower-1', { tag: 'l10', minW: 40, minH: 96, minNodes: 80, minCheckpoints: 6 });
 
   await t.test('wymiary i typy obiektów', async () => {
-    assert.ok(info.h >= info.w * 2, 'poziom jest wysoki i wąski');
+    // komnata mini bossa na szczycie poszerzyła poziom — trakt wieży jest węższy niż całość
+    assert.ok(info.h >= info.w * 1.5, 'poziom jest wysoki i wąski');
     const kinds = await g.page.evaluate(() => {
       const c = {};
       for (const t of Game.level.things) c[t.type] = (c[t.type] || 0) + 1;
@@ -26,11 +27,13 @@ test('poziom 10 (wieża): struktura, wykonalność, tło', async (t) => {
 
   await t.test('checkpointy rosną w górę i są co ok. 18-22 kafli', async () => {
     const ys = await g.page.evaluate(() => Game.level.things.filter(t => t.type === 'checkpoint').sort((a, b) => a.n - b.n).map(t => Math.round(t.y / TS)));
-    for (let i = 1; i < ys.length; i++) {
+    // ostatni checkpoint stoi na tym samym piętrze co szósty — tuż przed areną mini bossa
+    for (let i = 1; i < ys.length - 1; i++) {
       const d = ys[i - 1] - ys[i];
       assert.ok(d >= 16 && d <= 24, 'odstęp checkpointów ' + i + ': ' + d);
     }
     assert.ok(ys[0] < 116 - 10, 'pierwszy checkpoint wyżej niż start');
+    assert.equal(ys[ys.length - 1], ys[ys.length - 2], 'checkpoint przed areną na piętrze szóstego');
   });
 
   await t.test('świeczka na szczycie', async () => {
