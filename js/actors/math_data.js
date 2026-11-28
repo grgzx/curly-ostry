@@ -1,5 +1,6 @@
 const MathGateData = (() => {
-  const factors = [[2, 5, 10], [2, 5, 10], [3, 4], [3, 4, 6], [6, 7], [7, 8], [8, 9], [7, 8, 9, 10]];
+  // Pięć bram na trasie: od ×2, ×5, ×10 do łagodnych ×6–×9. Indeks większy niż tablica daje ostatnią grupę.
+  const factors = [[2, 5, 10], [2, 5, 10], [3, 4], [3, 4, 6], [6, 7, 8, 9]];
 
   // Losy są argumentem: te same dane wejściowe zawsze dają to samo zadanie.
   function make(index, rolls, a, b) {
@@ -15,5 +16,5 @@ const MathGateData = (() => {
     choices.splice(Math.min(2, Math.floor(rolls[3] * 3)), 0, answer);
     return { a, b, answer, choices, hint: Array(b).fill(a).join(' + ') + ' = ' + answer };
   }
-  return { make };
+  return { make, COUNT: factors.length };
 })();

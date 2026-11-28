@@ -6,7 +6,7 @@ const { launch } = require('./helper');
 
 test('tabliczka: czysty generator, pełny zakres i wiarygodne różne odpowiedzi', () => {
   const data = vm.runInNewContext(fs.readFileSync('js/actors/math_data.js', 'utf8') + '; MathGateData');
-  for (let index = 0; index < 8; index++) for (let seed = 0; seed < 100; seed++) {
+  for (let index = 0; index < 5; index++) for (let seed = 0; seed < 100; seed++) {
     const rolls = [seed / 100, ((seed * 17) % 100) / 100, ((seed * 31) % 100) / 100, ((seed * 7) % 100) / 100];
     const task = data.make(index, rolls);
     assert.equal(JSON.stringify(task), JSON.stringify(data.make(index, rolls)));
@@ -17,7 +17,8 @@ test('tabliczka: czysty generator, pełny zakres i wiarygodne różne odpowiedzi
     assert.ok(task.choices.every(n => n >= 1 && n <= 100));
     if (index < 2) assert.ok([2, 5, 10].includes(task.a));
   }
-  assert.equal(data.make(7, [0.99, 0.99, 0, 0]).answer, 100);
+  assert.equal(data.make(4, [0.99, 0.99, 0, 0]).answer, 90);
+  assert.equal(data.COUNT, 5);
 });
 
 async function start(t, two = false) {
@@ -43,7 +44,7 @@ async function start(t, two = false) {
       },
       finish(errors = 0) {
         const list = this.gates();
-        for (let i = 0; i < errors; i++) this.hit(list[0], false);
+        for (let i = 0; i < errors; i++) this.hit(list[i % list.length], false);
         for (const gate of list) this.hit(gate, true);
       },
     };
@@ -51,7 +52,7 @@ async function start(t, two = false) {
   return g;
 }
 
-test('tabliczka: osiem bram, wejście bez zmiany widoku i deterministyczne zadania', async t => {
+test('tabliczka: pięć bram, wejście bez zmiany widoku i deterministyczne zadania', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const tasks = mathTest.gates().map(t => t.task);
@@ -62,23 +63,34 @@ test('tabliczka: osiem bram, wejście bez zmiany widoku i deterministyczne zadan
     THINGS.mathgate.collide(Game, p, gate);
     return { same, count: mathTest.gates().length, last: Math.max(...mathTest.gates().map(t => t.x / TS)), active: Game.level.math.active === gate, state: Game.state, solid: p.x + p.w === gate.x };
   });
-  assert.deepEqual(r, { same: true, count: 8, last: 217, active: true, state: 'play', solid: true });
+  assert.deepEqual(r, { same: true, count: 5, last: 217, active: true, state: 'play', solid: true });
   await g.shot('math-gates');
   assert.deepEqual(g.errors, []);
 });
 
-test('tabliczka: zła odpowiedź nie zabiera tortu, po dwóch błędach jest podpowiedź', async t => {
+test('tabliczka: zła odpowiedź nie zabiera tortu, po dwóch błędach brama pokazuje wynik i sama się otwiera', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const gate = mathTest.gates()[0], hp = Game.players[0].hp;
     mathTest.hit(gate, false);
     const task = JSON.stringify(gate.task);
+    const afterOne = { open: gate.open, reveal: gate.reveal };
     mathTest.hit(gate, false);
-    return { hp, after: Game.players[0].hp, errors: Game.level.math.errors, streak: Game.level.math.streak, hint: gate.task.hint, open: gate.open, next: task !== JSON.stringify(gate.task) };
+    const shown = { reveal: gate.reveal, hint: gate.task.hint, open: gate.open, next: task !== JSON.stringify(gate.task) };
+    Engine.step(1); Engine.step(1);
+    window.revealShot = true;
+    return { hp, after: Game.players[0].hp, errors: Game.level.math.errors, afterOne, shown };
   });
-  assert.equal(r.hp, r.after); assert.equal(r.errors, 2); assert.equal(r.streak, 2);
-  assert.match(r.hint, / \+ .* = /); assert.equal(r.open, false); assert.equal(r.next, true);
+  assert.equal(r.hp, r.after); assert.equal(r.errors, 2);
+  assert.deepEqual(r.afterOne, { open: false, reveal: 0 });
+  assert.ok(r.shown.reveal > 0); assert.equal(r.shown.open, false); assert.equal(r.shown.next, false);
+  assert.match(r.shown.hint, / \+ .* = /);
   await g.shot('math-hint');
+  const r2 = await g.page.evaluate(() => {
+    const gate = mathTest.gates()[0]; Engine.step(120);
+    return { open: gate.open, opened: Game.level.math.opened, done: Game.level.math.done };
+  });
+  assert.deepEqual(r2, { open: true, opened: 1, done: false });
   assert.deepEqual(g.errors, []);
 });
 
@@ -91,37 +103,69 @@ test('tabliczka: wygrana z trzema błędami i trzy prezenty tylko raz na zapis',
     Game.start(Game.levelIndex, false); Game.enemies = []; mathTest.finish();
     return { first, one, gifts, second: Game.level.math.first, best: Save.read().lv['cave-1'].mini.math.best, total: Game.miniGifts('cave-1'), opened: mathTest.gates().every(t => t.open) };
   });
-  assert.equal(r.first.opened, 8); assert.equal(r.first.first, true);
+  assert.equal(r.first.opened, 5); assert.equal(r.first.first, true);
   assert.deepEqual(r.one, { won: true, best: 700 }); assert.equal(r.gifts, 3);
   assert.equal(r.second, false); assert.equal(r.best, 1000); assert.equal(r.total, 3); assert.equal(r.opened, true);
   await g.shot('math-win');
   assert.deepEqual(g.errors, []);
 });
 
-test('tabliczka: cztery błędy to brak nagrody, ale wszystkie bramy można otworzyć', async t => {
+test('tabliczka: cztery błędy to brak nagrody i plansza „Spróbuj jeszcze raz!”, ale bramy są otwarte', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     mathTest.finish(4);
-    return { done: Game.level.math.done, opened: Game.level.math.opened, saved: Save.read().lv['cave-1'].mini.math, gifts: Game.miniGifts('cave-1') };
+    const m = Game.level.math;
+    return { done: m.done, lost: m.lost, opened: m.opened, endT: m.endT > 0, saved: Save.read().lv['cave-1'].mini.math, gifts: Game.miniGifts('cave-1'), all: mathTest.gates().every(t => t.open), state: Game.state };
   });
-  assert.deepEqual(r, { done: true, opened: 8, saved: { won: false, best: 600 }, gifts: 0 });
+  assert.deepEqual(r, { done: true, lost: true, opened: 5, endT: true, saved: { won: false, best: 600 }, gifts: 0, all: true, state: 'play' });
   await g.shot('math-no-prize');
   assert.deepEqual(g.errors, []);
 });
 
-test('tabliczka: Esc pomija bramy bez zapisu, a ↓ pozwala zacząć nową próbę', async t => {
+test('tabliczka: po przegranej banan powtarza podgrę, a bez klawisza plansza znika po ok. 4 s i poziom toczy się dalej', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    mathTest.finish(4);
+    Engine.step(40);
+    const p = Game.players[0];
+    Engine.virtualPress('KeyC'); Engine.step(1); Engine.virtualRelease('KeyC');
+    const again = { done: Game.level.math.done, opened: Game.level.math.opened, closed: mathTest.gates().every(t => !t.open), errors: Game.level.math.errors, hp: p.hp, saved: Save.read().lv['cave-1'].mini.math };
+    mathTest.finish(4);
+    Engine.step(250);
+    return { again, card: Game.level.math.endT, open: mathTest.gates().every(t => t.open), state: Game.state, dead: p.dead };
+  });
+  assert.deepEqual(r.again, { done: false, opened: 0, closed: true, errors: 0, hp: 3, saved: { won: false, best: 600 } });
+  assert.deepEqual({ card: r.card, open: r.open, state: r.state, dead: r.dead }, { card: 0, open: true, state: 'play', dead: false });
+  assert.deepEqual(g.errors, []);
+});
+
+test('tabliczka: Esc nic nie zmienia w bramach (to zwykła pauza poziomu), bez nagrody i bez kary', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     mathTest.approach(mathTest.gates()[0]);
-    const hp = Game.players[0].hp;
+    const m0 = Game.level.math, hp = Game.players[0].hp, before = [m0.opened, m0.errors, m0.done].join();
     Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
-    const cancelled = Game.level.math.cancelled, opened = mathTest.gates().every(t => t.open);
-    const saved = Save.read().lv && Save.read().lv['cave-1'];
     const paused = Game.paused;
-    Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
-    return { cancelled, opened, saved: saved || null, paused, state: Game.state, hp: Game.players[0].hp === hp, restarted: !Game.level.math.done && mathTest.gates().every(t => !t.open) };
+    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    return { paused, resumed: !Game.paused, same: before === [m0.opened, m0.errors, m0.done].join(), open: mathTest.gates().some(t => t.open), saved: (Save.read().lv || {})['cave-1'] || null, hp: Game.players[0].hp === hp, state: Game.state };
   });
-  assert.deepEqual(r, { cancelled: true, opened: true, saved: null, paused: false, state: 'play', hp: true, restarted: true });
+  assert.deepEqual(r, { paused: true, resumed: true, same: true, open: false, saved: null, hp: true, state: 'play' });
+  assert.deepEqual(g.errors, []);
+});
+
+test('tabliczka: bez rzutów graczy podgra kończy się sama w skończonym czasie i nie blokuje trasy', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    let frames = 0;
+    for (const gate of mathTest.gates()) {
+      mathTest.approach(gate);
+      for (let i = 0; i < 2000 && !gate.open; i++) { Engine.step(1); frames++; for (const p of Game.players) { p.hp = 3; p.invuln = 60; } }
+    }
+    const m = Game.level.math;
+    return { frames, done: m.done, lost: m.lost, opened: m.opened, all: mathTest.gates().every(t => t.open), saved: Save.read().lv['cave-1'].mini.math, gifts: Game.miniGifts('cave-1') };
+  });
+  assert.ok(r.frames < 5 * 1500, 'koniec w czasie: ' + r.frames);
+  assert.deepEqual({ done: r.done, lost: r.lost, opened: r.opened, all: r.all, saved: r.saved, gifts: r.gifts }, { done: true, lost: true, opened: 5, all: true, saved: { won: false, best: 0 }, gifts: 0 });
   assert.deepEqual(g.errors, []);
 });
 
@@ -135,7 +179,7 @@ test('tabliczka: własne bąble obu graczy, wspólna brama i wynik 2P', async t 
     for (const gate of mathTest.gates().slice(1)) mathTest.hit(gate, true, gate.order % 2);
     return { counts, shared, opened: Game.level.math.opened, saved: ((Save.read().lv || {})['cave-1'] || {}).mini, gifts: Game.miniGifts('cave-1') };
   });
-  assert.deepEqual(r, { counts: [3, 3], shared: true, opened: 8, saved: { math: { won: true, best: 1000 } }, gifts: 3 });
+  assert.deepEqual(r, { counts: [3, 3], shared: true, opened: 5, saved: { math: { won: true, best: 1000 } }, gifts: 3 });
   await g.shot('math-coop');
   assert.deepEqual(g.errors, []);
 });
@@ -182,7 +226,7 @@ test('tabliczka: łuk nie zasłania tablicy, stojącej małpy ani kolców; każd
       for (let delay = 0; delay <= 24 && !reached; delay++) {
         mathTest.approach(gate);
         gate.open = false; gate.cooldown = 0;
-        Game.level.math.done = false;
+        Game.level.math.done = false; gate.reveal = 0; gate.misses = 0;
         const p = Game.players[owner], q = MathGates.bubbles(Game, gate).filter(q => q.owner === p)[choice];
         gate.task.answer = q.value;
         p.x = q.x - 8; p.y = gate.y + 12; p.facing = 1;

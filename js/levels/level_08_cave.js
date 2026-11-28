@@ -82,7 +82,7 @@ defineLevel({
     for (const [x, y] of [[29, 22], [59, 19], [90, 18], [123, 19], [156, 17], [189, 16], [221, 14], [244, 13]]) L.add('gift', x, y);
     L.add('cake', 113, 18);
     L.add('balloon', 217, 14);
-    const mathGates = [[24, 26], [43, 24], [76, 21], [100, 24], [143, 20], [165, 22], [196, 18], [217, 18]];
+    const mathGates = [[24, 26], [76, 21], [100, 24], [165, 22], [217, 18]];
     mathGates.forEach(([x, floor], order) => {
       L.add('mathgate', x, floor - 2, { order });
       L.spikes(x + 1, x + 1, floor - 1);
