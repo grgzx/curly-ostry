@@ -13,7 +13,7 @@ const CoderLogic = (() => {
       } else if (op === 'end') {
         if (!stack.length) return result(false, 'loop');
         pairs[stack.pop()] = i;
-      } else if (!['step', 'left', 'right', 'jump', 'ifRock'].includes(op)) return result(false, 'command');
+      } else if (!['step', 'left', 'right', 'jump'].includes(op)) return result(false, 'command');
     }
     if (stack.length) return result(false, 'loop');
     let error = '', won = false, budget = 256;
@@ -28,7 +28,7 @@ const CoderLogic = (() => {
         }
         const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][state.dir];
         const ahead = cell(state.x + dx, state.y + dy);
-        const action = op === 'ifRock' ? (ahead === 'O' ? 'jump' : 'step') : op;
+        const action = op;
         if (action === 'left') state.dir = (state.dir + 3) % 4;
         else if (action === 'right') state.dir = (state.dir + 1) % 4;
         else {

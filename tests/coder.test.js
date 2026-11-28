@@ -19,9 +19,16 @@ for (const [i, board] of data.entries()) {
     assert.equal(result.state.y, board.goal.y);
     assert.equal(JSON.stringify(board), before, 'interpreter nie zmienia danych ani programu');
     assert.equal(JSON.stringify(result), JSON.stringify(logic.interpret(board, board.solution)), 'powtarzalność');
-    assert.ok(result.trace.length >= 4);
+    assert.ok(result.trace.length >= 3);
   });
 }
+
+test('programowanie: cztery plansze, proste i krótkie', () => {
+  assert.equal(data.length, 4);
+  assert.ok(data.some(b => b.solution.some(c => c.op === 'repeat')), 'jest plansza z pętlą');
+  assert.ok(data.some(b => b.grid.some(r => r.includes('O'))), 'jest plansza z kamieniem');
+  for (const b of data) assert.ok(b.solution.length <= 8);
+});
 
 test('programowanie: kolizje, obroty, skok, warunek i błędne programy', () => {
   assert.equal(logic.interpret(data[0], []).error, 'short');
@@ -34,8 +41,7 @@ test('programowanie: kolizje, obroty, skok, warunek i błędne programy', () => 
   assert.equal(logic.interpret(blockedLanding, ['jump']).error, 'blocked');
   assert.equal(logic.interpret(data[0], ['right']).state.dir, 2);
   assert.equal(logic.interpret(data[0], ['left']).state.dir, 0);
-  const conditional = logic.interpret(data[5], data[5].solution);
-  assert.deepEqual(Array.from(conditional.trace, s => s.action), ['jump', 'step', 'jump', 'step']);
+  assert.equal(logic.interpret(data[2], ['ifRock']).error, 'command', 'warunek „jeśli kamień” nie należy do puli');
   for (const program of [['end'], [{ op: 'repeat', n: 3 }], [{ op: 'repeat', n: 0 }, 'end']]) {
     assert.equal(logic.interpret(data[0], program).error, 'loop');
   }
@@ -57,10 +63,17 @@ function controls() {
     for (let n = 0; Coder.snapshot.selected !== target && n < 20; n++) coderKey(p2 ? 'ArrowRight' : 'KeyD');
     coderKey(p2 ? 'Period' : 'KeyC');
   };
-  window.coderSolve = (skip = [], p2 = false) => {
-    for (let i = 0; i < 6; i++) {
-      if (skip.includes(i)) { coderChoose('skip', p2); Engine.step(2); }
-      else {
+  window.coderSolve = (fail = [], p2 = false) => {
+    for (let i = 0; i < CoderData.length; i++) {
+      if (fail.includes(i)) {
+        // trzy puste uruchomienia: po trzecim gra pokazuje wzorcowy program i idzie dalej
+        for (let n = 0; n < 3; n++) {
+          coderKey(p2 ? 'ArrowUp' : 'KeyW'); coderKey(p2 ? 'Period' : 'KeyC');
+          let k = 0; while (Coder.snapshot.phase === 'run' && k++ < 1000) Engine.step(1);
+        }
+        let k = 0; while (Coder.snapshot.phase !== 'edit' && Coder.snapshot.phase !== 'end' && k++ < 2000) Engine.step(1);
+        if (k >= 2000) throw new Error('Pokaz nie zakończył planszy');
+      } else {
         for (const c of CoderData[i].solution) coderChoose(c, p2);
         coderKey(p2 ? 'ArrowUp' : 'KeyW'); coderKey(p2 ? 'Period' : 'KeyC');
         let n = 0;
@@ -87,7 +100,7 @@ async function setup(t, two = false) {
   return g;
 }
 
-test('programowanie: tablica, wejście S i ↓, wspólny edytor 2P, Esc bez nagrody', async t => {
+test('programowanie: tablica, wejście S i ↓, wspólny edytor 2P, Esc nie wychodzi', async t => {
   const g = await setup(t, true);
   await g.shot('coder-tablica');
   await g.page.evaluate(() => coderKey('ArrowDown'));
@@ -107,17 +120,28 @@ test('programowanie: tablica, wejście S i ↓, wspólny edytor 2P, Esc bez nagr
   assert.equal(editor.deleted, 1);
   assert.equal(editor.remaining, 0);
   assert.deepEqual({ time: editor.time, enemies: editor.enemies, players: editor.players }, before, 'poziom stoi podczas podgry');
-  await g.page.evaluate(() => coderKey('Escape'));
-  const after = await g.page.evaluate(() => ({ state: Game.state, mini: ((Save.read().lv || {})['jungle-3'] || {}).mini, hp: Game.players.map(p => p.hp) }));
-  assert.equal(after.state, 'play');
-  assert.equal(after.mini, undefined);
-  assert.deepEqual(after.hp, [3, 3]);
-  await g.page.evaluate(() => coderKey('KeyS'));
-  assert.equal((await g.state()).state, 'coder');
   assert.deepEqual(g.errors, []);
 });
 
-test('programowanie: błędy zachowują program, po dwóch jest podpowiedź i brak utraty tortu', async t => {
+test('programowanie: nie ma wyjścia w środku (Esc nic nie zmienia, także w trakcie i na końcu)', async t => {
+  const g = await setup(t);
+  await g.page.evaluate(() => coderKey('KeyS'));
+  const snap = () => g.page.evaluate(() => JSON.stringify([Game.state, Game.paused, Coder.snapshot]));
+  const before = await snap();
+  await g.page.evaluate(() => coderKey('Escape'));
+  assert.equal(await snap(), before, 'Esc w edytorze');
+  await g.page.evaluate(() => { for (const c of CoderData[0].solution) coderChoose(c); coderKey('KeyW'); coderKey('KeyC'); Engine.step(30); coderKey('Escape'); });
+  const run = await g.page.evaluate(() => [Game.state, Game.paused, Coder.snapshot.phase]);
+  assert.deepEqual(run, ['coder', false, 'run']);
+  const end = await g.page.evaluate(() => { Engine.step(2000); return coderSolve([0, 1, 2, 3]); });
+  assert.equal(end.snapshot.phase, 'end');
+  await g.page.evaluate(() => coderKey('Escape'));
+  assert.equal((await g.state()).state, 'coder');
+  assert.equal(await g.page.evaluate(() => Game.paused), false);
+  assert.deepEqual(g.errors, []);
+});
+
+test('programowanie: trzy nieudane uruchomienia pokazują wzorzec i idą dalej, bez utraty tortu', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => {
     coderKey('KeyS'); coderKey('KeyC');
@@ -130,19 +154,26 @@ test('programowanie: błędy zachowują program, po dwóch jest podpowiedź i br
   assert.deepEqual(failed.monkey, { x: 1, y: 3, dir: 1 });
   assert.equal(failed.hp, 3);
   await g.shot('coder-podpowiedz');
-  await g.page.evaluate(() => { coderKey('KeyS'); coderChoose('jump'); coderKey('KeyW'); coderKey('KeyC'); });
-  await g.shot('coder-wykonanie');
-  await g.page.evaluate(() => coderKey('Escape'));
-  assert.equal((await g.state()).state, 'play');
+  await g.page.evaluate(() => { coderKey('KeyW'); coderKey('KeyC'); Engine.step(60); });
+  const demo = await g.page.evaluate(() => Coder.snapshot);
+  assert.equal(demo.phase, 'run', 'trzecia porażka włącza pokaz wzorcowego programu');
+  assert.equal(JSON.stringify(demo.program), JSON.stringify(data[0].solution));
+  await g.shot('coder-pokaz');
+  await g.page.evaluate(() => { for (let n = 0; n < 600 && Coder.snapshot.idx === 0; n++) Engine.step(1); });
+  const next = await g.page.evaluate(() => Coder.snapshot);
+  assert.equal(next.idx, 1);
+  assert.equal(next.score, 0);
+  assert.deepEqual(next.marks, [false]);
+  assert.deepEqual(next.program, []);
   assert.equal(await g.page.evaluate(() => Game.miniGifts('jungle-3')), 0);
   assert.deepEqual(g.errors, []);
 });
 
-test('programowanie: wygrana 5/6, pełne 6/6 w 2P, nagroda tylko raz i trwały rekord', async t => {
+test('programowanie: wygrana 4/4 w 2P, nagroda tylko raz i trwały rekord', async t => {
   const g = await setup(t, true);
   await g.page.evaluate(() => coderKey('KeyS'));
   const first = await g.page.evaluate(() => coderSolve([1], true));
-  assert.deepEqual(first.saved, { won: true, best: 5 });
+  assert.deepEqual(first.saved, { won: true, best: 3 });
   assert.equal(first.snapshot.result.first, true);
   assert.equal(first.gifts, 3);
   await g.shot('coder-wygrana');
@@ -150,34 +181,78 @@ test('programowanie: wygrana 5/6, pełne 6/6 w 2P, nagroda tylko raz i trwały r
     Engine.step(220); coderKey('KeyS');
     return coderSolve([], false);
   });
-  assert.deepEqual(second.saved, { won: true, best: 6 });
+  assert.deepEqual(second.saved, { won: true, best: 4 });
   assert.equal(second.snapshot.result.first, false);
   assert.equal(second.gifts, 3);
   await g.page.reload();
-  assert.deepEqual(await g.page.evaluate(() => Save.read().lv['jungle-3'].mini.coder), { won: true, best: 6 });
+  assert.deepEqual(await g.page.evaluate(() => Save.read().lv['jungle-3'].mini.coder), { won: true, best: 4 });
   assert.deepEqual(g.errors, []);
 });
 
-test('programowanie: 4/6 to przegrana bez kary, wszystkie plansze można pominąć', async t => {
+test('programowanie: 2/4 to przegrana bez kary, banan powtarza, a bez klawisza gra wraca do poziomu', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => coderKey('KeyS'));
   const lost = await g.page.evaluate(() => coderSolve([0, 1]));
-  assert.deepEqual(lost.saved, { won: false, best: 4 });
+  assert.deepEqual(lost.saved, { won: false, best: 2 });
+  assert.equal(lost.snapshot.phase, 'end');
   assert.equal(lost.gifts, 0);
   await g.shot('coder-przegrana');
-  const empty = await g.page.evaluate(() => { Engine.step(220); coderKey('KeyS'); return coderSolve([0, 1, 2, 3, 4, 5]); });
-  assert.equal(empty.snapshot.result.score, 0);
-  assert.equal(empty.snapshot.result.won, false);
-  assert.equal(empty.saved.best, 4);
-  assert.deepEqual(await g.page.evaluate(() => Game.players.map(p => p.hp)), [3]);
+  const retry = await g.page.evaluate(() => { Engine.step(30); coderKey('KeyC'); return Coder.snapshot; });
+  assert.equal(retry.phase, 'edit');
+  assert.equal(retry.idx, 0);
+  assert.equal(retry.score, 0);
+  assert.equal(retry.result, null);
+  const won = await g.page.evaluate(() => coderSolve([]));
+  assert.deepEqual(won.saved, { won: true, best: 4 });
+  assert.equal(won.gifts, 3, 'nagroda za wygraną w powtórce');
+  const hp = await g.page.evaluate(() => Game.players.map(p => p.hp));
+  assert.deepEqual(hp, [3]);
   assert.deepEqual(g.errors, []);
 });
 
-test('programowanie: edycja pętli i warunku oraz ich animowane wykonanie', async t => {
+test('programowanie: bez klawisza po przegranej wraca do poziomu, a pusta gra kończy się sama', async t => {
+  const g = await setup(t);
+  await g.page.evaluate(() => coderKey('KeyS'));
+  const all = await g.page.evaluate(() => coderSolve([0, 1, 2, 3]));
+  assert.equal(all.snapshot.result.score, 0);
+  assert.equal(all.snapshot.result.won, false);
+  assert.equal(all.gifts, 0);
+  const back = await g.page.evaluate(() => {
+    for (let n = 0; n < 400 && Game.state === 'coder'; n++) Engine.step(1);
+    return { state: Game.state, mini: Save.read().lv['jungle-3'].mini.coder, hp: Game.players.map(p => p.hp) };
+  });
+  assert.equal(back.state, 'play');
+  assert.deepEqual(back.mini, { won: false, best: 0 });
+  assert.deepEqual(back.hp, [3]);
+  assert.deepEqual(g.errors, []);
+});
+
+test('programowanie: bez wejścia graczy podgra kończy się w skończonym czasie (bot)', async t => {
+  const g = await setup(t);
+  await g.page.evaluate(() => coderKey('KeyS'));
+  const r = await g.page.evaluate(() => {
+    // Bot układa wzorcowy program na planszy 1 i potem już nic nie robi: kolejne plansze nie mogą zawiesić gry.
+    let frames = 0;
+    for (const c of CoderData[0].solution) coderChoose(c);
+    coderKey('KeyW'); coderKey('KeyC');
+    while (Game.state === 'coder' && frames < 6000) {
+      if (Coder.snapshot.phase === 'edit' && Coder.snapshot.program.length === 0 && Coder.snapshot.idx > 0) {
+        coderKey('KeyW'); coderKey('KeyC'); frames += 4;
+      } else { Engine.step(1); frames++; }
+    }
+    return { state: Game.state, frames, score: Save.read().lv['jungle-3'].mini.coder };
+  });
+  assert.equal(r.state, 'play');
+  assert.ok(r.frames < 6000);
+  assert.equal(r.score.won, false);
+  assert.deepEqual(g.errors, []);
+});
+
+test('programowanie: edycja pętli i jej animowane wykonanie', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => {
     coderKey('KeyS');
-    for (let i = 0; i < 3; i++) { coderChoose('skip'); Engine.step(2); }
+    for (let i = 0; i < 3; i++) { for (let n = 0; n < 3; n++) { coderKey('KeyW'); coderKey('KeyC'); for (let k = 0; k < 600 && Coder.snapshot.phase === 'run'; k++) Engine.step(1); } for (let k = 0; k < 600 && Coder.snapshot.idx === i; k++) Engine.step(1); }
     for (const c of CoderData[3].solution) coderChoose(c);
   });
   await g.shot('coder-petla');
@@ -185,25 +260,11 @@ test('programowanie: edycja pętli i warunku oraz ich animowane wykonanie', asyn
     coderKey('KeyW'); coderKey('KeyC'); Engine.step(55);
     return Coder.snapshot;
   });
+  assert.equal(loop.idx, 3);
   assert.equal(loop.phase, 'run');
   assert.equal(loop.monkey.x, 3);
   assert.equal(loop.monkey.y, 4);
   await g.shot('coder-petla-wykonanie');
-  await g.page.evaluate(() => {
-    Engine.step(400); coderChoose('skip'); Engine.step(2);
-    for (const c of CoderData[5].solution) coderChoose(c);
-  });
-  await g.shot('coder-warunek');
-  const condition = await g.page.evaluate(() => {
-    coderKey('KeyW'); coderKey('KeyC'); Engine.step(25);
-    return Coder.snapshot;
-  });
-  assert.equal(condition.phase, 'run');
-  assert.equal(condition.monkey.action, 'jump');
-  assert.equal(condition.monkey.x, 3);
-  await g.shot('coder-warunek-wykonanie');
-  await g.page.evaluate(() => coderKey('Escape'));
-  assert.equal(await g.page.evaluate(() => Game.miniGifts('jungle-3')), 0);
   assert.deepEqual(g.errors, []);
 });
 
