@@ -23,11 +23,11 @@ class Shot {
 
 // ai wybiera zachowanie z ENEMY_AI; wariant wroga to osobny wpis z własnymi parametrami.
 const ENEMY_DEFS = {
-  dachshund: { sprite: 'dachshund', sprite2: 'dachshund2', w: 28, h: 14, ox: -2, oy: 3, stomp: true, speed: 0.45, ai: 'walker' },
-  jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: 0, stomp: true, speed: 1.2, ai: 'chaser' },
-  frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -1, stomp: true, speed: 0, ai: 'hopper' },
-  hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: 0, stomp: false, speed: 0.3, ai: 'walker' },
-  parrot:    { sprite: 'parrot', w: 12, h: 10, ox: -2, oy: -3, stomp: false, speed: 0.7, fly: true, ai: 'flyer' },
+  dachshund: { sprite: 'dachshund', sprite2: 'dachshund2', w: 28, h: 14, ox: -2, oy: 3, speed: 0.45, ai: 'walker' },
+  jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: 0, speed: 1.2, ai: 'chaser' },
+  frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -1, speed: 0, ai: 'hopper' },
+  hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: 0, speed: 0.3, ai: 'walker' },
+  parrot:    { sprite: 'parrot', w: 12, h: 10, ox: -2, oy: -3, speed: 0.7, fly: true, ai: 'flyer' },
 };
 
 function walkBody(e, level, canTurn) {

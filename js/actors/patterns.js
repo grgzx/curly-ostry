@@ -139,7 +139,7 @@ const Patterns = (() => {
     else drawText(ctx, text, cx, y + 4, 9, col || '#fff4d6', 'center');
   }
 
-  function drawPlank(ctx, o, k) {
+  function drawPlank(ctx, o) {
     if (o.state === 'gone') return;
     const jx = o.state === 'shake' ? (Engine.frame % 2 ? 1 : -1) : 0;
     const x = Math.round(o.tx * TS - Camera.x) + jx, y = Math.round(o.ty * TS - Camera.y), w = o.len * TS;
@@ -149,18 +149,26 @@ const Patterns = (() => {
     ctx.fillStyle = lit ? '#9bf08a' : '#d9a85f'; ctx.fillRect(x, y, w, 2);
     ctx.fillStyle = lit ? '#2e9a3a' : '#8b5a2b'; for (let i = 1; i < o.len; i++) ctx.fillRect(x + i * TS - 1, y + 2, 1, 6);
     if (o.state === 'shake') { ctx.fillStyle = '#2a1a0a'; ctx.fillRect(x + 14, y, 1, 8); ctx.fillRect(x + 31, y + 2, 1, 6); }
-    const cx = x + w / 2, bw = 22;
-    ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(cx - bw / 2, y - 22, bw, 17);
-    drawItem(ctx, k, o.choice, Math.round(cx), y - 22, lit ? '#7fff9a' : null);
-    if (k.kind === 'shape' && lit) drawShape(ctx, o.choice, Math.round(cx), y - 13, 6, '#9bf08a');
+  }
+
+  // Wartość odpowiedzi nad platformą rysuje nakładka (po graczach), wyżej niż głowa stojącego gracza.
+  const LABEL_W = 22, LABEL_H = 17, LABEL_UP = 38, BOARD_UP = 112;
+  const labelRect = o => ({ x: o.tx * TS + o.len * TS / 2 - LABEL_W / 2, y: o.ty * TS - LABEL_UP, w: LABEL_W, h: LABEL_H });
+
+  function drawLabel(ctx, o, k) {
+    if (o.state === 'gone') return;
+    const r = labelRect(o), x = Math.round(r.x - Camera.x), y = Math.round(r.y - Camera.y), lit = o.state === 'lit';
+    ctx.fillStyle = '#130d22'; ctx.fillRect(x - 1, y - 1, r.w + 2, r.h + 2);
+    ctx.fillStyle = lit ? '#1d3a2a' : '#2b2342'; ctx.fillRect(x, y, r.w, r.h);
+    drawItem(ctx, k, o.choice, x + r.w / 2, y, lit ? '#7fff9a' : null);
   }
 
   function drawBoard(ctx, t, k, filled, hop) {
     const cell = 22;
     const items = k ? k.shown.concat([filled || k.ask]) : ['2', '4', '8', '?'];
     const w = items.length * cell + 12, cx = Math.round(t.x + 8 - Camera.x), x0 = cx - Math.round(w / 2);
-    const y = Math.round(t.gy * TS - 100 - Camera.y) + hop;
-    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x0 + 4, y + 30, 3, 66 - hop); ctx.fillRect(x0 + w - 7, y + 30, 3, 66 - hop);
+    const y = Math.round(t.gy * TS - BOARD_UP - Camera.y) + hop;
+    ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x0 + 4, y + 30, 3, BOARD_UP - 34 - hop); ctx.fillRect(x0 + w - 7, y + 30, 3, BOARD_UP - 34 - hop);
     ctx.fillStyle = '#130d22'; ctx.fillRect(x0 - 1, y - 1, w + 2, 34);
     ctx.fillStyle = filled ? '#2e9a3a' : '#2b3f6a'; ctx.fillRect(x0, y, w, 32);
     ctx.fillStyle = '#fff4d6'; ctx.fillRect(x0, y, w, 1); ctx.fillRect(x0, y + 31, w, 1);
@@ -176,34 +184,43 @@ const Patterns = (() => {
 
   function drawWorld(ctx, t, game) {
     const active = t === thing && t.opts && phase !== 'idle';
-    const hop = active && phase === 'good' ? -Math.abs(Math.round(Math.sin(Engine.frame / 4) * 3)) : 0;
+    const hop = active && phase === 'good' ? -Math.abs(Math.round(Math.sin(Engine.frame / 4) * 2)) : 0;
     if (!active) {
       drawBoard(ctx, t, null, null, 0);
-      if (t.near > 0 && game.state === 'play') { t.near--; drawText(ctx, '↓ / S - ciągi i wzory', Math.round(t.x + 8 - Camera.x), Math.round(t.gy * TS - 114 - Camera.y), 8, '#ffd23f', 'center'); }
+      if (t.near > 0 && game.state === 'play') { t.near--; drawText(ctx, '↓ / S - ciągi i wzory', Math.round(t.x + 8 - Camera.x), Math.round(t.gy * TS - BOARD_UP - 14 - Camera.y), 8, '#ffd23f', 'center'); }
       return;
     }
     const k = task();
     drawBoard(ctx, t, k, ['good', 'reveal', 'end', 'retry'].includes(phase) ? k.answer : null, hop);
-    for (const o of t.opts) drawPlank(ctx, o, k);
+    for (const o of t.opts) drawPlank(ctx, o);
   }
 
+  // Prostokąty nakładki w pikselach ekranu; HUD z render.js zajmuje pas do HUD_BAND_H, nic nie może na niego nachodzić.
+  const TOP = { x: W / 2 - 125, y: HUD_BAND_H, w: 250, h: 11 };
+  const MSG = { x: W / 2 - 120, y: H - 54, w: 240, h: 14 };
+  const RULE = { x: 10, y: H - 40, w: W - 20, h: 26 };
+
   function drawOverlay(ctx) {
-    const barW = 14, bx = Math.round(W / 2 - ROUNDS * barW / 2);
-    ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(W / 2 - 110, 20, 220, 25);
-    drawText(ctx, 'ZADANIE ' + Math.min(idx + 1, ROUNDS) + '/' + ROUNDS + '   dobrze: ' + right + ' (trzeba ' + WIN + ')', W / 2, 23, 8, '#ffd23f', 'center');
+    const barW = 10, bx = TOP.x + TOP.w - 6 - ROUNDS * barW;
+    ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(TOP.x, TOP.y, TOP.w, TOP.h);
+    drawText(ctx, 'ZADANIE ' + Math.min(idx + 1, ROUNDS) + '/' + ROUNDS + '  dobrze: ' + right + ' (trzeba ' + WIN + ')', TOP.x + 6, TOP.y + 2, 8, '#ffd23f');
     for (let i = 0; i < ROUNDS; i++) {
-      ctx.fillStyle = '#130d22'; ctx.fillRect(bx + i * barW, 34, barW - 2, 6);
+      ctx.fillStyle = '#130d22'; ctx.fillRect(bx + i * barW, TOP.y + 2, barW - 2, 6);
       const m = marks[i];
       ctx.fillStyle = m === 'ok' ? '#7fff9a' : m === 'miss' ? '#ff7f7f' : i === idx ? '#fff4d6' : '#3b3158';
-      ctx.fillRect(bx + i * barW + 1, 35, barW - 4, 4);
+      ctx.fillRect(bx + i * barW + 1, TOP.y + 3, barW - 4, 4);
     }
-    const msg = phase === 'ask' && !armed ? ['Zejdź na ziemię i wybierz odpowiedź', '#fff'] : phase === 'ask' ? ['Wskocz na platformę z dobrą odpowiedzią!', '#fff']
-      : phase === 'bad' ? ['Ojej! Spróbuj jeszcze raz', '#ff9f9f'] : phase === 'good' ? ['Dobrze!', '#7fff9a'] : phase === 'reveal' ? ['Zobacz, jak to działa', '#ffd23f'] : null;
-    if (msg) { ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(W / 2 - 120, H - 54, 240, 14); drawText(ctx, msg[0], W / 2, H - 51, 8, msg[1], 'center'); }
     if (hint && phase === 'reveal') {
-      ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(10, H - 34, W - 20, 20);
-      drawText(ctx, hint, W / 2, H - 29, 8, '#ffd23f', 'center');
+      ctx.fillStyle = 'rgba(19,13,34,.9)'; ctx.fillRect(RULE.x, RULE.y, RULE.w, RULE.h);
+      drawText(ctx, 'Zobacz, jak to działa', W / 2, RULE.y + 3, 8, '#fff', 'center');
+      ctx.font = 'bold 8px monospace';
+      drawText(ctx, hint, W / 2, RULE.y + 14, ctx.measureText(hint).width > RULE.w - 6 ? 7 : 8, '#ffd23f', 'center');
+    } else {
+      const msg = phase === 'ask' && !armed ? ['Zejdź na ziemię i wybierz odpowiedź', '#fff'] : phase === 'ask' ? ['Wskocz na platformę z dobrą odpowiedzią!', '#fff']
+        : phase === 'bad' ? ['Ojej! Spróbuj jeszcze raz', '#ff9f9f'] : phase === 'good' ? ['Dobrze!', '#7fff9a'] : null;
+      if (msg) { ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(MSG.x, MSG.y, MSG.w, MSG.h); drawText(ctx, msg[0], W / 2, MSG.y + 3, 8, msg[1], 'center'); }
     }
+    if (task() && thing && thing.opts) for (const o of thing.opts) drawLabel(ctx, o, task());
     if ((phase === 'end' || phase === 'retry') && result) {
       ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(48, 70, 288, 76);
       drawText(ctx, result.won ? 'WYGRANA!' : 'Spróbuj jeszcze raz!', W / 2, 78, 16, result.won ? '#7fff9a' : '#ff9f9f', 'center');
@@ -213,11 +230,18 @@ const Patterns = (() => {
     }
   }
 
+  function layout(game) {
+    const k = task(), items = k ? k.shown.length + 1 : 4, bw = items * 22 + 12;
+    const board = { x: Math.round(thing.x + 8 - Camera.x) - Math.round(bw / 2) - 1, y: Math.round(thing.gy * TS - BOARD_UP - Camera.y) - 1, w: bw + 2, h: 34 };
+    const labels = (thing.opts || []).map(o => { const r = labelRect(o); return { x: Math.round(r.x - Camera.x) - 1, y: Math.round(r.y - Camera.y) - 1, w: r.w + 2, h: r.h + 2 }; });
+    return { top: TOP, msg: MSG, rule: RULE, board, labels, hudBottom: HUD_BAND_H };
+  }
+
   function init(game, t) {
     t.tx = Math.round(t.x / TS);
     t.opts = null; t.near = 0;
     thing = null; phase = 'idle';
   }
 
-  return { start, init, update, drawWorld, drawOverlay, leave, get phase() { return phase; }, get state() { return thing && thing.opts && thing.opts.map(o => o.state); }, get taskT() { return taskT; }, get hint() { return hint; }, get marks() { return marks; }, get right() { return right; }, get thing() { return thing; }, get idx() { return idx; }, get task() { return tasks[idx]; }, ROUNDS, WIN };
+  return { start, init, update, drawWorld, drawOverlay, leave, layout, get phase() { return phase; }, get state() { return thing && thing.opts && thing.opts.map(o => o.state); }, get taskT() { return taskT; }, get hint() { return hint; }, get marks() { return marks; }, get right() { return right; }, get thing() { return thing; }, get idx() { return idx; }, get task() { return tasks[idx]; }, ROUNDS, WIN };
 })();

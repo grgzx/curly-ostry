@@ -294,6 +294,47 @@ test('HUD pokazuje numer poziomu i liczbę zebranych świeczek', async (t) => {
   assert.deepEqual(g.errors, []);
 });
 
+test('HUD ma ciemny pas pod napisami: czytelny na białym tle i w każdym świecie, bez błędów', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const r = await g.page.evaluate(() => {
+    const out = { worlds: [] };
+    const ctx = Engine.canvas.getContext('2d');
+    const lum = (x, y) => { const d = ctx.getImageData(x, y, 1, 1).data; return (d[0] * 299 + d[1] * 587 + d[2] * 114) / 1000; };
+    for (let i = 0; i < LEVELS.length; i++) {
+      Game.start(i, false);
+      Engine.step(3);
+      const texts = [], orig = ctx.fillText;
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      ctx.fillText = function (txt, x, y, ...a) { texts.push({ txt: String(txt), y, align: ctx.textAlign, x }); return orig.call(this, txt, x, y, ...a); };
+      Game.drawScene(ctx);
+      ctx.fillText = orig;
+      const hud = texts.filter(q => /^(Prezenty|Poziom |\d+:\d\d)/.test(q.txt));
+      out.worlds.push({
+        id: LEVELS[i].id, names: hud.map(q => q.txt.split(' ')[0]), bottom: Math.max(...hud.map(q => q.y + 8)),
+        dark: [2, 40, 340, 380].every(x => lum(x, 1) < 140 && lum(x, HUD_BAND_H - 1) < 140), bandOk: lum(190, HUD_BAND_H - 1) < 140,
+        below: lum(192, HUD_BAND_H + 4),
+      });
+    }
+    out.band = HUD_BAND_H;
+    return out;
+  });
+  assert.equal(r.worlds.length, 11);
+  for (const w of r.worlds) {
+    assert.ok(w.bottom <= r.band, w.id + ': napisy HUD mieszczą się w pasie (' + w.bottom + ' > ' + r.band + ')');
+    assert.ok(w.names.includes('Prezenty:') && w.names.includes('Poziom'), w.id + ': ' + w.names);
+    assert.ok(w.dark && w.bandOk, w.id + ': pas jest ciemny nawet na białym tle');
+  }
+  await g.page.evaluate(() => { Game.start(0, false); Engine.step(5); });
+  await g.shot('hud-pas-dzungla-1');
+  await g.page.evaluate(() => { Game.start(1, false); Engine.step(5); });
+  await g.shot('hud-pas-dzungla-2');
+  await g.page.evaluate(() => { Game.start(2, false); Engine.step(5); });
+  await g.shot('hud-pas-dzungla-3');
+  assert.deepEqual(g.errors, []);
+});
+
 test('każda liana i hak są w zasięgu chwytu po skoku z jakiegoś miejsca do stania', async (t) => {
   const g = await launch();
   t.after(() => g.close());

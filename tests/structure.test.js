@@ -90,3 +90,12 @@ test('Level kopiuje nieznane pola z definicji, ale nie build, things ani grid', 
   })()`, sandbox);
   assert.deepEqual(JSON.parse(JSON.stringify(r)), { pulse: 7, nowePole: 1, things: 1, grid: 14, build: 'undefined', h: 14, bg: 'jungle', boss: false });
 });
+
+test('ENEMY_DEFS nie ma martwego pola stomp (wrogów pokonuje tylko banan)', () => {
+  const src = read('js/actors/enemies.js');
+  assert.ok(!/\bstomp\s*:/.test(src), 'pole stomp w ENEMY_DEFS');
+  const sandbox = { TS: 16, MAXFALL: 8, GRAV: 0.3 };
+  const defs = vm.runInNewContext(src.slice(src.indexOf('const ENEMY_DEFS'), src.indexOf('function walkBody')) + ';ENEMY_DEFS', sandbox);
+  for (const [k, d] of Object.entries(defs)) assert.ok(!('stomp' in d), k);
+  assert.ok(Object.keys(defs).length >= 5);
+});

@@ -308,6 +308,32 @@ test('ułamki: dwie błędne próby pokazują rozwiązanie i idą dalej; przegra
     return out;
   });
   await g.shot('fractions-lose');
+  const card = await g.page.evaluate(() => {
+    const ctx = Engine.canvas.getContext('2d'), texts = [], origT = ctx.fillText, origR = ctx.fillRect;
+    let afterPanel = false;
+    ctx.fillRect = function (x, y, w, h) { if (w === Fractions.END_PANEL.w) afterPanel = true; return origR.call(this, x, y, w, h); };
+    ctx.fillText = function (txt, ...a) { if (afterPanel) texts.push(String(txt)); return origT.call(this, txt, ...a); };
+    Fractions.draw(ctx);
+    ctx.fillText = origT; ctx.fillRect = origR;
+    const P = Fractions.END_PANEL, sx = Engine.canvas.width / W, sy = Engine.canvas.height / H;
+    const px = (x, y) => Array.from(ctx.getImageData(Math.round(x * sx), Math.round(y * sy), 1, 1).data.slice(0, 3));
+    const inside = (x, y, w, h) => x >= P.x && y >= P.y && x + w <= P.x + P.w && y + h <= P.y + P.h;
+    const B = Fractions.BTN;
+    const cake = { x: Fractions.CX - Fractions.R - 6, y: Fractions.CY - Fractions.R - 6, w: 2 * (Fractions.R + 6), h: 2 * (Fractions.R + 6) };
+    return {
+      texts, panel: P,
+      covers: [cake, B, { x: Fractions.PLATE_X, y: Fractions.PLATE_Y[0], w: Fractions.PLATE_W, h: Fractions.PLATE_H },
+        { x: Fractions.PLATE_X, y: Fractions.PLATE_Y[2], w: Fractions.PLATE_W, h: Fractions.PLATE_H }].map(r => inside(r.x, r.y, r.w, r.h)),
+      topClear: P.y >= 12,
+      samples: [px(64, 166), px(B.x + B.w / 2, B.y + B.h / 2), px(340, 89), px(340, 157), px(192, 178), px(20, 100), px(370, 30)],
+    };
+  });
+  assert.ok(card.covers.every(Boolean), 'panel przegranej zakrywa tort, przycisk i talerzyki: ' + card.covers);
+  assert.ok(card.topClear, 'panel nie nachodzi na pasek HUD u góry');
+  for (const c of card.samples) assert.deepEqual(c, [13, 8, 24], 'brak prześwitów planszy spod panelu');
+  assert.ok(card.texts.some(x => /^Albo wrócisz na wieżę za [1-4] s$/.test(x)), 'licznik sekund w zdaniu: ' + card.texts.join(' | '));
+  assert.ok(!card.texts.some(x => /^\d$/.test(x)), 'brak samotnej cyfry');
+  assert.ok(!card.texts.some(x => /^zaznaczone:/.test(x) || x === 'SPRAWDŹ'), 'napisy planszy nie są rysowane nad panelem');
   assert.equal(r.reveal.length, 2);
   for (const x of r.reveal) { assert.equal(x[0], 'reveal'); assert.equal(x[1], true); }
   assert.equal(r.right, 3);

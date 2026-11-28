@@ -111,6 +111,56 @@ test('tablica: wejście przez ↓, 2–3 platformy z odpowiedziami, jedna dobra,
   assert.deepEqual(g.errors, []);
 });
 
+const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+test('tablica: nic na nic nie nachodzi (HUD, pasek postępu, komunikaty, reguła, tablica, wartości odpowiedzi nad platformami)', async t => {
+  for (const two of [false, true]) {
+    const g = await setup(t, two);
+    const r = await g.page.evaluate(() => {
+      press(); Engine.step(2);
+      Engine.step(120);
+      const out = [];
+      const snap = (name) => {
+        const L = Patterns.layout(Game);
+        const players = Game.players.map(p => ({ x: Math.round(p.x - Camera.x), y: Math.round(p.y - Camera.y), w: p.w, h: p.h }));
+        out.push({ name, L, hudBottom: HUD_BAND_H, players, phase: Patterns.phase, hint: Patterns.hint });
+      };
+      snap('ask');
+      toGround(); answer(false); Engine.step(1); snap('bad');
+      Engine.step(60); toGround(); answer(false); Engine.step(10); snap('reveal');
+      return out;
+    });
+    for (const s of r) {
+      const tag = (two ? '2P ' : '1P ') + s.name;
+      const { top, msg, rule, board, labels } = s.L;
+      assert.ok(top.y >= s.hudBottom, tag + ': pasek postępu pod HUD-em (' + top.y + ' >= ' + s.hudBottom + ')');
+      assert.ok(!hit(top, board), tag + ': pasek postępu a tablica');
+      assert.ok(!hit(top, rule) && !hit(top, msg), tag + ': pasek postępu a dolne paski');
+      assert.ok(!hit(msg, rule), tag + ': komunikat a reguła nie nachodzą na siebie');
+      for (const l of labels) {
+        assert.ok(!hit(l, board), tag + ': wartość odpowiedzi a tablica');
+        assert.ok(!hit(l, top), tag + ': wartość odpowiedzi a pasek postępu');
+        assert.ok(!hit(l, msg) && !hit(l, rule), tag + ': wartość odpowiedzi a dolne paski');
+        for (const p of s.players) assert.ok(!hit(l, p), tag + ': wartość odpowiedzi a gracz');
+      }
+      assert.ok(rule.y + rule.h <= 216 && msg.y + msg.h <= 216, tag + ': paski mieszczą się na ekranie');
+    }
+    assert.equal(r[2].phase, 'reveal');
+    await g.page.evaluate(() => { Engine.step(1); });
+    await g.shot('pattern-layout-' + (two ? '2p' : '1p'));
+    const drew = await g.page.evaluate(() => {
+      const ctx = Engine.canvas.getContext('2d'), texts = [], orig = ctx.fillText;
+      ctx.fillText = function (txt, ...a) { texts.push(String(txt)); return orig.call(this, txt, ...a); };
+      Game.draw(ctx);
+      ctx.fillText = orig;
+      return texts;
+    });
+    assert.ok(drew.includes('Zobacz, jak to działa'), 'tytuł paska reguły');
+    assert.ok(drew.some(x => /^Reguła: .*Odpowiedź: /.test(x)), 'reguła w jednym pasie: ' + drew.join('|'));
+    assert.deepEqual(g.errors, []);
+  }
+});
+
 test('tablica: zła platforma opada bez kary w tortach, po dwóch błędach reguła i rozwiązanie, potem następne zadanie', async t => {
   const g = await setup(t);
   const r = await g.page.evaluate(() => {
