@@ -3,7 +3,7 @@ defineLevel({
   name: 'Miasto: Neonowy Deszcz',
   tileset: 'city',
   bg: 'city',
-  w: 272,
+  w: 300,
   h: 32,
   build(L) {
     L.ground(0, 25, 26);
@@ -77,6 +77,10 @@ defineLevel({
     L.add('balloon', 81, 28);
     L.add('balloon', 160, 22);
     for (const [i, x, y] of [[1, 40, 23], [2, 79, 28], [3, 119, 16], [4, 159, 22], [5, 199, 14], [6, 239, 20]]) L.add('checkpoint', x, y, { n: i });
-    L.add('candle', 268, 14);
+    L.ground(272, 299, 15);
+    L.wall(298, 0, 15);
+    L.add('checkpoint', 274, 14, { n: 7 });
+    L.add('arena', 275, 14, { boss: 'klaun' });
+    L.add('candle', 296, 14);
   },
 });
