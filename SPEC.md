@@ -467,6 +467,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Refaktor 8: `Level` kopiuje pola definicji przez `Object.assign` (poza `build`, `things`, `grid`); test struktury |
 | ✔ | Refaktor 9: `tests/browser.test.js` podzielony na `core`, `gameplay`, `screens`, `sw` |
 | ✔ | Refaktor 10: usunięty martwy kod, poprawione rozjazdy w dokumentach |
+| ◐ | Motywy trasy per świat: plaża (liny, driftwood, deski, tratwy), miasto (kable, dźwigary, kratownica, windy i gondole), jaskinia (korzenie, stemple, kamienna półka, płyty), wieża (wstążki, rolady, wafel, talerzyki); dżungla bez zmian (`js/gfx/themes.js`) |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
 | ○ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) |
 | ◐ | Tryb dotyku: skalowanie i wejście wirtualne są, brak narysowanych przycisków (tylko 1P) |
