@@ -2,7 +2,7 @@ defineLevel({
   id: 'jungle-3',
   name: 'Dżungla: Skrzeczy i Kolce',
   tileset: 'jungle',
-  w: 248,
+  w: 276,
   h: 32,
   build(L) {
     L.ground(0, 33, 28);
@@ -75,6 +75,10 @@ defineLevel({
     L.add('checkpoint', 148, 24, { n: 4 });
     L.add('checkpoint', 184, 20, { n: 5 });
     L.add('checkpoint', 220, 26, { n: 6 });
-    L.add('candle', 244, 26);
+    L.ground(248, 275, 28);
+    L.wall(273, 0, 28);
+    L.add('checkpoint', 249, 26, { n: 7 });
+    L.add('arena', 250, 27, { boss: 'papuga' });
+    L.add('candle', 271, 27);
   },
 });
