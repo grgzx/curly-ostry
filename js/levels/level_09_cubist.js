@@ -19,7 +19,7 @@ defineLevel({
     // A: wejście, kolce, kałuża, kamienna półka
     hill([[0, 19, 27], [22, 39, 27]]);
     hill([[26, 27, 25]]);
-    shard(30, 33, 23);
+    shard(30, 33, 23, 1);
 
     // B: skośne zbocze pod opadającym stropem
     const slope = [[41, 44, 26], [45, 47, 25], [48, 52, 24], [53, 55, 22], [56, 60, 21], [61, 63, 20], [64, 67, 19], [68, 70, 17]];
