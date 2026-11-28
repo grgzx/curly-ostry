@@ -65,6 +65,7 @@
     b.vx = Math.max(-2.6, Math.min(2.6, dx / air));
     b.hopVx = b.vx;
     b.dir = b.vx ? (b.vx > 0 ? 1 : -1) : b.dir;
+    b.last = 'hop';
     b.go('hop');
     Audio_.play('jump');
   }
@@ -82,7 +83,8 @@
     const near = p && Math.abs(p.cx - b.cx) < 58 && Math.abs(p.cy - (b.y + b.h / 2)) < 30;
     if (b.phase === 3 && b.helpers(game) === 0 && (b.summonCd || 0) <= 0) return begin(b, 'summon');
     if (!perched(b)) {
-      if (near) return begin(b, 'scratch');
+      // po drapanie nie drapie z miejsca dwa razy — wraca na kominy (nie zapętla gracza w rogu)
+      if (near && b.last !== 'scratch') return begin(b, 'scratch');
       return hopToPerch(b, p);
     }
     const wantPerch = p ? (p.cx < b.cx ? 0 : 2) : 1;
@@ -132,7 +134,8 @@
   }
 
   function clawBox(b) {
-    return { x: b.dir > 0 ? b.x + b.w - 4 : b.x - 30, y: b.y - 2, w: 34, h: b.h + 4 };
+    // pazur w obrysie rysunku (wnętrze wydłużonych łap), mniejszy niż sylwetka
+    return { x: b.dir > 0 ? b.x + b.w - 6 : b.x - 18, y: b.y + 2, w: 24, h: 8 };
   }
 
   function swipe(b, game) {
