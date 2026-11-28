@@ -3,7 +3,7 @@ defineLevel({
   name: 'Jaskinia: Niska Woda',
   tileset: 'cave',
   bg: 'cubist',
-  w: 256,
+  w: 285,
   h: 32,
   build(L) {
     // zbocze: kolejne odcinki [od, do, górny rząd], grunt wypełniony w dół
@@ -58,6 +58,8 @@ defineLevel({
     L.cliff(230, 247, 17);
     shard(249, 251, 22);
     shard(254, 255, 20);
+    L.ground(256, 284, 20);
+    L.wall(283, 0, 19);
 
     // niska woda na dnie każdej dziury
     for (let x = 0; x < L.w; x++) if (L.get(x, 29) === '.') L.water_(x, x, 29);
@@ -111,6 +113,8 @@ defineLevel({
     L.add('checkpoint', 189, 23, { n: 5 });
     L.add('checkpoint', 218, 12, { n: 6 });
     L.add('checkpoint', 243, 23, { n: 7 });
-    L.add('candle', 255, 19);
+    L.add('checkpoint', 257, 19, { n: 8 });
+    L.add('arena', 260, 19, { boss: 'rekin' });
+    L.add('candle', 281, 19);
   },
 });
