@@ -8,6 +8,7 @@
 const THING_BOX = t => ({ x: t.x, y: t.y, w: 12, h: 14 });
 const SLOT_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 const DICTATION_BOX = t => ({ x: t.x - 16, y: t.gy * TS - 32, w: 48, h: 32 });
+const PATTERN_BOX = t => ({ x: t.x - 16, y: t.gy * TS - 32, w: 48, h: 32 });
 const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
 const ARCADE_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 const BIKESHOP_BOX = t => ({ x: t.x - 6, y: t.y, w: 44, h: 32 });
@@ -172,6 +173,16 @@ const THINGS = {
       if (Engine.hit(p.id, 'down')) Dictation.start(game, t);
     },
     draw: (ctx, t, game) => Dictation.drawWorld(ctx, t, game),
+  },
+  pattern: {
+    box: PATTERN_BOX,
+    init(game, t) { Patterns.init(game, t); },
+    onTouch(game, p, t) {
+      if (game.state !== 'play') return;
+      t.near = 2;
+      if (Engine.hit(p.id, 'down')) Patterns.start(game, t);
+    },
+    draw: (ctx, t, game) => Patterns.drawWorld(ctx, t, game),
   },
   rangebooth: {
     box: RANGE_BOX,

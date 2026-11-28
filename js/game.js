@@ -152,7 +152,7 @@ const Game = {
   },
 
   update() {
-    Audio_.music((this.state === 'play' || this.state === 'dictation') && !this.paused);
+    Audio_.music((this.state === 'play' || this.state === 'dictation' || this.state === 'pattern') && !this.paused);
     STATES[this.state].update(this);
   },
 
