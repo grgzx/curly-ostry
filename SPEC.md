@@ -409,11 +409,11 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
    2. „Nagle wpada King Kong, porywa tort i ucieka! Ostry nie da za wygraną: tort wróci na stół!” (Kong wbiega z prawej i zabiera tort)
    3. „Kong wspina się na szczyt Wieży Torciakowej, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, King Kong z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
    4. „Curly i Prosty pomogą Ostremu! Odzyskajcie tort i wszystkie świeczki!” (Ostry, Prosty i Curly biegną za Kongiem, który niesie tort; tekst roboczy, do zatwierdzenia).
-3. **Mapa-tort** *(do zrobienia)* — wielki tort z 11 świeczkami; zaliczony poziom = świecąca świeca. Hover/tap: nazwa poziomu, rekord czasu, prezenty.
+3. **Mapa-tort** (zrobiona, wygląd niesprawdzony na żywo) — wielki tort z 11 świeczkami, pokazuje się po ekranie tytułowym, po intro i po każdym ukończonym poziomie. Świeczka zaliczonego poziomu świeci, następna migocze, reszta jest ciemna. Wybór lewo/prawo (A/D, ←/→), Spacja/Enter/C/`.` wchodzi; dotyk: raz wybiera, drugi raz wchodzi. Odblokowane są poziomy ukończone i następny, boss po ukończeniu 1–10. Nad tortem: nazwa, rekord, prezenty, znacznik podgry. Przycisk R „zacznij od nowa” z potwierdzeniem (T/Enter). Esc wraca na tytuł. Po wyjściu z podgry mapa się nie otwiera. Technika: stan `cakemap`, `js/screens/cakemap.js`.
 4. **HUD** — kawałki tortu (3–5) po bokach, czas poziomu na środku, licznik prezentów; MUTE, gdy dźwięk wyłączony. Bez licznika bananów.
    - **Pauza (Esc)** pokazuje: Esc = wróć, Q = wyjdź do menu, M = dźwięk.
    - **Ekran końca poziomu:** czas, rekord („NOWY REKORD!”), prezenty i 5 ostatnich wyników.
-5. **Kartka między poziomami** — 1 zdanie od zwierzaka z tego poziomu (żartobliwe, bez imion).
+5. **Kartka między poziomami** (po poziomach 1–10, przed mapą-tortem) — ilustracja zwierzaka z poziomu i jedno żartobliwe zdanie bez imion; zwierzaki to „rekruci” King Konga, ale sympatyczni. Zamyka się dowolnym klawiszem lub dotykiem po 1 s, Esc pomija. Stan `card`, `js/screens/card.js`, dane `Card.DATA` (11 zdań).
 6. **Finał** — jak w §10.
 7. **Extras** (za 100%) — sala fajerwerków + kostiumy dla Curly.
 
@@ -538,7 +538,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Refaktor 10: usunięty martwy kod, poprawione rozjazdy w dokumentach |
 | ◐ | Motywy trasy per świat: plaża (liny, driftwood, deski, tratwy), miasto (kable, dźwigary, kratownica, windy i gondole), jaskinia (korzenie, stemple, kamienna półka, płyty), wieża (wstążki, rolady, wafel, talerzyki); dżungla bez zmian (`js/gfx/themes.js`) |
 | ◐ | Muzyka adaptacyjna: tempo, gęstość i motywy zwierzaków zależne od wrogów w pobliżu, loopy per świat (`js/core/audio.js`, `tests/music.test.js`); brzmienie niesprawdzone na słuch |
-| ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) i kartki ze zdaniem zwierzaka (w pracy u pomocnika, jeszcze niescalone) |
+| ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”, dotyk) i kartki ze zdaniem zwierzaka po poziomach 1–10; wygląd widziany tylko na zrzutach, dotyk na telefonie niesprawdzony |
 | ◐ | Tryb dotyku: skalowanie i wejście wirtualne są, brak narysowanych przycisków (tylko 1P) |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |

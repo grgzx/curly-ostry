@@ -126,7 +126,7 @@ test('ułamki: unikanie pytań z poprzedniego podejścia i determinizm', () => {
 async function enter(t, two = false, seed = 7) {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap(two ? 'Digit2' : 'Digit1');
+  await g.tap(two ? 'Digit2' : 'Digit1'); await g.tap('Space');
   await g.page.evaluate(([two, seed]) => {
     Engine.seed(seed);
     Game.start(LEVELS.findIndex(l => l.id === 'tower-1'), two);
@@ -167,7 +167,7 @@ async function begin(g) {
 test('ułamki: budka stoi na osiągalnej platformie wieży, komnata areny bez zmian', async t => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'tower-1'), false); });
   const info = await g.page.evaluate(ANALYZE);
   assert.deepEqual(info.errors, [], 'struktura poziomu');

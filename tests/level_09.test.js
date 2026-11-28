@@ -6,7 +6,7 @@ const { checkLevel } = require('./level_kit');
 test('poziom 9: struktura, wykonalność, tło kubistyczne', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
 
   await t.test('struktura i wykonalność', async () => {

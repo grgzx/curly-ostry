@@ -5,7 +5,7 @@ const { launch } = require('./helper');
 test('dwóch graczy na jednej klawiaturze', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await g.wait(200);
   assert.equal((await g.state()).players.length, 2);
   const [a, b] = (await g.state()).players;
@@ -21,7 +21,7 @@ test('dwóch graczy na jednej klawiaturze', async (t) => {
 test('P2 rzuca bananem kropką, a prawy Shift już nie', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await g.wait(300);
   await g.page.evaluate(() => { Game.players.forEach(p => { p.invuln = 1e9; }); });
   await g.tap('ShiftRight');
@@ -36,7 +36,7 @@ test('P2 rzuca bananem kropką, a prawy Shift już nie', async (t) => {
 test('huśtawka: ` łapie lianę P1, a / łapie lianę P2', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await g.wait(300);
   const li = await g.page.evaluate(() => {
     const L = Game.level; const v = L.things.find(t => t.type === 'vine');
@@ -62,7 +62,7 @@ test('huśtawka: ` łapie lianę P1, a / łapie lianę P2', async (t) => {
 test('po game over Spacja wraca do ostatniego checkpointu z zachowanymi prezentami i czasem', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const before = await g.page.evaluate(() => {
     const cp = Game.level.things.find(t => t.type === 'checkpoint');
     const gift = Game.level.things.find(t => t.type === 'gift');
@@ -88,7 +88,7 @@ test('po game over Spacja wraca do ostatniego checkpointu z zachowanymi prezenta
 test('game over po stracie wszystkich kawałków tortu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Game.players[0].hp = 1; Game.players[0].invuln = 0; Game.players[0].hurt(Game, 1); });
   await g.step(120);
   assert.equal((await g.state()).state, 'gameover');
@@ -104,7 +104,7 @@ test('game over po stracie wszystkich kawałków tortu', async (t) => {
 test('czas poziomu i historia wyników', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.step(30);
   assert.ok(await g.page.evaluate(() => Game.time) >= 30, 'licznik czasu rośnie');
   for (const frames of [3000, 2000]) {
@@ -119,7 +119,7 @@ test('czas poziomu i historia wyników', async (t) => {
 test('z pauzy da się wyjść do menu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(200);
   await g.tap('Escape');
   assert.equal((await g.state()).paused, true);
@@ -128,7 +128,7 @@ test('z pauzy da się wyjść do menu', async (t) => {
   const s = await g.state();
   assert.equal(s.state, 'title');
   assert.equal(s.paused, false);
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   assert.equal((await g.state()).state, 'play', 'nową grę da się zacząć po wyjściu');
   assert.deepEqual(g.errors, []);
 });
@@ -136,7 +136,7 @@ test('z pauzy da się wyjść do menu', async (t) => {
 test('poziom 1: samo bieganie i skakanie w prawo nie wystarcza', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; });
   await g.hold('KeyD');
   for (let i = 0; i < 40; i++) { await g.tap('KeyW', 80); await g.wait(220); }
@@ -148,12 +148,17 @@ test('poziom 1: samo bieganie i skakanie w prawo nie wystarcza', async (t) => {
   assert.deepEqual(g.errors, []);
 });
 
-test('po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2', async (t) => {
+test('po zaliczeniu poziomu 1 Spacja prowadzi przez kartkę i mapę-tort do poziomu 2', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
-  await g.page.evaluate(() => { Game.state = 'done'; Game.doneT = 0; });
+  await g.tap('Digit1'); await g.tap('Space');
+  await g.page.evaluate(() => { Game.saveProgress(); Game.state = 'done'; Game.doneT = 0; });
   await g.wait(100);
+  await g.tap('Space');
+  assert.equal((await g.state()).state, 'card');
+  await g.step(70);
+  await g.tap('Space');
+  assert.equal((await g.state()).state, 'cakemap');
   await g.tap('Space');
   await g.wait(200);
   const s = await g.state();
@@ -165,7 +170,7 @@ test('po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2', async (t) => {
 test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), true); Game.enemies.forEach(e => e.dead = true); });
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 2, 'dwa automaty w 2P');
@@ -205,7 +210,7 @@ test('automat: trzy małpy wypadają w ok. 10% ciągnięć, nigdy przez przypade
 test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false));
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 1);
@@ -259,7 +264,7 @@ test('nagroda za podgrę: 3 prezenty tylko za pierwszą wygraną, wynik się zap
 test('huśtawka na linie nie wprowadza ciała w ziemię (plaża i inne poziomy)', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const bad = await g.page.evaluate(() => {
     const found = [];
     for (let i = 0; i < LEVELS.length - 1; i++) {
@@ -287,7 +292,7 @@ test('huśtawka na linie nie wprowadza ciała w ziemię (plaża i inne poziomy)'
 test('HUD pokazuje numer poziomu i liczbę zebranych świeczek', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.page.evaluate(() => { Save.update(s => { s.lv = { 'jungle-2': { done: true }, 'jungle-3': { done: true } }; }); Game.start(2, false); });
   await g.step(5);
   await g.shot('18-hud-poziom-swieczki');
@@ -297,7 +302,7 @@ test('HUD pokazuje numer poziomu i liczbę zebranych świeczek', async (t) => {
 test('HUD ma ciemny pas pod napisami: czytelny na białym tle i w każdym świecie, bez błędów', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     const out = { worlds: [] };
     const ctx = Engine.canvas.getContext('2d');
@@ -338,7 +343,7 @@ test('HUD ma ciemny pas pod napisami: czytelny na białym tle i w każdym świec
 test('każda liana i hak są w zasięgu chwytu po skoku z jakiegoś miejsca do stania', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const bad = await g.page.evaluate(() => {
     const found = [];
     for (let i = 0; i < LEVELS.length - 1; i++) {
@@ -380,7 +385,7 @@ test('każda liana i hak są w zasięgu chwytu po skoku z jakiegoś miejsca do s
 test('po wyjściu z podgry obie małpy stoją po prawej stronie wejścia, na gruncie, poza kolcami', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     const out = [];
     const kinds = { jungle: 'dictation', beach: 'pattern', city: 'range', cave: 'atlas', tower: 'fractions' };

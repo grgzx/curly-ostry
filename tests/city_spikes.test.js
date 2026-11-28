@@ -4,7 +4,7 @@ const { launch } = require('./helper');
 
 test('kolce w mieście to gwiazdki, w pozostałych światach bez zmian, hitbox ten sam', async t => {
   const g = await launch(); t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     const url = c => c.toDataURL();
     const classic = url(Sprites.spike);

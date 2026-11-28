@@ -6,7 +6,7 @@ const { checkLevel } = require('./level_kit');
 test('poziom 7: struktura, wykonalność, bezpieczne postoje i neonowe tło', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
   const info = await checkLevel(t, g, 'city-2', { tag: 'l07' });
   t.diagnostic(JSON.stringify({ w: info.w, h: info.h, counts: info.counts, nodes: info.nodeCount }));

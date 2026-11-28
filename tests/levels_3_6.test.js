@@ -20,7 +20,7 @@ const { ANALYZE } = require('./level_kit');
 test('poziomy 3-6: struktura, wykonalność i wygląd', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
 
   await t.test('kolejność poziomów w rejestrze', async () => {

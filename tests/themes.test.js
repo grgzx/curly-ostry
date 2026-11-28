@@ -28,7 +28,7 @@ const GREEN = `(canvas) => {
 test('motywy trasy: liany, kłody, platformy i kafle per świat', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
 
   await t.test('każdy tileset ma komplet motywów, a wszystkie nazwy istnieją', async () => {

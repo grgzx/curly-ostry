@@ -5,7 +5,7 @@ const { launch } = require('./helper');
 test('strzelnica ma deterministyczne kaczki i trafienia punktowane', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const first = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(1); Range.start(Game);
     return Range.ducks.map(d => [d.row, Math.round(d.x), d.kind]);
@@ -32,7 +32,7 @@ test('strzelnica ma deterministyczne kaczki i trafienia punktowane', async (t) =
 test('strzelnica zapisuje nagrodę tylko za pierwszą wygraną', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const won = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(1);
     const id = Game.level.id;
@@ -64,7 +64,7 @@ test('strzelnica zapisuje nagrodę tylko za pierwszą wygraną', async (t) => {
 test('strzelnica: Esc wychodzi na „Gotowi?”, w rundzie i po przegranej, bez nagrody i kary', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     const esc = () => { Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape'); };
     const open = () => { Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(2); Game.miniEntry = { right: 100, y: 100 }; Game.state = 'range'; Range.start(Game); };
@@ -91,7 +91,7 @@ test('strzelnica: Esc wychodzi na „Gotowi?”, w rundzie i po przegranej, bez 
 test('strzelnica kończy się sama w skończonym czasie, także bez wejścia graczy', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), true); Engine.seed(5);
     Game.enemies.forEach(e => e.dead = true);
@@ -117,7 +117,7 @@ test('strzelnica kończy się sama w skończonym czasie, także bez wejścia gra
 test('strzelnica: po przegranej banan powtarza rundę, a bez klawisza wraca do poziomu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(7);
     Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
@@ -149,7 +149,7 @@ test('strzelnica: po przegranej banan powtarza rundę, a bez klawisza wraca do p
 test('budka uruchamia strzelnicę, Esc wychodzi, a dwa celowniki są w 2P z jednym progiem', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit2');
+  await g.tap('Digit2'); await g.tap('Space');
   await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), true);
     Game.level.things.push({ type: 'rangebooth', x: 80, y: 80 });
@@ -173,7 +173,7 @@ test('budka uruchamia strzelnicę, Esc wychodzi, a dwa celowniki są w 2P z jedn
 test('strzelnica: pełna celebracja po wygranej trwa 2,5 s, gra dźwięk, rysuje konfetti i kończy się sama', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(1);
     Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);

@@ -32,7 +32,7 @@ async function launch(opts = {}) {
   if (opts.skipIntro !== false) await page.evaluate(() => {
     Save.update(s => { s.introSeen = true; });
     const begin = Game.begin.bind(Game);
-    Game.begin = (two, index) => begin(two, index, false);
+    Game.begin = (two) => begin(two, false);
   });
   return {
     page, context, errors, url,

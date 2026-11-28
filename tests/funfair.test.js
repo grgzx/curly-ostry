@@ -4,7 +4,7 @@ const { launch } = require('./helper');
 const { ANALYZE } = require('./level_kit');
 
 async function start(g, two = false) {
-  await g.tap(two ? 'Digit2' : 'Digit1');
+  await g.tap(two ? 'Digit2' : 'Digit1'); await g.tap('Space');
   await g.page.evaluate(two => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), two);
     Game.enemies.forEach(e => e.dead = true);

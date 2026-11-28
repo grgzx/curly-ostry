@@ -6,7 +6,7 @@ const { checkLevel } = require('./level_kit');
 test('poziom 08: struktura, wykonalność i jaskinia', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
   const info = await checkLevel(t, g, 'cave-1', { tag: 'l08' });
   assert.equal(info.counts.hedgehog, 13, 'jeże są głównym wrogiem');

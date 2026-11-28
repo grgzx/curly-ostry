@@ -30,7 +30,7 @@ async function load(g, id) {
 test('tło plaży: wielowarstwowe, paralaksa, bez spadku płynności', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
   await load(g, 'beach-1');
 
@@ -120,7 +120,7 @@ test('tło plaży: wielowarstwowe, paralaksa, bez spadku płynności', async (t)
 test('tło jaskini: bogate, ciemniejsze niż kafle pierwszego planu', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   await g.wait(400);
   await load(g, 'cave-1');
 

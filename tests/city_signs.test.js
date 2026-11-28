@@ -4,7 +4,7 @@ const { launch } = require('./helper');
 
 test('szyldy miasta: napis mieści się w ramce, font od 8 px, szyldy się nie nakładają', async t => {
   const g = await launch(); t.after(() => g.close());
-  await g.tap('Digit1');
+  await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
     Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false);
     const signs = Game.bg.signs;
