@@ -317,7 +317,7 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 **Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu ma 90 klatek nietykalności i 50 klatek śmiechu.
 
-> **Zrobione:** boss rozśmiesza się od **banana albo wskoku na głowę** (wyjątek od zasady, że skok nie zabija zwykłych wrogów). Po każdym śmiechu chwila nietykalności. Do potwierdzenia przez testerów.
+W fazie 1 rozśmiesza banan lub wskok na głowę (nauka). W fazach 2–3 kapelusz ma kolce: wskok odbija i kosztuje kawałek tortu, rozśmiesza wyłącznie banan.
 
 - **Faza 1:** Ostry rzuca zapakowanymi prezentami, które odbijają się po arenie. Skacze, rzuca, skacze… Po każdym śmiechu ma ok. 1,5 s nietykalności.
 - **Faza 2** (po 2 śmiechach): przyspiesza, dokłada **niebieskie kulki** (jak wrogowie z Curly Monkey) i robi „mega-skoki” na gracza z drżeniem ekranu.

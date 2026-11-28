@@ -136,7 +136,10 @@ class Boss {
       if (p.dead) continue;
       if (aabb(p, box)) {
         const above = p.vy > 0 && (p.prevFeet === undefined || p.prevFeet <= this.y + 14) && p.y + p.h <= this.y + 22;
-        if (above && this.inv <= 0 && this.state !== 'laugh') {
+        if (above && this.phase >= 2) {
+          p.hurt(game, p.cx < this.x + this.w / 2 ? -1 : 1);
+          p.vy = -4.8; p.hook = null; p.onGround = false; p.jumpCut = false;
+        } else if (above && this.inv <= 0 && this.state !== 'laugh') {
           p.vy = -4.8; p.hook = null; p.onGround = false; p.jumpCut = false;
           this.laugh(game);
           return;
@@ -162,6 +165,15 @@ class Boss {
     if (sq < 1) ctx.drawImage(img, px, py + Math.round(48 * (1 - sq)), 32, Math.round(48 * sq));
     else ctx.drawImage(img, px, py, 32, 48);
     ctx.restore();
+    if (this.phase >= 2) {
+      const hx = Math.round(this.x - Camera.x), hy = Math.round(this.y - Camera.y);
+      ctx.fillStyle = '#ffd23f';
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.moveTo(hx + i * 7 - 2, hy + 3);
+        ctx.lineTo(hx + i * 7 + 2, hy - 7); ctx.lineTo(hx + i * 7 + 6, hy + 3); ctx.fill();
+      }
+      ctx.fillStyle = '#ff7fb0'; ctx.fillRect(hx - 2, hy + 2, 24, 3);
+    }
     if (this.inv > 0 && this.state !== 'done' && Math.floor(this.inv / 5) % 2) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.fillRect(Math.round(this.x - Camera.x), Math.round(this.y - Camera.y), this.w, this.h);
@@ -179,7 +191,7 @@ class Boss {
   }
 
   drawHUD(ctx) {
-    drawText(ctx, 'Rozśmiesz Ostrego!', W / 2, 16, 8, '#ffd23f', 'center');
+    drawText(ctx, 'Rozśmiesz Ostrego bananem!', W / 2, 16, 8, '#ffd23f', 'center');
     for (let i = 0; i < 5; i++) {
       const x = W / 2 - 42 + i * 18;
       ctx.fillStyle = i < this.laughs ? '#ffd23f' : 'rgba(255,255,255,0.25)';
