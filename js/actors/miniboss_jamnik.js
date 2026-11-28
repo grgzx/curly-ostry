@@ -1,6 +1,6 @@
 // Wielki Jamnik (poziom jungle-1): szarża od ściany do ściany, okno po uderzeniu w ścianę.
 (() => {
-  const SPEED = [0, 2.8, 3.3, 3.8];
+  const SPEED = [0, 3.0, 3.4, 3.8];
   const WINDOW = [0, 70, 55, 45];
   const PAUSE = [0, 55, 40, 30];
   const SC = 2.5;
@@ -58,7 +58,7 @@
   }
 
   MINIBOSSES.jamnik = {
-    name: 'Wielki Jamnik', hp: 3, w: 72, h: 23,
+    name: 'Wielki Jamnik', hp: 3, w: 52, h: 18, harmless: ['stun', 'bounce'],
 
     init(b) {
       b.x = b.hi - b.w - 8; b.y = b.gy - b.h; b.dir = -1; b.last = null;
@@ -110,14 +110,14 @@
       }
     },
 
-    head: b => ({ x: b.cx + b.dir * 28, y: b.y + 2 }),
+    head: b => ({ x: b.cx + b.dir * 26, y: b.y - 4 }),
 
     draw(b, ctx) {
       const lying = b.mode === 'dying' || b.mode === 'done';
       let img = Sprites.dachshund;
       if (b.dir < 0) img = flipped(img);
       const sw = 32 * SC, sh = 16 * SC;
-      let sx = Math.round(b.x - 4 - Camera.x), sy = Math.round(b.y - 5 - Camera.y);
+      let sx = Math.round(b.x - 14 - Camera.x), sy = Math.round(b.y - 10 - Camera.y);
       let k = 1;
       if (b.mode === 'fight' && b.state === 'tele') {
         sx += b.t % 4 < 2 ? 1 : -1;
@@ -129,7 +129,7 @@
       if (lying) {
         ctx.translate(0, Math.round(b.y + b.h - Camera.y));
         ctx.scale(1, -1);
-        sy = -5;
+        sy = -10;
       }
       const dh = sh * k;
       if (!lying && k < 1) sy += Math.round(sh - dh);

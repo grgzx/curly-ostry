@@ -9,6 +9,7 @@
 //   update(b, game)       co klatkę w walce; kończy się wywołaniem b.body(game)
 //   draw(b, ctx)          ciało (nakładki rysuje MiniBoss)
 //   head(b)               {x, y} czubek głowy w świecie (tam siada kapelusz)
+//   harmless              (opcjonalnie) stany, w których dotyk z boku nie boli (ogłuszony); wskok zawsze boli
 //   pause(b)              (opcjonalnie) klatki spokoju po trafieniu
 // Okno podatności otwiera b.window = klatki; zapowiedź ataku to b.warn(napis, klatki).
 
@@ -158,6 +159,7 @@ class MiniBoss {
     for (const p of game.players) {
       if (p.dead || !aabb(p, box)) continue;
       const above = p.vy > 0 && (p.prevFeet === undefined || p.prevFeet <= this.y + 8) && p.y + p.h <= this.y + 14;
+      if (!above && this.def.harmless && this.def.harmless.includes(this.state)) continue;
       p.hurt(game, p.cx < this.cx ? -1 : 1);
       if (above) { p.vy = -4.8; p.hook = null; p.onGround = false; p.jumpCut = false; }
     }
