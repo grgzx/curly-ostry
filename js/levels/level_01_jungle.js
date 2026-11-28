@@ -49,6 +49,7 @@ defineLevel({
 
     L.add('slot1', 84, 12);
     L.add('slot2', 89, 12);
+    L.add('arcade', 81, 12);
 
     L.add('gift', 31, 17);
     L.add('gift', 65, 16);
