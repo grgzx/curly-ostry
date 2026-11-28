@@ -213,7 +213,7 @@ Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min)
 **Zasady podgier (obowiązują wszystkie, decyzja Głównego Testera):**
 - **Podgra to przerywnik: krótka (ok. 1 minuta, najwyżej 1,5), łatwa i przyjemna.** Progi wygranej i trudność są łagodne, tak by 11-latek wygrywał przy drugiej–trzeciej próbie, a często za pierwszym razem.
 - **Z podgry można wyjść ręcznie klawiszem Esc** (bez nagrody i bez kary w tortach, w dowolnym momencie, także na „Gotowi?” i po przegranej); nie ma przycisku „Pomiń”. Każda podgra i tak **kończy się sama** (czas, liczba zadań albo limit prób na zadanie, po którym pokazuje się rozwiązanie i gra idzie dalej), więc nikt nie utknie. **Po wyjściu z podgry (Esc albo koniec) obie małpy stają po prawej stronie wejścia**, na twardym gruncie, żeby nie musiały jej obchodzić (`Game.exitMini`).
-- **Intro:** Ostry cieszy się z tortu (skacze, nuty), po porwaniu się złości (czerwona twarz, tupie, „#!?”), a w scenie pościgu biegnie z małpami animowanym biegiem (`Intro.ostryPose`).
+- **Intro:** Ostry cieszy się z tortu (skacze, nuty), po porwaniu jest tylko lekko zły i zdeterminowany (zmarszczone brwi, zaciśnięte pięści, bez czerwieni i bez „#!?”), chce odzyskać tort, a w scenie pościgu biegnie z małpami animowanym biegiem (`Intro.ostryPose`).
 - **Przegrana nie blokuje drogi:** to po prostu brak 3 prezentów. Można iść dalej, a potem wrócić i wejść jeszcze raz (prezenty tylko za pierwszą wygraną). Podgry nie są bramą do dalszej części poziomu.
 - Po przegranej plansza końcowa pokazuje „Spróbuj jeszcze raz!” i od razu ją powtarza albo wraca do poziomu (decyzja gracza klawiszem banana).
 
@@ -406,7 +406,7 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 1. **Ekran tytułowy** (zrobiony w stylu oryginału) — złote „CURLY” wśród pni, kolorowe „Monkey” nad animowaną wodą, małpy po bokach, wybór 1 lub 2 graczy, podpowiedź sterowania, reset zapisu pod R (potwierdzenie T/Enter). Docelowo przycisk „zacznij od nowa” przeniesie się na mapę-tort.
 2. **Intro** (przy każdej nowej grze, czyli „Nowa gra” albo pierwszym starcie bez postępu; „Kontynuuj” i ukryty start je pomijają; Spacja/Enter dalej, Esc pomija; tekst pojawia się po literce) — 4 sceny:
    1. „Dzień urodzin Ostrego! Na gości czeka już tort z 11 świeczkami.” (Ostry w czapce stoi między małpami przy torcie)
-   2. „Nagle wpada King Kong, porywa tort i ucieka! Biedny Ostry został z pustym stołem.” (Kong wbiega z prawej i zabiera tort)
+   2. „Nagle wpada King Kong, porywa tort i ucieka! Ostry nie da za wygraną: tort wróci na stół!” (Kong wbiega z prawej i zabiera tort)
    3. „Kong wspina się na szczyt Wieży Torciakowej, a świeczki rozsypały się po 11 światach.” — scena to **strategiczna mapa wszechświata**: 11 numerowanych planet połączonych trasą ucieczki, King Kong z tortem wędruje po trasie, a na każdy świat spada **dokładnie jedna świeczka** (razem 11, nie więcej).
    4. „Curly i Prosty pomogą Ostremu! Odzyskajcie tort i wszystkie świeczki!” (Ostry, Prosty i Curly biegną za Kongiem, który niesie tort; tekst roboczy, do zatwierdzenia).
 3. **Mapa-tort** *(do zrobienia)* — wielki tort z 11 świeczkami; zaliczony poziom = świecąca świeca. Hover/tap: nazwa poziomu, rekord czasu, prezenty.
@@ -543,7 +543,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
 | ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc wychodzi bez nagrody i kary, a małpy stają po prawej wejścia |
-| ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, złości, biegnie) |
+| ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, jest zdeterminowany, biegnie) |
 | ✔ | Czytelność: ciemny pas pod HUD, panele przegranej ułamków i pasków ciągów, szyldy miasta, kolce-gwiazdki, organy kolejkowe, celebracja strzelnicy |
 | ✔ | Nowe tła plaży (wyspa z latarnią, żaglówka, fale, mewy) i jaskini (kryształy, kurz, mgła); poprawka `cave-2` kol. 30–33 |
 | ○ | Oprawa kubistyczna w stylu Picassa (poziom 9), tło „Gwiaździsta noc” Van Gogha na poziomie 7 |

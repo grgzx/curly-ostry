@@ -1,7 +1,7 @@
 const Intro = (() => {
   const SCENES = [
     { lines: ['Dzień urodzin Ostrego!', 'Na gości czeka już tort z 11 świeczkami.'], draw: sceneTable },
-    { lines: ['Nagle wpada King Kong, porywa tort i ucieka!', 'Biedny Ostry został z pustym stołem.'], draw: sceneGrab },
+    { lines: ['Nagle wpada King Kong, porywa tort i ucieka!', 'Ostry nie da za wygraną: tort wróci na stół!'], draw: sceneGrab },
     { lines: ['Kong wspina się na szczyt Wieży Torciakowej,', 'a świeczki rozsypały się po 11 światach.'], draw: sceneTower },
     { lines: ['Curly i Prosty pomogą Ostremu!', 'Odzyskajcie tort i wszystkie świeczki!'], draw: sceneChase },
   ];
@@ -44,11 +44,9 @@ const Intro = (() => {
       set(5, 12, 'R'); set(6, 12, 'R'); set(7, 12, 'R'); set(4, 12, 'o'); set(8, 12, 'o');
       set(3, 11, 'm'); set(9, 11, 'm');
     } else if (face === 'angry') {
-      for (let y = 9; y <= 13; y++) for (let x = 2; x <= 11; x++) if (rows[y][x] === 'o') rows[y][x] = 'r';
-      set(3, 9, 'k'); set(4, 9, 'k'); set(7, 9, 'k'); set(8, 9, 'k');
+      set(4, 9, 'k'); set(5, 9, 'k'); set(6, 9, 'k'); set(7, 9, 'k');
       set(4, 10, 'e'); set(7, 10, 'e');
-      for (let x = 4; x <= 8; x++) set(x, 12, 'k');
-      set(3, 13, 'k'); set(9, 13, 'k');
+      for (let x = 5; x <= 7; x++) set(x, 12, 'k');
     }
     if (body === 'up') {
       set(2, 16, 'b'); set(2, 17, 'b'); set(11, 16, 'b'); set(11, 17, 'b');
@@ -146,16 +144,9 @@ const Intro = (() => {
     ctx.drawImage(Sprites.curly.standR, 70, 108, 40, 48);
     ctx.drawImage(Sprites.prosty.standL, 280, 108, 40, 48);
     const mad = t > 44;
-    const shake = mad ? Math.round(Math.sin(t * 1.6) * 2) : 0;
-    const jump = mad ? Math.round(Math.abs(Math.sin(t * 0.5)) * 5) : 0;
-    ctx.drawImage(mad ? ostryPose('angry', 'fist') : ostryPose('happy', 'stand'), 122 + shake, 112 - jump, 32, 48);
+    const jump = mad ? Math.round(Math.abs(Math.sin(t * 0.3)) * 2) : 0;
+    ctx.drawImage(mad ? ostryPose('angry', 'fist') : ostryPose('happy', 'stand'), 122, 112 - jump, 32, 48);
     ctx.drawImage(kongSprite(), Math.round(kx), 84, 48, 72);
-    if (mad) for (let k = 0; k < 3; k++) {
-      const tw = (t * 0.12 + k * 1.7) % 4;
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.8 - tw * 0.2).toFixed(2) + ')';
-      ctx.fillRect(126 + k * 12 + Math.round(Math.sin(t * 0.3 + k) * 2), 108 - jump - Math.round(tw * 6), 4, 4);
-    }
-    if (t > 44) drawText(ctx, '#!?', 138 + shake, 94 - jump, 16, '#ff5050', 'center');
   }
 
   const WORLDS = [
@@ -235,7 +226,7 @@ const Intro = (() => {
     ctx.drawImage(ostryPose('angry', f), x - 84, 108 - bob, 32, 48);
     ctx.drawImage(kongSprite(), x + 112, 84 - bob, 48, 72);
     ctx.drawImage(Sprites.cake, x + 128, 122 - bob, 24, 24);
-    if (t > 40) drawText(ctx, 'ODDAWAJ TORT!', x - 60, 78 - bob, 8, '#ff5050', 'center');
+    if (t > 40) drawText(ctx, 'ODDAWAJ TORT!', x - 60, 78 - bob, 8, '#ffd23f', 'center');
   }
 
   let scene = 0, t = 0, typed = 0, onDone = null, active = false;
