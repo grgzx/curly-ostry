@@ -23,7 +23,7 @@ test('strzelnica ma deterministyczne kaczki i trafienia punktowane', async (t) =
     Range.hitAt(hat.x, RANGE_DATA.rows[hat.row].y);
     return [a, Range.score];
   });
-  assert.deepEqual(result, [1, -1]);
+  assert.deepEqual(result, [1, 0]);
   await g.page.evaluate(() => { Game.state = 'range'; Engine.step(120); });
   await g.shot('range-hit');
   assert.deepEqual(g.errors, []);
@@ -34,24 +34,122 @@ test('strzelnica zapisuje nagrodę tylko za pierwszą wygraną', async (t) => {
   t.after(() => g.close());
   await g.tap('Digit1');
   const won = await g.page.evaluate(() => {
-    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Range.start(Game);
-    const score = () => { const d = Range.ducks.find(q => q.kind === 'silver'); d.down = 0; Range.hitAt(d.x, RANGE_DATA.rows[d.row].y); };
-    for (let i = 0; i < 14; i++) score();
-    for (let i = 0; i < RANGE_DATA.duration + 62; i++) Range.update(Game);
-    const one = Save.read().lv[Game.level.id].mini.range;
-    Range.start(Game); for (let i = 0; i < 14; i++) score();
-    for (let i = 0; i < RANGE_DATA.duration + 62; i++) Range.update(Game);
-    return { one, two: Save.read().lv[Game.level.id].mini.range };
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(1);
+    const id = Game.level.id;
+    const round = () => {
+      Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
+      const score = () => { const d = Range.ducks.find(q => q.kind === 'silver'); d.down = 0; Range.hitAt(d.x, RANGE_DATA.rows[d.row].y); };
+      for (let i = 0; i < RANGE_DATA.target.solo; i++) score();
+      Engine.step(RANGE_DATA.ready + 5);
+      const midEnd = Range.end, first = Range.firstPrize;
+      Engine.step(RANGE_DATA.winFrames + 5);
+      return { midEnd, first, state: Game.state, mini: Save.read().lv[id].mini.range, gifts: Game.miniGifts(id) };
+    };
+    return { one: round(), two: round() };
   });
-  assert.equal(won.one.won, true);
-  assert.equal(won.two.won, true);
-  assert.ok(won.two.best >= won.one.best);
-  await g.page.evaluate(() => { Game.state = 'range'; });
+  assert.ok(won.one.midEnd > 0, 'osiągnięcie progu kończy rundę wygraną');
+  assert.equal(won.one.first, true);
+  assert.equal(won.one.state, 'play', 'po wygranej sama wraca do poziomu');
+  assert.equal(won.one.mini.won, true);
+  assert.equal(won.one.gifts, 3);
+  assert.equal(won.two.first, false, 'drugi raz bez nowych prezentów');
+  assert.equal(won.two.mini.won, true);
+  assert.equal(won.two.gifts, 3);
+  assert.ok(won.two.mini.best >= won.one.mini.best);
+  await g.page.evaluate(() => { Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game); });
   await g.shot('range-win');
   assert.deepEqual(g.errors, []);
 });
 
-test('budka uruchamia strzelnicę, Esc wraca do poziomu, a dwa celowniki są w 2P', async (t) => {
+test('strzelnica: Esc nic nie zmienia, ani na „Gotowi?”, ani w rundzie, ani po przegranej', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const r = await g.page.evaluate(() => {
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(2);
+    Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
+    const esc = () => { Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape'); };
+    const out = {};
+    esc(); out.ready = [Game.state, Game.paused];
+    Engine.step(RANGE_DATA.ready + 20);
+    esc(); out.play = [Game.state, Game.paused];
+    Engine.step(RANGE_DATA.duration);
+    out.end = Range.end;
+    esc(); out.lost = [Game.state, Game.paused, Range.end < 0];
+    out.save = Save.read().lv['city-2'].mini.range;
+    out.gifts = Game.miniGifts('city-2');
+    out.hp = Game.players.map(p => p.hp);
+    return out;
+  });
+  assert.deepEqual(r.ready, ['range', false]);
+  assert.deepEqual(r.play, ['range', false]);
+  assert.ok(r.end < 0, 'bez trafień runda kończy się przegraną');
+  assert.deepEqual(r.lost, ['range', false, true]);
+  assert.deepEqual(r.save, { won: false, best: 0 });
+  assert.equal(r.gifts, 0);
+  assert.deepEqual(r.hp, [3]);
+  assert.deepEqual(g.errors, []);
+});
+
+test('strzelnica kończy się sama w skończonym czasie, także bez wejścia graczy', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit2');
+  const r = await g.page.evaluate(() => {
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), true); Engine.seed(5);
+    Game.enemies.forEach(e => e.dead = true);
+    Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
+    const total = RANGE_DATA.ready + RANGE_DATA.duration + RANGE_DATA.retryFrames + 5;
+    let endAt = 0, backAt = 0;
+    for (let i = 1; i <= total; i++) {
+      Engine.step(1);
+      if (!endAt && Range.end) endAt = i;
+      if (!backAt && Game.state === 'play') backAt = i;
+    }
+    return { endAt, backAt, state: Game.state, total, mini: Save.read().lv['city-2'].mini.range, hp: Game.players.map(p => p.hp) };
+  });
+  assert.ok(r.endAt > 0 && r.endAt <= 1900, 'runda kończy się w czasie');
+  assert.equal(r.state, 'play', 'po „Spróbuj jeszcze raz!” sam wraca do poziomu po ok. 4 s');
+  assert.ok(r.backAt - r.endAt >= 230 && r.backAt - r.endAt <= 250);
+  assert.ok(r.backAt <= r.total, 'całość zamyka się w 1,5 minuty');
+  assert.deepEqual(r.mini, { won: false, best: 0 });
+  assert.deepEqual(r.hp, [3, 3]);
+  assert.deepEqual(g.errors, []);
+});
+
+test('strzelnica: po przegranej banan powtarza rundę, a bez klawisza wraca do poziomu', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1');
+  const r = await g.page.evaluate(() => {
+    Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(7);
+    Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game);
+    const out = {};
+    Engine.step(RANGE_DATA.ready + RANGE_DATA.duration + 5);
+    out.lost = Range.end < 0;
+    Engine.virtualPress('KeyC'); Engine.step(3); Engine.virtualRelease('KeyC');
+    out.lockedState = [Game.state, Range.end < 0];
+    Engine.step(RANGE_DATA.retryLock + 5);
+    Engine.virtualPress('KeyC'); Engine.step(1); Engine.virtualRelease('KeyC');
+    out.again = [Game.state, Range.end, Range.score, Range.cursors[0].bananas];
+    Engine.step(RANGE_DATA.ready + 5);
+    out.fresh = Range.ducks.length;
+    Engine.step(RANGE_DATA.duration + 5);
+    out.lostAgain = Range.end < 0;
+    Engine.step(RANGE_DATA.retryFrames + 5);
+    out.back = Game.state;
+    return out;
+  });
+  assert.ok(r.lost);
+  assert.deepEqual(r.lockedState, ['range', true], 'tuż po przegranej banan jeszcze nie restartuje (nie przeskoczy planszy)');
+  assert.deepEqual(r.again, ['range', 0, 0, 12]);
+  assert.equal(r.fresh, 15);
+  assert.ok(r.lostAgain);
+  assert.equal(r.back, 'play');
+  assert.deepEqual(g.errors, []);
+});
+
+test('budka uruchamia strzelnicę, Esc nic nie zmienia, a dwa celowniki są w 2P z jednym progiem', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit2');
@@ -62,15 +160,15 @@ test('budka uruchamia strzelnicę, Esc wraca do poziomu, a dwa celowniki są w 2
   });
   await g.shot('range-booth');
   const state = await g.page.evaluate(() => {
-    const booth = Game.level.things.at(-1);
     const p = Game.players[0]; p.x = 89; p.y = 100; Game.checkThings(p);
-    return { state: Game.state, cursors: Range.cursors.length, players: Game.players.length };
+    return { state: Game.state, cursors: Range.cursors.length, players: Game.players.length, target: RANGE_DATA.target.duo };
   });
   assert.equal(state.state, 'range');
   assert.equal(state.cursors, 2);
+  assert.equal(state.target, 12);
   await g.page.evaluate(() => { Range.start(Game); Game.state = 'range'; });
   await g.shot('range-fps');
   await g.tap('Escape');
-  assert.equal((await g.state()).state, 'play');
+  assert.equal((await g.state()).state, 'range');
   assert.deepEqual(g.errors, []);
 });

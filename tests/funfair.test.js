@@ -23,11 +23,11 @@ const enter = () => {
 
 const win = () => {
   const gold = Range.ducks.find(d => d.kind === 'gold');
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 4; i++) {
     gold.down = 0;
     Range.hitAt(gold.x, RANGE_DATA.rows[gold.row].y);
   }
-  Engine.step(RANGE_DATA.duration + 60);
+  Engine.step(RANGE_DATA.ready + 10);
 };
 
 test('wesołe miasteczko: budka i dekoracje osiągalne, arena Klauna bez zmian', async t => {
@@ -80,7 +80,7 @@ test('strzelnica: pasek celu i podpowiedź po dwóch pudłach, dekoracje animowa
     const initial = trace(); Engine.step(40); const later = trace();
     return { one, two, initial, later, repeat: trace() };
   });
-  assert.ok(data.one.includes('0/14'));
+  assert.ok(data.one.includes('0/8'));
   assert.ok(!data.one.some(s => s.startsWith('Celuj przed')));
   assert.ok(data.two.some(s => s.startsWith('Celuj przed')));
   assert.notEqual(data.initial, data.later);
@@ -89,7 +89,7 @@ test('strzelnica: pasek celu i podpowiedź po dwóch pudłach, dekoracje animowa
   assert.deepEqual(g.errors, []);
 });
 
-test('strzelnica w poziomie: wbiegnięcie bez przycisku, zamrożony poziom i Esc bez nagrody', async t => {
+test('strzelnica w poziomie: wbiegnięcie bez przycisku, zamrożony poziom i Esc nic nie zmienia', async t => {
   const g = await launch(); t.after(() => g.close());
   await start(g);
   await g.page.evaluate(enter);
@@ -101,10 +101,9 @@ test('strzelnica w poziomie: wbiegnięcie bez przycisku, zamrożony poziom i Esc
   assert.deepEqual(after, before);
   await g.tap('Escape');
   const out = await g.page.evaluate(() => ({ state: Game.state, hp: Game.players.map(p => p.hp), gifts: Game.miniGifts('city-2'), mini: ((Save.read().lv || {})['city-2'] || {}).mini }));
-  assert.equal(out.state, 'play'); assert.deepEqual(out.hp, before.hp);
+  assert.equal(out.state, 'range', 'Esc nie wychodzi z podgry');
+  assert.deepEqual(out.hp, before.hp);
   assert.equal(out.gifts, 0); assert.equal(out.mini, undefined);
-  await g.step(100);
-  assert.equal((await g.state()).state, 'play', 'wyjście nie uruchamia budki ponownie');
   assert.deepEqual(g.errors, []);
 });
 
@@ -113,7 +112,7 @@ test('strzelnica w poziomie: wygrana z ziarnem 1, powrót i tylko jedna nagroda'
   await start(g); await g.page.evaluate(enter); await g.page.evaluate(win);
   await g.shot('funfair-range-win');
   const first = await g.page.evaluate(() => ({ mini: Save.read().lv['city-2'].mini.range, gifts: Game.miniGifts('city-2') }));
-  assert.equal(first.mini.won, true); assert.equal(first.mini.best, 21); assert.equal(first.gifts, 3);
+  assert.equal(first.mini.won, true); assert.equal(first.mini.best, 12); assert.equal(first.gifts, 3);
   await g.step(150);
   assert.equal((await g.state()).state, 'play');
   await g.page.evaluate(enter); await g.page.evaluate(win);
@@ -122,17 +121,18 @@ test('strzelnica w poziomie: wygrana z ziarnem 1, powrót i tylko jedna nagroda'
   assert.deepEqual(g.errors, []);
 });
 
-test('strzelnica w poziomie: przegrana, powtórka i Esc bez utraty tortu', async t => {
+test('strzelnica w poziomie: przegrana, powtórka bananem i brak utraty tortu', async t => {
   const g = await launch(); t.after(() => g.close());
   await start(g); await g.page.evaluate(enter);
-  await g.step(45 * 60 + 60);
+  await g.step(30 * 60 + 60 + 60);
   const lost = await g.page.evaluate(() => ({ mini: Save.read().lv['city-2'].mini.range, gifts: Game.miniGifts('city-2'), hp: Game.players[0].hp }));
   assert.deepEqual(lost, { mini: { won: false, best: 0 }, gifts: 0, hp: 3 });
   await g.shot('funfair-range-loss');
-  await g.tap('Space'); await g.step(65);
+  await g.step(45); await g.tap('KeyC'); await g.step(65);
   const reset = await g.page.evaluate(() => ({ state: Game.state, score: Range.score, ammo: Range.cursors[0].bananas }));
-  assert.deepEqual(reset, { state: 'range', score: 0, ammo: 15 });
-  await g.tap('Escape'); assert.equal((await g.state()).state, 'play');
+  assert.deepEqual(reset, { state: 'range', score: 0, ammo: 12 });
+  await g.step(30 * 60 + 240 + 100);
+  assert.equal((await g.state()).state, 'play');
   assert.deepEqual(g.errors, []);
 });
 
@@ -155,7 +155,7 @@ test('strzelnica w poziomie: drugi gracz wchodzi za obu, osobne sterowanie i wsp
     return { before, after, ammo: Range.cursors.map(c => c.bananas) };
   });
   assert.equal(movement.after[0], movement.before[0]); assert.ok(movement.after[1] > movement.before[1]);
-  assert.deepEqual(movement.ammo, [14, 14]);
+  assert.deepEqual(movement.ammo, [11, 11]);
   await g.page.evaluate(win);
   assert.equal(await g.page.evaluate(() => Game.miniGifts('city-2')), 3);
   await g.shot('funfair-range-2p');
