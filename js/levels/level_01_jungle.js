@@ -2,7 +2,7 @@ defineLevel({
   id: 'jungle-1',
   name: 'Dżungla: Prosta Ścieżka',
   tileset: 'jungle',
-  w: 260,
+  w: 291,
   h: 32,
   build(L) {
     L.ground(0, 39, 28);
@@ -12,7 +12,8 @@ defineLevel({
     L.ground(126, 165, 8);
     L.ground(173, 200, 8);
     L.ground(201, 227, 28);
-    L.ground(233, 259, 12);
+    L.ground(233, 290, 12);
+    L.wall(289, 0, 11);
     L.waterfall(81, 81, 12, 19);
     L.waterfall(166, 166, 8);
     L.waterfall(201, 201, 8, 27);
@@ -74,6 +75,8 @@ defineLevel({
     L.add('checkpoint', 175, 6, { n: 4 });
     L.add('checkpoint', 203, 26, { n: 5 });
     L.add('checkpoint', 235, 10, { n: 6 });
-    L.add('candle', 256, 10);
+    L.add('checkpoint', 262, 10, { n: 7 });
+    L.add('arena', 266, 11, { boss: 'jamnik' });
+    L.add('candle', 287, 11);
   },
 });
