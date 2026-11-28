@@ -41,10 +41,11 @@ Backgrounds.city = {
           g.fillStyle = color;
           g.fillRect(sx, sy, sw, 1); g.fillRect(sx, sy + 9, sw, 1);
           g.fillRect(sx, sy, 1, 10); g.fillRect(sx + sw - 1, sy, 1, 10);
-          g.fillStyle = '#e5ffff';
-          for (let k = 3; k < sw - 3; k += 4) {
-            g.fillRect(sx + k, sy + 3, 1, 4); g.fillRect(sx + k, sy + 3, 3, 1);
-          }
+          const words = ['BAR', 'KINO', 'TAXI', 'PIZZA', 'HOTEL', 'DISCO', 'CAFE', 'BANAN'];
+          g.font = 'bold 8px monospace'; g.textBaseline = 'top'; g.textAlign = 'center';
+          const word = words.map((_, i) => words[(n + i) % words.length]).find(t => g.measureText(t).width <= sw - 4);
+          if (word) { g.fillStyle = '#e5ffff'; g.fillText(word, sx + sw / 2, sy + 1); }
+          g.textAlign = 'left';
           signs.push({ x: sx, y: sy, w: sw, color, depth, phase: n * 3 + depth });
           // Połamane odbicia neonów w mokrej ulicy, nie pełne lustrzane wieże.
           for (let ry = base + 2; ry < H; ry += 3) {
