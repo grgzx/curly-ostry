@@ -119,14 +119,14 @@ test('boss: bliższy gracz jest celem w 2P, wspólny śmiech i oddzielne zdrowie
     p.hurt(Game, 1);
     Game.boomerangs = [Object.assign(new Boomerang(q), { x: b.x, y: b.y + 10 })];
     b.interact(Game);
-    b.laughs = 4;
+    const laughs = b.laughs; b.laughs = 4;
     b.summon(Game); b.summon(Game); b.summon(Game);
     const e = Game.enemies[0];
     Game.boomerangs = [{ x: e.x, y: e.y, w: 10, h: 10 }]; Game.checkCombat();
-    return { target, direction, hp: [p.hp, q.hp], laughs: b.laughs, count: Game.enemies.length, killed: e.dead };
+    return { target, direction, hp: [p.hp, q.hp], laughs, count: Game.enemies.length, killed: e.dead };
   });
   assert.equal(r.target, 'p2'); assert.ok(r.direction < 0);
-  assert.deepEqual(r.hp, [2, 3]); assert.equal(r.count, 2); assert.equal(r.killed, true);
+  assert.deepEqual(r.hp, [2, 3]); assert.equal(r.laughs, 5); assert.equal(r.count, 2); assert.equal(r.killed, true);
   assert.deepEqual(g.errors, []);
 });
 
@@ -146,5 +146,23 @@ test('boss: losowanie nie powtarza ataku, leczenie tylko na starcie i po śmiech
     return { start, repeated, hearts };
   });
   assert.deepEqual(r, { start: 1, repeated: false, hearts: [1, 2, 2, 3, 3] });
+  assert.deepEqual(g.errors, []);
+});
+
+test('boss: śmiech trwa 50 klatek, nietykalność 90, start respektuje zapis tortu', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    Save.update(s => { s.maxHp = 5; });
+    Game.start(LEVELS.findIndex(l => l.boss), false);
+    const b = Game.boss, p = Game.players[0]; p.invuln = 1e9;
+    b.laugh(Game);
+    Engine.step(49); const before = b.state;
+    Engine.step(1); const after = b.state, inv = b.inv;
+    Game.boomerangs = [Object.assign(new Boomerang(p), { x: b.x, y: b.y + 5 })];
+    b.interact(Game);
+    Game.paused = true;
+    return { hp: p.hp, before, after, inv, laughs: b.laughs };
+  });
+  assert.deepEqual(r, { hp: 5, before: 'laugh', after: 'walk', inv: 40, laughs: 1 });
   assert.deepEqual(g.errors, []);
 });

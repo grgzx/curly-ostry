@@ -27,7 +27,7 @@ class Boss {
   constructor() {
     this.w = 20; this.h = 44;
     this.x = 300; this.y = 176 - 44; this.vx = 0; this.vy = 0;
-    this.dir = -1; this.onGround = false;
+    this.dir = -1; this.onGround = false; this.drop = true;
     this.laughs = 0; this.state = 'walk'; this.t = 0; this.timer = 70;
     this.inv = 0; this.stun = 0; this.hop = 0;
     this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
@@ -192,7 +192,10 @@ class Boss {
     if (this.state === 'done') return;
     const box = { x: this.x, y: this.y, w: this.w, h: this.h };
     for (const b of game.boomerangs) {
-      if (this.inv <= 0 && this.state !== 'laugh' && aabb(b, box)) { b.back = true; this.laugh(game); return; }
+      if (aabb(b, box)) {
+        b.back = true;
+        if (this.inv <= 0 && this.state !== 'laugh') { this.laugh(game); return; }
+      }
     }
     for (const p of game.players) {
       if (p.dead) continue;
