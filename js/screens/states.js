@@ -10,6 +10,7 @@ const STATES = {
     draw: (g, ctx) => g.drawScene(ctx),
   },
   slots: { update: () => Slots.update(), draw: (g, ctx) => Slots.draw(ctx) },
+  coder: { update: g => Coder.update(g), draw: (g, ctx) => Coder.draw(ctx) },
   range: { update: g => Range.update(g), draw: (g, ctx) => Range.draw(ctx) },
   race: { update: g => Race.update(g), draw: (g, ctx) => Race.draw(ctx) },
   asteroids: { update: g => Asteroids.update(g), draw: (g, ctx) => Asteroids.draw(ctx) },

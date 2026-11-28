@@ -18,6 +18,7 @@ defineLevel({
     L.ground(214, 247, 28);
     L.waterfall(206, 206, 22);
     L.start = { x: 2, y: 26 };
+    L.add('codeboard', 20, 26);
 
     // wyjście z jamy (kłoda + liana) i przejście górą przez wodospad
     L.log(68, 28, 3);
