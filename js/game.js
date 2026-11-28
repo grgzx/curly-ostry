@@ -183,7 +183,7 @@ const Game = {
   },
 
   updatePlay() {
-    if (Engine.keyHit('Escape') && !MathGates.escape(this) && !Neon.escape(this)) this.paused = !this.paused;
+    if (Engine.keyHit('Escape') && !Neon.escape(this)) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
     if (this.paused) {
       if (Engine.keyHit('KeyQ')) { this.paused = false; this.state = 'title'; }
