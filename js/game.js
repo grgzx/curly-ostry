@@ -398,7 +398,7 @@ const Game = {
     drawHUD(ctx, this.players, this.time);
     if (this.boss) this.boss.drawHUD(ctx);
     const candles = Object.values(Save.read().lv || {}).filter(v => v.done).length;
-    drawText(ctx, 'Poziom ' + (this.levelIndex + 1) + '/' + LEVELS.length + '  Świeczki ' + candles + '/' + LEVELS.length, W / 2, 14, 8, '#ffeaa8', 'center');
+    drawText(ctx, 'Poziom ' + (this.levelIndex + 1) + '/' + LEVELS.length + '  Świeczki ' + candles + '/' + LEVELS.length, W - 4, 16, 8, '#ffeaa8', 'right');
     if (this.miniboss) this.miniboss.drawHUD(ctx);
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
