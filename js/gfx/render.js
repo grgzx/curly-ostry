@@ -44,7 +44,7 @@ function drawTiles(ctx, level) {
       else if (c === '=') img = tiles.plat;
       else if (c === 'B') img = tiles.block;
       else if (c === '~') img = tiles.water;
-      else if (c === '^') img = Sprites.spike;
+      else if (c === '^') img = tiles.spike || Sprites.spike;
       const px = Math.round(tx * TS - Camera.x);
       const py = Math.round(ty * TS - Camera.y) + (c === '^' ? TS - 9 : 0);
       if (c === 'L') { drawLogTile(ctx, px, py, level.get(tx - 1, ty) !== 'L', level.get(tx + 1, ty) !== 'L'); continue; }

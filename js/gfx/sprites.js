@@ -316,7 +316,7 @@ function buildSprites() {
 const TILESETS = {
   jungle: { kind: 'jungle', scaleA: '#c8a96a', scaleB: '#9a7a3c', outline: '#3a2810', grass: '#4cd23c', grassDark: '#1f7a2a', sky: '#1f3fe0', theme: { vine: 'jungle', log: 'jungle', plat: 'jungle', mplat: 'jungle', fall: 'jungle' } },
   beach:  { kind: 'sky', scaleA: '#e8d5a0', scaleB: '#c9ae72', outline: '#8a7448', grass: '#e8e0b0', grassDark: '#b0a470', sky: '#6fb8ff' , water: { base: '#2a7fd0', a: '#7fc4ff', b: '#bfe4ff', c: '#1f5fa8' }, theme: { vine: 'rope', log: 'driftwood', plat: 'boardwalk', mplat: 'raft', fall: 'jungle' } },
-  city:   { kind: 'purple', scaleA: '#4a5a82', scaleB: '#333f5e', outline: '#161a2c', grass: '#c4b070', grassDark: '#7a6a38', sky: '#0d0b2a', theme: { vine: 'cable', log: 'girder', plat: 'grate', mplat: 'lift', fall: 'neon' } },
+  city:   { kind: 'purple', scaleA: '#4a5a82', scaleB: '#333f5e', outline: '#161a2c', grass: '#c4b070', grassDark: '#7a6a38', sky: '#0d0b2a', theme: { vine: 'cable', log: 'girder', plat: 'grate', mplat: 'lift', fall: 'neon', spike: 'stars' } },
   cave:   { kind: 'dark', scaleA: '#6a5a8a', scaleB: '#4a3a66', outline: '#1a1030', grass: '#8d5bd1', grassDark: '#5a3394', sky: '#150c24', water: { base: '#16264a', a: '#2c4f8a', b: '#5f8fc8', c: '#0d1830' }, theme: { vine: 'root', log: 'timber', plat: 'shelf', mplat: 'slab', fall: 'cave' } },
   tower:  { kind: 'dark', scaleA: '#f6c9d9', scaleB: '#d9a0b8', outline: '#7a3a5a', grass: '#ffc8de', grassDark: '#e888b0', sky: '#2a1a5a', theme: { vine: 'ribbon', log: 'roll', plat: 'wafer', mplat: 'saucer', fall: 'cream' } },
 };
@@ -350,6 +350,7 @@ function buildTiles(name) {
     for (let x = 0; x < TS; x += 2) g.fillRect(x, y0 + (x % 4 ? 0 : 1), 1, 3);
     g.fillStyle = t.outline; g.fillRect(0, y0 + 6, TS, 1);
   };
+  const spike = t.theme.spike && Themes.spike[t.theme.spike];
   return {
     rock: mk(scales),
     grass: mk(g => { scales(g); blades(g, 0); }),
@@ -372,5 +373,6 @@ function buildTiles(name) {
         }
       }
     }),
+    ...(spike ? { spike: spike() } : {}),
   };
 }
