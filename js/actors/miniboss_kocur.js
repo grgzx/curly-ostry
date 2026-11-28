@@ -1,5 +1,6 @@
 // Kocur Dachowy (poziom city-1): czeka na kominach, rzuca się z góry po łuku i drapie pazurami.
-// Okno podatności otwiera się, gdy pudłuje (ślizg po dachu). Kominy stawia poziom
+// Pudło = ślizg zawsze w stronę przeciwną do gracza (wykoziłkuje i ucieka), a okno podatności
+// otwiera się po zatrzymaniu na ziemi. Kominy stawia poziom
 // (js/levels/level_07_starry.js): trzy piony 1x2, środki w kolumnach lo+4, lo+9, lo+14 (TS=16).
 (() => {
   const SPEED = [0, 2.5, 2.9, 3.3];   // poziomo w locie, wg fazy
@@ -38,9 +39,12 @@
     game.shakeT = 8;
     game.spawnFx('pop', b.cx, b.y + b.h);
     if (b.contact) { b.go('proud'); b.window = 0; return; }
-    b.window = WINDOW[b.phase];
     b.go('slide');
-    b.vx = b.dir * (1.4 + b.phase * 0.25);
+    // ślizg w stronę przeciwną do gracza: pudło zwiększa dystans zamiast gonić w róg
+    const p = b.nearest(game);
+    b.slideDir = p ? (p.cx < b.cx ? 1 : -1) : (b.cx < b.mid ? 1 : -1);
+    b.dir = b.slideDir;
+    b.vx = b.slideDir * (1.4 + b.phase * 0.25);
     Audio_.play('banana');
   }
 
@@ -161,7 +165,7 @@
       b.x = perchX(b, 1) - b.w / 2; b.y = perchTop(b) - b.h; b.dir = -1;
     },
 
-    begin(b) { b.go('idle'); b.timer = 40; b.summonCd = 0; b.bounces = 0; b.contact = false; },
+    begin(b) { b.go('idle'); b.timer = 40; b.summonCd = 0; b.bounces = 0; b.contact = false; b.slideDir = 1; },
 
     pause: b => PAUSE[b.phase],
 
@@ -214,9 +218,12 @@
           Audio_.play('dash');
         }
       } else if (b.state === 'slide') {
-        b.vx *= 0.88; b.body(game);
+        // ślizg po dachu: bez hamowania, aż spadnie z krawędzi; okno dopiero przy ogłuszeniu na ziemi
+        if (perched(b)) b.vx = b.slideDir * (1.4 + ph * 0.25);
+        else b.vx *= 0.88;
+        b.body(game);
         if (b.t % 3 === 0) game.fx.push({ x: b.cx - b.dir * 14, y: b.y + b.h - 2, vx: -b.dir * (0.6 + Engine.rand()), vy: -Engine.rand() * 1.2, life: 16, c: '#8a92b0', g: 0.07 });
-        if (b.t >= SLIDE) b.go('stun');
+        if (b.t >= SLIDE && b.onGround && !perched(b)) { b.window = WINDOW[ph]; b.go('stun'); }
       } else if (b.state === 'stun') {
         b.vx = 0; b.body(game);
         if (b.window <= 0) { b.go('idle'); b.timer = PAUSE[ph]; }
