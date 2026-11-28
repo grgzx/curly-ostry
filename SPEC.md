@@ -313,7 +313,7 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 **Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
 
-**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; walkę uruchamia się przez `Game.start(LEVELS.findIndex(l => l.boss), …)`.
+**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 × 14 kafli), trzy krótkie platformy i jedna wysoka (wiersz 4), za nim niebo z gwiazdami, księżyc i zamek ze świecami. Jedno leczenie na starcie; po drugim i czwartym śmiechu spada po jednym kawałku tortu w losowej kolumnie. Zdrowie początkowe pochodzi z zapisu (3–5), w 2P jest osobne, ataki wybierają bliższego żywego gracza. To ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; start: `Game.start(LEVELS.findIndex(l => l.boss), …)`.
 
 **Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu ma 90 klatek nietykalności i 50 klatek śmiechu.
 

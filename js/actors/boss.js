@@ -51,6 +51,9 @@ class Boss {
     this.laughs++; this.inv = 90; this.gifts = []; this.waves = []; this.rain = []; this.mega = null;
     Audio_.play('laugh');
     game.spawnFx('conf', this.x + 10, this.y);
+    if (this.laughs === 2 || this.laughs === 4) {
+      game.level.things.push({ type: 'heart', x: (2 + Math.floor(Engine.rand() * 20)) * TS, y: 16, bossDrop: true, taken: false });
+    }
     if (this.laughs >= 5) { this.state = 'done'; this.doneT = 170; this.vx = 0; }
     else { this.state = 'laugh'; this.stun = 50; this.vx = 0; }
   }
@@ -97,6 +100,7 @@ class Boss {
   update(game) {
     const L = game.level;
     this.t++;
+    for (const item of L.things) if (item.bossDrop && !item.taken) item.y = Math.min(160, item.y + 2);
     if (this.inv > 0) this.inv--;
     for (const g of this.gifts) g.update(L);
     this.gifts = this.gifts.filter(g => !g.dead);
