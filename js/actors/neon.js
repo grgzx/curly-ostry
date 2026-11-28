@@ -179,7 +179,7 @@ const Neon = (() => {
     t.flash = 0;
   }
 
-  function resetLetter(t) { t.state = 'idle'; t.p = 0; t.flash = 0; t.x = t.homeX; t.y = t.homeY; }
+  function resetLetter(t) { t.state = 'idle'; t.p = 0; t.flash = 0; t.blocked = false; t.x = t.homeX; t.y = t.homeY; }
 
   function startAttempt(game) {
     const n = game.level.neon;
@@ -231,7 +231,7 @@ const Neon = (() => {
 
   function touchLetter(game, p, t) {
     const n = game.level.neon;
-    if (!n || !n.active || n.done || t.state !== 'idle') return;
+    if (!n || !n.active || n.done || t.state !== 'idle' || t.blocked) return;
     const w = n.words[t.w];
     if (!w || w.done || w.burned || t.i >= w.len) return;
     if (w.en[t.i] === w.en[w.progress]) {
@@ -262,7 +262,12 @@ const Neon = (() => {
   }
 
   function updateLetter(game, t) {
-    if (t.state === 'idle' || t.state === 'done') return;
+    if (t.state === 'done') return;
+    if (t.state === 'idle') {
+      // po odrzucie litera czeka, aż gracz zejdzie z jej pola: jedno potknięcie, jeden błąd
+      if (t.blocked && !game.players.some(p => !p.dead && aabb(p, THING_BOX(t)))) t.blocked = false;
+      return;
+    }
     const n = game.level.neon;
     const s = signOf(game, t.w);
     if (!s || (n.cancelled && t.state !== 'fly')) { resetLetter(t); return; }
@@ -277,7 +282,7 @@ const Neon = (() => {
       } else if (t.state === 'reject') {
         t.state = 'back'; t.p = 0; s.flash = 16;
         Audio_.play('stomp');
-      } else resetLetter(t);
+      } else { resetLetter(t); t.blocked = true; }
       return;
     }
     const from = t.state === 'back' ? board : back;
@@ -384,7 +389,7 @@ const Neon = (() => {
     draw: drawSign,
   };
   THINGS.letter = {
-    init(game, t) { t.homeX = t.x; t.homeY = t.y; t.state = 'idle'; t.p = 0; t.slot = 0; t.flash = 0; },
+    init(game, t) { t.homeX = t.x; t.homeY = t.y; t.state = 'idle'; t.p = 0; t.slot = 0; t.flash = 0; t.blocked = false; },
     update: updateLetter,
     onTouch: touchLetter,
     draw: drawLetter,
