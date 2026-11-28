@@ -55,6 +55,8 @@ var GAME_FILES = [
   'js/actors/miniboss_cukiernik.js',
   'js/actors/miniboss_kocur.js',
   'js/screens/finale.js',
+  'js/screens/card.js',
+  'js/screens/cakemap.js',
   'js/screens/states.js',
   'js/levels/level_01_jungle.js',
   'js/levels/level_02_jungle.js',
