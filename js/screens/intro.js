@@ -190,7 +190,5 @@ const Intro = (() => {
     drawText(ctx, (scene + 1) + '/' + SCENES.length + '   Esc - pomiń', 16, H - 14, 8, '#aaa');
   }
 
-  function jump(sc, ticks) { scene = sc; t = ticks; typed = total(); active = true; }
-
-  return { start, jump, update, draw, ostrySprite, get active() { return active; } };
+  return { start, update, draw, ostrySprite };
 })();

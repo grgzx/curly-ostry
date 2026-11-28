@@ -1,0 +1,22 @@
+// Rejestr stanów gry: STATES[nazwa] = { update(game), draw(game, ctx) }.
+// Nowy stan (np. podgra) to jeden wpis; Game.state przechowuje jego nazwę.
+// Pauza jest częścią stanu play (Game.paused).
+
+const STATES = {
+  title: { update: g => g.updateTitle(), draw: (g, ctx) => g.drawTitle(ctx) },
+  intro: { update: () => Intro.update(), draw: (g, ctx) => Intro.draw(ctx) },
+  play: {
+    update: g => g.updatePlay(),
+    draw: (g, ctx) => g.drawScene(ctx),
+  },
+  slots: { update: () => Slots.update(), draw: (g, ctx) => Slots.draw(ctx) },
+  finale: { update: () => Finale.update(), draw: (g, ctx) => Finale.draw(ctx) },
+  done: {
+    update: g => g.updateDone(),
+    draw: (g, ctx) => { g.drawScene(ctx); g.drawDone(ctx); },
+  },
+  gameover: {
+    update: g => g.updateGameOver(),
+    draw: (g, ctx) => { g.drawScene(ctx); g.drawGameOver(ctx); },
+  },
+};

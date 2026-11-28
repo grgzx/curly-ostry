@@ -183,7 +183,7 @@ Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min)
 
 Wspólne zasady:
 - Pytania i słowa są w danych (tablica w osobnym pliku), po polsku, dla 11-latka. Po złej odpowiedzi **nie ma kary w tortach**: błąd kosztuje tylko czas albo powtórkę. Po dwóch błędach z rzędu gra podpowiada (na przykład wyświetla regułę).
-- Pasek postępu i licznik poprawnych odpowiedzi na górze ekranu. Wynik zapisuje się w `Save` jak czas poziomu (`l<N>.quiz`).
+- Pasek postępu i licznik poprawnych odpowiedzi na górze ekranu. Wynik zapisuje się w `Save` jak czas poziomu (`lv[id].quiz`).
 - 2P: gracze współpracują, a wynik jest wspólny (poza wyścigiem, który jest z natury rywalizacją).
 
 #### Podgra 1 — wyścig rowerowy (poziom 5, plaża)
@@ -192,7 +192,7 @@ Małpy docierają do **wypożyczalni rowerów** na promenadzie. Po wciśnięciu 
 - **Sterowanie** (jak w grze): lewo/prawo skręcają, skok = gaz, kucanie = hamulec, klawisz banana zostawia na torze **skórkę od banana**, na której przeciwnik się obraca. Skręt jest obrotem o dowolny kąt, rower ma bezwładność.
 - **Tor:** 3 okrążenia, ok. 60–90 s. Piasek poza torem zwalnia, kałuże i parasole są przeszkodami, rampa daje skok z małym przyspieszeniem, na mecie szachownica.
 - **Koniec:** kto pierwszy minie metę trzeci raz, **skacze z radości** (animacja skoku, konfetti, dźwięk), po 2–3 s widok wraca do platformówki i poziom toczy się dalej. Przegrany macha ogonem. Nagroda: zwycięzca dostaje prezent (w 1P tylko po pokonaniu bota). Esc przerywa wyścig bez nagrody.
-- **Technika:** `js/race.js`, stan gry `race`, własny render z góry (tor w kodzie, kafle 16 × 16, ten sam ekran 384 × 216).
+- **Technika:** `js/screens/race.js`, stan gry `race`, własny render z góry (tor w kodzie, kafle 16 × 16, ten sam ekran 384 × 216).
 
 #### Podgra 2 — tabliczka mnożenia do 100 (poziom 8, jaskinia „Echo Kolców”)
 Pomysł: **bramy z działaniem i odpowiedzi do ustrzelenia bananem**, czyli to, co w tej grze najlepiej działa (banan-bumerang).
@@ -200,7 +200,7 @@ Pomysł: **bramy z działaniem i odpowiedzi do ustrzelenia bananem**, czyli to, 
 - **Poziom trudności rośnie z postępem poziomu:** pierwsze bramy ×2, ×5, ×10, potem ×3, ×4, ×6, na końcu ×7, ×8, ×9 i działania do 10 × 10 = 100 (cała tabliczka). Odpowiedzi błędne są wiarygodne (np. wynik sąsiedniego mnożenia: 7 × 8 = 54 zamiast 56, odwrócone cyfry).
 - **Bramy blokują drogę** w głąb jaskini (ok. 6–8 bram na poziom). Poziom da się ominąć bramą alternatywną (trudniejszy skok z kolcami), więc matematyka nie jest przymusem, ale tańszą drogą.
 - W 2P każdy gracz ma swoje bąble (kolor bananów): poprawna odpowiedź jednego otwiera bramę dla obu.
-- **Technika:** nowy typ obiektu poziomu `mathgate` z `a`, `b` (czynniki), tworzony w `js/math.js`, reuse bumerangu z `entities.js`. Bez nowego stanu gry, bo to element poziomu. Generator zadań i dystraktorów jest w danych i testowany osobno.
+- **Technika:** nowy typ obiektu poziomu `mathgate` z `a`, `b` (czynniki), tworzony w `js/actors/math.js` jako wpis w `THINGS`, reuse bumerangu z `entities.js`. Bez nowego stanu gry, bo to element poziomu. Generator zadań i dystraktorów jest w danych i testowany osobno.
 
 #### Podgra 3 — ortografia po polsku (poziom 3, dżungla z papugą)
 Pomysł: **papuga dyktuje słowo, a małpy wybierają literę wchodząc w odpowiednie drzwi** (papuga jest ptakiem, który powtarza, więc pasuje do tematu).
@@ -235,7 +235,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 - **Wymagana logika jest prosta na trasie głównej**, np. jedna skrzynia pod murem. Trudniejsze łamigłówki są **opcjonalne** i dają **prezent** albo złoty kawałek tortu, więc kto nie lubi myśleć, kończy poziom bez nich.
 - **Banan jest narzędziem**, nie tylko bronią: trafia w przełączniki i rozbija kruche bloki. To pasuje do „serca” gry, a nie dokłada nowego przycisku.
 - **Współpraca w 2P:** wiele zagadek wymaga dwóch małp naraz (jedna trzyma przycisk, druga przechodzi). W 1P te same pokoje mają wersję z jednym graczem (np. skrzynia zastępuje drugiego gracza na przycisku).
-- Wszystko to dane poziomu (`L.add(typ, …)` i znaki kafli), logika w osobnym pliku `js/puzzle.js`.
+- Wszystko to dane poziomu (`L.add(typ, …)` i znaki kafli), logika w osobnym pliku `js/actors/puzzle.js`.
 
 **Elementy (słownik):**
 
@@ -285,11 +285,11 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 - **Gumka 2P** (`tetherPlayers`): łamigłówki z płytami wymagają, żeby gracze mogli się rozdzielić na kilka ekranów. Trzeba zwiększyć dozwoloną odległość w pokojach z płytą albo wyłączyć gumkę w tych pokojach.
 - **Trudność dla wieku 11:** zagadki mają dawać „aha!”, a nie wymagać planowania na kilkanaście ruchów. Maksymalnie 3–4 pchnięcia do rozwiązania.
 
-## 10. Boss: Ostry (poziom 11; tymczasowo poziom 3 w kodzie)
+## 10. Boss: Ostry (poziom 11)
 
 **Wygląd:** chłopak, **krótkie, bardzo jasne blond włosy**, na głowie klasyczna urodzinowa czapka (stożek z pomponem). Sprite większy od graczy (32×48) — ma „wagę" bossa.
 
-**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to `LEVELS[2]` z flagą `boss: true`; po dojściu poziomów 3–10 trzeba go przesunąć na koniec listy.
+**Arena:** szczyt Wieży Torciakowej — jeden ekran (24 kafle), dach tortu z trzema platformami, za nim niebo z gwiazdami, księżyc i zamek ze świecami. W kodzie jest to ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; walkę uruchamia się przez `Game.start(LEVELS.findIndex(l => l.boss), …)`.
 
 **Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Wskok na głowę = Ostry parska śmiechem (1 z 3). Trzecie depnięcie = śmieje się do łez, siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**.
 
@@ -342,13 +342,13 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 
 ## 14. Technologia
 
-- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/core/engine.js` (pętla, input, fizyka), `js/core/save.js`, `js/gfx/sprites.js`, `js/levels/level.js`, `js/gfx/world.js` (ruchome platformy, liany, wodospady, tła dżungli), `js/gfx/render.js` (kamera, HUD, kafle, tło wieży, ekran tytułowy), `js/core/audio.js`, `js/actors/entities.js` (gracze, banan), `js/actors/enemies.js`, `js/screens/intro.js`, `js/screens/slots.js` (automaty), `js/actors/boss.js`, `js/screens/finale.js`, `js/game.js` (stany: title, intro, play, slots, done, gameover, finale), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
-- Poziomy jako **tablice znaków w kodzie** (`#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `L` kłoda (też jednokierunkowa), `W` wodospad, `^` kolce, `~` woda) plus obiekty (`L.add(...)`: `vine`, `mplat`, `slot1`/`slot2`, `checkpoint`, `heart`, `gift`, `candle`, wrogowie). Poziom ma własną wysokość `h` (domyślnie 14 wierszy, poziomy 1–2 mają 32) i opcjonalną flagę `boss`.
-- Zapis postępu: `localStorage` + ciasteczko `curly-ostry-save` (kopia zapasowa). Pola: `maxHp`, `l<N>` (done, prezenty, `best`, `history`; `N` to indeks poziomu od 0), `mute`, `introSeen`. Reset zapisu: R na tytule (potwierdzenie T/Enter).
-- **Offline:** service worker `sw.js` z ręczną listą plików; przy dodaniu pliku JS dopisać go do `FILES` i podbić `CACHE`.
-- **Testy:** prawdziwy Chrome przez `playwright-core` (`npm test`, katalog `tests/`; zrzuty w `tests/out/`, poza gitem). Opis procesu w `DEVELOPMENT.md`.
+- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/files.js` (lista plików i kolejność ładowania), `js/core/` (`engine.js`: pętla odporna na wyjątki, wejście z klawiatury i wirtualne, `Engine.rand`/`step`/`frame`, skala, fizyka; `save.js`; `audio.js`), `js/gfx/` (`sprites.js`, `render.js`, `world.js`), `js/levels/` (`level.js` i pliki poziomów), `js/backgrounds/` (tła), `js/actors/` (`entities.js` gracze i banan, `things.js` rejestr obiektów poziomu `THINGS`, `enemies.js` wrogowie z polem `ai`, `enemy_rolldog.js`, `boss.js`), `js/screens/` (`intro.js`, `slots.js` automaty, `finale.js`, `states.js` rejestr stanów `STATES`), `js/game.js` (logika gry; stany: title, intro, play, slots, done, gameover, finale), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
+- Poziomy jako **dane budowane w kodzie**: `build(L)` rysuje siatkę znakowych kafli generatorami `L.ground`, `L.plat`, `L.log`, `L.cliff`, `L.waterfall`, `L.spikes`, `L.water_` i `L.set` (`#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `L` kłoda (też jednokierunkowa), `W` wodospad, `^` kolce, `~` woda) plus obiekty (`L.add(...)`: `vine`, `mplat`, `slot1`/`slot2`, `checkpoint`, `heart`, `gift`, `candle`, wrogowie). Nowy typ obiektu to jeden wpis w `THINGS` (`js/actors/things.js`), nowy stan gry to wpis w `STATES`. Poziom ma własną wysokość `h` (domyślnie 14 wierszy, poziomy 1–2 mają 32) i opcjonalną flagę `boss`.
+- Zapis postępu: `localStorage` + ciasteczko `curly-ostry-save` (kopia zapasowa). Pola: `v` (wersja zapisu, 2), `maxHp`, `lv[id]` (done, prezenty, `best`, `history`; `id` poziomu z `LEVEL_ORDER`; stare `l0`, `l1`, `l2` migrują), `mute`, `introSeen`. Reset zapisu: pozycja „Nowa gra” na tytule (potwierdzenie T/Enter).
+- **Offline:** service worker `sw.js`, który bierze listę plików z `js/files.js`; przy dodaniu pliku JS dopisać go tylko tam i podbić `CACHE`.
+- **Testy:** prawdziwy Chrome przez `playwright-core` (`npm test`, katalog `tests/`, podział tematyczny: `core`, `gameplay`, `screens`, `sw`, poziomy i `structure`; zrzuty w `tests/out/`, poza gitem). Opis procesu w `DEVELOPMENT.md`.
 - **Hosting:** GitHub Pages, repo `grgzx/curly-ostry`, gałąź `master`.
-- 60 FPS na laptopie z 2015; skalowanie pod telefon (portrait OK).
+- 60 FPS na laptopie z 2015; skalowanie do pełnego okna (telefon w poziomie), wirtualne wejście `Engine.virtualPress`/`virtualRelease` gotowe pod przyciski dotykowe (same przyciski jeszcze nie są narysowane).
 - Działa offline (jeden folder, można rzucić na pendrive).
 
 ## 15. Plan: 3 wieczory (historyczny — zakres jest już pełny, kolejność prac w `DEVELOPMENT.md`)
@@ -380,7 +380,7 @@ Nic nie obcinamy — realizujemy pełny zakres.
 - nazwa P2: **Prosty**,
 - intro: **tak** — 3–4 okienka z stillami, pomiń spacja.
 
-- ekran wewnętrzny **384×216** (16:9), skalowany całkowitymi krotnościami,
+- ekran wewnętrzny **384×216** (16:9), skalowany całkowitą krotnością, gdy ta mieści się z zapasem (> 85% okna), a w przeciwnym razie ułamkowo do pełnego okna z zachowaniem proporcji (`image-rendering: pixelated`),
 - grafika: sprite'y i kafle **rysowane w kodzie** (pixel-mapy znakowe + paleta), bez PNG,
 - graplin: **auto-celowanie** na haczyki w zasięgu ~6 kafli, trzymaj Spację = zwisaj, puść = wylot z pędem,
 - z oryginału dodajemy: kucanie/czołganie, drwinę, ruchome i zapadające się platformy.
@@ -409,7 +409,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
 | ✔ | Poziom 2 przebudowany: 240 × 32 kafle, kilka pięter, automaty na górnym piętrze |
-| ✔ | Boss Ostry (testowo jako poziom 3, `js/actors/boss.js`): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
+| ✔ | Boss Ostry (`js/actors/boss.js`, poziom 11): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
 | ✔ | Finał „Sto lat” (`js/screens/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
 | ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels/level_11_tower.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |
@@ -422,9 +422,19 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziomy 7 (Miasto: Neonowy Deszcz), 8 (Jaskinia: Echo Kolców) i 10 (Wieża: Schody Torciakowe, pionowa 48 × 120) z własnymi tłami (`bg_city`, `bg_cave`, `bg_tower`) |
 | ✔ | Poziom 9 (Jaskinia: Niska Woda, tło kubistyczne `bg_cubist`), woda jaskiń w ciemnych błękitach |
 | ✔ | Automaty „jednoręki bandyta” na poziomie 2: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
+| ✔ | Refaktor architektury 1: rejestr obiektów poziomu `THINGS` (`js/actors/things.js`); nowy typ obiektu to jeden wpis, bez zmian w `game.js` |
+| ✔ | Refaktor 2: zachowanie wroga z pola `ai` w `ENEMY_DEFS` (`walker`, `chaser`, `hopper`, `flyer`); `rolldog` to zwykły wpis, bez podmiany prototypu |
+| ✔ | Refaktor 3: rejestr stanów gry `STATES` (`js/screens/states.js`); pauza jest częścią stanu `play` |
+| ✔ | Refaktor 4: pętla odporna na wyjątki (błąd logowany raz na sekundę, licznik `Engine.stats`), auto-pauza po utracie fokusu lub widoczności karty, klawisze zwalniane |
+| ✔ | Refaktor 5: skala ułamkowa do pełnego okna (całkowita, gdy mieści się z zapasem > 85%), `Engine.virtualPress`/`virtualRelease`; przyciski dotykowe jeszcze nierysowane |
+| ✔ | Refaktor 6: `Engine.frame`, `Engine.rand`/`seed` (zamiast `Math.random` w logice) i `Engine.step(n)` w testach |
+| ✔ | Refaktor 7: fanfara finału liczona w klatkach, bez `setTimeout` |
+| ✔ | Refaktor 8: `Level` kopiuje pola definicji przez `Object.assign` (poza `build`, `things`, `grid`); test struktury |
+| ✔ | Refaktor 9: `tests/browser.test.js` podzielony na `core`, `gameplay`, `screens`, `sw` |
+| ✔ | Refaktor 10: usunięty martwy kod, poprawione rozjazdy w dokumentach |
 | ○ | Muzyka adaptacyjna: tempo i motywy zależne od wrogów w pobliżu |
 | ○ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) |
-| ○ | Tryb dotyku (wirtualne przyciski, tylko 1P) |
+| ◐ | Tryb dotyku: skalowanie i wejście wirtualne są, brak narysowanych przycisków (tylko 1P) |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Kartki ze zdaniem zwierzaka między poziomami |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |

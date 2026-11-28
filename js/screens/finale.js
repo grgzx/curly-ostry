@@ -23,14 +23,14 @@ const Finale = (() => {
     ['G7', 'G7', 'G7', 'C'],
   ];
   const STAGE = ['intro', 'sing', 'blow', 'fire'];
-  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, done, total, cast, onEnd;
+  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
 
   function start(giftsTotal, end) {
-    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = []; done = 0;
-    total = giftsTotal; onEnd = end;
+    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = [];
+    total = giftsTotal; onEnd = end; fanfareQ = [];
     cast = [
       { s: () => Sprites.curly.standR, w: 20, h: 24, x: -40, tx: 8 },
       { s: () => Sprites.prosty.standR, w: 20, h: 24, x: -80, tx: 50 },
@@ -65,21 +65,27 @@ const Finale = (() => {
   }
 
   function fanfare() {
-    [[67, 0], [67, 0.14], [72, 0.28]].forEach(([m, d]) => setTimeout(() => { Audio_.note(m, 0.18); Audio_.bass(m - 24, 0.2); }, d * 1000));
-    setTimeout(() => { Audio_.stab([60, 64, 67, 72], 0.5); Audio_.pad([48, 55, 64], 0.6); Audio_.hit('crash'); }, 460);
+    const at = (frames, fn) => fanfareQ.push({ left: frames, fn });
+    [[67, 0], [67, 8], [72, 17]].forEach(([m, d]) => at(d, () => { Audio_.note(m, 0.18); Audio_.bass(m - 24, 0.2); }));
+    at(28, () => { Audio_.stab([60, 64, 67, 72], 0.5); Audio_.pad([48, 55, 64], 0.6); Audio_.hit('crash'); });
+  }
+
+  function runFanfare() {
+    for (const f of fanfareQ) if (f.left-- === 0) f.fn();
+    fanfareQ = fanfareQ.filter(f => f.left >= 0);
   }
 
   function burst(x, y, n, big) {
     const cols = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#7fff9a', '#ffffff', '#ff9f43'];
-    const c = cols[Math.floor(Math.random() * cols.length)];
+    const c = cols[Math.floor(Engine.rand() * cols.length)];
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI * 2, s = (big ? 1.2 : 0.8) * (0.4 + Math.random());
-      parts.push({ x, y, vx: Math.cos(a) * s * 1.6, vy: Math.sin(a) * s * 1.6, life: 50 + Math.random() * 30, c });
+      const a = Engine.rand() * Math.PI * 2, s = (big ? 1.2 : 0.8) * (0.4 + Engine.rand());
+      parts.push({ x, y, vx: Math.cos(a) * s * 1.6, vy: Math.sin(a) * s * 1.6, life: 50 + Engine.rand() * 30, c });
     }
     Audio_.play('boom');
   }
 
-  function blowNow(by) {
+  function blowNow() {
     if (lit <= 0) return;
     lit--;
     Audio_.play('puff');
@@ -89,6 +95,7 @@ const Finale = (() => {
 
   function update() {
     t++;
+    runFanfare();
     if (Engine.keyHit('Escape') && stage < 2) { stage = 2; t = 0; }
     for (const c of cast) {
       const sp = c.fly ? 1.4 : 1.8;
@@ -110,16 +117,16 @@ const Finale = (() => {
         if (noteI >= seq.length) { stage = 2; t = 0; }
         else if (seq[noteI].li !== n.li) noteT = -14;
       }
-      if (t % 40 === 0) burst(60 + Math.random() * 264, 30 + Math.random() * 40, 10);
+      if (t % 40 === 0) burst(60 + Engine.rand() * 264, 30 + Engine.rand() * 40, 10);
     } else if (stage === 2) {
       blowIdle++;
-      for (const p of Game.players) if (!p.dead && Engine.hit(p.id, 'jump')) blowNow(p.id);
-      if (Engine.keyHit('Space') || Engine.keyHit('Enter')) blowNow('x');
-      if (blowIdle > 300 && blowIdle % 30 === 0) blowNow('auto');
+      for (const p of Game.players) if (!p.dead && Engine.hit(p.id, 'jump')) blowNow();
+      if (Engine.keyHit('Space') || Engine.keyHit('Enter')) blowNow();
+      if (blowIdle > 300 && blowIdle % 30 === 0) blowNow();
     } else {
       fw++;
       const every = Math.max(7, 34 - total * 2);
-      if (fw % every === 0) burst(40 + Math.random() * 304, 20 + Math.random() * 80, 24 + Math.min(30, total * 2), true);
+      if (fw % every === 0) burst(40 + Engine.rand() * 304, 20 + Engine.rand() * 80, 24 + Math.min(30, total * 2), true);
       if (t > 240 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) onEnd();
     }
     for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.99; p.life--; }
@@ -203,5 +210,5 @@ const Finale = (() => {
     }
   }
 
-  return { start, update, draw, get stage() { return STAGE[stage]; }, get lit() { return lit; } };
+  return { start, update, draw, get stage() { return STAGE[stage]; } };
 })();

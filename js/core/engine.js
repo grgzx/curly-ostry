@@ -7,13 +7,25 @@ const Engine = (() => {
 
   const keys = {};
   const pressed = {};
+  function virtualPress(code) {
+    if (!keys[code]) pressed[code] = true;
+    keys[code] = true;
+  }
+  function virtualRelease(code) { keys[code] = false; }
   window.addEventListener('keydown', e => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash'].includes(e.code)) e.preventDefault();
-    if (!keys[e.code]) pressed[e.code] = true;
-    keys[e.code] = true;
+    virtualPress(e.code);
   });
-  window.addEventListener('keyup', e => { keys[e.code] = false; });
-  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  window.addEventListener('keyup', e => virtualRelease(e.code));
+
+  let onLoseFocus = null;
+  function loseFocus() {
+    for (const k in keys) keys[k] = false;
+    for (const k in pressed) delete pressed[k];
+    if (onLoseFocus) onLoseFocus();
+  }
+  window.addEventListener('blur', loseFocus);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) loseFocus(); });
 
   const BINDINGS = {
     p1: { left: ['KeyA'], right: ['KeyD'], jump: ['KeyW'], down: ['KeyS'], action: ['ShiftLeft'], special: ['Backquote'], taunt: ['KeyT'] },
@@ -34,32 +46,69 @@ const Engine = (() => {
   }
   function keyHit(code) { return !!pressed[code]; }
 
+  let scale = 1;
   function resize() {
-    const s = Math.max(1, Math.min(Math.floor(window.innerWidth / W), Math.floor(window.innerHeight / H)));
-    canvas.style.width = W * s + 'px';
-    canvas.style.height = H * s + 'px';
+    const fit = Math.min(window.innerWidth / W, window.innerHeight / H);
+    const whole = Math.floor(fit);
+    scale = whole >= 1 && whole / fit > 0.85 ? whole : fit;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = Math.floor(W * scale * dpr + 1e-6) / dpr + 'px';
+    canvas.style.height = Math.floor(H * scale * dpr + 1e-6) / dpr + 'px';
   }
   window.addEventListener('resize', resize);
   resize();
 
-  let last = 0, acc = 0;
+  let last = 0, acc = 0, lastLog = -1e9;
   const STEP = 1000 / 60;
+  const stats = { errors: 0, lastError: null };
+  function guard(fn, t) {
+    try { fn(); } catch (e) {
+      stats.errors++; stats.lastError = e;
+      if (t - lastLog >= 1000) { lastLog = t; console.error('Błąd w pętli gry:', e); }
+    }
+  }
+  let frameNo = 0, updateFn = null;
+  function tick(t) {
+    guard(updateFn, t);
+    for (const k in pressed) delete pressed[k];
+    frameNo++;
+  }
+  // n klatek logiki bez czekania na rAF (do testów); bez rysowania
+  function step(n = 1) { for (let i = 0; i < n; i++) tick(performance.now()); }
+
+  let rngState = 1;
+  function seed(n) { rngState = (n >>> 0) || 1; }
+  function rand() {
+    rngState = (rngState + 0x6D2B79F5) >>> 0;
+    let z = rngState;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  }
+  seed(Math.random() * 4294967296);
+
   function start(update, draw) {
+    updateFn = update;
     function frame(t) {
       acc += Math.min(100, t - last);
       last = t;
       while (acc >= STEP) {
-        update();
-        for (const k in pressed) delete pressed[k];
+        tick(t);
         acc -= STEP;
       }
-      draw(ctx);
+      guard(() => draw(ctx), t);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(t => { last = t; frame(t); });
   }
 
-  return { ctx, canvas, held, hit, keyHit, setSolo, start };
+  return {
+    canvas, held, hit, keyHit, setSolo, start, stats, virtualPress, virtualRelease,
+    get scale() { return scale; },
+    get frame() { return frameNo; },
+    step, seed, rand,
+    onLoseFocus(fn) { onLoseFocus = fn; },
+  };
 })();
 
 function aabb(a, b) {
@@ -68,7 +117,6 @@ function aabb(a, b) {
 
 function moveBody(b, level) {
   b.onGround = false;
-  b.hitCeil = false;
   b.x += b.vx;
   if (b.x < 0) { b.x = 0; b.vx = 0; }
   const x0 = Math.floor(b.x / TS), x1 = Math.floor((b.x + b.w - 0.01) / TS);
@@ -92,7 +140,7 @@ function moveBody(b, level) {
       const oneWay = level.oneWay(tx, ty) && b.vy > 0 && !b.drop && (b.y + b.h - b.vy) <= ty * TS + 0.5;
       if (solid || oneWay) {
         if (b.vy > 0) { b.y = ty * TS - b.h; b.onGround = true; }
-        else if (b.vy < 0 && solid) { b.y = (ty + 1) * TS; b.hitCeil = true; }
+        else if (b.vy < 0 && solid) { b.y = (ty + 1) * TS; }
         b.vy = 0;
       }
     }

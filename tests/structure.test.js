@@ -79,3 +79,14 @@ test('nazwy plików poziomów: level_<numer>_<tło>.js zgadza się z kolejności
   const ordered = Array.from(lv, f => Number(/level_(\d+)_/.exec(f)[1]));
   assert.deepEqual(ordered, Array.from(ordered).sort((a, b) => a - b), 'pliki poziomów w files.js idą rosnąco');
 });
+
+test('Level kopiuje nieznane pola z definicji, ale nie build, things ani grid', () => {
+  const sandbox = { document: {}, window: {}, localStorage: {}, location: { pathname: '/' }, TS: 16 };
+  vm.createContext(sandbox);
+  vm.runInContext(read('js/levels/level.js').replace(/^(const|let) /gm, 'var '), sandbox, { filename: 'level.js' });
+  const r = vm.runInContext(`(() => {
+    const L = new Level({ id: 'x', name: 'X', tileset: 'jungle', w: 4, pulse: 7, nowePole: { a: 1 }, things: ['nie'], grid: ['nie'], build(l) { l.add('gift', 1, 1); } });
+    return { pulse: L.pulse, nowePole: L.nowePole.a, things: L.things.length, grid: L.grid.length, build: typeof L.build, h: L.h, bg: L.bg, boss: L.boss };
+  })()`, sandbox);
+  assert.deepEqual(JSON.parse(JSON.stringify(r)), { pulse: 7, nowePole: 1, things: 1, grid: 14, build: 'undefined', h: 14, bg: 'jungle', boss: false });
+});

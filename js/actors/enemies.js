@@ -21,12 +21,56 @@ class Shot {
   }
 }
 
+// ai wybiera zachowanie z ENEMY_AI; wariant wroga to osobny wpis z własnymi parametrami.
 const ENEMY_DEFS = {
-  dachshund: { sprite: 'dachshund', w: 28, h: 14, ox: -2, oy: 3, stomp: true, speed: 0.45 },
-  jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: 0, stomp: true, speed: 1.2 },
-  frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -1, stomp: true, speed: 0 },
-  hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: 0, stomp: false, speed: 0.3 },
-  parrot:    { sprite: 'parrot', w: 12, h: 10, ox: -2, oy: -3, stomp: false, speed: 0.7, fly: true },
+  dachshund: { sprite: 'dachshund', w: 28, h: 14, ox: -2, oy: 3, stomp: true, speed: 0.45, ai: 'walker' },
+  jrt:       { sprite: 'jrt', w: 14, h: 11, ox: -1, oy: 0, stomp: true, speed: 1.2, ai: 'chaser' },
+  frog:      { sprite: 'frog', w: 12, h: 12, ox: -2, oy: -1, stomp: true, speed: 0, ai: 'hopper' },
+  hedgehog:  { sprite: 'hedgehog', w: 14, h: 11, ox: -1, oy: 0, stomp: false, speed: 0.3, ai: 'walker' },
+  parrot:    { sprite: 'parrot', w: 12, h: 10, ox: -2, oy: -3, stomp: false, speed: 0.7, fly: true, ai: 'flyer' },
+};
+
+function walkBody(e, level, canTurn) {
+  e.hitWall = false;
+  moveBody(e, level);
+  if (canTurn(e, level)) e.dir *= -1;
+  if (e.y > level.h * TS + 40) e.dead = true;
+}
+
+const ENEMY_AI = {
+  walker(e, level, game, near) {
+    e.vy = Math.min(MAXFALL, e.vy + GRAV);
+    e.vx = e.dir * e.def.speed;
+    walkBody(e, level, e => e.hitWall || (e.onGround && e.edgeAhead(level)));
+  },
+  chaser(e, level, game, near) {
+    e.vy = Math.min(MAXFALL, e.vy + GRAV);
+    if (near && near.d < 140) e.dir = near.p.cx > e.x ? 1 : -1;
+    if (e.onGround) {
+      e.vx = e.dir * e.def.speed;
+      if (e.t % 70 === 0) e.vy = -3.6;
+    }
+    walkBody(e, level, e => e.onGround && (e.hitWall || e.edgeAhead(level)));
+  },
+  hopper(e, level, game, near) {
+    e.vy = Math.min(MAXFALL, e.vy + GRAV);
+    if (e.onGround) {
+      e.vx = 0;
+      if (e.t % 80 === 0) {
+        if (near) e.dir = near.p.cx > e.x ? 1 : -1;
+        e.vy = -4.2; e.vx = e.dir * 1.1;
+      }
+    }
+    walkBody(e, level, e => e.onGround && e.hitWall);
+  },
+  flyer(e, level, game, near) {
+    e.x += e.dir * e.def.speed;
+    e.y = e.baseY + Math.sin(e.t * 0.05) * 18;
+    if (e.t % 240 === 0) e.dir *= -1;
+    if (near && near.d < 70 && e.t % 100 === 0) {
+      game.shots.push(new Shot(e.x + e.w / 2 - 3, e.y + e.h, 0, 0.5));
+    }
+  },
 };
 
 class Enemy {
@@ -37,9 +81,8 @@ class Enemy {
     this.x = tx; this.y = ty + TS - d.h;
     this.baseY = this.y;
     this.vx = 0; this.vy = 0; this.dir = -1;
-    this.t = Math.floor(Math.random() * 100);
+    this.t = Math.floor(Engine.rand() * 100);
     this.dead = false; this.onGround = false;
-    this.stompable = d.stomp;
   }
 
   nearest(game) {
@@ -61,49 +104,12 @@ class Enemy {
 
   update(level, game) {
     this.t++;
-    const d = this.def;
-    const near = this.nearest(game);
-    if (d.fly) return this.updateParrot(level, game, near);
-
-    this.vy = Math.min(MAXFALL, this.vy + GRAV);
-    if (this.type === 'dachshund' || this.type === 'hedgehog') {
-      this.vx = this.dir * d.speed;
-    } else if (this.type === 'jrt') {
-      if (near && near.d < 140) this.dir = near.p.cx > this.x ? 1 : -1;
-      if (this.onGround) {
-        this.vx = this.dir * d.speed;
-        if (this.t % 70 === 0) this.vy = -3.6;
-      }
-    } else if (this.type === 'frog') {
-      if (this.onGround) {
-        this.vx = 0;
-        if (this.t % 80 === 0) {
-          if (near) this.dir = near.p.cx > this.x ? 1 : -1;
-          this.vy = -4.2; this.vx = this.dir * 1.1;
-        }
-      }
-    }
-    this.hitWall = false;
-    moveBody(this, level);
-    if (this.type !== 'frog' && this.type !== 'jrt' || this.onGround) {
-      if (this.hitWall || (this.onGround && this.type !== 'frog' && this.edgeAhead(level))) this.dir *= -1;
-    }
-    if (this.y > level.h * TS + 40) this.dead = true;
-  }
-
-  updateParrot(level, game, near) {
-    this.x += this.dir * this.def.speed;
-    this.y = this.baseY + Math.sin(this.t * 0.05) * 18;
-    if (this.t % 240 === 0) this.dir *= -1;
-    if (near && near.d < 70 && this.t % 100 === 0) {
-      game.shots.push(new Shot(this.x + this.w / 2 - 3, this.y + this.h, 0, 0.5));
-    }
+    ENEMY_AI[this.def.ai](this, level, game, this.nearest(game));
   }
 
   draw(ctx) {
     let img = Sprites[this.def.sprite];
     if (this.dir < 0) img = flipped(img);
-    const bob = this.type === 'parrot' ? 0 : 0;
-    ctx.drawImage(img, Math.round(this.x + this.def.ox - Camera.x), Math.round(this.y + this.def.oy - Camera.y) + bob);
+    ctx.drawImage(img, Math.round(this.x + this.def.ox - Camera.x), Math.round(this.y + this.def.oy - Camera.y));
   }
 }
