@@ -25,6 +25,7 @@ var GAME_FILES = [
   'js/screens/range.js',
   'js/screens/asteroids.js',
   'js/words_pl.js',
+  'js/words_en.js',
   'js/screens/spelling.js',
   'js/actors/boss.js',
   'js/actors/miniboss.js',
