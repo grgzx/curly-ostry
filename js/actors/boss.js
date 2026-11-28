@@ -1,7 +1,7 @@
 class BossGift {
   constructor(x, y, vx, vy, falling = false) {
     this.x = x; this.y = y; this.vx = vx; this.vy = vy;
-    this.w = 10; this.h = 10; this.dead = false; this.life = 420; this.bounces = 0; this.t = 0;
+    this.w = 10; this.h = 10; this.dead = false; this.life = 90; this.bounces = 0; this.t = 0;
     this.falling = falling;
   }
   update(level) {
@@ -15,7 +15,7 @@ class BossGift {
       if (this.falling) this.dead = true;
       else { this.vy = -3.1; this.bounces++; }
     }
-    if (--this.life <= 0 || this.bounces > 5) this.dead = true;
+    if (--this.life <= 0 || this.bounces > 0) this.dead = true;
   }
   draw(ctx) {
     const x = Math.round(this.x - Camera.x - 1), y = Math.round(this.y - Camera.y - 1);
@@ -28,10 +28,11 @@ class Boss {
     this.w = 20; this.h = 44;
     this.x = 300; this.y = 176 - 44; this.vx = 0; this.vy = 0;
     this.dir = -1; this.onGround = false; this.drop = true;
-    this.laughs = 0; this.state = 'walk'; this.t = 0; this.timer = 70;
+    this.laughs = 0; this.state = 'walk'; this.t = 0; this.timer = 25;
     this.inv = 0; this.stun = 0; this.hop = 0;
     this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
     this.waves = []; this.rain = []; this.safeColumns = []; this.lastAttack = null;
+    this.window = 0; this.attacks = 0; this.firstWindow = true; this.reflectT = 0;
   }
 
   get phase() { return this.laughs >= 4 ? 3 : this.laughs >= 2 ? 2 : 1; }
@@ -48,14 +49,14 @@ class Boss {
   }
 
   laugh(game) {
-    this.laughs++; this.inv = 90; this.gifts = []; this.waves = []; this.rain = []; this.mega = null;
+    this.laughs++; this.inv = 20; this.window = 0; this.attacks = 0; this.mega = null;
     Audio_.play('laugh');
     game.spawnFx('conf', this.x + 10, this.y);
     if (this.laughs === 2 || this.laughs === 4) {
       game.level.things.push({ type: 'heart', x: (2 + Math.floor(Engine.rand() * 20)) * TS, y: 16, bossDrop: true, taken: false });
     }
-    if (this.laughs >= 5) { this.state = 'done'; this.doneT = 170; this.vx = 0; }
-    else { this.state = 'laugh'; this.stun = 50; this.vx = 0; }
+    if (this.laughs >= 5) { this.state = 'done'; this.doneT = 170; this.vx = 0; this.gifts = []; this.waves = []; this.rain = []; }
+    else { this.state = 'laugh'; this.stun = 24; this.vx = 0; }
   }
 
   chooseAttack() {
@@ -69,12 +70,21 @@ class Boss {
   }
 
   beginAttack(name) {
-    this.state = name; this.lastAttack = name; this.t = 0; this.vx = 0;
+    this.state = name; this.lastAttack = name; this.t = 0; this.vx = 0; this.window = 0;
     Audio_.play('checkpoint');
   }
 
-  rest() {
-    this.state = 'walk'; this.timer = this.phase === 3 ? 35 : 65; this.hop = 0;
+  rest(source) {
+    this.window = 0;
+    this.attacks++;
+    if ((source === 'mega' || source === 'throw') && (this.firstWindow || this.attacks >= [0, 5, 6, 7][this.phase])) {
+      this.window = this.phase === 1 ? 70 : this.phase === 2 ? (source === 'throw' ? 40 : 50) : (source === 'throw' ? 30 : 36);
+      this.firstWindow = false;
+      this.state = 'recover'; this.vx = 0;
+      Audio_.play('banana');
+    } else {
+      this.state = 'walk'; this.timer = [0, 60, 45, 30][this.phase]; this.hop = 0;
+    }
   }
 
   planRain(game) {
@@ -92,7 +102,7 @@ class Boss {
   summon(game) {
     const count = Math.min(2 - game.enemies.filter(e => !e.dead && e.type === 'rolldog').length, 1 + Math.floor(Engine.rand() * 2));
     for (let i = 0; i < count; i++) {
-      const x = i === 0 ? 16 : W - 44;
+      const x = i === 0 ? 0 : W - 28;
       const e = new Enemy('rolldog', x, 160); e.dir = i === 0 ? 1 : -1;
       game.enemies.push(e);
     }
@@ -101,6 +111,8 @@ class Boss {
   update(game) {
     const L = game.level;
     this.t++;
+    if (this.reflectT > 0) this.reflectT--;
+    if (this.window > 0) this.window--;
     for (const item of L.things) if (item.bossDrop && !item.taken) item.y = Math.min(160, item.y + 2);
     if (this.inv > 0) this.inv--;
     for (const g of this.gifts) g.update(L);
@@ -119,44 +131,45 @@ class Boss {
     }
 
     const p = this.nearest(game);
-    const fast = this.phase >= 2;
     this.vy = Math.min(MAXFALL, this.vy + GRAV);
 
     if (this.state === 'laugh') {
       this.vx = 0;
-      if (--this.stun <= 0) { this.state = 'walk'; this.timer = 50; }
+      if (--this.stun <= 0) this.chooseAttack();
+    } else if (this.state === 'recover') {
+      this.vx = 0;
+      if (this.window <= 0) { this.state = 'walk'; this.timer = [0, 60, 45, 30][this.phase]; }
     } else if (this.state === 'walk') {
       if (p && this.onGround) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1;
       if (this.onGround) {
         this.vx = 0;
-        if (++this.hop >= (fast ? 26 : 42)) {
-          this.hop = 0; this.vy = -3.3; this.vx = this.dir * (fast ? 1.7 : 1.1);
-        }
       }
       if (--this.timer <= 0 && this.onGround) this.chooseAttack();
     } else if (this.state === 'throw') {
       if (this.onGround) this.vx = 0;
       if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1;
-      if (this.t === 32) this.throwGifts(game, p);
-      if (this.t > 64) this.rest();
+      if (this.t === 1) this.aim = p ? { cx: p.cx, cy: p.cy, vx: p.vx } : null;
+      if (this.t === 32) this.throwGifts(game, this.aim);
+      if (this.t > 104) this.rest('throw');
     } else if (this.state === 'rain') {
       this.vx = 0;
       if (this.t === 1) this.planRain(game);
-      if (this.t > 110) this.rest();
+      if (this.t > 110) this.rest('rain');
     } else if (this.state === 'summon') {
       this.vx = 0;
       if (this.t === 40) this.summon(game);
-      if (this.t > 70) this.rest();
+      if (this.t > 70) this.rest('summon');
     } else if (this.state === 'mega') {
       if (this.t < 32) { this.vx = 0; if (p) this.dir = p.cx > this.x + this.w / 2 ? 1 : -1; }
       else if (this.t === 32) {
+        if (this.phase === 3) this.planRain(game);
         this.vy = this.phase === 3 ? -6.5 : -7.4;
         const air = 2 * -this.vy / GRAV;
-        const goal = p ? p.cx : (this.dir > 0 ? W - 40 : 40);
+        const goal = p ? Math.max(70, Math.min(W - 70, p.cx)) : (this.dir > 0 ? W - 70 : 70);
         this.vx = Math.max(-4.2, Math.min(4.2, (goal - (this.x + this.w / 2)) / air));
         Audio_.play('dash');
       } else if (this.t > 36 && this.onGround) {
-        this.vx = 0; this.rest();
+        this.vx = 0; this.rest('mega');
         if (this.phase >= 2) for (const dir of [-1, 1]) this.waves.push({ x: this.x + 4, y: 170, w: 14, h: 6, vx: dir * (this.phase === 3 ? 2.8 : 2.2), life: 180 });
         Audio_.play('stomp');
         game.spawnFx('pop', this.x + 10, this.y + this.h);
@@ -180,10 +193,7 @@ class Boss {
     }
     this.gifts.push(new BossGift(cx - 5, y, this.dir * (fast ? 2.1 : 1.6), -2.6));
     if (fast) {
-      this.gifts.push(new BossGift(cx - 5, y, this.dir * 1.2, -3.8));
-      const dx = p ? (p.cx - cx) : this.dir * 60, dy = p ? (p.cy - y) : 0;
-      const d = Math.hypot(dx, dy) || 1;
-      game.shots.push(new Shot(cx - 3, y, dx / d * 1.8, dy / d * 1.8 - 0.4));
+      this.gifts.push(new BossGift(cx - 5, y, this.dir * 2.5, -1.8));
     }
     Audio_.play('throw');
   }
@@ -192,9 +202,12 @@ class Boss {
     if (this.state === 'done') return;
     const box = { x: this.x, y: this.y, w: this.w, h: this.h };
     for (const b of game.boomerangs) {
-      if (aabb(b, box)) {
+      if (aabb(b, box) && !b.bossReflected) {
         b.back = true;
-        if (this.inv <= 0 && this.state !== 'laugh') { this.laugh(game); return; }
+        if (this.inv <= 0 && this.window > 0 && this.state !== 'laugh') { this.laugh(game); return; }
+        b.bossReflected = true; this.reflectT = 12;
+        Audio_.play('shield');
+        for (let i = 0; i < 6; i++) game.fx.push({ x: b.x + 4, y: b.y + 4, vx: (i - 2.5) * 0.6, vy: -1.5 + i % 2, life: 16, c: '#ffd23f' });
       }
     }
     for (const p of game.players) {
@@ -204,7 +217,7 @@ class Boss {
         if (above && this.phase >= 2) {
           p.hurt(game, p.cx < this.x + this.w / 2 ? -1 : 1);
           p.vy = -4.8; p.hook = null; p.onGround = false; p.jumpCut = false;
-        } else if (above && this.inv <= 0 && this.state !== 'laugh') {
+        } else if (above && this.inv <= 0 && this.window > 0 && this.state !== 'laugh') {
           p.vy = -4.8; p.hook = null; p.onGround = false; p.jumpCut = false;
           this.laugh(game);
           return;
@@ -231,9 +244,20 @@ class Boss {
     if (sq < 1) ctx.drawImage(img, px, py + Math.round(48 * (1 - sq)), 32, Math.round(48 * sq));
     else ctx.drawImage(img, px, py, 32, 48);
     ctx.restore();
+    if (!laughing) {
+      const hx = Math.round(this.x - Camera.x), hy = Math.round(this.y - Camera.y);
+      ctx.fillStyle = this.window > 0 ? '#7fff9a' : '#7fd6ff';
+      ctx.fillRect(hx - 3, hy - 1, 26, 4);
+      if (this.window > 0) {
+        drawText(ctx, '* ! *', hx + 10, Math.max(48, hy - 16), 10, this.window % 10 < 5 ? '#fff' : '#ffd23f', 'center');
+      } else {
+        ctx.strokeStyle = this.reflectT > 0 ? '#fff' : '#7fd6ff';
+        ctx.strokeRect(hx - 4, hy - 4, this.w + 8, this.h + 8);
+      }
+    }
     if (this.phase >= 2) {
       const hx = Math.round(this.x - Camera.x), hy = Math.round(this.y - Camera.y);
-      ctx.fillStyle = '#ffd23f';
+      ctx.fillStyle = this.window > 0 ? '#7fff9a' : '#ffd23f';
       for (let i = 0; i < 3; i++) {
         ctx.beginPath(); ctx.moveTo(hx + i * 7 - 2, hy + 3);
         ctx.lineTo(hx + i * 7 + 2, hy - 7); ctx.lineTo(hx + i * 7 + 6, hy + 3); ctx.fill();
@@ -275,6 +299,7 @@ class Boss {
 
   drawHUD(ctx) {
     drawText(ctx, 'Rozśmiesz Ostrego bananem!', W / 2, 16, 8, '#ffd23f', 'center');
+    drawText(ctx, this.window > 0 ? 'TERAZ! BANAN!' : 'Tarcza! Unikaj ataków', W / 2, 47, 8, this.window > 0 ? '#7fff9a' : '#7fd6ff', 'center');
     for (let i = 0; i < 5; i++) {
       const x = W / 2 - 42 + i * 18;
       ctx.fillStyle = i < this.laughs ? '#ffd23f' : 'rgba(255,255,255,0.25)';

@@ -31,6 +31,7 @@ const Audio_ = (() => {
     jump: () => tone(300, 0.15, 'square', 0.06, 700),
     throw: () => tone(500, 0.12, 'triangle', 0.07, 900),
     catch: () => tone(900, 0.08, 'triangle', 0.06, 600),
+    shield: () => { tone(1760, 0.14, 'sine', 0.08, 1320); tone(2640, 0.09, 'triangle', 0.035); },
     stomp: () => { tone(200, 0.12, 'square', 0.09, 80); tone(600, 0.1, 'triangle', 0.05, 1200, 0.05); },
     hurt: () => tone(400, 0.3, 'sawtooth', 0.08, 80),
     banana: () => tone(880, 0.07, 'square', 0.05, 1320),

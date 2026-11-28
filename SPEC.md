@@ -315,7 +315,9 @@ Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) m
 
 **Arena:** szczyt Wieży Torciakowej — jeden ekran (24 × 14 kafli), trzy krótkie platformy i jedna wysoka (wiersz 4), za nim niebo z gwiazdami, księżyc i zamek ze świecami. Jedno leczenie na starcie; po drugim i czwartym śmiechu spada po jednym kawałku tortu w losowej kolumnie. Zdrowie początkowe pochodzi z zapisu (3–5), w 2P jest osobne, ataki wybierają bliższego żywego gracza. To ostatni poziom (`id: 'boss'`, `js/levels/level_11_tower.js`) z flagą `boss: true`; start: `Game.start(LEVELS.findIndex(l => l.boss), …)`.
 
-**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu ma 90 klatek nietykalności i 50 klatek śmiechu.
+**Zasada walki („licznik śmiechu"):** Ostry nie ma paska życia. Piąty śmiech kończy walkę: solenizant siada i poddaje tort. Nie „pokonujemy" solenizanta — **rozśmieszamy go**. Faza 1 obejmuje śmiechy 0–1, faza 2: 2–3, faza 3 („szał”): 4. Po trafieniu tylko 24 klatki śmiechu i 20 klatek nietykalności, następnie od razu nowy atak.
+
+**Tarcza-kapelusz i okna:** banan rozśmiesza tylko po mega-lądowaniu lub serii rzutów, gdy nad głową świecą gwiazdki i kapelusz zmienia kolor. Poza oknem tarcza odbija banana z „dzyń” i iskrami, bez ogłuszenia. Okno fazy 1 trwa 70 klatek, fazy 2: do 50, fazy 3: do 36; zadyszka po rzutach jest krótsza niż po skoku. Pierwsze okno pojawia się po pierwszym ataku; później trzeba przeczekać sekwencję zapowiedzianych ataków. Zamknięty kapelusz oznacza fałszywą okazję, nie otwarte okno. Po jednym trafieniu okno zamyka się aż do następnego cyklu. Wskok w fazie 1 również wymaga okna. Przerwy między atakami: 60/45/30 klatek; w fazie 3 deszcz nakłada się na mega-skok.
 
 W fazie 1 rozśmiesza banan lub wskok na głowę (nauka). W fazach 2–3 kapelusz ma kolce: wskok odbija i kosztuje kawałek tortu, rozśmiesza wyłącznie banan.
 
