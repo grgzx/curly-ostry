@@ -90,9 +90,9 @@ const Race = (() => {
     return { umbrellas, puddles, ramps, solids, avoid: umbrellas.concat(puddles) };
   }
 
-  // wybór pasa jazdy bota: omija parasole i kałuże z najbliższych 120 px
-  function botLane(track, world, s, cur) {
-    const ahead = world.avoid.filter(o => { const ds = wrapS(track, o.s - s); return ds < 120 || ds > track.len - 8; });
+  // wybór pasa jazdy bota: omija parasole, kałuże i (opcjonalnie) rywala z najbliższych 120 px
+  function botLane(track, world, s, cur, rival) {
+    const ahead = (rival ? world.avoid.concat([rival]) : world.avoid).filter(o => { const ds = wrapS(track, o.s - s); return ds < 120 || ds > track.len - 8; });
     if (!ahead.length) return cur;
     let best = cur, bs = -Infinity;
     for (const lane of [-9, -6, -3, 0, 3, 6, 9]) {
@@ -204,7 +204,9 @@ const Race = (() => {
       return { left: Engine.held(b.id, 'left'), right: Engine.held(b.id, 'right'), gas: Engine.held(b.id, 'jump'), brake: Engine.held(b.id, 'down') };
     }
     const mult = rubberBand(b.prog - other.prog);
-    b.lane = botLane(track, world, b.prog, b.lane);
+    let rival = null;
+    if (other.prog > b.prog && other.prog - b.prog < 60) rival = { s: wrapS(track, other.prog), lat: nearestOnTrack(track, other.x, other.y, other.idx).lat, r: BIKE_R + 1 };
+    b.lane = botLane(track, world, b.prog, b.lane, rival);
     const behind = b.prog - other.prog;
     if (behind > 6 && behind < 52 && Math.abs(b.x - other.x) + Math.abs(b.y - other.y) < 60 && Engine.rand() < 0.012) dropSkin(b);
     return botControl(track, b, { target: BOT_V * mult, lane: b.lane });
@@ -244,7 +246,7 @@ const Race = (() => {
     if (d > 0 && d < BIKE_R * 2 && a.air === 0 && c.air === 0) {
       const push = (BIKE_R * 2 - d) / 2, nx = dx / d, ny = dy / d;
       a.x -= nx * push; a.y -= ny * push; c.x += nx * push; c.y += ny * push;
-      a.vx *= 0.96; a.vy *= 0.96; c.vx *= 0.96; c.vy *= 0.96;
+      a.vx *= 0.985; a.vy *= 0.985; c.vx *= 0.985; c.vy *= 0.985;
     }
     for (const b of bikes) {
       const nr = nearestOnTrack(track, b.x, b.y, b.idx);
