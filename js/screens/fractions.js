@@ -5,7 +5,7 @@
 // Bez Esc i bez „Pomiń”: podgra kończy się sama (limit prób na pytanie i limit czasu na próbę).
 const Fractions = (() => {
   const ROUNDS = FractionData.COUNT, WIN = FractionData.WIN;
-  const READY_T = 120, GOOD_T = 70, BAD_T = 55, REVEAL_T = 230, ASK_T = 20 * 60;
+  const READY_T = 120, GOOD_T = 70, BAD_T = 55, REVEAL_T = 230, ASK_T = 15 * 60;
   const TRIES = 2, RETRY_T = 240, WON_T = 150;
   const BANANA_V = 5, REPEAT_FIRST = 16, REPEAT_EVERY = 5;
   const LEDGE_Y = 194, CX = 104, CY = 126, R = 54;
@@ -131,7 +131,7 @@ const Fractions = (() => {
     if (shake > 0) shake--;
 
     if (phase === 'ask') {
-      if (--askT <= 0) wrong('Czas minął!');
+      if (--askT <= 0) { tries = TRIES; wrong('Czas minął!'); }
       for (const th of throwers) {
         for (const [act, dir] of [['left', -1], ['right', 1]]) {
           if (Engine.hit(th.id, act)) { moveCursor(th, dir); th.rep = REPEAT_FIRST; }
