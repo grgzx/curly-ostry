@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które ścigają Ostrego, bo ten porwał urodzinowy tort. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Działają poziomy 1 i 2, a po nich **walka z Ostrym i finał „Sto lat”** (tymczasowo jako poziom 3, żeby dało się je od razu przetestować). Poziomy 3–10 w docelowych światach, mapa-tort, muzyka adaptacyjna i tryb dotyku są w planach (patrz [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md)).
+Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), a na końcu **walka z Ostrym i finał „Sto lat”**. Mapa-tort, muzyka adaptacyjna, przyciski dotykowe i podgry są w planach (patrz [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ## Jak zagrać
 
@@ -66,9 +66,9 @@ Gra to czysty HTML, JS i Canvas, bez zależności i bez budowania. Szczegóły p
 ```sh
 npm install      # tylko narzędzia do testów
 npm run check    # sprawdza składnię plików JS
-npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome)
+npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome), 64 testy
 ```
 
 Testy uruchamiają Chrome'a przez `playwright-core` i zapisują zrzuty ekranu do `tests/out/`. Ścieżkę do innej przeglądarki podaje zmienna `CHROME_PATH`.
 
-Publikacja: każdy push na `master` wdraża się na GitHub Pages automatycznie. Po dodaniu nowego pliku JS dopisz go do listy w `sw.js` i zmień nazwę cache (`CACHE`), żeby gra działała offline w najnowszej wersji. Więcej o naszym procesie pracy jest w [DEVELOPMENT.md](DEVELOPMENT.md).
+Publikacja: każdy push na `master` wdraża się na GitHub Pages automatycznie. Po dodaniu nowego pliku JS dopisz go do `js/files.js` (z tej listy korzysta też `sw.js`) i podbij nazwę cache (`CACHE`), żeby gra działała offline w najnowszej wersji. Więcej o naszym procesie pracy jest w [DEVELOPMENT.md](DEVELOPMENT.md).
