@@ -57,6 +57,7 @@ defineLevel({
     for (const [x, y] of [[70, 25], [104, 24], [130, 20], [156, 25], [186, 23], [212, 20]]) L.add('rolldog', x, y);
     for (const [x, y] of [[18, 27], [42, 27], [78, 25], [110, 24], [136, 20], [162, 25], [180, 23], [192, 23], [218, 20]]) L.add('frog', x, y);
 
+    L.add('bikeshop', 124, 19); // wypożyczalnia rowerów (podgra: wyścig), płaski odcinek 121–142
     L.add('heart', 6, 27);
     L.add('heart', 48, 25);
     L.add('heart', 64, 25);
