@@ -23,8 +23,9 @@ const Finale = (() => {
     ['G7', 'G7', 'G7', 'C'],
   ];
   const THANKS = 'Specjalne podziękowania dla szefa produkcji: Matiego';
-  const STAGE = ['intro', 'sing', 'blow', 'gifts', 'fire'];
-  const S = { intro: 0, sing: 1, blow: 2, gifts: 3, fire: 4 };
+  const STAGE = ['intro', 'sing', 'blow', 'gifts', 'fire', 'end'];
+  const S = { intro: 0, sing: 1, blow: 2, gifts: 3, fire: 4, end: 5 };
+  const FIRE_LEN = 600;
   const FLOOR = 196, GRAV = 0.2, MAXB = 120, FAST = 6;
   const SCALE = [55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
   const PAPER = ['#7fd6ff', '#ff7fb0', '#7fff9a', '#c9b6ff', '#ffb870', '#f4f4f4'];
@@ -32,13 +33,13 @@ const Finale = (() => {
   const MINI_COL = { race: '#ff9f43', spelling: '#7fff9a', english: '#7fd6ff', math: '#ff7fb0', range: '#c58bff' };
   const GOLD = '#ffd23f';
   let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ, giftInfo;
-  let bodies, buried, plan, planI, giftT, giftEnd, spawned, fast, expected;
+  let bodies, buried, plan, planI, giftT, giftEnd, spawned, fast, expected, rockets, flash;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
 
   function start(giftsTotal, end, gifts) {
-    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = [];
+    t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = []; rockets = []; flash = 0;
     total = giftsTotal; onEnd = end; giftInfo = gifts || { levels: giftsTotal, minis: [] }; fanfareQ = [];
     setupGifts();
     cast = [
@@ -108,9 +109,11 @@ const Finale = (() => {
       if (ev.mini !== undefined) {
         for (let i = 0; i < Game.MINI_PRIZE; i++) addGift(x + (i - 1) * 22, -24 - i * 14, true, ev.mini);
         if (!fast || planI % 3 === 0) miniFanfare();
+        launch(x, 52 + Engine.rand() * 36, MINI_COL[ev.mini] || GOLD, 'sphere', 10, false, 36);
       } else {
         addGift(x, -14, false);
         plum(planI);
+        if (planI % 8 === 7) launch(x, 60 + Engine.rand() * 40, null, 'sphere', 0, true, 18);
       }
       planI++;
     }
@@ -195,14 +198,89 @@ const Finale = (() => {
     fanfareQ = fanfareQ.filter(f => f.left >= 0);
   }
 
-  function burst(x, y, n, big) {
-    const cols = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#7fff9a', '#ffffff', '#ff9f43'];
-    const c = cols[Math.floor(Engine.rand() * cols.length)];
+  const SPARK_COLS = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#7fff9a', '#ffffff', '#ff9f43'];
+  const ONE = ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'];
+
+  function spark(x, y, vx, vy, life, c, g, d) {
+    if (parts.length < 1600) parts.push({ x, y, vx, vy, life, c, g: g == null ? 0.03 : g, d: d || 0.99 });
+  }
+
+  function burst(x, y, n, big, col, quiet) {
+    const c = col || SPARK_COLS[Math.floor(Engine.rand() * SPARK_COLS.length)];
     for (let i = 0; i < n; i++) {
       const a = Engine.rand() * Math.PI * 2, s = (big ? 1.2 : 0.8) * (0.4 + Engine.rand());
-      parts.push({ x, y, vx: Math.cos(a) * s * 1.6, vy: Math.sin(a) * s * 1.6, life: 50 + Engine.rand() * 30, c });
+      spark(x, y, Math.cos(a) * s * 1.6, Math.sin(a) * s * 1.6, 50 + Engine.rand() * 30, c);
+    }
+    if (!quiet) Audio_.play('boom');
+  }
+
+  function willow(x, y, quiet) {
+    for (let i = 0; i < 44; i++) {
+      const a = Engine.rand() * Math.PI * 2, s = 0.6 + Engine.rand() * 1.5;
+      spark(x, y, Math.cos(a) * s, Math.sin(a) * s - 0.3, 110 + Engine.rand() * 50, i % 3 ? GOLD : '#fff3a8', 0.032, 0.975);
+    }
+    if (!quiet) Audio_.play('boom');
+  }
+
+  function heart(x, y, col) {
+    for (let i = 0; i < 40; i++) {
+      const a = i / 40 * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(a), 3);
+      const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+      spark(x, y, hx * 0.1, hy * 0.1 - 0.05, 95, col, 0.003, 0.94);
     }
     Audio_.play('boom');
+  }
+
+  function eleven(x, y) {
+    for (let d = 0; d < 2; d++) {
+      ONE.forEach((row, r) => {
+        for (let c = 0; c < 5; c++) {
+          if (row[c] !== '#') continue;
+          const vx = (c + d * 6 - 5) * 0.42, vy = (r - 3) * 0.42;
+          for (let k = 0; k < 2; k++) {
+            spark(x + (Engine.rand() - 0.5) * 2, y + (Engine.rand() - 0.5) * 2, vx + (Engine.rand() - 0.5) * 0.06, vy + (Engine.rand() - 0.5) * 0.06, 105, k ? '#fff' : GOLD, 0.002, 0.94);
+          }
+        }
+      });
+    }
+    Audio_.play('boom');
+  }
+
+  function launch(x, ty, col, kind, delay, quiet, n) {
+    if (rockets.length < 40) rockets.push({ x, y: 172, ty, col, kind, wait: delay || 0, quiet, n });
+  }
+
+  function explode(r) {
+    if (r.kind === 'willow') willow(r.x, r.y, r.quiet);
+    else if (r.kind === 'heart') heart(r.x, r.y, r.col);
+    else if (r.kind === 'eleven') eleven(r.x, r.y);
+    else burst(r.x, r.y, r.n || 28, true, r.col, r.quiet);
+  }
+
+  function updateRockets() {
+    for (const r of rockets) {
+      if (r.wait > 0) { r.wait--; continue; }
+      r.y -= 3.6;
+      spark(r.x, r.y + 4, (Engine.rand() - 0.5) * 0.2, 0.3, 10 + Engine.rand() * 6, '#ffd9a0', 0, 0.98);
+      if (r.y <= r.ty) { explode(r); r.done = true; }
+    }
+    rockets = rockets.filter(r => !r.done);
+  }
+
+  function salvo() {
+    for (let i = 0; i < 6; i++) launch(60 + i * 53, 46 + Engine.rand() * 44, SPARK_COLS[i % SPARK_COLS.length], 'sphere', i * 7, i % 2, 30);
+  }
+
+  function bouquet() {
+    const n = 12 + Math.min(8, Math.floor(total / 6));
+    for (let i = 0; i < n; i++) {
+      const x = 30 + (i + Engine.rand() * 0.8) * (324 / n);
+      launch(x, 50 + Engine.rand() * 46, SPARK_COLS[i % SPARK_COLS.length], i < 5 ? 'willow' : 'sphere', Math.floor(Engine.rand() * 24), i % 2, 34);
+    }
+    launch(96, 86, '#ff4f8b', 'heart', 14);
+    launch(288, 86, '#ff4f8b', 'heart', 22);
+    launch(192, 92, GOLD, 'eleven', 32);
   }
 
   function blowNow() {
@@ -210,7 +288,7 @@ const Finale = (() => {
     lit--;
     Audio_.play('puff');
     blowIdle = 0;
-    if (lit === 0) { stage = S.gifts; t = 0; fanfare(); }
+    if (lit === 0) { stage = S.gifts; t = 0; fanfare(); salvo(); }
   }
 
   function update() {
@@ -254,11 +332,20 @@ const Finale = (() => {
     } else {
       physics();
       fw++;
-      const every = Math.max(7, 34 - total * 2);
+      const full = total >= 40;
+      if (stage === S.fire) {
+        if (fw === 1) bouquet();
+        if (full && fw === 45) flash = 18;
+        if (full && fw < 420) for (let i = 0; i < 2; i++) spark(Engine.rand() * W, -2, (Engine.rand() - 0.5) * 0.2, 0.8 + Engine.rand(), 130, '#ffd23f', 0.012, 0.995);
+        if (fw >= FIRE_LEN) { stage = S.end; t = 0; }
+      }
+      const every = Math.max(7, 34 - total * 2) * (stage === S.end ? 2 : 1);
       if (fw % every === 0) burst(40 + Engine.rand() * 304, 20 + Engine.rand() * 80, 24 + Math.min(30, total * 2), true);
-      if (t > 240 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) onEnd();
+      if (stage === S.end && t > 240 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) onEnd();
     }
-    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.99; p.life--; }
+    if (flash > 0) flash--;
+    updateRockets();
+    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= p.d; p.life--; }
     parts = parts.filter(p => p.life > 0);
   }
 
@@ -324,11 +411,13 @@ const Finale = (() => {
     }
     for (const g of buried) drawGift(ctx, g);
     for (const g of bodies) drawGift(ctx, g);
+    for (const r of rockets) if (r.wait <= 0) { ctx.fillStyle = '#fff6c0'; ctx.fillRect(Math.round(r.x), Math.round(r.y), 2, 4); }
     for (const p of parts) {
       ctx.globalAlpha = Math.min(1, p.life / 25);
       ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
     }
     ctx.globalAlpha = 1;
+    if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash / 18 * 0.55).toFixed(2) + ')'; ctx.fillRect(0, 0, W, H); }
     if (stage === 0) drawText(ctx, 'Ostry oddaje tort!', W / 2, 40, 16, '#ffd23f', 'center');
     if (stage === 1) {
       const l = LINES[line];
@@ -352,16 +441,16 @@ const Finale = (() => {
       drawText(ctx, 'Prezenty dla Ostrego!', W / 2, 14, 16, GOLD, 'center');
       drawText(ctx, 'Prezentów: ' + Math.min(spawned, expected) + ' / ' + expected + (fast ? '' : '   (Esc - szybciej)'), W / 2, 36, 8, '#ffe9a8', 'center');
     }
-    if (stage === S.fire) {
+    if (stage >= S.fire) {
       drawText(ctx, 'Wszystkiego najlepszego, Ostry!', W / 2, 14, 16, '#ffd23f', 'center');
       drawText(ctx, THANKS, W / 2, 36, 8, '#ff7fb0', 'center');
-      if (t > 240) drawText(ctx, 'Spacja - wróć do menu', W / 2, 196, 8, '#ccc', 'center');
+      if (stage === S.end && t > 240) drawText(ctx, 'Spacja - wróć do menu', W / 2, 196, 8, '#ccc', 'center');
     }
   }
 
   return {
     start, update, draw, THANKS,
     get stage() { return STAGE[stage]; },
-    get scene() { return { expected, spawned, bodies: bodies.length, buried: buried.length, gold: bodies.concat(buried).filter(g => g.gold).length }; },
+    get scene() { return { expected, spawned, rockets: rockets.length, parts: parts.length, bodies: bodies.length, buried: buried.length, gold: bodies.concat(buried).filter(g => g.gold).length }; },
   };
 })();
