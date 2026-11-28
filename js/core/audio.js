@@ -51,7 +51,7 @@ const Audio_ = (() => {
     ding: () => { tone(1568, 0.12, 'triangle', 0.07); tone(2352, 0.18, 'sine', 0.05, null, 0.04); },
   };
 
-  const BPM = 148, STEP_S = 60 / BPM / 4, LOOKAHEAD = 0.3;
+  const LOOKAHEAD = 0.3;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const LEAD = [
     [76, 0, 79, 76, 0, 72, 0, 76, 79, 0, 81, 79, 76, 0, 74, 0],
@@ -61,7 +61,49 @@ const Audio_ = (() => {
   ];
   const ROOTS = [48, 45, 41, 43];
   const ARP = [[0, 4, 7], [0, 3, 7], [0, 4, 7], [0, 4, 7]];
+  const WORLDS = {
+    jungle: { bpm: 148, shift: 0, wave: 'square', arp: ARP },
+    beach: { bpm: 132, shift: 2, wave: 'triangle', arp: ARP },
+    city: { bpm: 156, shift: -2, wave: 'square', arp: ARP.map(a => a.slice().reverse()) },
+    cave: { bpm: 120, shift: -5, wave: 'square', arp: [[0, 7, 12], [0, 7, 12], [0, 7, 12], [0, 7, 12]] },
+    tower: { bpm: 140, shift: 3, wave: 'square', arp: [[0, 7, 12], [0, 7, 12], [0, 7, 12], [0, 7, 12]] },
+  };
+  // i = krok w takcie (0..15); wartość [półtony od pierwiastka akordu, długość w krokach]
+  const MOTIFS = {
+    dachshund: { wave: 'sawtooth', vol: 0.026, notes: { 0: [-12, 7], 8: [-7, 7] } },
+    frog: { wave: 'square', vol: 0.022, notes: { 2: [12, 0.5], 4: [16, 0.5], 6: [19, 0.5], 8: [24, 0.5], 10: [19, 0.5], 12: [24, 0.5], 14: [28, 0.5] } },
+    parrot: { wave: 'sine', vol: 0.03, notes: { 2: [36, 0.8], 3: [43, 0.8], 8: [36, 0.8], 9: [43, 0.8], 10: [36, 0.8], 11: [43, 0.8], 12: [36, 0.8], 13: [43, 0.8], 14: [36, 0.8], 15: [43, 0.8] } },
+    hedgehog: { wave: 'sawtooth', vol: 0.02, notes: { 1: [18, 0.4], 3: [13, 0.4], 7: [25, 0.4], 8: [15, 0.4], 12: [18, 0.4], 14: [13, 0.4] } },
+    jrt: { wave: 'square', vol: 0.018, notes: { 0: [19, 0.5], 1: [19, 0.5], 2: [19, 0.5], 4: [19, 0.5], 5: [19, 0.5], 6: [19, 0.5], 8: [19, 0.5], 9: [19, 0.5], 10: [19, 0.5], 12: [19, 0.5], 13: [19, 0.5], 14: [19, 0.5] } },
+  };
+  const NEAR_FAR = 200, NEAR_CLOSE = 80, MOTIF_RANGE = 150, BATTLE_K = 0.8, MAX_TEMPO = 0.25;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+
+  const worldOf = tileset => WORLDS[tileset] ? tileset : 'jungle';
+  const densityOf = k => (k <= 0 ? 0 : k < 0.5 ? 1 : k < 1 ? 2 : 3);
+  const tempoMul = k => 1 + MAX_TEMPO * clamp01(k);
+  const ease = (cur, target) => (target > cur ? Math.min(target, cur + 0.02) : Math.max(target, cur - 0.01));
+  const motifNote = (type, i) => (MOTIFS[type] && MOTIFS[type].notes[i]) || null;
+
+  // Czyste: z danych o sytuacji liczy docelowe parametry muzyki.
+  // in: { world: tileset, enemies: [{ type, d }], boss, mini }
+  function musicParams(inp) {
+    const world = worldOf(inp.world), w = WORLDS[world];
+    const list = (inp.enemies || []).filter(e => e.d < NEAR_FAR).sort((a, b) => a.d - b.d);
+    const dist = list.length ? list[0].d : Infinity;
+    let k = list.length ? clamp01((NEAR_FAR - dist) / (NEAR_FAR - NEAR_CLOSE)) : 0;
+    const battle = !!(inp.boss || inp.mini);
+    if (battle) k = BATTLE_K;
+    const motifs = [];
+    for (const e of list) {
+      if (e.d < MOTIF_RANGE && MOTIFS[e.type] && !motifs.includes(e.type) && motifs.length < 2) motifs.push(e.type);
+    }
+    return { world, k, density: densityOf(k), mul: tempoMul(k), bpm: w.bpm * tempoMul(k), battle, motifs };
+  }
+
   let musicOn = false, timer = null, nextT = 0, step = 0, master = null, noiseBuf = null;
+  const scene = { world: 'jungle', k: 0, motifs: [] };
+  let stepS = 60 / WORLDS.jungle.bpm / 4;
 
   function voice(freq, t0, dur, type, vol) {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -83,10 +125,11 @@ const Audio_ = (() => {
 
   function playStep(n, t0) {
     const bar = Math.floor(n / 16) % 4, i = n % 16;
+    const w = WORLDS[scene.world], sh = w.shift, dens = densityOf(scene.k);
     const lead = LEAD[bar][i];
-    if (lead) voice(hz(lead), t0, STEP_S * 1.7, 'square', 0.05);
-    if (i % 2 === 0) voice(hz(ROOTS[bar] + (i % 4 === 2 ? 12 : 0)), t0, STEP_S * 1.6, 'triangle', 0.16);
-    if (i % 2 === 1) voice(hz(60 + ARP[bar][((i - 1) / 2) % 3] + [0, -3, -7, -5][bar]), t0, STEP_S * 0.9, 'square', 0.018);
+    if (lead) voice(hz(lead + sh), t0, stepS * 1.7, w.wave, 0.05);
+    if (i % 2 === 0) voice(hz(ROOTS[bar] + sh + (i % 4 === 2 ? 12 : 0)), t0, stepS * 1.6, 'triangle', 0.16);
+    if (i % 2 === 1) voice(hz(60 + sh + w.arp[bar][((i - 1) / 2) % 3] + [0, -3, -7, -5][bar]), t0, stepS * 0.9, 'square', 0.018);
     if (i % 8 === 0 || i === 6 || i === 14) {
       const k = ac.createOscillator(), g = ac.createGain();
       k.frequency.setValueAtTime(160, t0); k.frequency.exponentialRampToValueAtTime(40, t0 + 0.1);
@@ -95,14 +138,34 @@ const Audio_ = (() => {
     }
     if (i === 4 || i === 12) noise(t0, 0.1, 0.12, 1200);
     else if (i % 2 === 0) noise(t0, 0.03, 0.04, 7000);
+    if (dens >= 1 && i % 2 === 1) noise(t0, 0.025, 0.025, 8000);
+    if (dens >= 2 && i % 2 === 0) voice(hz(72 + sh + w.arp[bar][(i / 2) % 3] + [0, -3, -7, -5][bar]), t0, stepS * 0.7, 'square', 0.012);
+    if (dens >= 3) {
+      if (i === 10) noise(t0, 0.07, 0.06, 2000);
+      if (i % 4 === 3) voice(hz(ROOTS[bar] + sh - 12), t0, stepS * 0.8, 'triangle', 0.05);
+    }
+    for (const type of scene.motifs) {
+      const m = motifNote(type, i);
+      if (m) voice(hz(ROOTS[bar] + sh + m[0]), t0, stepS * m[1], MOTIFS[type].wave, MOTIFS[type].vol);
+    }
   }
 
   function tick() {
     if (!ac) return;
     while (nextT < ac.currentTime + LOOKAHEAD) {
       if (!muted && nextT > ac.currentTime - 0.05) playStep(step, nextT);
-      nextT += STEP_S; step = (step + 1) % 64;
+      stepS = 60 / (WORLDS[scene.world].bpm * tempoMul(scene.k)) / 4;
+      nextT += stepS; step = (step + 1) % 64;
     }
+  }
+
+  // Wołane co klatkę z gry: płynnie dopasowuje tempo i warstwy do sytuacji.
+  function adapt(inp) {
+    if (muted) return;
+    const p = musicParams(inp);
+    if (p.world !== scene.world) { scene.world = p.world; scene.k = p.k; }
+    else scene.k = ease(scene.k, p.k);
+    scene.motifs = p.motifs;
   }
 
   function music(on) {
@@ -156,5 +219,5 @@ const Audio_ = (() => {
   function toggleMute() { muted = !muted; Save.update(s => { s.mute = muted; }); return muted; }
   function isMuted() { return muted; }
 
-  return { play, note, hit, bass, stab, pad, toggleMute, isMuted, music, get musicOn() { return musicOn; }, get musicStep() { return step; } };
+  return { play, note, hit, bass, stab, pad, toggleMute, isMuted, music, adapt, musicParams, motifNote, ease, scene, get musicOn() { return musicOn; }, get musicStep() { return step; } };
 })();
