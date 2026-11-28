@@ -30,7 +30,7 @@ var GAME_FILES = [
   'js/screens/race_data.js',
   'js/screens/race_draw.js',
   'js/screens/race.js',
-  'js/screens/asteroids.js',
+  'js/screens/invaders.js',
   'js/words_pl.js',
   'js/words_en.js',
   'js/screens/spelling.js',

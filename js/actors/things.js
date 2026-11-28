@@ -111,8 +111,8 @@ const THINGS = {
       if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
       t.nextEntry = Engine.frame + 90;
       Audio_.play('spin');
-      game.state = 'asteroids';
-      Asteroids.start(game);
+      game.state = 'invaders';
+      Invaders.start(game);
     },
     draw(ctx, t) {
       const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
@@ -132,7 +132,7 @@ const THINGS = {
       ctx.fillStyle = '#130d22'; ctx.fillRect(x, y + 25, 26, 5);
       ctx.fillStyle = '#e0392b'; ctx.fillRect(x + 4, y + 26, 3, 3);
       ctx.fillStyle = '#555'; ctx.fillRect(x + 20, y + 26, 2, 3);
-      if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - ASTEROIDY', x + 12, y - 12, 8, '#32c8d0', 'center'); }
+      if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - INWAZJA KOKOSÓW', x + 12, y - 12, 8, '#32c8d0', 'center'); }
     },
   },
   bikeshop: {
