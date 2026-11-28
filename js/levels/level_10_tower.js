@@ -3,7 +3,7 @@ defineLevel({
   name: 'Wieża: Schody Torciakowe',
   tileset: 'tower',
   bg: 'tower',
-  w: 48,
+  w: 76,
   h: 120,
   build(L) {
     // półka z lukru: wierzch to trawa, pod spodem rząd skały
@@ -16,8 +16,12 @@ defineLevel({
     const lift = (x, y) => L.add('mplat', x, y, { w: 3, axis: 'y', range: 8, speed: 0.7 });
     const block = (x, y) => L.set(x, y, 'B');
 
-    L.ground(0, 47, 116);
-    for (let y = 0; y < 116; y++) for (const x of [0, 1, 46, 47]) L.set(x, y, '#');
+    L.ground(0, 75, 116);
+    // lewa ściana na całej wysokości; komnata na szczycie jest szersza od wieży,
+    // więc prawa ściana jest tylko na wysokości komnaty, a pod nią lita skała
+    for (let y = 0; y < 116; y++) for (const x of [0, 1]) L.set(x, y, '#');
+    for (let y = 0; y < 10; y++) for (const x of [74, 75]) L.set(x, y, '#');
+    for (let y = 10; y < 116; y++) for (let x = 46; x <= 75; x++) L.set(x, y, '#');
     L.start = { x: 4, y: 114 };
 
     // piętro 1: zygzak schodów przy prawej ścianie
@@ -40,7 +44,7 @@ defineLevel({
     // piętro 6: półka 26, schody nad nią, szczyt
     shelf(26, 2, 27);
     stairs(26, [15, 20, 15, 20, 15, 20, 15, 20]);
-    shelf(8, 23, 45);
+    shelf(8, 23, 73);
 
     // przegrody: wrogowie patrolują tylko swoją część półki
     block(13, 97); block(21, 97); block(30, 79); block(9, 61); block(22, 61); block(24, 43); block(14, 25); block(25, 7);
@@ -87,6 +91,8 @@ defineLevel({
     L.add('checkpoint', 21, 42, { n: 4 });
     L.add('checkpoint', 25, 24, { n: 5 });
     L.add('checkpoint', 24, 6, { n: 6 });
-    L.add('candle', 43, 6);
+    L.add('checkpoint', 47, 6, { n: 7 });
+    L.add('arena', 51, 7, { boss: 'cukiernik' });
+    L.add('candle', 72, 7);
   },
 });
