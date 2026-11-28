@@ -1,5 +1,6 @@
 const Range = (() => {
-  let ducks = [], shots = [], cursors = [], balloon = null, pops = [], t = 0, ready = 0, end = 0, score = 0, firstPrize = false;
+  // Podgra bez wyjścia w środku: kończy się czasem albo końcem bananów. Przegrana to tylko brak prezentów (plansza „Spróbuj jeszcze raz!”).
+  let ducks = [], shots = [], cursors = [], balloon = null, pops = [], t = 0, ready = 0, end = 0, retry = 0, lock = 0, score = 0, firstPrize = false;
   let mistakes = 0, hint = 0;
 
   function makeDuck(row, n) {
@@ -9,7 +10,7 @@ const Range = (() => {
   }
 
   function start(game) {
-    t = 0; ready = 60; end = 0; score = 0; firstPrize = false; shots = []; pops = []; balloon = null;
+    t = 0; ready = RANGE_DATA.ready; end = 0; retry = 0; lock = 0; score = 0; firstPrize = false; shots = []; pops = []; balloon = null;
     mistakes = 0; hint = 0;
     ducks = [];
     for (let row = 0; row < 3; row++) for (let n = 0; n < 5; n++) ducks.push(makeDuck(row, n));
@@ -47,28 +48,30 @@ const Range = (() => {
     pops.push({ x: best.x, y: RANGE_DATA.rows[best.row].y - 14, text: (RANGE_DATA.points[best.kind] > 0 ? '+' : '') + RANGE_DATA.points[best.kind], life: 35, color: best.kind === 'hat' ? '#ff6ba8' : '#ffd23f' });
     if (best.kind === 'hat') {
       miss();
-      for (const c of cursors) c.bananas = Math.max(0, c.bananas - 1);
     } else mistakes = 0;
     Audio_.play('ding');
   }
 
   function miss() { if (++mistakes >= 2) hint = 240; }
 
+  const target = () => cursors.length > 1 ? RANGE_DATA.target.duo : RANGE_DATA.target.solo;
+
   function finish(game) {
-    const won = score >= (cursors.length > 1 ? 20 : 14);
+    const won = score >= target();
     firstPrize = game.awardMini('range', score, won);
-    end = won ? 150 : -1;
+    shots = [];
+    if (won) end = RANGE_DATA.winFrames; else { end = -1; retry = RANGE_DATA.retryFrames; lock = RANGE_DATA.retryLock; }
   }
 
   function update(game) {
-    if (ready > 0) { ready--; if (Engine.keyHit('Escape')) leave(game); return; }
+    if (ready > 0) { ready--; return; }
     if (end) {
-      if (end > 0 && --end === 0) leave(game);
-      if (end < 0 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) start(game);
-      if (Engine.keyHit('Escape')) leave(game);
+      if (end > 0) { if (--end === 0) leave(game); return; }
+      if (lock > 0) lock--;
+      else if (cursors.some(c => Engine.hit(c.id, 'action'))) { start(game); return; }
+      if (--retry <= 0) leave(game);
       return;
     }
-    if (Engine.keyHit('Escape')) { leave(game); return; }
     t++;
     if (hint) hint--;
     for (const c of cursors) {
@@ -90,7 +93,7 @@ const Range = (() => {
     if (balloon) { balloon.x += 1.4; if (balloon.x > W + 10) balloon = null; }
     for (const s of shots) if (--s.life <= 0) { hitAt(s.tx, s.ty); s.dead = true; }
     shots = shots.filter(s => !s.dead);
-    if (t >= RANGE_DATA.duration) finish(game);
+    if (score >= target() || t >= RANGE_DATA.duration || (!shots.length && cursors.every(c => c.bananas <= 0))) finish(game);
   }
 
   function duck(ctx, d) {
@@ -134,10 +137,10 @@ const Range = (() => {
     cursors.forEach(c => cursor(ctx, c));
     cursors.forEach((c, i) => { const x = cursors.length === 1 ? 174 : 110 + i * 164, hand = i ? '#e58b43' : '#c8532b'; ctx.fillStyle = hand; ctx.fillRect(x - 18, 194 - c.recoil, 16, 13); ctx.fillRect(x + 16, 194 - c.recoil, 16, 13); ctx.fillStyle = '#e5a16b'; ctx.fillRect(x - 8, 197 - c.recoil, 16, 9); ctx.strokeStyle = '#8d5c18'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x + 3, 194 - c.recoil, 12, .25, 2.4); ctx.stroke(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.stroke(); });
     drawText(ctx, 'WYNIK: ' + score, 8, 5, 8, '#fff4d6');
-    const target = cursors.length > 1 ? 20 : 14;
+    const goal = target();
     ctx.fillStyle = '#130d22'; ctx.fillRect(8, 16, 100, 7);
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(10, 18, Math.round(96 * Math.max(0, Math.min(1, score / target))), 3);
-    drawText(ctx, score + '/' + target, 114, 17, 7, '#fff4d6');
+    ctx.fillStyle = '#ffd23f'; ctx.fillRect(10, 18, Math.round(96 * Math.max(0, Math.min(1, score / goal))), 3);
+    drawText(ctx, score + '/' + goal, 114, 17, 7, '#fff4d6');
     ctx.fillStyle = '#130d22'; ctx.fillRect(126, 7, 132, 7); ctx.fillStyle = '#32c8d0'; ctx.fillRect(128, 9, Math.round(128 * Math.max(0, RANGE_DATA.duration - t) / RANGE_DATA.duration), 3);
     drawText(ctx, Math.ceil(Math.max(0, RANGE_DATA.duration - t) / 60) + ' s', W / 2, 7, 7, '#fff', 'center');
     cursors.forEach((c, i) => { const x = cursors.length === 1 ? 278 : 254 + i * 68; drawText(ctx, i ? 'P2' : 'P1', x, 5, 7, c.color); for (let n = 0; n < Math.min(15, c.bananas); n++) { ctx.fillStyle = c.color; ctx.fillRect(x + (n % 5) * 5, 15 + Math.floor(n / 5) * 3, 4, 2); } if (c.reload) drawText(ctx, '...', x + 27, 15, 7, '#fff4d6'); });
@@ -145,8 +148,8 @@ const Range = (() => {
       ctx.fillStyle = '#080d20'; ctx.fillRect(26, 177, 332, 12);
       drawText(ctx, 'Celuj przed kaczkę. Omijaj kapelusze!', W / 2, 179, 8, '#fff4d6', 'center');
     }
-    if (ready) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(58, 78, 268, 55); drawText(ctx, 'GOTOWI?', W / 2, 88, 16, '#ffd23f', 'center'); drawText(ctx, 'Trafiaj kaczki bananami!', W / 2, 112, 8, '#fff', 'center'); }
-    if (end) { ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(48, 64, 288, 88); const won = end > 0; drawText(ctx, won ? 'WYGRANA!' : 'SPRÓBUJ JESZCZE RAZ!', W / 2, 76, 16, won ? '#7fff9a' : '#ff9f9f', 'center'); drawText(ctx, 'Wynik: ' + score, W / 2, 105, 8, '#fff', 'center'); if (won && firstPrize) drawText(ctx, '+3 PREZENTY!', W / 2, 119, 8, '#ffd23f', 'center'); if (!won) drawText(ctx, 'Spacja / Enter - jeszcze raz', W / 2, 134, 8, '#ccc', 'center'); }
+    if (ready) { ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(58, 78, 268, 55); drawText(ctx, 'GOTOWI?', W / 2, 88, 16, '#ffd23f', 'center'); drawText(ctx, 'Trafiaj kaczki bananami!', W / 2, 108, 8, '#fff', 'center'); drawText(ctx, goal + ' punktów = 3 prezenty', W / 2, 119, 8, '#7fff9a', 'center'); }
+    if (end) { ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.fillRect(48, 64, 288, 88); const won = end > 0; drawText(ctx, won ? 'WYGRANA!' : 'SPRÓBUJ JESZCZE RAZ!', W / 2, 76, 16, won ? '#7fff9a' : '#ff9f9f', 'center'); drawText(ctx, 'Wynik: ' + score + (won ? '' : ' z ' + goal), W / 2, 100, 8, '#fff', 'center'); if (won) drawText(ctx, firstPrize ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 114, 8, '#ffd23f', 'center'); if (!won) { drawText(ctx, 'Banan: jeszcze raz', W / 2, 122, 8, '#ffd23f', 'center'); drawText(ctx, 'Za ' + Math.ceil(retry / 60) + ' s wrócisz do miasta', W / 2, 136, 8, '#ccc', 'center'); } }
   }
-  return { start, update, draw, get ducks() { return ducks; }, get cursors() { return cursors; }, get score() { return score; }, hitAt };
+  return { start, update, draw, get end() { return end; }, get retry() { return retry; }, get firstPrize() { return firstPrize; }, get ducks() { return ducks; }, get cursors() { return cursors; }, get score() { return score; }, hitAt };
 })();
