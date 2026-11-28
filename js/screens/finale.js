@@ -23,14 +23,14 @@ const Finale = (() => {
     ['G7', 'G7', 'G7', 'C'],
   ];
   const STAGE = ['intro', 'sing', 'blow', 'fire'];
-  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ;
+  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, total, cast, onEnd, fanfareQ, giftInfo;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
 
-  function start(giftsTotal, end) {
+  function start(giftsTotal, end, gifts) {
     t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = [];
-    total = giftsTotal; onEnd = end; fanfareQ = [];
+    total = giftsTotal; onEnd = end; giftInfo = gifts || { levels: giftsTotal, minis: [] }; fanfareQ = [];
     cast = [
       { s: () => Sprites.curly.standR, w: 20, h: 24, x: -40, tx: 8 },
       { s: () => Sprites.prosty.standR, w: 20, h: 24, x: -80, tx: 50 },

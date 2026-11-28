@@ -257,14 +257,52 @@ const Game = {
     this.state = 'play';
   },
 
+  MINI_PRIZE: 3,
+
+  miniWonNames(levelId) {
+    const m = ((Save.read().lv || {})[levelId] || {}).mini || {};
+    return Object.keys(m).filter(k => m[k].won);
+  },
+
+  miniGifts(levelId) {
+    return this.miniWonNames(levelId).length * this.MINI_PRIZE;
+  },
+
+  // Zapisuje wynik podgry. Zwraca true tylko za pierwszą wygraną (wtedy dostajecie MINI_PRIZE prezentów).
+  awardMini(name, score, won) {
+    let first = false;
+    Save.update(s => {
+      const lv = s.lv = s.lv || {};
+      const e = lv[this.level.id] = lv[this.level.id] || {};
+      const r = (e.mini = e.mini || {})[name] = (e.mini || {})[name] || { won: false, best: 0 };
+      if (score > r.best) r.best = score;
+      if (won && !r.won) { r.won = true; first = true; }
+    });
+    if (first) {
+      Audio_.play('gift');
+      const p = this.players[0];
+      if (p) this.spawnFx('conf', p.cx, p.y);
+    }
+    return first;
+  },
+
+  // Prezenty z całego zapisu: z poziomów i z podgier (lista wygranych podgier do finału).
+  giftTotals() {
+    const lv = Save.read().lv || {};
+    let levels = this.gifts, minis = [];
+    for (const [id, v] of Object.entries(lv)) {
+      if (id !== this.level.id) levels += v.gifts || 0;
+      for (const name of this.miniWonNames(id)) minis.push(name);
+    }
+    return { levels, minis, total: levels + minis.length * this.MINI_PRIZE };
+  },
+
   beatBoss() {
     this.saveProgress();
     this.recordTime();
-    const s = Save.read();
-    let total = this.gifts;
-    for (const [id, v] of Object.entries(s.lv || {})) if (id !== this.level.id) total += v.gifts || 0;
+    const g = this.giftTotals();
     this.state = 'finale';
-    Finale.start(total, () => { this.state = 'title'; });
+    Finale.start(g.total, () => { this.state = 'title'; }, g);
   },
 
   resetProgress() {
@@ -353,7 +391,7 @@ const Game = {
     ctx.restore();
     drawHUD(ctx, this.players, this.time);
     if (this.boss) this.boss.drawHUD(ctx);
-    drawText(ctx, 'Prezenty: ' + this.gifts, 4, 16, 8, '#ffd23f');
+    drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) this.drawPause(ctx);
   },
@@ -382,7 +420,7 @@ const Game = {
     const r = this.result;
     if (r) {
       drawText(ctx, 'Czas: ' + this.fmtTime(r.ms) + (r.ms === r.best ? '  NOWY REKORD!' : ''), W / 2, 74, 8, r.ms === r.best ? '#7fff9a' : '#fff', 'center');
-      drawText(ctx, 'Rekord: ' + this.fmtTime(r.best) + '   Prezenty: ' + this.gifts, W / 2, 90, 8, '#fff', 'center');
+      drawText(ctx, 'Rekord: ' + this.fmtTime(r.best) + '   Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), W / 2, 90, 8, '#fff', 'center');
       drawText(ctx, 'Ostatnie wyniki:', W / 2, 110, 8, '#aaa', 'center');
       r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, 124 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
     }
