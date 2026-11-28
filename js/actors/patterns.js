@@ -1,73 +1,114 @@
-// Podgra „Ciągi i wzory” (poziom beach-1): tablica z ciągiem i 2–3 platformy z odpowiedziami.
+// Podgra „Ciągi i wzory” (poziom beach-1): tablica z ciągiem i 2–3 platformy z odpowiedziami. Krótka (ok. minuta), łatwa, bez wyjścia w środku.
 // Platformy to kafle 'F' (jednokierunkowe, rysuje je ten plik). Zła opada i wraca po chwili, bez kary w tortach.
 // Zadania generuje PatternData.generate(ziarno) z patterns_data.js (ziarno losuje Engine.rand).
+// Kończy się sama: 5 zadań, a każde ma limit czasu i dwóch pomyłek (potem reguła i rozwiązanie, dalej). Gracze nie wyjdą poza tablicę.
+// Po przegranej: „Spróbuj jeszcze raz!”, klawisz banana powtarza, po ok. 4 s bez klawisza gra wraca do poziomu.
 const Patterns = (() => {
-  const ROUNDS = PatternData.ROUNDS, WIN = 6;
+  const ROUNDS = PatternData.ROUNDS, WIN = 4, TASK_FRAMES = 720, RETRY_FRAMES = 240;
   const SHAPE_COL = { o: '#ff6ba8', q: '#32c8d0', t: '#ffd23f', s: '#7fff9a' };
-  let thing = null, tasks = [], idx = 0, right = 0, wrongRun = 0, phase = 'idle', timer = 0, armed = false, firstTry = true;
+  let thing = null, tasks = [], idx = 0, right = 0, wrongs = 0, phase = 'idle', timer = 0, taskT = 0, armed = false, firstTry = true;
   let marks = [], hint = '', result = null;
   const used = new Set();
 
   function setTiles(game, o, ch) { for (let i = 0; i < o.len; i++) game.level.set(o.tx + i, o.ty, ch); }
   const task = () => tasks[idx];
 
+  function clearTiles(game) { if (thing && thing.opts) for (const o of thing.opts) setTiles(game, o, '.'); }
+
   function newRound(game) {
+    clearTiles(game);
     const k = task();
     const starts = k.choices.length === 3 ? [-7, -1, 5] : [-4, 2];
     thing.opts = k.choices.map((c, i) => ({ tx: thing.tx + starts[i], ty: thing.gy - 2, len: 3, choice: c, ok: i === k.correct, state: 'solid', shake: 0 }));
     for (const o of thing.opts) setTiles(game, o, 'F');
-    phase = 'ask'; armed = false; firstTry = true;
+    phase = 'ask'; armed = false; firstTry = true; wrongs = 0; hint = ''; taskT = TASK_FRAMES;
   }
 
+  // Na czas podgry reszta poziomu stoi (wrogowie nie są aktualizowani), a gracze nie wyjdą poza płaski odcinek.
   function start(game, t) {
     thing = t;
     const seed = Math.floor(Engine.rand() * 2147483647);
+    if (used.size > 40) used.clear();
     tasks = PatternData.generate(seed, used);
     for (const k of tasks) used.add(k.sig);
-    idx = 0; right = 0; wrongRun = 0; marks = []; hint = ''; result = null;
+    idx = 0; right = 0; marks = []; hint = ''; result = null;
+    game.shots = [];
+    game.players.forEach((p, i) => {
+      if (p.dead || Math.abs(p.x - t.x) > 9 * TS || Math.abs(p.y - t.y) > 10 * TS) { p.dead = false; p.hp = Math.max(p.hp, 1); p.x = t.x + 4 + i * 14; p.y = t.gy * TS - p.h; p.vx = p.vy = 0; p.hook = null; }
+    });
     game.state = 'pattern';
     Audio_.play('checkpoint');
     newRound(game);
   }
 
   function clear(game) {
-    if (thing && thing.opts) for (const o of thing.opts) setTiles(game, o, '.');
+    clearTiles(game);
     if (thing) thing.opts = null;
-    phase = 'idle';
+    phase = 'idle'; hint = '';
   }
 
   function leave(game) { clear(game); if (game.state === 'pattern') game.state = 'play'; }
+
+  function confine(game) {
+    for (const p of game.players) {
+      const lo = (thing.tx - 8) * TS, hi = (thing.tx + 8) * TS - p.w;
+      if (p.x < lo) { p.x = lo; p.vx = 0; } else if (p.x > hi) { p.x = hi; p.vx = 0; }
+    }
+  }
 
   function standing(game, o) {
     return game.players.some(p => !p.dead && p.vy >= 0 && Math.abs(p.y + p.h - o.ty * TS) <= 2 && p.x + p.w > o.tx * TS && p.x < (o.tx + o.len) * TS);
   }
 
+  function reveal(game) {
+    marks.push('miss'); hint = 'Reguła: ' + task().hint + ' Odpowiedź: ' + task().answer; phase = 'reveal'; timer = 170;
+    for (const o of thing.opts) {
+      if (o.ok) { o.state = 'lit'; setTiles(game, o, 'F'); } else { o.state = 'gone'; setTiles(game, o, '.'); }
+    }
+  }
+
   function choose(game, o) {
     if (o.ok) {
       o.state = 'lit'; marks.push(firstTry ? 'ok' : 'miss'); if (firstTry) right++;
-      wrongRun = 0; hint = ''; phase = 'good'; timer = 80;
+      phase = 'good'; timer = 80;
       Audio_.play('ding');
     } else {
-      o.state = 'shake'; o.shake = 36; firstTry = false; wrongRun++;
-      if (wrongRun >= 2) hint = task().hint;
-      phase = 'bad'; timer = 36 + 90;
+      o.state = 'shake'; o.shake = 36; firstTry = false; wrongs++;
       Audio_.play('stomp');
+      if (wrongs >= 2) reveal(game); else { phase = 'bad'; timer = 50; }
     }
   }
 
   function finish(game) {
     const won = right >= WIN;
     result = { right, won, first: game.awardMini('wzory', right, won) };
-    phase = 'end'; timer = 200;
-    for (const o of thing.opts) setTiles(game, o, '.');
+    phase = won ? 'end' : 'retry'; timer = won ? 220 : RETRY_FRAMES;
+    clearTiles(game);
+    thing.opts = [];
+  }
+
+  function next(game) {
+    if (idx + 1 >= ROUNDS) finish(game); else { idx++; newRound(game); }
   }
 
   function update(game) {
-    if (Engine.keyHit('Escape')) { leave(game); return; }
+    const enemies = game.enemies;
+    game.enemies = [];
     game.updatePlay();
+    game.enemies = enemies;
     if (game.state !== 'pattern') { clear(game); return; }
-    if (!game.players.some(p => !p.dead && Math.abs(p.x - thing.x) < 12 * TS && Math.abs(p.y - thing.y) < 10 * TS)) { leave(game); return; }
-    if (phase === 'end') { if (--timer <= 0 || Engine.keyHit('Space') || Engine.keyHit('Enter')) leave(game); return; }
+    if (game.paused) return;
+    confine(game);
+    if (phase === 'end') { if (--timer <= 0) leave(game); return; }
+    if (phase === 'retry') {
+      timer--;
+      if (timer <= 0) leave(game);
+      else if (timer < RETRY_FRAMES - 30 && game.players.some(p => Engine.hit(p.id, 'action'))) start(game, thing);
+      return;
+    }
+    if (phase === 'ask' || phase === 'bad') {
+      if (--taskT <= 0) { reveal(game); return; }
+    }
     if (phase === 'ask') {
       const on = thing.opts.filter(o => standing(game, o));
       if (!armed) armed = !on.length;
@@ -80,10 +121,7 @@ const Patterns = (() => {
         for (const o of thing.opts) if (o.state === 'gone') { o.state = 'solid'; setTiles(game, o, 'F'); }
         phase = 'ask'; armed = false;
       }
-    } else if (phase === 'good' && --timer <= 0) {
-      idx++;
-      if (idx >= ROUNDS) finish(game); else newRound(game);
-    }
+    } else if ((phase === 'good' || phase === 'reveal') && --timer <= 0) next(game);
   }
 
   function drawShape(ctx, id, cx, cy, r, col) {
@@ -97,7 +135,7 @@ const Patterns = (() => {
   }
 
   function drawItem(ctx, k, text, cx, y, col) {
-    if (k.kind === 'shape') drawShape(ctx, text, cx, y + 9, 6, col);
+    if (k.kind === 'shape' && text !== '?') drawShape(ctx, text, cx, y + 9, 6, col);
     else drawText(ctx, text, cx, y + 4, 9, col || '#fff4d6', 'center');
   }
 
@@ -111,14 +149,14 @@ const Patterns = (() => {
     ctx.fillStyle = lit ? '#9bf08a' : '#d9a85f'; ctx.fillRect(x, y, w, 2);
     ctx.fillStyle = lit ? '#2e9a3a' : '#8b5a2b'; for (let i = 1; i < o.len; i++) ctx.fillRect(x + i * TS - 1, y + 2, 1, 6);
     if (o.state === 'shake') { ctx.fillStyle = '#2a1a0a'; ctx.fillRect(x + 14, y, 1, 8); ctx.fillRect(x + 31, y + 2, 1, 6); }
-    const cx = x + w / 2, bw = k.kind === 'cipher' ? 26 : 22;
+    const cx = x + w / 2, bw = 22;
     ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(cx - bw / 2, y - 22, bw, 17);
     drawItem(ctx, k, o.choice, Math.round(cx), y - 22, lit ? '#7fff9a' : null);
     if (k.kind === 'shape' && lit) drawShape(ctx, o.choice, Math.round(cx), y - 13, 6, '#9bf08a');
   }
 
   function drawBoard(ctx, t, k, filled, hop) {
-    const cell = k ? (k.kind === 'cipher' ? 34 : 22) : 22;
+    const cell = 22;
     const items = k ? k.shown.concat([filled || k.ask]) : ['2', '4', '8', '?'];
     const w = items.length * cell + 12, cx = Math.round(t.x + 8 - Camera.x), x0 = cx - Math.round(w / 2);
     const y = Math.round(t.gy * TS - 100 - Camera.y) + hop;
@@ -137,7 +175,7 @@ const Patterns = (() => {
   }
 
   function drawWorld(ctx, t, game) {
-    const active = t === thing && t.opts;
+    const active = t === thing && t.opts && phase !== 'idle';
     const hop = active && phase === 'good' ? -Math.abs(Math.round(Math.sin(Engine.frame / 4) * 3)) : 0;
     if (!active) {
       drawBoard(ctx, t, null, null, 0);
@@ -145,7 +183,7 @@ const Patterns = (() => {
       return;
     }
     const k = task();
-    drawBoard(ctx, t, k, phase === 'good' || phase === 'end' ? (k.kind === 'cipher' ? k.ask.replace('?', k.answer) : k.answer) : null, hop);
+    drawBoard(ctx, t, k, ['good', 'reveal', 'end', 'retry'].includes(phase) ? k.answer : null, hop);
     for (const o of t.opts) drawPlank(ctx, o, k);
   }
 
@@ -160,26 +198,26 @@ const Patterns = (() => {
       ctx.fillRect(bx + i * barW + 1, 35, barW - 4, 4);
     }
     const msg = phase === 'ask' && !armed ? ['Zejdź na ziemię i wybierz odpowiedź', '#fff'] : phase === 'ask' ? ['Wskocz na platformę z dobrą odpowiedzią!', '#fff']
-      : phase === 'bad' ? ['Ojej! Spróbuj jeszcze raz', '#ff9f9f'] : phase === 'good' ? ['Dobrze!', '#7fff9a'] : null;
+      : phase === 'bad' ? ['Ojej! Spróbuj jeszcze raz', '#ff9f9f'] : phase === 'good' ? ['Dobrze!', '#7fff9a'] : phase === 'reveal' ? ['Zobacz, jak to działa', '#ffd23f'] : null;
     if (msg) { ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(W / 2 - 120, H - 54, 240, 14); drawText(ctx, msg[0], W / 2, H - 51, 8, msg[1], 'center'); }
-    if (hint && phase !== 'end') {
-      ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(20, H - 30, W - 40, 20);
-      drawText(ctx, 'Podpowiedź: ' + hint, W / 2, H - 25, 8, '#ffd23f', 'center');
+    if (hint && phase === 'reveal') {
+      ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(10, H - 34, W - 20, 20);
+      drawText(ctx, hint, W / 2, H - 29, 8, '#ffd23f', 'center');
     }
-    drawText(ctx, 'Esc - wyjdź', W - 4, H - 12, 8, '#ccc', 'right');
-    if (phase === 'end' && result) {
+    if ((phase === 'end' || phase === 'retry') && result) {
       ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(48, 70, 288, 76);
-      drawText(ctx, result.won ? 'WYGRANA!' : 'PRAWIE!', W / 2, 78, 16, result.won ? '#7fff9a' : '#ff9f9f', 'center');
-      drawText(ctx, 'Dobrze: ' + result.right + ' z ' + ROUNDS, W / 2, 104, 8, '#fff', 'center');
+      drawText(ctx, result.won ? 'WYGRANA!' : 'Spróbuj jeszcze raz!', W / 2, 78, 16, result.won ? '#7fff9a' : '#ff9f9f', 'center');
+      drawText(ctx, 'Dobrze: ' + result.right + ' z ' + ROUNDS + ' (trzeba ' + WIN + ')', W / 2, 104, 8, '#fff', 'center');
       if (result.first) drawText(ctx, '+3 PREZENTY!', W / 2, 118, 8, '#ffd23f', 'center');
-      else if (!result.won) drawText(ctx, 'Tablica czeka na kolejną próbę', W / 2, 118, 8, '#ccc', 'center');
+      else if (phase === 'retry') drawText(ctx, 'Klawisz banana - jeszcze raz', W / 2, 118, 8, '#ccc', 'center');
     }
   }
 
   function init(game, t) {
     t.tx = Math.round(t.x / TS);
     t.opts = null; t.near = 0;
+    thing = null; phase = 'idle';
   }
 
-  return { start, init, update, drawWorld, drawOverlay, leave, get phase() { return phase; }, get right() { return right; }, get thing() { return thing; }, get idx() { return idx; }, get task() { return tasks[idx]; }, ROUNDS, WIN };
+  return { start, init, update, drawWorld, drawOverlay, leave, get phase() { return phase; }, get state() { return thing && thing.opts && thing.opts.map(o => o.state); }, get taskT() { return taskT; }, get hint() { return hint; }, get marks() { return marks; }, get right() { return right; }, get thing() { return thing; }, get idx() { return idx; }, get task() { return tasks[idx]; }, ROUNDS, WIN };
 })();
