@@ -1,10 +1,13 @@
 // Podgra „Który to kontynent” (poziom 9, SPEC „Podgra 9”): na ścianie jaskini wisi
 // mapa świata. Kontynenty to kątowe płaszczyzny o płaskich wypełnieniach (kubizm
 // jak tło poziomu 9). Odpowiada się rzutem bananem: w kontynent (pytania o zwierzęta,
-// kraje i miejsca) albo w bąbel z nazwą (stolice). 10 pytań, wygrana przy co najmniej 8.
+// kraje i miejsca) albo w bąbel z nazwą (stolice). 6 pytań, wygrana przy co najmniej 4.
+// Bez Esc i bez „Pomiń”: podgra kończy się sama (limit czasu na pytanie, dwie próby,
+// potem pokazuje odpowiedź i idzie dalej). Przegrana: „Spróbuj jeszcze raz!”.
 const Atlas = (() => {
-  const ROUNDS = 10, WIN = 8;
-  const READY_T = 120, GOOD_T = 90, BAD_T = 55;
+  const ROUNDS = 6, WIN = 4, CAPITALS = 2;
+  const READY_T = 120, GOOD_T = 70, BAD_T = 40, REVEAL_T = 100, ASK_T = 12 * 60;
+  const TRIES = 2, RETRY_T = 240, WON_T = 150, RETRY_LOCK = 30;
   const BANANA_V = 5, AIM_STEP = 0.045, AIM_MIN = 0.12, AIM_MAX = Math.PI - 0.12;
   const LEDGE_Y = 194;                       // półka, na której stoją małpy (ekran)
   const MAP = { x: 10, y: 34, w: 364, h: 132 }; // panel mapy (ekran), wnętrze w tym układzie
@@ -63,8 +66,8 @@ const Atlas = (() => {
     { pts: [[240, 124], [266, 118], [262, 131]], c: '#2a3b5c' },
   ];
 
-  let q = null, order = [], idx = 0, right = 0, wrongRun = 0, firstTry = true, hintOn = false;
-  let phase = 'idle', timer = 0, ready = 0, end = 0, t = 0, result = null, flash = null, shake = 0;
+  let q = null, order = [], idx = 0, right = 0, tries = 0, hintOn = false, revealed = false, msg = '';
+  let phase = 'idle', timer = 0, askT = 0, ready = 0, end = 0, t = 0, result = null, flash = null, shake = 0;
   let bubbles = [], throwers = [], bananas = [], pops = [], markList = new Array(ROUNDS).fill(null);
   const used = new Set();
 
@@ -95,14 +98,28 @@ const Atlas = (() => {
     return null;
   }
 
-  // 10 pytań na podejście bez powtórek; tasowanie przez Engine.rand
-  // (zużyte pytania wracają do puli, dopiero gdy się skończą)
-  function pickQuestions(n) {
-    let pool = GEO_QUESTIONS.map((w, i) => i).filter(i => !used.has(i));
-    if (pool.length < n) { used.clear(); pool = GEO_QUESTIONS.map((w, i) => i); }
+  // n pytań na podejście bez powtórek: CAPITALS o stolice, reszta o kontynenty
+  // (zużyte pytania wracają do puli danego rodzaju, dopiero gdy się skończą);
+  // tasowanie przez Engine.rand
+  function drawFrom(kind, n) {
+    let pool = GEO_QUESTIONS.map((w, i) => i).filter(i => !!GEO_QUESTIONS[i].opts === kind && !used.has(i));
+    if (pool.length < n) {
+      GEO_QUESTIONS.forEach((w, i) => { if (!!w.opts === kind) used.delete(i); });
+      pool = GEO_QUESTIONS.map((w, i) => i).filter(i => !!GEO_QUESTIONS[i].opts === kind);
+    }
     const out = [];
     while (out.length < n) out.push(pool.splice(Math.floor(Engine.rand() * pool.length), 1)[0]);
     for (const i of out) used.add(i);
+    return out;
+  }
+
+  function pickQuestions(n) {
+    const caps = Math.min(CAPITALS, n);
+    const out = drawFrom(true, caps).concat(drawFrom(false, n - caps));
+    for (let i = out.length - 1; i > 0; i--) {
+      const k = Math.floor(Engine.rand() * (i + 1));
+      [out[i], out[k]] = [out[k], out[i]];
+    }
     return out;
   }
 
@@ -110,7 +127,8 @@ const Atlas = (() => {
 
   function newQuestion() {
     q = GEO_QUESTIONS[order[idx]];
-    firstTry = true; wrongRun = 0; hintOn = false; flash = null;
+    tries = 0; hintOn = false; revealed = false; msg = ''; flash = null;
+    askT = ASK_T; bananas = [];
     bubbles = [];
     if (q.opts) {
       const names = q.opts.slice();
@@ -145,34 +163,43 @@ const Atlas = (() => {
     }
   }
 
-  function good(game, x, y) {
-    markList[idx] = firstTry ? 'ok' : 'miss';
-    if (firstTry) right++;
+  function answerName() {
+    return q.opts ? q.a : CONTINENTS.find(c => c.id === q.a).name;
+  }
+
+  function good(x, y) {
+    markList[idx] = 'ok'; right++;
     phase = 'good'; timer = GOOD_T;
     Audio_.play('ding');
     spawnPops(x, y, '#7fff9a');
   }
 
+  function reveal(why) {
+    markList[idx] = 'miss'; revealed = true; hintOn = true;
+    msg = (why || '') + 'Odpowiedź: ' + answerName();
+    phase = 'reveal'; timer = REVEAL_T; bananas = [];
+    Audio_.play('puff');
+  }
+
   function wrong() {
-    firstTry = false; wrongRun++;
-    if (wrongRun >= 2) hintOn = true;
+    tries++;
+    hintOn = true; askT = Math.max(askT, 5 * 60); msg = 'Nie ta odpowiedź. Spróbuj jeszcze raz!';
+    if (tries >= TRIES) return reveal();
     phase = 'bad'; timer = BAD_T;
     Audio_.play('stomp');
     shake = 8;
   }
 
-  function hitContinent(game, c, x, y) {
-    if (c.id === q.a) { flash = { kind: 'ok', id: c.id, t: GOOD_T }; good(game, x, y); }
+  function hitContinent(c, x, y) {
+    if (c.id === q.a) { flash = { kind: 'ok', id: c.id, t: GOOD_T }; good(x, y); }
     else { flash = { kind: 'bad', id: c.id, t: BAD_T }; wrong(); }
   }
 
-  function hitBubble(game, b) {
-    if (b.ok) { good(game, MAP.x + b.slot[0], MAP.y + b.slot[1]); return; }
+  function hitBubble(b) {
+    if (b.ok) { good(MAP.x + b.slot[0], MAP.y + b.slot[1]); return; }
     b.popped = true;
-    phase = 'bad'; timer = BAD_T;
     Audio_.play('puff');
-    firstTry = false; wrongRun++;
-    if (wrongRun >= 2) hintOn = true;
+    wrong();
   }
 
   function throwBanana(th) {
@@ -187,21 +214,21 @@ const Atlas = (() => {
     const won = right >= WIN;
     result = { right, won, first: game.awardMini('atlas', right, won) };
     phase = 'end';
-    end = won ? 150 : -1;
+    end = won ? WON_T : -RETRY_T;
   }
 
   function update(game) {
-    if (ready > 0) { ready--; if (Engine.keyHit('Escape')) leave(game); return; }
+    if (ready > 0) { ready--; return; }
     if (phase === 'end') {
-      if (end > 0 && --end <= 0) return leave(game);
-      if (end < 0 && (Engine.keyHit('Space') || Engine.keyHit('Enter'))) return start(game);
-      if (Engine.keyHit('Escape')) return leave(game);
+      if (end > 0) { if (--end <= 0) leave(game); return; }
+      if (end >= RETRY_LOCK - RETRY_T && throwers.some(th => Engine.hit(th.id, 'action'))) return start(game);
+      if (++end >= 0) leave(game);
       return;
     }
-    if (Engine.keyHit('Escape')) return leave(game);
     t++;
     if (flash && --flash.t <= 0) flash = null;
     if (shake > 0) shake--;
+    if (phase === 'ask' && --askT <= 0) reveal('Czas minął! ');
 
     for (const th of throwers) {
       if (Engine.held(th.id, 'left')) th.a = Math.min(AIM_MAX, th.a + AIM_STEP);
@@ -222,7 +249,7 @@ const Atlas = (() => {
           const dx = (b.x - bx) / (w / 2 + 5), dy = (b.y - by) / 13;
           if (dx * dx + dy * dy <= 1) {
             b.dead = true;
-            if (phase === 'ask') hitBubble(game, bb);
+            if (phase === 'ask') hitBubble(bb);
             break;
           }
         }
@@ -230,7 +257,7 @@ const Atlas = (() => {
         const c = hitPanel(px, py);
         if (c) {
           b.dead = true;
-          if (phase === 'ask') hitContinent(game, c, b.x, b.y);
+          if (phase === 'ask') hitContinent(c, b.x, b.y);
           else spawnPops(b.x, b.y, '#8a8aa0', 3);
         }
       }
@@ -240,7 +267,7 @@ const Atlas = (() => {
     for (const p of pops) { p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life--; }
     pops = pops.filter(p => p.life > 0);
 
-    if (phase === 'good' && --timer <= 0) {
+    if ((phase === 'good' || phase === 'reveal') && --timer <= 0) {
       idx++;
       if (idx >= ROUNDS) finish(game); else newQuestion();
     } else if (phase === 'bad' && --timer <= 0) phase = 'ask';
@@ -268,21 +295,21 @@ const Atlas = (() => {
 
     const pulse = 0.5 + 0.5 * Math.sin(t / 5);
     for (const c of CONTINENTS) {
-      const isAns = q && !q.opts && c.id === q.a;
+      const isAns = q && !q.opts && c.id === q.a && revealed;
       const fl = flash && flash.id === c.id ? flash : null;
       const lit = fl && fl.kind === 'ok';
       for (const s of c.shapes) {
         poly(ctx, s.pts, MAP.x, MAP.y, s.c, OUT);
         if (lit) { ctx.globalAlpha = 0.45; poly(ctx, s.pts, MAP.x, MAP.y, '#7fff9a', null); ctx.globalAlpha = 1; }
         else if (fl) { ctx.globalAlpha = 0.4; poly(ctx, s.pts, MAP.x, MAP.y, '#e0392b', null); ctx.globalAlpha = 1; }
-        else if (isAns && hintOn) {
+        else if (isAns) {
           ctx.globalAlpha = 0.25 + 0.35 * pulse; poly(ctx, s.pts, MAP.x, MAP.y, '#ffd23f', null); ctx.globalAlpha = 1;
           ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.5; ctx.stroke();
         }
       }
       if (lit) drawText(ctx, c.name, MAP.x + c.center[0], MAP.y + c.center[1] - 4, 8, '#7fff9a', 'center');
       else if (fl) drawText(ctx, c.name, MAP.x + c.center[0], MAP.y + c.center[1] - 4, 8, '#ff9f9f', 'center');
-      else if (isAns && hintOn) drawText(ctx, c.name, MAP.x + c.center[0], MAP.y + c.center[1] - 4, 8, '#ffd23f', 'center');
+      else if (isAns) drawText(ctx, c.name, MAP.x + c.center[0], MAP.y + c.center[1] - 4, 8, '#ffd23f', 'center');
     }
     // rama na wierzchu: kontynenty nie wychodzą poza kartę mapy
     ctx.strokeStyle = '#3a2c22'; ctx.lineWidth = 2; ctx.strokeRect(MAP.x - 1, MAP.y - 1, MAP.w + 2, MAP.h + 2);
@@ -303,7 +330,7 @@ const Atlas = (() => {
         ctx.beginPath(); ctx.moveTo(x - 4, y + 4); ctx.lineTo(x + 4, y + 12); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x - 4, y + 12); ctx.stroke();
         continue;
       }
-      const isHint = hintOn && b.ok;
+      const isHint = revealed && b.ok;
       const pulse = 0.5 + 0.5 * Math.sin(t / 5);
       ctx.fillStyle = isHint ? '#ffe9a8' : '#e8ecf4';
       ctx.beginPath(); ctx.ellipse(x, y, w / 2, 13, 0, 0, Math.PI * 2); ctx.fill();
@@ -572,13 +599,14 @@ const Atlas = (() => {
     }
     if (hintOn && phase !== 'end') {
       ctx.fillStyle = 'rgba(19,13,34,0.85)'; ctx.fillRect(16, 167, W - 32, 13);
-      drawText(ctx, 'Podpowiedź: ' + q.hint, W / 2, 169, 8, '#ffd23f', 'center');
+      if (revealed) drawText(ctx, msg, W / 2, 169, 8, '#ffd23f', 'center');
+      else drawText(ctx, 'Podpowiedź: ' + q.hint, W / 2, 169, 8, '#ffd23f', 'center');
     }
+    if (phase === 'ask' && askT < 6 * 60) drawText(ctx, 'czas: ' + Math.ceil(askT / 60), W - 6, 13, 8, '#ff9f9f', 'right');
     if (t < 600 && !ready && phase !== 'end') {
       const two = throwers.length > 1;
       drawText(ctx, two ? 'P1: A D celują, C rzuca    P2: strzałki celują, kropka rzuca' : 'A D celują, C rzuca bananem', W / 2, 202, 7, '#9a9ab0', 'center');
     }
-    drawText(ctx, 'Esc - wyjście', W - 4, H - 11, 8, '#6a6a80', 'right');
   }
 
   function drawLedge(ctx) {
@@ -595,11 +623,10 @@ const Atlas = (() => {
     drawText(ctx, 'MAPA ŚWIATA', W / 2, 54, 16, '#ffd23f', 'center');
     drawText(ctx, 'Odpowiadaj bananem: traf we właściwy', W / 2, 78, 8, '#fff', 'center');
     drawText(ctx, 'kontynent albo w bąbel z nazwą!', W / 2, 90, 8, '#fff', 'center');
-    drawText(ctx, ROUNDS + ' pytań, ' + WIN + ' dobrych = 3 prezenty', W / 2, 106, 8, '#7fff9a', 'center');
+    drawText(ctx, ROUNDS + ' pytań, ' + WIN + ' dobre = 3 prezenty', W / 2, 106, 8, '#7fff9a', 'center');
     drawText(ctx, 'P1: A D celują, C rzuca', W / 2, 124, 8, '#ffd23f', 'center');
     if (throwers.length > 1) drawText(ctx, 'P2: strzałki celują, kropka rzuca', W / 2, 136, 8, '#7fd6ff', 'center');
-    drawText(ctx, 'Błąd nie kosztuje tortu, tylko czas', W / 2, 154, 8, '#ccc', 'center');
-    drawText(ctx, 'Esc - powrót do jaskini', W / 2, 162, 8, '#6a6a80', 'center');
+    drawText(ctx, 'Błąd nie kosztuje tortu. Masz dwie próby na pytanie.', W / 2, 154, 8, '#ccc', 'center');
   }
 
   function endCard(ctx) {
@@ -611,10 +638,11 @@ const Atlas = (() => {
       drawText(ctx, result && result.first ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
       if (end < 90) drawText(ctx, 'Za chwilę wrócisz do jaskini...', W / 2, 136, 8, '#ccc', 'center');
     } else {
-      drawText(ctx, 'PRAWIE!', W / 2, 70, 16, '#ff9f9f', 'center');
+      drawText(ctx, 'Spróbuj jeszcze raz!', W / 2, 70, 14, '#ff9f9f', 'center');
       drawText(ctx, 'Dobrze: ' + right + ' z ' + ROUNDS + ' (trzeba ' + WIN + ')', W / 2, 98, 8, '#fff', 'center');
-      drawText(ctx, 'Spacja / Enter - jeszcze raz', W / 2, 120, 8, '#ffd23f', 'center');
-      drawText(ctx, 'Esc - powrót do jaskini', W / 2, 136, 8, '#ccc', 'center');
+      drawText(ctx, 'Rzuć bananem - nowa mapa', W / 2, 116, 8, '#ffd23f', 'center');
+      drawText(ctx, 'Albo za chwilę wrócisz do jaskini', W / 2, 130, 8, '#ccc', 'center');
+      drawText(ctx, String(Math.ceil(-end / 60)), W / 2, 144, 8, '#8a8aa0', 'center');
     }
   }
 
@@ -642,14 +670,14 @@ const Atlas = (() => {
   }
 
   return {
-    start, update, draw, leave, throwBanana, inPoly, hitPanel, shotBlocked, pickQuestions,
-    continents: CONTINENTS, ROUNDS, WIN, MAP, LEDGE_Y, BUBBLE_SLOTS,
+    start, update, draw, throwBanana, inPoly, hitPanel, shotBlocked, pickQuestions,
+    continents: CONTINENTS, ROUNDS, WIN, TRIES, READY_T, RETRY_T, WON_T, ASK_T, MAP, LEDGE_Y, BUBBLE_SLOTS,
     spots1: SPOTS_1P, spots2: SPOTS_2P, iconKeys: Object.keys(ICONS), flagList: FLAG_KEYS,
     get q() { return q; }, get phase() { return phase; }, get idx() { return idx; },
     get right() { return right; }, get marks() { return markList; }, get bubbles() { return bubbles; },
     get throwers() { return throwers; }, get bananas() { return bananas; }, get pops() { return pops; },
     get ready() { return ready; }, get end() { return end; }, get hintOn() { return hintOn; },
-    get wrongRun() { return wrongRun; }, get flash() { return flash; },
+    get tries() { return tries; }, get revealed() { return revealed; }, get askT() { return askT; }, get flash() { return flash; },
     get firstPrize() { return !!(result && result.first); },
   };
 })();
