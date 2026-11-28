@@ -10,6 +10,7 @@ const SLOT_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 const DICTATION_BOX = t => ({ x: t.x - 16, y: t.gy * TS - 32, w: 48, h: 32 });
 const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
 const ARCADE_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
+const BIKESHOP_BOX = t => ({ x: t.x - 6, y: t.y, w: 44, h: 32 });
 
 function drawThingSprite(bobbing) {
   return (ctx, t) => {
@@ -132,6 +133,34 @@ const THINGS = {
       ctx.fillStyle = '#e0392b'; ctx.fillRect(x + 4, y + 26, 3, 3);
       ctx.fillStyle = '#555'; ctx.fillRect(x + 20, y + 26, 2, 3);
       if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - ASTEROIDY', x + 12, y - 12, 8, '#32c8d0', 'center'); }
+    },
+  },
+  bikeshop: {
+    box: BIKESHOP_BOX,
+    init(game, t) { t.nextEntry = 0; t.nearT = 0; },
+    onTouch(game, p, t) {
+      if (game.state !== 'play') return;
+      t.nearT = 2;
+      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
+      t.nextEntry = Engine.frame + 90;
+      Audio_.play('spin');
+      game.state = 'race';
+      Race.start(game);
+    },
+    draw(ctx, t) {
+      const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
+      ctx.fillStyle = '#130d22'; ctx.fillRect(x - 6, y - 2, 44, 8);
+      drawText(ctx, 'ROWERY', x + 16, y - 2, 7, '#ffd23f', 'center');
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fff4d6' : '#32c8d0'; ctx.fillRect(x - 6 + i * 7, y + 6, 7, 5); }
+      ctx.fillStyle = '#7a4a26'; ctx.fillRect(x - 4, y + 11, 3, 21); ctx.fillRect(x + 33, y + 11, 3, 21);
+      ctx.fillStyle = '#251a39'; ctx.fillRect(x - 1, y + 11, 34, 21);
+      ctx.fillStyle = '#8d5030'; ctx.fillRect(x - 3, y + 22, 38, 4); ctx.fillStyle = '#f2c078'; ctx.fillRect(x - 3, y + 22, 38, 1);
+      [[x + 1, '#d6402b'], [x + 18, '#e8993a']].forEach(([bx, c]) => {
+        ctx.strokeStyle = '#9aa3ad'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(bx + 4, y + 28, 3.5, 0, Math.PI * 2); ctx.arc(bx + 12, y + 28, 3.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = c; ctx.fillRect(bx + 4, y + 22, 8, 2); ctx.fillRect(bx + 11, y + 19, 2, 4);
+      });
+      if (t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - WYŚCIG', x + 16, y - 14, 8, '#32c8d0', 'center'); }
     },
   },
   dictation: {
