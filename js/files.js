@@ -35,6 +35,7 @@ var GAME_FILES = [
   'js/actors/miniboss_zabi.js',
   'js/actors/miniboss_goryl.js',
   'js/actors/miniboss_nietoperz.js',
+  'js/actors/miniboss_krab.js',
   'js/screens/finale.js',
   'js/screens/states.js',
   'js/levels/level_01_jungle.js',
