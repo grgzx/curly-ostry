@@ -46,6 +46,7 @@ const Audio_ = (() => {
     boom: () => { tone(120, 0.25, 'sawtooth', 0.05, 40); tone(1500, 0.2, 'square', 0.025, 300, 0.02); },
     puff: () => tone(900, 0.18, 'triangle', 0.06, 200),
     respawn: () => tone(300, 0.25, 'triangle', 0.07, 900),
+    ding: () => { tone(1568, 0.12, 'triangle', 0.07); tone(2352, 0.18, 'sine', 0.05, null, 0.04); },
   };
 
   const BPM = 148, STEP_S = 60 / BPM / 4, LOOKAHEAD = 0.3;

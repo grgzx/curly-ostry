@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które ścigają Ostrego, bo ten porwał urodzinowy tort. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), a na końcu **walka z Ostrym i finał „Sto lat”**. Mapa-tort, muzyka adaptacyjna, przyciski dotykowe i podgry są w planach (patrz [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md)).
+Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), a na końcu **walka z Ostrym i finał „Sto lat”**. W mieście można też wejść do budki **STRZELNICA**: trafiaj metalowe kaczki przez 45 sekund, aby zdobyć 3 prezenty. Mapa-tort, muzyka adaptacyjna, przyciski dotykowe i pozostałe podgry są w planach (patrz [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ## Jak zagrać
 

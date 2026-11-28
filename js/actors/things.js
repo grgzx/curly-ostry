@@ -7,6 +7,7 @@
 
 const THING_BOX = t => ({ x: t.x, y: t.y, w: 12, h: 14 });
 const SLOT_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
+const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
 
 function drawThingSprite(bobbing) {
   return (ctx, t) => {
@@ -93,4 +94,30 @@ const THINGS = {
   },
   slot1: slotThing,
   slot2: slotThing,
+  rangebooth: {
+    box: RANGE_BOX,
+    init(game, t) { t.nextEntry = 0; },
+    onTouch(game, p, t) {
+      if (Engine.frame < t.nextEntry || game.state !== 'play') return;
+      t.nextEntry = Engine.frame + 90;
+      game.rangeExit = { x: t.x - 18, y: t.y + 12 };
+      game.state = 'range';
+      Range.start(game);
+    },
+    draw(ctx, t) {
+      const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);
+      const lamp = Math.floor(Engine.frame / 12) % 2;
+      ctx.fillStyle = '#130d22'; ctx.fillRect(x - 6, y - 4, 44, 11);
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = (i + lamp) % 2 ? '#ffd23f' : '#fff4b8'; ctx.fillRect(x - 4 + i * 5, y - 2, 2, 2); }
+      drawText(ctx, 'STRZELNICA', x + 16, y - 3, 7, '#32c8d0', 'center');
+      ctx.fillStyle = '#251a39'; ctx.fillRect(x, y + 14, 32, 26);
+      for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#fff4d6' : '#ff4f9a'; ctx.fillRect(x + i * 8, y + 8, 8, 10); }
+      ctx.fillStyle = '#32c8d0'; ctx.fillRect(x - 2, y + 18, 36, 5);
+      ctx.fillStyle = '#130d22'; ctx.fillRect(x + 10, y + 24, 12, 16);
+      ctx.fillStyle = '#8d5030'; ctx.fillRect(x - 2, y + 34, 36, 7); ctx.fillStyle = '#f2c078'; ctx.fillRect(x - 2, y + 34, 36, 2);
+      ['#ff6ba8', '#32c8d0', '#ffd23f'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x + 2 + i * 8, y + 27, 5, 6); ctx.fillStyle = '#fff4d6'; ctx.fillRect(x + 3 + i * 8, y + 28, 2, 2); });
+      ctx.fillStyle = '#b8c7d1'; ctx.fillRect(x + 9, y - 8, 14, 7); ctx.fillRect(x + 19, y - 11, 6, 5);
+      ctx.fillStyle = '#ff9f1c'; ctx.fillRect(x + 24, y - 7, 4, 2);
+    },
+  },
 };

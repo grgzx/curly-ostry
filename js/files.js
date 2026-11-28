@@ -18,6 +18,8 @@ var GAME_FILES = [
   'js/actors/enemy_rolldog.js',
   'js/screens/intro.js',
   'js/screens/slots.js',
+  'js/screens/range_data.js',
+  'js/screens/range.js',
   'js/actors/boss.js',
   'js/screens/finale.js',
   'js/screens/states.js',
