@@ -125,17 +125,17 @@ const Dictation = (() => {
 
   function drawOverlay(ctx) {
     const barW = 14, bx = Math.round(W / 2 - ROUNDS * barW / 2);
-    drawText(ctx, 'DYKTANDO ' + Math.min(idx + 1, ROUNDS) + '/' + ROUNDS + '   dobrze: ' + right + ' (trzeba ' + WIN + ')', W / 2, 28, 8, '#ffd23f', 'center');
+    ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(W / 2 - 100, 20, 200, 25);
+    drawText(ctx, 'DYKTANDO ' + Math.min(idx + 1, ROUNDS) + '/' + ROUNDS + '   dobrze: ' + right + ' (trzeba ' + WIN + ')', W / 2, 23, 8, '#ffd23f', 'center');
     for (let i = 0; i < ROUNDS; i++) {
-      ctx.fillStyle = '#130d22'; ctx.fillRect(bx + i * barW, 39, barW - 2, 6);
+      ctx.fillStyle = '#130d22'; ctx.fillRect(bx + i * barW, 34, barW - 2, 6);
       const m = marks[i];
       ctx.fillStyle = m === 'ok' ? '#7fff9a' : m === 'miss' ? '#ff7f7f' : i === idx ? '#fff4d6' : '#3b3158';
-      ctx.fillRect(bx + i * barW + 1, 40, barW - 4, 4);
+      ctx.fillRect(bx + i * barW + 1, 35, barW - 4, 4);
     }
-    if (phase === 'ask' && !armed) drawText(ctx, 'Zejdź na ziemię i wybierz literę', W / 2, 50, 8, '#fff', 'center');
-    else if (phase === 'ask') drawText(ctx, 'Wskocz na platformę z dobrą literą!', W / 2, 50, 8, '#fff', 'center');
-    else if (phase === 'bad') drawText(ctx, 'Ojej! Spróbuj jeszcze raz', W / 2, 50, 8, '#ff9f9f', 'center');
-    else if (phase === 'good') drawText(ctx, 'Dobrze!', W / 2, 50, 8, '#7fff9a', 'center');
+    const msg = phase === 'ask' && !armed ? ['Zejdź na ziemię i wybierz literę', '#fff'] : phase === 'ask' ? ['Wskocz na platformę z dobrą literą!', '#fff']
+      : phase === 'bad' ? ['Ojej! Spróbuj jeszcze raz', '#ff9f9f'] : phase === 'good' ? ['Dobrze!', '#7fff9a'] : null;
+    if (msg) { ctx.fillStyle = 'rgba(19,13,34,.85)'; ctx.fillRect(W / 2 - 110, H - 54, 220, 14); drawText(ctx, msg[0], W / 2, H - 51, 8, msg[1], 'center'); }
     if (hint && phase !== 'end') {
       ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(20, H - 30, W - 40, 20);
       drawText(ctx, 'Podpowiedź: ' + hint, W / 2, H - 25, 8, '#ffd23f', 'center');
