@@ -8,9 +8,9 @@
   const TELE = [0, 32, 30, 26];
   const DESC = [0, 4.4, 4.8, 5.2];
   const SKIM = [0, 3.0, 3.4, 3.8];
-  const RING = [0, 1.8, 2.2, 2.6];
+  const RING = [0, 1.6, 1.9, 2.2];
   const SEQ = [null, ['L'], ['L', 'H'], ['H', 'L', 'H']];
-  const HOLD = 24;
+  const HOLD = 40;
 
   class Ring {
     constructor(b, x, y, vx) {
@@ -109,7 +109,7 @@
     const p = b.nearest(game);
     const tx = p ? p.cx : b.mid, ty = p ? p.y + 10 : b.gy - 10;
     const a = Math.atan2(ty - (b.y + b.h), tx - b.cx);
-    for (const o of [-0.25, 0.25]) game.shots.push(new Mini(b, b.cx, b.y + b.h, Math.cos(a + o) * 1.5, Math.sin(a + o) * 1.5));
+    for (const o of [0, 0.32]) game.shots.push(new Mini(b, b.cx, b.y + b.h, Math.cos(a + o * (p && p.cx < b.cx ? -1 : 1)) * 1.3, Math.sin(a + o * (p && p.cx < b.cx ? -1 : 1)) * 1.3));
     Audio_.play('laugh');
   }
 
@@ -160,7 +160,7 @@
         }
       } else if (b.state === 'echo') {
         if (!b.fired) {
-          const ty = b.gy - b.h - (b.eh[0] === 'H' ? 16 : 0);
+          const ty = b.gy - b.h - (b.eh[0] === 'H' ? 34 : 0);
           if (fly(b, b.cx, ty, 3.6)) { b.fired = true; b.t = 0; b.warn(b.eh[0] === 'H' ? 'WYSOKO!' : 'NISKO!', HOLD); }
         } else if (b.t >= HOLD) {
           fire(b, game); b.eh.shift(); b.fired = false;
