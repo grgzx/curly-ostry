@@ -23,14 +23,14 @@ const Finale = (() => {
     ['G7', 'G7', 'G7', 'C'],
   ];
   const STAGE = ['intro', 'sing', 'blow', 'fire'];
-  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, done, total, cast, onEnd;
+  let t, stage, line, noteI, noteT, lit, blowIdle, fw, parts, done, total, cast, onEnd, fanfareQ;
 
   const seq = [];
   LINES.forEach((l, li) => l.n.forEach((n, ni) => seq.push({ li, ni, m: n[0], d: n[1] })));
 
   function start(giftsTotal, end) {
     t = 0; stage = 0; line = 0; noteI = 0; noteT = 0; lit = 11; blowIdle = 0; fw = 0; parts = []; done = 0;
-    total = giftsTotal; onEnd = end;
+    total = giftsTotal; onEnd = end; fanfareQ = [];
     cast = [
       { s: () => Sprites.curly.standR, w: 20, h: 24, x: -40, tx: 8 },
       { s: () => Sprites.prosty.standR, w: 20, h: 24, x: -80, tx: 50 },
@@ -65,8 +65,14 @@ const Finale = (() => {
   }
 
   function fanfare() {
-    [[67, 0], [67, 0.14], [72, 0.28]].forEach(([m, d]) => setTimeout(() => { Audio_.note(m, 0.18); Audio_.bass(m - 24, 0.2); }, d * 1000));
-    setTimeout(() => { Audio_.stab([60, 64, 67, 72], 0.5); Audio_.pad([48, 55, 64], 0.6); Audio_.hit('crash'); }, 460);
+    const at = (frames, fn) => fanfareQ.push({ left: frames, fn });
+    [[67, 0], [67, 8], [72, 17]].forEach(([m, d]) => at(d, () => { Audio_.note(m, 0.18); Audio_.bass(m - 24, 0.2); }));
+    at(28, () => { Audio_.stab([60, 64, 67, 72], 0.5); Audio_.pad([48, 55, 64], 0.6); Audio_.hit('crash'); });
+  }
+
+  function runFanfare() {
+    for (const f of fanfareQ) if (f.left-- === 0) f.fn();
+    fanfareQ = fanfareQ.filter(f => f.left >= 0);
   }
 
   function burst(x, y, n, big) {
@@ -89,6 +95,7 @@ const Finale = (() => {
 
   function update() {
     t++;
+    runFanfare();
     if (Engine.keyHit('Escape') && stage < 2) { stage = 2; t = 0; }
     for (const c of cast) {
       const sp = c.fly ? 1.4 : 1.8;
