@@ -179,8 +179,28 @@ const Game = {
     Audio_.play('respawn');
   },
 
+  musicInput() {
+    const alive = this.players.filter(p => !p.dead);
+    const enemies = [];
+    if (alive.length) {
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        let d = 1e9;
+        for (const p of alive) d = Math.min(d, Math.hypot(p.cx - (e.x + e.w / 2), p.cy - (e.y + e.h / 2)));
+        enemies.push({ type: e.type, d });
+      }
+    }
+    return {
+      world: this.level.tileset, enemies,
+      boss: !!(this.boss && !this.boss.over),
+      mini: !!(this.miniboss && this.miniboss.active && !this.miniboss.over),
+    };
+  },
+
   update() {
-    Audio_.music((this.state === 'play' || this.state === 'dictation' || this.state === 'pattern') && !this.paused);
+    const playing = (this.state === 'play' || this.state === 'dictation' || this.state === 'pattern') && !this.paused;
+    Audio_.music(playing);
+    if (playing) Audio_.adapt(this.musicInput());
     STATES[this.state].update(this);
   },
 
