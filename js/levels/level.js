@@ -2,19 +2,17 @@ const ROWS = 14;
 
 class Level {
   constructor(def) {
-    this.id = def.id;
-    this.name = def.name;
-    this.tileset = def.tileset;
-    this.w = def.w;
+    const { build, things, grid, ...flags } = def;
+    Object.assign(this, flags);
     this.h = def.h || ROWS;
     this.boss = !!def.boss;
     this.bg = def.bg || def.tileset;
     this.grid = [];
     for (let y = 0; y < this.h; y++) this.grid.push(new Array(this.w).fill('.'));
     this.things = [];
-    this.start = { x: 2, y: 8 };
-    this.checkpoint = null;
-    def.build(this);
+    this.start = def.start || { x: 2, y: 8 };
+    this.checkpoint = def.checkpoint || null;
+    build(this);
   }
   set(x, y, ch) { if (x >= 0 && x < this.w && y >= 0 && y < this.h) this.grid[y][x] = ch; }
   get(x, y) {
