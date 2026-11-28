@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 tests/out/
 .DS_Store
 *.local.md

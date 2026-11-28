@@ -16,6 +16,7 @@ const STATES = {
   asteroids: { update: g => Asteroids.update(g), draw: (g, ctx) => Asteroids.draw(ctx) },
   atlas: { update: g => Atlas.update(g), draw: (g, ctx) => Atlas.draw(ctx) },
   dictation: { update: g => Dictation.update(g), draw: (g, ctx) => { g.drawScene(ctx); Dictation.drawOverlay(ctx); } },
+  pattern: { update: g => Patterns.update(g), draw: (g, ctx) => { g.drawScene(ctx); Patterns.drawOverlay(ctx); } },
   finale: { update: () => Finale.update(), draw: (g, ctx) => Finale.draw(ctx) },
   done: {
     update: g => g.updateDone(),
