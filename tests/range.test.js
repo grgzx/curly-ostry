@@ -24,7 +24,7 @@ test('strzelnica ma deterministyczne kaczki i trafienia punktowane', async (t) =
     return [a, Range.score];
   });
   assert.deepEqual(result, [1, -1]);
-  await g.page.evaluate(() => { Game.state = 'range'; });
+  await g.page.evaluate(() => { Game.state = 'range'; Engine.step(120); });
   await g.shot('range-hit');
   assert.deepEqual(g.errors, []);
 });
@@ -56,6 +56,7 @@ test('budka uruchamia strzelnicę, Esc wraca do poziomu, a dwa celowniki są w 2
   t.after(() => g.close());
   await g.tap('Digit2');
   await g.page.evaluate(() => {
+    Game.start(6, true);
     Game.level.things.push({ type: 'rangebooth', x: 80, y: 80 });
     const booth = Game.level.things.at(-1); THINGS.rangebooth.init(Game, booth);
   });
