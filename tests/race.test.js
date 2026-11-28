@@ -27,16 +27,17 @@ test('wyścig: czysta logika toru, okrążeń i bota bez przeglądarki', () => {
   assert.ok(nr.d < 9 && nr.d > 7, 'odległość od osi: ' + nr.d);
   assert.ok(Math.abs(R.nearestOnTrack(tr, mid.x, mid.y).lat) < 0.5);
 
-  assert.equal(R.lapOf(-30, tr.len, 3), 1, 'przed linią startu to jeszcze 1. okrążenie');
-  assert.equal(R.lapOf(tr.len - 1, tr.len, 3), 1);
-  assert.equal(R.lapOf(tr.len + 1, tr.len, 3), 2);
-  assert.equal(R.lapOf(2.5 * tr.len, tr.len, 3), 3);
-  assert.equal(R.lapOf(9 * tr.len, tr.len, 3), 3, 'licznik nie przekracza liczby okrążeń');
+  assert.equal(R.lapOf(-30, tr.len, 2), 1, 'przed linią startu to jeszcze 1. okrążenie');
+  assert.equal(R.lapOf(tr.len - 1, tr.len, 2), 1);
+  assert.equal(R.lapOf(tr.len + 1, tr.len, 2), 2);
+  assert.equal(R.lapOf(1.5 * tr.len, tr.len, 2), 2);
+  assert.equal(R.lapOf(9 * tr.len, tr.len, 2), 2, 'licznik nie przekracza liczby okrążeń');
   assert.ok(R.arcDelta(tr, 2, 4) > 0 && R.arcDelta(tr, 4, 2) < 0, 'postęp w przód dodatni, w tył ujemny');
   assert.ok(R.arcDelta(tr, tr.n - 1, 1) > 0, 'przejście przez linię startu liczy się w przód');
 
   assert.ok(R.rubberBand(200) < R.rubberBand(0) && R.rubberBand(0) < R.rubberBand(-200), 'gumka: z przewagą wolniej, z tyłu szybciej');
-  assert.ok(R.rubberBand(1e6) >= 0.7 && R.rubberBand(-1e6) <= 1.2, 'gumka ma granice');
+  assert.ok(R.rubberBand(1e6) >= 0.7 && R.rubberBand(-1e6) <= 1.1, 'gumka ma granice');
+  assert.ok(R.BOT_V * R.rubberBand(-1e6) < 0.85, 'bot nawet z gumką jest wolniejszy od dobrego gracza (ok. 0,9)');
 
   const b = { x: 0, y: 0, a: 0, vx: 0, vy: 0, air: 0, spin: 0, boost: 0 };
   for (let i = 0; i < 300; i++) R.stepBike(b, { gas: true, left: false, right: false, brake: false }, 'track');
@@ -55,17 +56,17 @@ test('wyścig: czysta logika toru, okrążeń i bota bez przeglądarki', () => {
   assert.ok(sp.a > 0.2 && sp.spin === 9, 'skórka obraca rower i ignoruje sterowanie');
 });
 
-test('wyścig: sam bot przejeżdża trzy okrążenia w 55–90 s bez zderzeń i bez wypadania poza tor', () => {
+test('wyścig: sam bot przejeżdża dwa okrążenia w 35–50 s bez zderzeń i bez wypadania poza tor', () => {
   const R = loadRace();
   const tr = R.track, world = R.world;
   const p = R.posAt(tr, tr.len - 30, 0);
   const b = { x: p.x, y: p.y, a: p.a, idx: p.i, prog: -30, vx: 0, vy: 0, air: 0, spin: 0, boost: 0, rc: 0 };
   let lane = 0, t = 0, hits = 0, offTrack = 0;
-  for (; t < 8000 && b.prog < 3 * tr.len; t++) {
+  for (; t < 8000 && b.prog < 2 * tr.len; t++) {
     lane = R.botLane(tr, world, b.prog, lane);
     const ctl = R.botControl(tr, b, { target: R.BOT_V, lane });
     const nr = R.nearestOnTrack(tr, b.x, b.y, b.idx);
-    const sand = nr.d > 14;
+    const sand = nr.d > R.halfW;
     if (sand) offTrack++;
     const pud = world.puddles.some(q => Math.hypot(b.x - q.x, b.y - q.y) < q.r);
     R.stepBike(b, ctl, b.air > 0 ? 'air' : pud ? 'puddle' : sand ? 'sand' : 'track');
@@ -75,10 +76,10 @@ test('wyścig: sam bot przejeżdża trzy okrążenia w 55–90 s bez zderzeń i 
     const n2 = R.nearestOnTrack(tr, b.x, b.y, b.idx);
     b.prog += R.arcDelta(tr, b.idx, n2.i); b.idx = n2.i;
   }
-  assert.ok(b.prog >= 3 * tr.len, 'bot ukończył wyścig');
-  assert.ok(t / 60 > 55 && t / 60 < 90, 'czas bota ' + (t / 60).toFixed(1) + ' s');
+  assert.ok(b.prog >= 2 * tr.len, 'bot ukończył wyścig');
+  assert.ok(t / 60 > 35 && t / 60 < 50, 'czas bota ' + (t / 60).toFixed(1) + ' s');
   assert.equal(hits, 0, 'bot omija parasole, wydmy i palmy');
-  assert.ok(offTrack < 400, 'bot trzyma się toru, klatek na piasku: ' + offTrack);
+  assert.ok(offTrack < 200, 'bot trzyma się toru, klatek na piasku: ' + offTrack);
 });
 
 async function enter(g, two) {
@@ -90,7 +91,7 @@ async function enter(g, two) {
   }, two);
 }
 
-test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc wraca bez nagrody', async (t) => {
+test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc nic nie zmienia', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await enter(g, false);
@@ -110,19 +111,24 @@ test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc wraca bez 
   await g.shot('race-ready');
   await g.step(300);
   await g.shot('race-start');
+  const before = await g.page.evaluate(() => ({ t: Race.t, ready: Race.ready }));
   await g.tap('Escape');
-  await g.wait(100);
+  await g.step(20);
   const after = await g.page.evaluate(() => ({
-    state: Game.state, mini: ((Save.read().lv || {})['beach-2'] || {}).mini, gifts: Game.miniGifts('beach-2'), hp: Game.players.map(p => p.hp),
+    state: Game.state, paused: Game.paused, t: Race.t, mini: ((Save.read().lv || {})['beach-2'] || {}).mini, gifts: Game.miniGifts('beach-2'), hp: Game.players.map(p => p.hp),
   }));
-  assert.equal(after.state, 'play');
-  assert.equal(after.mini, undefined, 'Esc nie zapisuje wyniku');
+  assert.equal(after.state, 'race', 'Esc nie wychodzi z wyścigu');
+  assert.ok(!after.paused);
+  assert.ok(after.t > before.t, 'wyścig toczy się dalej');
+  assert.equal(after.mini, undefined, 'nic nie zapisane przed końcem');
   assert.equal(after.gifts, 0);
   assert.deepEqual(after.hp, [3], 'kawałki tortu nietknięte');
+  await g.page.evaluate(() => { Engine.virtualPress('Escape'); Race.update(Game); Engine.virtualRelease('Escape'); });
+  assert.equal(await g.page.evaluate(() => Game.state), 'race', 'Esc nie działa też na planszy „Gotowi?”');
   assert.deepEqual(g.errors, []);
 });
 
-test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje nic', async (t) => {
+test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje nic i da się ją powtórzyć', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await enter(g, false);
@@ -131,12 +137,12 @@ test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje 
     Game.state = 'race';
     Race.start(Game);
     Engine.step(1);
-    Race.bikes[0].prog = 3 * Race.track.len + 1;
+    Race.bikes[0].prog = 2 * Race.track.len + 1;
     for (let i = 0; i < 250 + 5; i++) Race.update(Game);
     out.first = Race.firstPrize; out.winner = Race.winner && Race.winner.id; out.end = Race.end; out.finished = Race.finished;
     out.save1 = Save.read().lv['beach-2'].mini.rowery;
     Race.start(Game);
-    Race.bikes[0].prog = 3 * Race.track.len + 1;
+    Race.bikes[0].prog = 2 * Race.track.len + 1;
     for (let i = 0; i < 250 + 5; i++) Race.update(Game);
     out.second = Race.firstPrize;
     out.save2 = Save.read().lv['beach-2'].mini.rowery;
@@ -151,7 +157,7 @@ test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje 
   assert.equal(r.second, false, 'druga wygrana nie daje prezentów');
   assert.equal(r.gifts, 3, 'nagroda liczona raz');
   assert.equal(r.save2.won, true);
-  await g.page.evaluate(() => { Race.start(Game); Race.bikes[0].prog = 3 * Race.track.len + 1; for (let i = 0; i < 256; i++) Race.update(Game); Game.state = 'race'; });
+  await g.page.evaluate(() => { Race.start(Game); Race.bikes[0].prog = 2 * Race.track.len + 1; for (let i = 0; i < 256; i++) Race.update(Game); Game.state = 'race'; });
   await g.shot('race-win');
   await g.shot('race-lost-or-won');
   assert.deepEqual(g.errors, []);
@@ -161,20 +167,39 @@ test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje 
     Save.update(s => { s.lv = {}; });
     Race.start(Game);
     for (let i = 0; i < 250; i++) Race.update(Game);
-    Race.bikes[1].prog = 3 * Race.track.len + 1;
+    Race.bikes[1].prog = 2 * Race.track.len + 1;
     Race.update(Game);
     return { end: Race.end, win: Race.winner.id, save: Save.read().lv['beach-2'].mini.rowery, gifts: Game.miniGifts('beach-2'), first: Race.firstPrize };
   });
   assert.equal(lost.win, 'bot');
-  assert.ok(lost.end < 0, 'przegrana czeka na Spację');
+  assert.ok(lost.end < 0, 'przegrana czeka na banan albo koniec odliczania');
   assert.deepEqual(lost.save, { won: false, best: 0 }, 'bez wygranej i prezentów');
   assert.equal(lost.gifts, 0);
   assert.equal(lost.first, false);
-  const again = await g.page.evaluate(() => {
-    Engine.virtualPress('Space'); Race.update(Game); Engine.virtualRelease('Space');
-    return { ready: Race.ready, end: Race.end, finished: Race.finished, t: Race.t };
+  const early = await g.page.evaluate(() => {
+    Engine.virtualPress('KeyC'); Race.update(Game); Engine.virtualRelease('KeyC');
+    return { finished: Race.finished };
   });
-  assert.ok(again.ready > 0 && again.end === 0 && !again.finished && again.t === 0, 'Spacja zaczyna od nowa');
+  assert.ok(early.finished, 'tuż po przegranej banan jest zablokowany (żeby nie przeskoczyć planszy)');
+  const again = await g.page.evaluate(() => {
+    for (let i = 0; i < Race.RETRY_LOCK + 2; i++) Race.update(Game);
+    Engine.virtualPress('KeyC'); Race.update(Game); Engine.virtualRelease('KeyC');
+    return { ready: Race.ready, end: Race.end, finished: Race.finished, t: Race.t, state: Game.state };
+  });
+  assert.ok(again.ready > 0 && again.end === 0 && !again.finished && again.t === 0, 'banan zaczyna od nowa');
+  assert.equal(again.state, 'race');
+  const back = await g.page.evaluate(() => {
+    Game.state = 'race';
+    Race.bikes[1].prog = 2 * Race.track.len + 1;
+    Engine.step(260);
+    const st = { finished: Race.finished, retry: Race.retry };
+    Engine.step(Race.RETRY_T + 5);
+    return { ...st, state: Game.state, gifts: Game.miniGifts('beach-2'), hp: Game.players.map(p => p.hp) };
+  });
+  assert.ok(back.finished && back.retry > 0);
+  assert.equal(back.state, 'play', 'po ok. 4 s bez klawisza wraca do poziomu');
+  assert.equal(back.gifts, 0, 'przegrana bez prezentów');
+  assert.deepEqual(back.hp, [3], 'bez kary w tortach');
   assert.deepEqual(g.errors, []);
 });
 
@@ -206,7 +231,7 @@ test('wyścig 2P: Curly kontra Prosty, sterowanie rozdzielone, wspólna pula pre
   const res = await g.page.evaluate(() => {
     Race.start(Game);
     Engine.step(250);
-    Race.bikes[1].prog = 3 * Race.track.len + 1;
+    Race.bikes[1].prog = 2 * Race.track.len + 1;
     Engine.step(2);
     return { winner: Race.winner && Race.winner.id, first: Race.firstPrize, end: Race.end, save: Save.read().lv['beach-2'].mini.rowery, gifts: Game.miniGifts('beach-2') };
   });
@@ -264,7 +289,7 @@ test('wyścig: skórka od banana obraca przeciwnika, rampa daje skok i przyspies
   assert.deepEqual(g.errors, []);
 });
 
-test('wyścig: pełny przebieg 1P: stojący gracz przegrywa, bot kończy w 55–100 s, bez błędów', async (t) => {
+test('wyścig: pełny przebieg 1P: stojący gracz przegrywa, bot kończy w 35–55 s, bez błędów', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await enter(g, false);
@@ -277,9 +302,59 @@ test('wyścig: pełny przebieg 1P: stojący gracz przegrywa, bot kończy w 55–
   });
   assert.ok(r.finished, 'wyścig kończy się, gdy bot jedzie sam');
   assert.equal(r.winner, 'bot', 'stojący gracz przegrywa z botem');
-  assert.ok(r.t / 60 > 55 && r.t / 60 < 100, 'czas wyścigu bota: ' + (r.t / 60).toFixed(1) + ' s');
+  assert.ok(r.t / 60 > 35 && r.t / 60 < 55, 'czas wyścigu bota: ' + (r.t / 60).toFixed(1) + ' s');
   assert.deepEqual(r.save.rowery, { won: false, best: 0 });
   await g.shot('race-bot-wins');
+  assert.deepEqual(g.errors, []);
+});
+
+test('wyścig: kończy się sam w skończonym czasie, także gdy nikt nie steruje (1P i 2P)', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  for (const two of [false, true]) {
+    await enter(g, two);
+    const r = await g.page.evaluate(() => {
+      Race.start(Game); Game.state = 'race';
+      let n = 0, finishedAt = -1;
+      const cap = Race.READY + Race.LIMIT + Race.RETRY_T + 400;
+      while (Game.state === 'race' && n < cap) { Engine.step(1); n++; if (finishedAt < 0 && Race.finished) finishedAt = n; }
+      return { n, cap, finishedAt, state: Game.state, why: Race.endWhy, winner: Race.winner && Race.winner.id, gifts: Game.miniGifts('beach-2'), hp: Game.players.map(p => p.hp) };
+    });
+    assert.equal(r.state, 'play', 'wraca do poziomu sam: ' + JSON.stringify(r));
+    assert.ok(r.n < r.cap && r.n / 60 < 110, 'czas do powrotu: ' + (r.n / 60).toFixed(1) + ' s');
+    assert.ok(r.finishedAt > 0 && r.finishedAt / 60 < 95, 'koniec wyścigu: ' + (r.finishedAt / 60).toFixed(1) + ' s');
+    assert.equal(r.gifts, 0, 'bez sterowania nikt nie wygrywa (1P: bot, 2P: limit czasu)');
+    assert.deepEqual(r.hp, two ? [3, 3] : [3]);
+    await g.page.evaluate(() => { localStorage.clear(); Save.update(s => { s.lv = {}; }); });
+  }
+  assert.deepEqual(g.errors, []);
+});
+
+test('wyścig 2P: limit 90 s bez mety kończy się przegraną bez nagrody, a nagroda pada tylko raz', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await enter(g, true);
+  const r = await g.page.evaluate(() => {
+    Race.start(Game); Game.state = 'race';
+    Engine.step(Race.READY + 5);
+    Race.bikes[0].prog = 0.5 * Race.track.len; Race.bikes[1].prog = 0.4 * Race.track.len;
+    const t0 = Race.t;
+    Engine.step(Race.LIMIT - t0 + 2);
+    const out = { finished: Race.finished, why: Race.endWhy, end: Race.end, gifts: Game.miniGifts('beach-2'), save: Save.read().lv['beach-2'].mini.rowery };
+    Race.start(Game); Race.bikes[0].prog = 2 * Race.track.len + 1; Engine.step(Race.READY + 3);
+    out.firstWin = Race.firstPrize;
+    Race.start(Game); Race.bikes[1].prog = 2 * Race.track.len + 1; Engine.step(Race.READY + 3);
+    out.secondWin = Race.firstPrize; out.giftsAfter = Game.miniGifts('beach-2');
+    return out;
+  });
+  assert.equal(r.finished, true);
+  assert.equal(r.why, 'time');
+  assert.ok(r.end < 0, 'brak zwycięzcy to przegrana');
+  assert.equal(r.gifts, 0);
+  assert.equal(r.save.won, false);
+  assert.equal(r.firstWin, true, 'pierwsza wygrana daje prezenty');
+  assert.equal(r.secondWin, false, 'kolejna już nie');
+  assert.equal(r.giftsAfter, 3, 'nagroda raz');
   assert.deepEqual(g.errors, []);
 });
 
