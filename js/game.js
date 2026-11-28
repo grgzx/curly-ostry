@@ -76,6 +76,7 @@ const Game = {
       if (m.step === 'main' && m.sel === 0 && !can) m.sel = 1;
       Audio_.play('checkpoint');
     }
+    if (this.hiddenStart(m)) return;
     const ok = Engine.keyHit('Enter') || Engine.keyHit('Space');
     const idx = () => m.newGame || !can ? 0 : this.continueIndex();
     if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) { this.begin(Engine.keyHit('Digit2'), can ? this.continueIndex() : 0); return; }
@@ -88,6 +89,28 @@ const Game = {
       if (Engine.keyHit('Escape')) { m.step = 'main'; m.sel = can ? 0 : 1; m.moved = false; return; }
       if (ok) this.begin(m.sel === 1, idx());
     }
+  },
+
+  // Ukryty start od wybranego poziomu: L, potem 1…9 / 0 (poziom 10) / - (poziom 11), potem 1 lub 2 graczy.
+  hiddenStart(m) {
+    if (m.hidden === undefined) m.hidden = null;
+    const keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'];
+    if (m.hidden === null) {
+      if (Engine.keyHit('KeyL')) { m.hidden = 'level'; Audio_.play('checkpoint'); return true; }
+      return false;
+    }
+    if (Engine.keyHit('Escape')) { m.hidden = null; return true; }
+    if (m.hidden === 'level') {
+      const i = keys.findIndex(k => Engine.keyHit(k));
+      if (i >= 0 && i < LEVELS.length) { m.hidden = i; Audio_.play('ding'); }
+      return true;
+    }
+    if (Engine.keyHit('Digit1') || Engine.keyHit('Digit2')) {
+      const two = Engine.keyHit('Digit2'), i = m.hidden;
+      m.hidden = null;
+      this.begin(two, i);
+    }
+    return true;
   },
 
   start(i, twoPlayers) {

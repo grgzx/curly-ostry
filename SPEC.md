@@ -208,7 +208,13 @@ Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świecz
 
 ### Podgry i dodatki (propozycje, do zrobienia)
 
-Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania), a nagrodą są **3 prezenty dla Ostrego** (patrz „Nagrody za podgry”). Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
+Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania, ale po wejściu trzeba podgrę dograć do końca), a nagrodą są **3 prezenty dla Ostrego** (patrz „Nagrody za podgry”). Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).
+
+**Zasady podgier (obowiązują wszystkie, decyzja Głównego Testera):**
+- **Podgra to przerywnik: krótka (ok. 1 minuta, najwyżej 1,5), łatwa i przyjemna.** Progi wygranej i trudność są łagodne, tak by 11-latek wygrywał przy drugiej–trzeciej próbie, a często za pierwszym razem.
+- **Po wejściu do podgry trzeba ją dograć do końca.** Nie ma Esc, nie ma „Pomiń”, nie ma wyjścia w środku. Każda podgra **kończy się sama** (czas, liczba zadań albo limit prób na zadanie, po którym pokazuje się rozwiązanie i gra idzie dalej), więc nikt nie utknie.
+- **Przegrana nie blokuje drogi:** to po prostu brak 3 prezentów. Można iść dalej, a potem wrócić i wejść jeszcze raz (prezenty tylko za pierwszą wygraną). Podgry nie są bramą do dalszej części poziomu.
+- Po przegranej plansza końcowa pokazuje „Spróbuj jeszcze raz!” i od razu ją powtarza albo wraca do poziomu (decyzja gracza klawiszem banana).
 
 Wspólne zasady:
 - Pytania i słowa są w danych (tablica w osobnym pliku), po polsku, dla 11-latka. Po złej odpowiedzi **nie ma kary w tortach**: błąd kosztuje tylko czas albo powtórkę. Po dwóch błędach z rzędu gra podpowiada (na przykład wyświetla regułę).
@@ -220,7 +226,7 @@ Wspólne zasady:
 - **Co to znaczy „wygrać”:** wyścig: pierwsze miejsce (w 1P przed botem); ortografia: co najmniej 6 z 8 dyktand; angielski: złożone co najmniej 4 z 5 słów; tabliczka: otwarte wszystkie bramy trasy głównej bez więcej niż 3 pomyłek; strzelnica: patrz niżej. Próg jest łagodny, bo to prezent urodzinowy.
 - **Raz na zapis.** Trzy prezenty padają tylko za pierwszą wygraną danej podgry. Powtórki służą poprawie rekordu (`lv[id].mini[nazwa] = { won, best }`), ale nie dają nowych prezentów, więc nie da się ich nabijać.
 - **Prezenty z podgier wchodzą do tej samej sumy co prezenty z poziomów** (suma z zapisu, w finale: `Σ lv[*].gifts + Σ lv[*].mini[*].won × 3`). Nie znikają po Game over, bo zapisują się od razu po wygranej, nie dopiero po końcu poziomu.
-- **Wejście do podgry:** podgry będące stanem gry (wyścig, strzelnica) startują, gdy **małpa wbiegnie w strefę wejścia** (budka, wypożyczalnia): nie trzeba niczego naciskać. Po krótkiej planszy „Gotowi?” wchodzi nowy widok. W 2P wystarczy, że wbiegnie jeden gracz, podgra obejmuje obu, a na czas podgry reszta poziomu stoi (wrogowie nie atakują). Esc w podgrze wraca do poziomu bez nagrody i bez kary. Podgry będące elementem poziomu (ortografia, angielski, tabliczka) nie przełączają widoku, a nagrodę wypłacają po wypełnieniu progu.
+- **Wejście do podgry:** podgry będące stanem gry (wyścig, strzelnica) startują, gdy **małpa wbiegnie w strefę wejścia** (budka, wypożyczalnia): nie trzeba niczego naciskać. Po krótkiej planszy „Gotowi?” wchodzi nowy widok. W 2P wystarczy, że wbiegnie jeden gracz, podgra obejmuje obu, a na czas podgry reszta poziomu stoi (wrogowie nie atakują). W podgrze nie ma Esc ani „Pomiń”: kończy się sama. Podgry będące elementem poziomu (ortografia, angielski, tabliczka) nie przełączają widoku, a nagrodę wypłacają po wypełnieniu progu.
 
 #### Podgra 1 — wyścig rowerowy (poziom 5, plaża)
 Małpy docierają do **wypożyczalni rowerów** na promenadzie. Po wciśnięciu ↓ / S widok zmienia się na **widok z góry**, jak w Micro Machines z lat 90.: jeden ekran z całym torem (pętla wokół wydm i palm), małpy na rowerach.
