@@ -444,7 +444,8 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziom 1 ma 260 × 32 kafle i **kilka pięter** — samo bieganie w prawo nie wystarcza (test automatyczny) |
 | ✔ | Po zaliczeniu poziomu 1 Spacja prowadzi do poziomu 2 |
 | ✔ | Poziom 2 przebudowany: 240 × 32 kafle, kilka pięter, automaty na górnym piętrze |
-| ✔ | Boss Ostry (`js/actors/boss.js`, poziom 11): trzy śmiechy od banana lub wskoku, 2 fazy, prezenty i niebieskie kulki |
+| ◐ | Boss Ostry (`js/actors/boss.js`, poziom 11): 5 śmiechów, 3 fazy, wskok tylko w fazie 1, kolce, zapowiedziane fale/deszcz/jamniki, wachlarz i leczenie po śmiechach. 7 testów bossa przechodzi; cel trudności i 2–3 min jeszcze nieosiągnięty |
+| ◐ | Pomiar bossa (po 30 ziaren, start z 3 kawałkami): bot bez uników 30 wygranych, 0 porażek, strata 0, czas 12,3 s; bot unikający 30 wygranych, 0 porażek, strata 0–3 (średnio 1,2), czas 14,8–22,3 s. Cel balansu nieosiągnięty; bot nie zastępuje gry człowieka. Pełne `npm test`: 72/72 |
 | ✔ | Finał „Sto lat” (`js/screens/finale.js`): śpiewany chiptune, dmuchanie 11 świeczek, fajerwerki zależne od prezentów, napisy |
 | ✔ | Ekran startowy w stylu oryginału: złoty „CURLY” wśród pni, kolorowe „Monkey” nad wodą |
 | ✔ | Boss przesunięty na koniec listy (poziom 11, `js/levels/level_11_tower.js`); poziomy mają stałe `id`, zapis jest wersjonowany (`v: 2`) |

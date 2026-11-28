@@ -47,7 +47,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/screens/states.js` | rejestr stanów gry `STATES` (`update(game)`, `draw(game, ctx)`) |
 | `js/game.js` | logika rozgrywki, walka, przejścia między poziomami, ekran tytułowy (stany są w `STATES`) |
 | `sw.js` | cache dla trybu offline |
-| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce: `core.test.js` (start, zapis, pętla, skala, wejście wirtualne, `Engine`), `gameplay.test.js`, `screens.test.js` (intro, boss, finał, menu), `sw.test.js`, testy poziomów (`level_*.test.js`, `levels_3_6.test.js`, wspólne `level_kit.js`), `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem |
+| `tests/` | `structure.test.js` (w Node, bez przeglądarki), testy w przeglądarce: `core.test.js` (start, zapis, pętla, skala, wejście wirtualne, `Engine`), `gameplay.test.js`, `boss.test.js` (fazy, ataki, arena, 2P), `screens.test.js` (intro, finał, menu), `sw.test.js`, testy poziomów (`level_*.test.js`, `levels_3_6.test.js`, wspólne `level_kit.js`), `helper.js`, `serve.js`; zrzuty w `tests/out/`, poza gitem |
 
 ## Codzienny cykl pracy
 
@@ -64,7 +64,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 
 ## Testowanie w przeglądarce
 
-`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie jest **64 testy** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
+`npm test` uruchamia prawdziwego Chrome'a przez `playwright-core`. Pomocnik `tests/helper.js` startuje serwer statyczny, otwiera grę, zbiera błędy z konsoli (w tym 404) i daje dostęp do stanu gry przez `Game` oraz `Save`. Obecnie są **72 testy** (w tym `structure.test.js` i testy poziomów), a w przeglądarce sprawdzają m.in.:
 
 - ładowanie bez błędów, rozmiar canvasu i ekran tytułowy,
 - start gry, bieg, skok, bumerang (leci i wraca), pauzę i wyjście z pauzy do menu,
@@ -75,7 +75,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 - muzykę (gra w rozgrywce, nie na tytule i nie w pauzie),
 - poziom 1 (samo bieganie w prawo go nie przechodzi) i przejście 1 → 2,
 - automaty: dwa w 2P z wynikiem PvP, jeden w 1P,
-- bossa (poziom `id: 'boss'`, uruchamiany przez `Game.start(LEVELS.findIndex(l => l.boss), …)`): trzy śmiechy (banan i wskok), finał, dmuchanie świeczek, fajerwerki,
+- bossa (poziom `id: 'boss'`, uruchamiany przez `Game.start(LEVELS.findIndex(l => l.boss), …)`): pięć śmiechów, trzy fazy, kolczasty kapelusz, deszcz i wolne kolumny, fale, jamniki, celowanie 2P, leczenie, finał, dmuchanie świeczek, fajerwerki,
 - rejestrację service workera i zawartość cache,
 - odporność pętli na wyjątki, auto-pauzę, skalę okna, `Engine.virtualPress` i `Engine.seed`/`step`.
 
@@ -111,7 +111,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Liany, kłody, ruchome platformy, wodospady | ✔ | platforma pionowa niesie gracza (test) |
 | Przejście poziom → następny poziom | ✔ | Spacja na ekranie wyniku |
 | Automaty (2 w 2P z PvP, 1 w 1P) | ✔ | zasady PvP niezatwierdzone |
-| Boss Ostry (3 śmiechy, 2 fazy) | ◐ | poziom 11 (`id: 'boss'`), uczciwość walki nieznana |
+| Boss Ostry (5 śmiechów, 3 fazy) | ◐ | Ataki, zapowiedzi, kolczasty kapelusz, arena i 7 testów gotowe. Cel trudności i czasu 2–3 min NIEOSIĄGNIĘTY: bot bez uników wygrywa 30/30 w 12,3 s bez strat; bot unikający 30/30 w 14,8–22,3 s, średnio 1,2 straconego kawałka (0–3). Wygląd, dźwięk i czucie nieocenione |
 | Finał „Sto lat”, świeczki, fajerwerki, napisy | ◐ | trzecia linia melodii mogła wyjść niedokładnie |
 | Poziomy 3–10 (plaża, miasto, jaskinia, wieża) | ✔ | patrz wiersze poniżej i `js/levels/` |
 | Tła i tilesety poza dżunglą | ✔ | `js/backgrounds/bg_*.js` |
@@ -175,7 +175,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 
 ## Otwarte decyzje (do potwierdzenia przez użytkownika)
 
-1. **Wskok na głowę bossa** jest wyjątkiem od „skok nie zabija wrogów”. Obecnie boss śmieje się od banana **albo** skoku. Zatwierdzić albo zostawić tylko banan.
+1. **Balans bossa:** wskok jest wyjątkiem tylko w fazie 1, później działa wyłącznie banan. Symulacja 30 ziaren na bot pokazuje, że pięć śmiechów i 90 klatek nietykalności nie zapewnia docelowych 2–3 minut. Eksperyment z tarczą i oknami podatności odrzucony (oba boty przegrywały), nie ma go w kodzie. Potrzebny dalszy projekt rytmu walki i test człowieka. Skrypt pomiarowy poza repo: `sim_boss.cjs` w katalogu tymczasowym zadania; bot nie zastępuje człowieka.
 2. **PvP w automacie:** 10 ciągnięć na gracza, wygrywa więcej małp. Alternatywa: runda na czas (np. 20 s). Użytkownik nie odpowiedział, więc zostało 10 ciągnięć.
 3. **Tekst intro sceny 4:** „Curly i Prosty ruszają w pościg. Odzyskajcie wszystkie świeczki!” (roboczy).
 4. **Liczba prezentów:** ustalić po zbudowaniu wszystkich poziomów.
