@@ -4,11 +4,13 @@
   const TELE = [0, 32, 30, 26];
   const PAUSE = [0, 60, 45, 36];
   const TONGUE = [0, 90, 110, 130];
-  const WAVE = [0, 1.4, 1.7, 2];
-  const HOP = -5.2;
+  const WAVE = [0, 1.4, 1.6, 1.8];
+  const WAVE_RANGE = 110;
+  const HOP = -4.4;
   const REACH = 120;
-  const REACH_DOWN = 24;
-  const WAVE_W = 14, WAVE_H = 9;
+  const REACH_DOWN = 30;
+  const SIDE = 50;
+  const WAVE_W = 12, WAVE_H = 8;
   const OUT = 7, HOLD = 12, BACK = 10;
   const MOUTH_Y = 14, MOUTH_H = 6;
   const SKY = '#1a0f1f';
@@ -36,7 +38,7 @@
     if (kind === 'far') x = b.cx < b.mid ? b.cx + REACH : b.cx - REACH;
     else {
       const p = b.nearest(game);
-      x = p ? Math.max(b.cx - REACH, Math.min(b.cx + REACH, p.cx)) : b.mid;
+      x = p ? Math.max(b.cx - REACH, Math.min(b.cx + REACH, p.cx + (b.cx > p.cx ? SIDE : -SIDE))) : b.mid;
     }
     return Math.max(lo, Math.min(hi, x));
   }
@@ -46,7 +48,7 @@
     const opts = ph === 1 ? [['aim', 2], ['far', 1], ['tongue', 1]]
       : ph === 2 ? [['aim', 2], ['far', 1], ['tongue', 2]]
         : [['triple', 2], ['aim', 1], ['tongue', 1]];
-    if (ph >= 2 && b.helpers(game) < 2) opts.push(['summon', 2]);
+    if (ph >= 2 && b.helpers(game) < 2) opts.push(['summon', 1]);
     const avail = opts.filter(o => o[0] !== b.last);
     const list = avail.length ? avail : opts;
     let r = Engine.rand() * list.reduce((n, o) => n + o[1], 0);
@@ -82,7 +84,7 @@
   }
 
   function waves(b, game) {
-    for (const d of [-1, 1]) b.waves.push({ x: b.cx + d * (b.w / 2 + 2), d });
+    for (const d of [-1, 1]) b.waves.push({ x: b.cx + d * (b.w / 2 + 2), d, x0: b.cx + d * (b.w / 2 + 2) });
   }
 
   function land(b, game) {
@@ -106,7 +108,7 @@
       const box = { x: w.x - WAVE_W / 2, y: b.gy - WAVE_H, w: WAVE_W, h: WAVE_H };
       for (const p of game.players) if (!p.dead && aabb(p, box)) p.hurt(game, w.d);
     }
-    b.waves = b.waves.filter(w => w.x > b.lo - 12 && w.x < b.hi + 12);
+    b.waves = b.waves.filter(w => w.x > b.lo - 12 && w.x < b.hi + 12 && Math.abs(w.x - w.x0) < WAVE_RANGE);
   }
 
   function spit(b, game) {

@@ -21,6 +21,13 @@ async function arena(t, two = false) {
     };
     window.fight = () => { enter(); Engine.step(60); };
     window.air = (lift = 40) => { const m = Game.miniboss; m.go('jump'); m.vx = 0; m.vy = 0; m.y = m.gy - m.h - lift; m.window = 0; m.inv = 0; m.hurtT = 0; };
+    window.fromGround = (dx = 40) => {
+      const m = Game.miniboss, p = Game.players[0];
+      p.x = m.cx - dx - p.w / 2; p.y = m.gy - p.h; p.vy = 0; p.facing = 1;
+      Game.boomerangs = [Object.assign(new Boomerang(p), { x: m.x - 20 })];
+      for (let i = 0; i < 30 && Game.boomerangs.length && !Game.boomerangs[0].back; i++) { Game.boomerangs[0].update(Game.level); m.interact(Game); }
+      return Game.boomerangs[0];
+    };
     window.shoot = () => {
       const m = Game.miniboss, p = Game.players[0];
       Game.boomerangs = [Object.assign(new Boomerang(p), { x: m.x + 10, y: m.y + 8 })];
@@ -79,24 +86,26 @@ test('Żabi Król: banan na ziemi i przy skoku nisko odbija się, w szczycie sko
     shoot();
     const ground = { hp: m.hp, reflect: m.reflectT, back: Game.boomerangs[0].back };
     air(3); m.vy = -4;
-    shoot();
-    const low = { hp: m.hp, reflect: m.reflectT };
+    fromGround(); const low = { hp: m.hp, reflect: m.reflectT };
     m.reflectT = 0;
-    air(40);
-    const b = Object.assign(new Boomerang(Game.players[0]), { x: m.x + 10, y: m.gy + 10 });
-    Game.boomerangs = [b]; m.interact(Game);
-    const under = { hp: m.hp };
-    return { ground, low, under, hint: m.def.hint(m).text };
+    air(90);
+    fromGround(); const high = { hp: m.hp };
+    air(24); const hint = m.def.hint(m).text;
+    const ok = fromGround(); const mid = { hp: m.hp, back: ok.back };
+    return { ground, low, high, mid, hint };
   });
   assert.equal(a.ground.hp, 4);
   assert.ok(a.ground.reflect > 0 && a.ground.back);
   assert.equal(a.low.hp, 4);
   assert.ok(a.low.reflect > 0);
-  assert.equal(a.under.hp, 4, 'banan pod żabą (poza zasięgiem) nie trafia');
+  assert.equal(a.high.hp, 4, 'banan z ziemi nie sięga żaby wysoko w górze');
+  assert.equal(a.mid.hp, 3, 'banan rzucony z ziemi trafia żabę w szczycie skoku');
+  assert.ok(a.mid.back);
   assert.match(a.hint, /BANAN/);
   await g.shot('zabi-2-szczyt-skoku');
   const hits = await g.page.evaluate(() => {
     const m = Game.miniboss, out = [];
+    m.hp = 4; m.hits = 0;
     for (let i = 0; i < 4; i++) {
       air(40);
       shoot();
@@ -176,15 +185,15 @@ test('Żabi Król: fala po lądowaniu boli (jeden kawałek), da się ją przesko
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, p = Game.players[0];
     Game.enemies.forEach(e => e.dead = true);
-    m.x = m.mid - 20; m.y = m.gy - m.h; m.vx = 0; m.vy = 0; m.go('idle'); m.timer = 9999;
-    m.waves = [{ x: m.cx + 24, d: 1 }];
-    p.x = m.cx + 80; p.y = m.gy - p.h; p.vx = 0; p.vy = 0; p.invuln = 0; p.hp = 3;
-    for (let i = 0; i < 80; i++) { p.x = m.cx + 80; p.vx = 0; Engine.step(1); }
+    m.x = m.lo + 20; m.y = m.gy - m.h; m.vx = 0; m.vy = 0; m.go('idle'); m.timer = 9999;
+    m.waves = [{ x: m.cx + 24, x0: m.cx + 24, d: 1 }];
+    p.x = m.cx + 70; p.y = m.gy - p.h; p.vx = 0; p.vy = 0; p.invuln = 0; p.hp = 3;
+    for (let i = 0; i < 80; i++) { p.x = m.cx + 70; p.vx = 0; Engine.step(1); }
     const hit = p.hp;
-    m.waves = [{ x: m.cx + 24, d: 1 }];
+    m.waves = [{ x: m.cx + 24, x0: m.cx + 24, d: 1 }];
     p.invuln = 0; p.hp = 3; p.y = m.gy - p.h; p.vy = 0; p.onGround = true;
     for (let i = 0; i < 80; i++) {
-      p.x = m.cx + 80; p.vx = 0;
+      p.x = m.cx + 70; p.vx = 0;
       const w = m.waves[0];
       if (w && p.onGround && w.x > p.cx - 34 && w.x < p.cx - 20) Engine.virtualPress('KeyW');
       else if (!p.onGround) Engine.virtualPress('KeyW');
