@@ -196,6 +196,7 @@ test('dotyk: w podgrze przycisk wyjścia działa jak Esc', async (t) => {
   await g.page.evaluate(() => { Game.miniEntry = null; Coder.start(Game); });
   await g.step(2);
   assert.equal((await g.state()).state, 'coder');
+  await down(g, 9, 190, 5); await up(g, 9);
   await g.shot('dotyk-05-podgra');
   await tap(g, 374, 35);
   await g.step(2);

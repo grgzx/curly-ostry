@@ -128,7 +128,7 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 Strzał miał lewy i prawy Shift (prośba testerów), graplin przeszedł na Spację, a w v0.5 na prośbę testera: huśtawka P1 na `` ` ``, banan P2 na `.`, huśtawka i dash P2 na `/`, a drwina P2 przeniesiona na `,`. Później, na kolejną prośbę testera: banan P1 na `C`, huśtawka P1 na `V`, huśtawka i dash P2 na `,`, a drwina P2 wróciła na `/`. Spacja, Enter i prawy Shift służą już tylko do menu.
 
 **Tryb 1-osobowy:** gra się Curlym tymi samymi klawiszami co P1; dodatkowo strzałki działają jak A/D/W/S.
-**Dotyk (tablet/telefon):** wirtualne przyciski, **tylko tryb 1-osobowy**.
+**Dotyk (tablet/telefon):** na urządzeniach dotykowych (wykrycie po pierwszym dotknięciu ekranu, nie po szerokości okna) rysowane na canvasie półprzezroczyste przyciski P1 (~28 px): ← → z lewej, skok, banan, huśtawka i kucanie z prawej, mała drwina i pauza (w podgrze „X” = wyjście jak Esc). Przyciski wciskają klawisze P1 przez `Engine.virtualPress`/`virtualRelease`; każdy palec jest śledzony osobno, więc kierunek i skok działają jednocześnie. Dotknięcie poza przyciskami to Spacja (tytuł, intro, plansza wyniku, game over, finał), a w podgrze na ekranie „Spróbuj jeszcze raz” klawisz banana. Na ekranie wyboru liczby graczy lewa połowa ekranu to 1 gracz, prawa to 2 graczy; **w 2P przyciski ma tylko P1**. Moduł: `js/screens/touch.js` (`TouchUI`), `Engine.virtualTap`.
 
 ## 8. Wrogowie („Ochota Obronna Tortu")
 
@@ -444,7 +444,7 @@ W trybie 2P obaj gracze mogą „doliczać śmiechy" — boss jest projektowany 
 - **Offline:** service worker `sw.js`, który bierze listę plików z `js/files.js`; przy dodaniu pliku JS dopisać go tylko tam i podbić `CACHE`.
 - **Testy:** prawdziwy Chrome przez `playwright-core` (`npm test`, katalog `tests/`, podział tematyczny: `core`, `gameplay`, `screens`, `sw`, poziomy i `structure`; zrzuty w `tests/out/`, poza gitem). Opis procesu w `DEVELOPMENT.md`.
 - **Hosting:** GitHub Pages, repo `grgzx/curly-ostry`, gałąź `master`.
-- 60 FPS na laptopie z 2015; skalowanie do pełnego okna (telefon w poziomie), wirtualne wejście `Engine.virtualPress`/`virtualRelease` gotowe pod przyciski dotykowe (same przyciski jeszcze nie są narysowane).
+- 60 FPS na laptopie z 2015; skalowanie do pełnego okna (telefon w poziomie), wirtualne wejście `Engine.virtualPress`/`virtualRelease`/`virtualTap` obsługuje przyciski dotykowe z `js/screens/touch.js`.
 - Działa offline (jeden folder, można rzucić na pendrive).
 
 ## 15. Plan: 3 wieczory (historyczny — zakres jest już pełny, kolejność prac w `DEVELOPMENT.md`)
@@ -530,7 +530,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Refaktor 2: zachowanie wroga z pola `ai` w `ENEMY_DEFS` (`walker`, `chaser`, `hopper`, `flyer`); `rolldog` to zwykły wpis, bez podmiany prototypu |
 | ✔ | Refaktor 3: rejestr stanów gry `STATES` (`js/screens/states.js`); pauza jest częścią stanu `play` |
 | ✔ | Refaktor 4: pętla odporna na wyjątki (błąd logowany raz na sekundę, licznik `Engine.stats`), auto-pauza po utracie fokusu lub widoczności karty, klawisze zwalniane |
-| ✔ | Refaktor 5: skala ułamkowa do pełnego okna (całkowita, gdy mieści się z zapasem > 85%), `Engine.virtualPress`/`virtualRelease`; przyciski dotykowe jeszcze nierysowane |
+| ✔ | Refaktor 5: skala ułamkowa do pełnego okna (całkowita, gdy mieści się z zapasem > 85%), `Engine.virtualPress`/`virtualRelease`; przyciski dotykowe dodane później (`js/screens/touch.js`) |
 | ✔ | Refaktor 6: `Engine.frame`, `Engine.rand`/`seed` (zamiast `Math.random` w logice) i `Engine.step(n)` w testach |
 | ✔ | Refaktor 7: fanfara finału liczona w klatkach, bez `setTimeout` |
 | ✔ | Refaktor 8: `Level` kopiuje pola definicji przez `Object.assign` (poza `build`, `things`, `grid`); test struktury |
@@ -539,7 +539,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ◐ | Motywy trasy per świat: plaża (liny, driftwood, deski, tratwy), miasto (kable, dźwigary, kratownica, windy i gondole), jaskinia (korzenie, stemple, kamienna półka, płyty), wieża (wstążki, rolady, wafel, talerzyki); dżungla bez zmian (`js/gfx/themes.js`) |
 | ◐ | Muzyka adaptacyjna: tempo, gęstość i motywy zwierzaków zależne od wrogów w pobliżu, loopy per świat (`js/core/audio.js`, `tests/music.test.js`); brzmienie niesprawdzone na słuch |
 | ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”, dotyk) i kartki ze zdaniem zwierzaka po poziomach 1–10; wygląd widziany tylko na zrzutach, dotyk na telefonie niesprawdzony |
-| ◐ | Tryb dotyku: skalowanie i wejście wirtualne są, brak narysowanych przycisków (tylko 1P) |
+| ◐ | Tryb dotyku: przyciski ekranowe P1, wielodotyk, dotyk jako Spacja na ekranach i wybór 1/2 graczy (`js/screens/touch.js`, `tests/touch.test.js`); wygląd, czucie i działanie na prawdziwym telefonie niesprawdzone; w 2P przyciski ma tylko P1 |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
 | ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc wychodzi bez nagrody i kary, a małpy stają po prawej wejścia |

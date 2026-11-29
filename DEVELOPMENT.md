@@ -46,6 +46,7 @@ Kod jest w podkatalogach `js/`: `core/` (silnik, zapis, dźwięk), `gfx/` (sprit
 | `js/actors/boss.js` | boss Ostry (`Boss`) i jego prezenty (`BossGift`) |
 | `js/actors/miniboss.js` | wspólna część mini bossów (`MiniBoss`, rejestr `MINIBOSSES`, brama, pasek zdrowia, kopuła nad świeczką) |
 | `js/actors/miniboss_<id>.js` | jeden mini boss na plik (10 plików: jamnik, papuga, krab, rekin, klaun, kocur, żaby, nietoperz, cukiernik, goryl) |
+| `js/screens/touch.js` | przyciski dotykowe P1 rysowane na canvasie (`TouchUI`), wielodotyk, dotyk jako Spacja |
 | `js/screens/cakemap.js` | mapa-tort (stan `cakemap`): wybór poziomu, odblokowania, reset z potwierdzeniem, dotyk |
 | `js/screens/card.js` | kartka ze zdaniem zwierzaka po poziomie (stan `card`, `Card.DATA`) |
 | `js/screens/finale.js` | finał (stan `finale`), etapy `intro`, `sing`, `blow`, `gifts` (wysyp prezentów), `fire` (fajerwerki), `end` (plansza na dowolny klawisz z dziećmi i listą zespołu `TEAM`) |
@@ -91,7 +92,7 @@ Każdy test kończy się asercją, że w konsoli nie było błędów.
 ## Publikacja, cache offline i zapis
 
 - Strona stoi na GitHub Pages z gałęzi `master`, katalog główny.
-- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v56`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
+- **Lista plików jest w jednym miejscu: `js/files.js`** (`GAME_FILES`, kolejność = kolejność ładowania). Czytają ją `index.html` i `sw.js`. Przy nowym pliku JS dopisz go tylko tam. Nazwę cache (`CACHE` w `sw.js`, teraz `curly-ostry-v57`) podbij przy zmianie plików. Test czyta ją z `sw.js`, więc nie trzeba jej zmieniać w teście. `tests/structure.test.js` (bez przeglądarki) pilnuje zgodności listy z katalogiem `js/`, powtórzonych nazw globalnych, `id` poziomów i migracji zapisu.
 - Zapis: `localStorage` plus kopia w ciasteczku `curly-ostry-save` (rok, ścieżka katalogu gry). Odczyt idzie najpierw z `localStorage`, potem z ciasteczka. Pola: `v` (2), `maxHp`, `lv[id]` (`done`, `gifts`, `best`, `history`), `mute`, `introSeen`. Reset („Nowa gra” na tytule, potwierdzenie T/Enter) kasuje oba miejsca, ale zostawia wyciszenie. Zmiana formatu wymaga migracji, bo gracze mają zapisy w przeglądarkach.
 
 ## Stan prac
@@ -128,12 +129,12 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Złoty kawałek tortu (`cake`), balony, zapadające się platformy | ○ | `cake` i `balloon` mają kod, zapadających się platform brak |
 | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) | ◐ | `js/screens/cakemap.js`, stan `cakemap`, `tests/cakemap.test.js`; po tytule, intro i ukończonym poziomie (nie po wyjściu z podgry); wygląd i dotyk na telefonie niesprawdzone |
 | Muzyka adaptacyjna i motywy zwierzaków, loopy per świat | ◐ | `Audio_.musicParams` (czysta funkcja), `Audio_.adapt` wołane z `Game.update` przez `Game.musicInput`; `tests/music.test.js`. Brzmienia nikt nie słyszał: proporcje motywów, ostrość jeża i tempo bossa do oceny na słuch. Organy kolejkowe z poziomu 6 bez własnej pętli |
-| Tryb dotyku (tylko 1P), skalowanie pod telefon | ◐ | skalowanie ułamkowe i `Engine.virtualPress`/`virtualRelease` są; brak narysowanych przycisków, dotyk na telefonie niesprawdzony |
+| Tryb dotyku (tylko 1P), skalowanie pod telefon | ◐ | `js/screens/touch.js` (`TouchUI`), `Engine.virtualTap`, `tests/touch.test.js` (12 testów, w tym kontekst `hasTouch`). Przyciski pojawiają się po pierwszym dotyku; wygląd i czucie na telefonie niesprawdzone |
 | Refaktor 1: rejestr obiektów poziomu `THINGS` (`js/actors/things.js`) | ✔ | nowy typ obiektu = jeden wpis, `game.js` bez zmian |
 | Refaktor 2: `ENEMY_DEFS.ai` zamiast podmiany prototypu | ✔ | `walker`, `chaser`, `hopper`, `flyer`; `rolldog` to zwykły wpis |
 | Refaktor 3: rejestr stanów `STATES` (`js/screens/states.js`) | ✔ | pauza jako część `play` |
 | Refaktor 4: pętla odporna na wyjątki, auto-pauza | ✔ | `Engine.stats`, błąd w konsoli raz na sekundę; pauza po `blur` i `visibilitychange` |
-| Refaktor 5: skala ułamkowa, `Engine.virtualPress`/`virtualRelease` | ✔ | przyciski dotykowe nierysowane, dotyk na telefonie niesprawdzony |
+| Refaktor 5: skala ułamkowa, `Engine.virtualPress`/`virtualRelease` | ✔ | przyciski dotykowe są (`touch.js`), dotyk na telefonie niesprawdzony |
 | Refaktor 6: `Engine.frame`, `Engine.rand`/`seed`, `Engine.step` | ✔ | testy na `g.step(n)` zamiast `wait` (automat, game over, bumerang, czas) |
 | Refaktor 7: fanfara finału w klatkach zamiast `setTimeout` | ✔ | kolejka klatek w `Finale` |
 | Refaktor 8: `Level` kopiuje pola przez `Object.assign` | ✔ | test w `structure.test.js` |
@@ -168,7 +169,7 @@ Kolejność sugerowana. Pierwsze zadanie ma zawsze pierwszeństwo.
 | 5 | ~~Przestawić bossa na koniec~~ | Zrobione: boss to poziom 11 (`id: 'boss'`). Nowe poziomy wstawiaj przed nim. `Game.beatBoss` korzysta z `level.boss`, nie z indeksu, a testy szukają go przez `LEVELS.findIndex(l => l.boss)` |
 | 6 | ~~**Mapa-tort**~~ zrobione | Tort z 11 świeczkami, zaliczony poziom = świecąca świeca, wybór poziomu, „zacznij od nowa”. Dziś `Game.begin` od razu startuje poziom 0 |
 | 7 | **Muzyka adaptacyjna** (zrobione w kodzie, zostaje ocena na słuch i dostrojenie: `WORLDS`, `MOTIFS`, `BATTLE_K` w `js/core/audio.js`) | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/core/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
-| 8 | **Tryb dotyku** | Narysować wirtualne przyciski (tylko 1P) i podpiąć je pod `Engine.virtualPress`/`virtualRelease`. Skalowanie do okna jest zrobione, ale nie sprawdzone na telefonie |
+| 8 | ~~**Tryb dotyku**~~ zrobione, zostaje test na telefonie | Narysować wirtualne przyciski (tylko 1P) i podpiąć je pod `Engine.virtualPress`/`virtualRelease`. Skalowanie do okna jest zrobione, ale nie sprawdzone na telefonie |
 | 9 | ~~**Kartki między poziomami**~~ zrobione | 1 zdanie od zwierzaka z danego poziomu (żartobliwe, bez imion) |
 | 10 | **Podgry** | Dziesięć podgier opisanych w SPEC (sekcja „Podgry i dodatki”): wyścig rowerowy (poz. 5), ortografia (2), angielski (7), tabliczka mnożenia (8), strzelnica w wesołym miasteczku (7). Kubizm (9) jest tylko oprawą (tłem), nie podgrą. Wygrana podgry = 3 prezenty (raz na zapis), a finał wysypuje wszystkie prezenty i odpala fajerwerki. Najpierw poziomy, potem podgry. Każda podgra to osobny plik i stan gry, jak `js/screens/slots.js`, z testem i wpisem w `index.html`, `sw.js` i cache |
 | 11 | **Łamigłówki** | Skrzynie, płyty naciskowe, dźwignie (banan), kruche bloki, beczki, głazy, lód, teleporty, magnesy. Opisane w SPEC („Łamigłówki w stylu Boulder Dash / Robbo”). Najpierw `Crate` i płyta z drzwiami (poziom 6), restart pokoju (R), test rozwiązalności, potem reszta na poziomach 7–10. Uwaga na `tetherPlayers` w 2P |
@@ -182,7 +183,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 - czy czucie huśtawki na ogonie i lianach jest dobre (to „serce gry” wg specu),
 - czy walka z bossem jest uczciwa (prezenty da się unikać, nietykalność po śmiechu),
 - jak brzmi muzyka i „Sto lat” (testy nie słuchają dźwięku),
-- jak gra działa na telefonie i tablecie (dotyku nie ma).
+- jak gra działa na telefonie i tablecie (dotyk jest, ale nikt go nie sprawdził na prawdziwym urządzeniu).
 
 ## Otwarte decyzje (do potwierdzenia przez użytkownika)
 

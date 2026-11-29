@@ -173,11 +173,10 @@ const TouchUI = (() => {
   }
 
   function drawPlayersHint(ctx) {
-    ctx.fillStyle = 'rgba(20,10,40,0.7)'; ctx.fillRect(40, 78, W - 80, 42);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(W / 2, 82, 1, 34);
-    drawText(ctx, 'Dotknij: 1 gracz', W / 4, 84, 8, '#ffd23f', 'center');
-    drawText(ctx, 'Dotknij: 2 graczy', W * 3 / 4, 84, 8, '#ffd23f', 'center');
-    drawText(ctx, 'Przyciski ekranowe ma tylko gracz 1', W / 2, 104, 8, '#ccc', 'center');
+    ctx.fillStyle = 'rgba(20,10,40,0.55)'; ctx.fillRect(40, 108, W - 80, 16);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(W / 2, 108, 1, 16);
+    drawText(ctx, 'Dotknij: 1 gracz', W / 4, 112, 8, '#ffd23f', 'center');
+    drawText(ctx, 'Dotknij: 2 graczy', W * 3 / 4, 112, 8, '#ffd23f', 'center');
   }
 
   function draw(ctx, g) {

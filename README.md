@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które pomagają Ostremu odzyskać urodzinowy tort porwany przez King Konga. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), a na końcu **walka z King Kongiem i finał „Sto lat”**. W mieście można też wejść do budki **STRZELNICA**: trafiaj metalowe kaczki przez 30 sekund, aby zdobyć 3 prezenty. Przyciski dotykowe są w planach (patrz [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md)).
+Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), a na końcu **walka z King Kongiem i finał „Sto lat”**. W mieście można też wejść do budki **STRZELNICA**: trafiaj metalowe kaczki przez 30 sekund, aby zdobyć 3 prezenty. Szczegóły i plany są w [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Jak zagrać
 
@@ -57,6 +57,7 @@ Pozostałe klawisze:
 - **Automaty na poziomie 1:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (C / `.`). Zwycięzca dostaje pełny tort.
 - **Walka z King Kongiem** (poziom 11): trzeba go nakarmić bananami, pięć trafień i trzy fazy. **Poczekaj na gwiazdki i zielony kapelusz — wtedy rzuć bananem!** Okazje pojawiają się po mega-skoku lub rzucie; poza nimi tarcza odbija banana. Wskok działa tylko w oknie pierwszej fazy, później kolce odbijają i zabierają tort. Unikaj zapowiadanych prezentów, przeskakuj fale, rozbijaj paczki i odpędzaj jamniki bananem. Po drugim i czwartym śmiechu spada leczenie. Finał pozostaje ten sam: „Sto lat”, dmuchanie 11 świeczek (W / ↑ / Spacja, pomaga każdy gracz) i fajerwerki zależne od prezentów. Pomiar sprawnego bota: około minuty; trudność dla człowieka wymaga oceny podczas gry.
 - **Wielki Jamnik** (koniec poziomu „Prosta Ścieżka”): świeczka jest pod szklaną kopułą, a po wbiegnięciu na arenę zamyka się brama. Uciekaj przed szarżą (zapowiada ją „!”), a gdy jamnik ogłuszony uderzy w ścianę, rzuć banan. Wskok na jamnika boli.
+- **Telefon i tablet (poziomo):** po pierwszym dotknięciu ekranu pojawiają się przyciski: strzałki z lewej oraz skok, banan, huśtawka i kucanie z prawej, a także mała drwina i pauza. Można trzymać kierunek i skakać jednocześnie. Dotknięcie ekranu w innym miejscu działa jak Spacja (tytuł, intro, wyniki, „Spróbuj jeszcze raz!”). Na ekranie wyboru dotknij lewej połowy dla jednego gracza, prawej dla dwóch; przyciski ekranowe ma tylko gracz 1.
 - **Mapa-tort:** po wyborze 1 lub 2 graczy widzisz tort z 11 świeczkami. Świeczki ukończonych poziomów świecą. Wybierasz poziom strzałkami lub A/D, wchodzisz Spacją albo Enterem (na dotyku: dotknij świeczki dwa razy). Nad tortem są rekord i liczba prezentów, a R pozwala zacząć grę od nowa. Po każdym ukończonym poziomie zwierzak z tego poziomu pokazuje kartkę z żartem, a potem wracasz do tortu.
 - **Muzyka** dopasowuje się do sytuacji: im bliżej wrogów, tym szybsza i gęstsza, każde zwierzę ma swój motyw, a każdy świat gra w innym tempie.
 - **Intro** pokazuje się przy każdej nowej grze (Esc je pomija); „Kontynuuj” od razu wraca do gry.
