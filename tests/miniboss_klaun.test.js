@@ -12,9 +12,17 @@ async function arena(t, two = false) {
     window.enterKlaun = () => {
       const m = Game.miniboss;
       Game.players.forEach((p, i) => { p.x = m.lo + 25 + i * 12; p.y = m.gy - p.h; p.vx = p.vy = 0; });
+      Camera.x = m.lo - 100; Camera.y = m.gy - 176;
       Engine.step(1);
     };
     window.fightKlaun = () => { enterKlaun(); Engine.step(50); };
+    window.noBalloons = () => { const m = Game.miniboss; m.bal.forEach(q => { q.alive = false; q.regrowT = 1e9; }); };
+    window.shootAt = (x, y, id = 0) => {
+      const p = Game.players[id];
+      Game.boomerangs = [Object.assign(new Boomerang(p), { x: x - 4, y: y - 4 })];
+      Game.miniboss.interact(Game);
+      return Game.boomerangs[0];
+    };
     window.shootKlaun = (id = 0) => {
       const m = Game.miniboss, p = Game.players[id];
       Game.boomerangs = [Object.assign(new Boomerang(p), { x: m.x + 5, y: m.y + 8 })];
@@ -56,7 +64,7 @@ test('Klaun: odbicie banana, cztery trafienia, serce, otwarcie kopuły i koniec 
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, L = Game.level;
-    Game.players[0].invuln = 1e9; fightKlaun();
+    Game.players[0].invuln = 1e9; fightKlaun(); noBalloons();
     shootKlaun();
     const reflect = { hp: m.hp, back: Game.boomerangs[0].back, reflected: Game.boomerangs[0].bossReflected, timer: m.reflectT };
     const health = [], phases = [], hearts = [];
@@ -87,7 +95,7 @@ test('Klaun: odbicie banana, cztery trafienia, serce, otwarcie kopuły i koniec 
   assert.deepEqual(g.errors, []);
 });
 
-test('Klaun: trzy zapowiedziane salwy, przejazd i naturalne okno po potknięciu', async t => {
+test('Klaun: trzy zapowiedziane salwy i przejazd; potknięcie samo nie otwiera okna', async t => {
   const g = await arena(t);
   const tele = await g.page.evaluate(() => {
     const p = Game.players[0], m = Game.miniboss;
@@ -117,33 +125,106 @@ test('Klaun: trzy zapowiedziane salwy, przejazd i naturalne okno po potknięciu'
   assert.equal(r.maxBalls, 1);
   assert.equal(r.rideWarning, 36);
   assert.equal(r.state, 'stun');
-  assert.equal(r.window, 110);
+  assert.equal(r.window, 0, 'samo potknięcie nie daje okna: trzeba pęknąć balony');
   assert.ok(r.w <= 30 && r.h <= 30, 'hitbox do przeskoczenia');
   await g.shot('klaun-3-potkniecie');
   assert.deepEqual(g.errors, []);
 });
 
-test('Klaun: faza 2 to dwie piłki i szybsza jazda, faza 3 to pękające balony', async t => {
+test('Klaun: faza 2 to dwie piłki i szybsza jazda, balonów 2 → 3 → 3', async t => {
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, p = Game.players[0];
     p.invuln = 1e9; fightKlaun();
     const data = [];
     for (const hits of [0, 2, 3]) {
-      m.hits = hits; m.hp = 4 - hits; m.go('idle'); m.timer = 1;
+      m.hits = hits; m.hp = 4 - hits; m.go('idle'); m.timer = 1; m.balls = [];
+      Engine.step(1);
+      const balloons = m.bal.filter(q => q.alive).length;
       Engine.step(33);
-      const count = m.balls.length, balloon = m.balls.every(q => q.balloon);
-      let burst = false;
-      for (let i = 0; i < 80; i++) { Engine.step(1); burst ||= m.balls.some(q => q.life > 0 && q.w === 24); }
+      const count = m.balls.length;
       m.dir = -1; m.x = m.mid; m.go('ride'); Engine.step(1);
-      data.push({ count, balloon, burst, speed: Math.abs(m.vx) });
+      data.push({ count, balloons, speed: Math.abs(m.vx) });
+      m.regrowAll && m.regrowAll();
     }
     return data;
   });
   assert.deepEqual(r.map(x => x.count), [1, 2, 2]);
-  assert.deepEqual(r.map(x => x.balloon), [false, false, true]);
-  assert.deepEqual(r.map(x => x.burst), [false, false, true]);
   assert.ok(r[0].speed < r[1].speed && r[1].speed < r[2].speed);
+  assert.equal(r[0].balloons, 2);
+  assert.ok(r[2].balloons >= 2);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Klaun: zasada trafienia: balony pękają kolejno, dopiero po ostatnim jest okno, a kapelusz sam nie przyjmuje banana', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, p = Game.players[0];
+    p.invuln = 1e9; fightKlaun();
+    m.go('idle'); m.timer = 1e9;
+    const out = { n0: m.bal.length, hint0: MINIBOSSES.klaun.hint(m).text };
+    const boom = shootAt(m.cx + 1, m.y + 8);
+    out.hat = { hp: m.hp, back: boom.back, window: m.window, alive: m.bal.filter(q => q.alive).length };
+    const steps = [];
+    for (let i = 0; i < 4 && m.bal.some(q => q.alive); i++) {
+      m.bal.forEach(q => q.growT = 0);
+      const q = m.bal.filter(q => q.alive && q.depth >= 0 && Math.abs(q.x - m.cx) > 18)[0] || m.bal.find(q => q.alive);
+      m.ang += 0.0;
+      const bb = shootAt(q.x, q.y);
+      steps.push({ alive: m.bal.filter(q => q.alive).length, window: m.window, back: bb.back, hp: m.hp, state: m.state });
+    }
+    out.steps = steps;
+    out.hintOpen = MINIBOSSES.klaun.hint(m).text;
+    const before = m.hp;
+    m.inv = 0; shootKlaun();
+    out.after = { before, hp: m.hp, state: m.state };
+    return out;
+  });
+  assert.equal(r.n0, 2);
+  assert.equal(r.hat.hp, 4);
+  assert.ok(r.hat.back, 'banan w kapelusz odbija się');
+  assert.equal(r.hat.window, 0);
+  assert.equal(r.hat.alive, 2);
+  assert.equal(r.steps[0].alive, 1);
+  assert.equal(r.steps[0].window, 0);
+  assert.equal(r.steps[0].hp, 4);
+  assert.ok(r.steps.every(s => s.back));
+  assert.equal(r.steps[1].alive, 0);
+  assert.ok(r.steps[1].window > 0);
+  assert.equal(r.steps[1].state, 'stun');
+  assert.equal(r.steps[1].hp, 4);
+  assert.equal(r.after.hp, 3);
+  assert.match(r.hint0, /balon/i);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Klaun: balony odrastają, a nietrafione okno się zamyka i też je odnawia', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, p = Game.players[0];
+    p.invuln = 1e9; fightKlaun();
+    m.go('idle'); m.timer = 1e9;
+    m.bal[0].alive = false; m.bal[0].regrowT = 40;
+    Engine.step(10);
+    const early = m.bal[0].alive;
+    Engine.step(45);
+    const regrown = m.bal[0].alive;
+    m.bal.forEach(q => { q.alive = false; q.regrowT = 1e9; });
+    m.bal[0].alive = true; m.bal[0].growT = 0;
+    m.bal.forEach(q => q.growT = 0);
+    const q = m.bal[0]; q.depth = 1; q.x = m.cx + 30;
+    const boom = shootAt(q.x, q.y);
+    const open = m.window;
+    Engine.step(200);
+    return { early, regrown, open, window: m.window, state: m.state, alive: m.bal.filter(q => q.alive).length, hp: m.hp };
+  });
+  assert.equal(r.early, false);
+  assert.equal(r.regrown, true);
+  assert.ok(r.open > 0);
+  assert.equal(r.window, 0);
+  assert.equal(r.state, 'idle');
+  assert.equal(r.alive, 2);
+  assert.equal(r.hp, 4);
   assert.deepEqual(g.errors, []);
 });
 
@@ -214,10 +295,15 @@ test('Klaun 2P: brama przenosi partnera, salwa celuje w bliższego, banan drugie
     const aimA = Math.abs(m.aim - a.cx) < 3;
     a.dead = true;
     const liveTarget = m.nearest(Game) === b;
-    m.go('stun'); m.window = 100; m.inv = 0; shootKlaun(1);
-    return { partnerInside, aimB, aimA, liveTarget, hp: m.hp, state: Game.state };
+    m.go('idle'); m.timer = 1e9; m.bal.forEach(q => { q.growT = 0; q.alive = false; q.regrowT = 1e9; });
+    const q = m.bal[0]; q.alive = true; q.depth = 1; q.x = m.cx + 30; q.y = m.y;
+    shootAt(q.x, q.y, 1);
+    const popped = !q.alive, openAfter = m.window > 0;
+    m.inv = 0; shootKlaun(1);
+    return { partnerInside, aimB, aimA, liveTarget, popped, openAfter, hp: m.hp, state: Game.state };
   });
   assert.ok(r.partnerInside && r.aimA && r.aimB && r.liveTarget, JSON.stringify(r));
+  assert.ok(r.popped && r.openAfter, JSON.stringify(r));
   assert.equal(r.hp, 3);
   assert.equal(r.state, 'play');
   assert.deepEqual(g.errors, []);
