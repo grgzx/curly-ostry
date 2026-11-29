@@ -35,6 +35,7 @@ class MiniBoss {
     this.warnText = ''; this.warnT = 0;
     this.gateClosed = false; this.gateOpenT = 0; this.endT = 0;
     this.def.init(this);
+    this.ostry = new OstryHelper(this.hi - 3 * TS, this.gy, this.lo, this.hi, t.boss);
   }
 
   get cx() { return this.x + this.w / 2; }
@@ -125,6 +126,7 @@ class MiniBoss {
     if (this.gateOpenT > 0) this.gateOpenT--;
     if (L.domeBreak > 0) L.domeBreak--;
     for (const it of L.things) if (it.miniDrop && !it.taken) it.y = Math.min(this.gy - 14, it.y + 2);
+    if (this.mode !== 'sleep') this.ostry.update(game, this);
     if (this.mode === 'done') { this.endT++; return; }
     if (this.mode === 'sleep') {
       if (game.players.some(p => !p.dead && p.x + p.w > this.zx + 2)) this.start(game);
@@ -199,6 +201,7 @@ class MiniBoss {
   }
 
   draw(ctx) {
+    this.ostry.draw(ctx, this);
     this.def.draw(this, ctx);
     if (this.mode === 'wake' || (this.mode === 'fight' && this.state !== 'hurt')) this.drawHat(ctx);
     if (this.inv > 0 && this.mode === 'fight' && Math.floor(this.inv / 5) % 2) {
@@ -214,6 +217,8 @@ class MiniBoss {
 
   drawHUD(ctx, game) {
     if (this.def.overlay && this.mode === 'fight') this.def.overlay(this, ctx, game);
+    this.ostry.draw(ctx, this, true);
+    this.ostry.drawBubble(ctx);
     const showEnd = this.mode === 'dying' || (this.mode === 'done' && this.endT < 150);
     if (!this.active && !showEnd) return;
     drawText(ctx, this.def.name, W / 2, 14, 8, '#ffd23f', 'center');

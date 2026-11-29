@@ -33,6 +33,7 @@ class Boss {
     this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
     this.waves = []; this.rain = []; this.safeColumns = []; this.lastAttack = null;
     this.window = 0; this.attacks = 0; this.firstWindow = true; this.reflectT = 0;
+    this.ostry = new OstryHelper(W - 28, 176, 16, W - 16, 'boss');
   }
 
   get phase() { return this.laughs >= 4 ? 3 : this.laughs >= 2 ? 2 : 1; }
@@ -111,6 +112,7 @@ class Boss {
   update(game) {
     const L = game.level;
     this.t++;
+    this.ostry.update(game, this);
     if (this.reflectT > 0) this.reflectT--;
     if (this.window > 0) this.window--;
     for (const item of L.things) if (item.bossDrop && !item.taken) item.y = Math.min(160, item.y + 2);
@@ -234,6 +236,7 @@ class Boss {
   }
 
   draw(ctx) {
+    this.ostry.draw(ctx, this);
     const img = Intro.kongSprite();
     const laughing = this.state === 'laugh' || this.state === 'done';
     const shake = laughing ? (Math.floor(this.t / 3) % 2 ? 1 : -1) : 0;
@@ -292,6 +295,7 @@ class Boss {
   }
 
   drawHUD(ctx) {
+    this.ostry.drawBubble(ctx);
     drawText(ctx, 'Nakarm Konga bananem!', W / 2, 16, 8, '#ffd23f', 'center');
     drawText(ctx, this.window > 0 ? 'TERAZ! BANAN!' : 'Tarcza! Unikaj ataków', W / 2, 47, 8, this.window > 0 ? '#7fff9a' : '#7fd6ff', 'center');
     for (let i = 0; i < 5; i++) {
