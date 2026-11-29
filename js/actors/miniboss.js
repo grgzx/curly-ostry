@@ -13,6 +13,7 @@
 //   pause(b)              (opcjonalnie) klatki spokoju po trafieniu
 //   banana(b, game, boom) (opcjonalnie) własna reguła trafienia: wołane dla każdego banana w walce, zanim zadziała
 //                         domyślna (okno podatności); zwróć true, gdy banan jest obsłużony (b.hit(game) zdejmuje życie)
+//   hint(b)               (opcjonalnie) {text, color} podpowiedź pod paskiem zdrowia zamiast domyślnej „Tarcza!/TERAZ!”
 //   overlay(b, ctx, game) (opcjonalnie) nakładka rysowana na całym ekranie pod paskiem zdrowia (np. ciemność)
 // Okno podatności otwiera b.window = klatki; zapowiedź ataku to b.warn(napis, klatki).
 
@@ -223,8 +224,9 @@ class MiniBoss {
     ctx.fillStyle = '#e0392b';
     for (let i = 0; i < this.hp; i++) ctx.fillRect(Math.round(W / 2 - bw / 2 + 1 + i * seg), 26, Math.floor(seg) - 1, 5);
     if (this.mode === 'fight') {
-      const open = this.window > 0;
-      drawText(ctx, open ? 'TERAZ! BANAN!' : 'Tarcza! Unikaj ataków', W / 2, 36, 8, open ? '#7fff9a' : '#7fd6ff', 'center');
+      const open = this.window > 0, h = this.def.hint && this.def.hint(this);
+      if (h) drawText(ctx, h.text, W / 2, 36, 8, h.color || '#7fd6ff', 'center');
+      else drawText(ctx, open ? 'TERAZ! BANAN!' : 'Tarcza! Unikaj ataków', W / 2, 36, 8, open ? '#7fff9a' : '#7fd6ff', 'center');
     }
     if (showEnd) drawText(ctx, 'Pokonany!', W / 2, 64, 16, '#7fff9a', 'center');
   }
