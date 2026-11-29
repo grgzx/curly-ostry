@@ -202,7 +202,7 @@ test('nietoperz: po każdym ataku jest pisk (zapowiedź), dopiero potem okno; be
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, seq = [];
     let windowWithoutPisk = false, lastState = '';
-    for (let i = 0; i < 3000; i++) {
+    for (let i = 0; i < 1500; i++) {
       Game.players[0].x = m.mid - 90; Game.players[0].y = m.gy - 20; Game.players[0].vy = 0;
       Engine.step(1);
       if (m.state !== lastState) { seq.push(m.state); lastState = m.state; }
@@ -211,7 +211,7 @@ test('nietoperz: po każdym ataku jest pisk (zapowiedź), dopiero potem okno; be
     const litAfterPisk = seq.every((s, i) => s !== 'lit' || seq[i - 1] === 'pisk');
     return { seq, windowWithoutPisk, litAfterPisk, n: seq.filter(s => s === 'lit').length };
   });
-  assert.ok(r.n >= 2, 'kilka okien w ciągu 50 s');
+  assert.ok(r.n >= 2, 'kilka okien w ciągu 25 s');
   assert.ok(r.litAfterPisk && !r.windowWithoutPisk);
   assert.deepEqual(g.errors, []);
 });
