@@ -33,7 +33,7 @@ class Boss {
     this.gifts = []; this.doneT = 0; this.ended = false; this.mega = null;
     this.waves = []; this.rain = []; this.safeColumns = []; this.lastAttack = null;
     this.window = 0; this.attacks = 0; this.firstWindow = true; this.reflectT = 0;
-    this.ostry = new OstryHelper(W - 28, 176, 16, W - 16, 'boss');
+    this.ostry = new OstryHelper(24, 176, 16, W - 16, 'boss');
   }
 
   get phase() { return this.laughs >= 4 ? 3 : this.laughs >= 2 ? 2 : 1; }

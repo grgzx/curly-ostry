@@ -208,6 +208,23 @@ Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świecz
 
 **Zróżnicowanie bossów (decyzja Głównego Testera po v58):** Goryl i Jamnik zostają klasyczni (unikaj, okno, banan), a pozostałych osiem ma własną zasadę trafienia, widoczną w podpowiedzi pod paskiem zdrowia (`def.hint`). Szkielet daje haki `banana()`, `hint()` i `overlay()`.
 
+**Ostry pomaga w walkach (decyzja Głównego Testera po v59):** w każdej walce z bossem (10 mini bossów i King Kong) na lewym brzegu areny, przy wejściu, stoi Ostry (`js/actors/ostry.js`, `OstryHelper`). Nie ma ciała w grze: bez kolizji, nie można go zranić, nie liczy się do pomocników bossa i **nigdy nie zdejmuje bossowi życia** (wygrywają gracze). Pomaga na trzy sposoby: (1) dymek z podpowiedzią zgodną z zasadą bossa (na starcie, przy zmianie fazy, co ok. 12 s i po utracie życia przez gracza); (2) raz na fazę, po utracie życia, rzuca łukiem kawałek tortu temu graczowi, któremu brakuje najwięcej zdrowia (w 2P pomaga obu po równo; tort ląduje w miejscu bez ścian i kolców); (3) raz na fazę woła „Hej, ty!” i przerwa bossa przed następnym atakiem jest o 1 s dłuższa (nie u Żabiego Króla i Nietoperza, których rytm wiąże się z oknem trafienia). Po pokonaniu bossa Ostry się cieszy. Po śmierci graczy walka startuje od nowa z nowym Ostrym. Symulacje botów: bot bez uników nigdzie nie wygrywa, rozsądny wygrywa jak dotąd.
+
+| Boss | Podpowiedź Ostrego |
+| --- | --- |
+| Jamnik | Banan, gdy uderzy w ścianę! |
+| Papuga | Banan ze skoku, gdy leci nisko! |
+| Krab | Zajdź go od tyłu! |
+| Rekin | Banan, gdy woda opada! |
+| Klaun | Celuj w balony! |
+| Żabi Król | Banan w szczycie skoku! |
+| Goryl | Banan, gdy się potknie! |
+| Nietoperz | Banan, gdy świeci! |
+| Cukiernik | Zbij torty bananem! |
+| Kocur | Banan w prawdziwego kota! |
+| King Kong | Banan, gdy Kong odpoczywa! |
+
+
 ### Podgry i dodatki (propozycje, do zrobienia)
 
 Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min), które przerywają platformówkę, zmieniają widok albo zasady i wracają do normalnego poziomu. Podgry są **opcjonalne dla postępu** (poziom da się skończyć bez wygrywania, ale po wejściu trzeba podgrę dograć do końca), a nagrodą są **3 prezenty dla Ostrego** (patrz „Nagrody za podgry”). Przydział do poziomów to propozycja (do potwierdzenia, patrz „Otwarte pytania”). Każda podgra to osobny stan gry i osobny plik JS (jak `js/screens/slots.js`), wchodzi się do niej tak jak do automatów: podejść do obiektu i nacisnąć ↓ / S (w 2P wystarczy, że zrobi to jeden gracz, podgra obejmuje obu).

@@ -169,12 +169,13 @@ class OstryHelper {
     if (this.sayT <= 0 || !this.say) return;
     ctx.font = 'bold 8px monospace';
     const w = Math.ceil(ctx.measureText(this.say).width) + 8;
-    const right = Math.min(W - 3, Math.round(this.x + 18 - Camera.x));
-    const x = right - w, y = Math.max(28, Math.round(this.y - 18 - Camera.y));
+    const hx = Math.round(this.x + 8 - Camera.x);
+    const x = Math.max(3, Math.min(W - 3 - w, hx - 12)), y = Math.max(28, Math.round(this.y - 18 - Camera.y));
+    const tx = Math.max(x + 4, Math.min(x + w - 8, hx - 1));
     ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y - 1, w + 2, 13);
     ctx.fillStyle = '#fff'; ctx.fillRect(x, y, w, 11);
-    ctx.fillStyle = '#fff'; ctx.fillRect(right - 14, y + 11, 3, 3);
-    ctx.fillStyle = '#000'; ctx.fillRect(right - 15, y + 11, 1, 3); ctx.fillRect(right - 15, y + 14, 5, 1);
+    ctx.fillStyle = '#fff'; ctx.fillRect(tx, y + 11, 3, 3);
+    ctx.fillStyle = '#000'; ctx.fillRect(tx - 1, y + 11, 1, 3); ctx.fillRect(tx - 1, y + 14, 5, 1);
     drawText(ctx, this.say, x + 4, y + 2, 8, '#2a1a3a');
   }
 }

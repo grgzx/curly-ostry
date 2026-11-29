@@ -35,7 +35,7 @@ class MiniBoss {
     this.warnText = ''; this.warnT = 0;
     this.gateClosed = false; this.gateOpenT = 0; this.endT = 0;
     this.def.init(this);
-    this.ostry = new OstryHelper(this.hi - 3 * TS, this.gy, this.lo, this.hi, t.boss);
+    this.ostry = new OstryHelper(this.lo + 10, this.gy, this.lo, this.hi, t.boss);
   }
 
   get cx() { return this.x + this.w / 2; }
