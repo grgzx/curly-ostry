@@ -11,6 +11,9 @@
 //   head(b)               {x, y} czubek głowy w świecie (tam siada kapelusz)
 //   harmless              (opcjonalnie) stany, w których dotyk z boku nie boli (ogłuszony); wskok zawsze boli
 //   pause(b)              (opcjonalnie) klatki spokoju po trafieniu
+//   banana(b, game, boom) (opcjonalnie) własna reguła trafienia: wołane dla każdego banana w walce, zanim zadziała
+//                         domyślna (okno podatności); zwróć true, gdy banan jest obsłużony (b.hit(game) zdejmuje życie)
+//   overlay(b, ctx, game) (opcjonalnie) nakładka rysowana na całym ekranie pod paskiem zdrowia (np. ciemność)
 // Okno podatności otwiera b.window = klatki; zapowiedź ataku to b.warn(napis, klatki).
 
 const MINIBOSSES = {};
@@ -148,6 +151,7 @@ class MiniBoss {
     if (this.mode === 'sleep' || this.mode === 'done' || this.mode === 'dying') return;
     const box = { x: this.x, y: this.y, w: this.w, h: this.h };
     for (const b of game.boomerangs) {
+      if (this.mode === 'fight' && this.def.banana && this.def.banana(this, game, b)) continue;
       if (!aabb(b, box) || b.bossReflected) continue;
       b.back = true;
       if (this.mode === 'fight' && this.inv <= 0 && this.window > 0 && this.state !== 'hurt') { this.hit(game); return; }
@@ -207,7 +211,8 @@ class MiniBoss {
     if (this.mode === 'wake') drawText(ctx, 'GRRR!', Math.round(this.cx - Camera.x), Math.max(44, Math.round(this.y - 24 - Camera.y)), 8, this.mt % 10 < 5 ? '#fff' : '#ff7fb0', 'center');
   }
 
-  drawHUD(ctx) {
+  drawHUD(ctx, game) {
+    if (this.def.overlay && this.mode === 'fight') this.def.overlay(this, ctx, game);
     const showEnd = this.mode === 'dying' || (this.mode === 'done' && this.endT < 150);
     if (!this.active && !showEnd) return;
     drawText(ctx, this.def.name, W / 2, 14, 8, '#ffd23f', 'center');

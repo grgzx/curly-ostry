@@ -486,7 +486,7 @@ const Game = {
     if (this.boss) this.boss.drawHUD(ctx);
     const candles = Object.values(Save.read().lv || {}).filter(v => v.done).length;
     drawText(ctx, 'Poziom ' + (this.levelIndex + 1) + '/' + LEVELS.length + '  Świeczki ' + candles + '/' + LEVELS.length, W - 4, 16, 8, '#ffeaa8', 'right');
-    if (this.miniboss) this.miniboss.drawHUD(ctx);
+    if (this.miniboss) this.miniboss.drawHUD(ctx, this);
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
     MathGates.drawHUD(ctx, this);
     Neon.drawHUD(ctx, this);
