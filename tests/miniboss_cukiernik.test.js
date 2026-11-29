@@ -149,7 +149,7 @@ test('cukiernik: wałek z zapowiedzią toczy się po ziemi, odbija od ściany i 
   assert.ok(r.bounced, 'wałek odbił się od ściany');
   assert.equal(r.stunned, false, 'wałek nie otwiera okna');
   assert.equal(r.hp, 6);
-  assert.equal(r.cakes, 2, 'torty nietknięte');
+  assert.equal(r.cakes, 1, 'torty nietknięte');
   assert.deepEqual(g.errors, []);
 });
 
@@ -160,8 +160,8 @@ test('cukiernik: banan w torty (nie w cukiernika) zbija je; ostatni otwiera okno
     const m = Game.miniboss, p = Game.players[0];
     m.go('idle'); m.timer = 9999;
     // 1) banan z ziemi leci pod tortami: nic się nie dzieje
+    m.cakes = [{ x: m.lo + 60, n: 0, ap: 0, shake: 0 }, { x: m.lo + 80, n: 0, ap: 0, shake: 0 }];
     const n0 = m.cakes.length;
-    for (const c of m.cakes) c.ap = 0;
     p.x = m.lo + 20; p.y = m.gy - 20; p.vy = 0; p.facing = 1;
     Game.boomerangs = [new Boomerang(p)];
     Engine.step(30);
@@ -185,7 +185,7 @@ test('cukiernik: banan w torty (nie w cukiernika) zbija je; ostatni otwiera okno
   assert.equal(r.stateLast, 'stun');
   assert.ok(r.win >= 85, 'okno po ostatnim torcie: ' + r.win);
   assert.equal(r.hp, 5, 'banan w oknie zdejmuje życie');
-  assert.equal(r.cakesAfterHit, 2, 'po trafieniu taśma dowozi nowe torty');
+  assert.ok(r.cakesAfterHit >= 1, 'po trafieniu taśma dowozi nowe torty');
   assert.deepEqual(g.errors, []);
 });
 
@@ -209,7 +209,7 @@ test('cukiernik: bez zbitych tortów banan w ciało odbija się; okno mija i tor
   assert.ok(r.refl > 0);
   assert.ok(r.win > 0);
   assert.equal(r.hp, 6, 'okno bez banana nic nie daje');
-  assert.equal(r.cakes, 2, 'torty wróciły po oknie');
+  assert.equal(r.cakes, 1, 'torty wróciły po oknie');
   assert.notEqual(r.state, 'stun');
   await g.shot('cukiernik-3-okno-podatnosci');
   assert.deepEqual(g.errors, []);

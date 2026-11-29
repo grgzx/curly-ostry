@@ -8,10 +8,10 @@
 // w fazie 3 tort-bomba z opóźnionym wybuchem.
 (() => {
   const WINDOW = [0, 110, 100, 90];      // okno podatności (dojście do bossa + rzut)
-  const PAUSE = [0, 80, 64, 52];         // kroczenie między atakami
+  const PAUSE = [0, 100, 90, 80];         // kroczenie między atakami
   const TELE = [0, 36, 32, 28];          // zapowiedź ataku (wałek: ok. pół sekundy)
   const SHUFFLE = [0, 1.0, 1.1, 1.2];    // kroczenie za graczem (linia zatrzymania 110 px)
-  const NCAKES = [0, 2, 3, 3];           // torty na taśmie w fazie
+  const NCAKES = [0, 1, 2, 3];           // torty na taśmie w fazie
   const BELT_V = [0, 0.45, 0.6, 0.75];   // prędkość taśmy (w lewo)
   const CAKE_W = 16, CAKE_H = 14;
   const CAKE_Y = 54, RAIL_Y = 68;        // wysokość tortu i szyny nad podłogą (do wyskoku)
@@ -85,15 +85,10 @@
     Audio_.play('throw');
   }
 
-  function lobCookie(b, game, p) {
-    const dx = p ? p.cx - b.cx : b.dir * 80;
-    b.proj.push({ kind: 'cookie', x: b.cx - 3 + b.dir * 10, y: b.y - 2, vx: clamp(dx / 78, -2.1, 2.1), vy: -4.4, w: 7, h: 7, life: 300 });
-    Audio_.play('throw');
-  }
-
   function lobBomb(b, game) {
     const p = b.nearest(game);
-    const dx = p ? p.cx - b.cx : b.dir * 90;
+    // ląduje ok. 45 px bliżej cukiernika niż gracz: gracz pod ścianą ma gdzie uciec
+    const dx = p ? p.cx - b.cx - Math.sign(p.cx - b.cx) * 45 : b.dir * 90;
     b.bomb = { x: b.cx - 7, y: b.y + 2, vx: clamp(dx / 56, -2.4, 2.4), vy: -4.2, fuse: 0, landed: false, dead: false };
     Audio_.play('throw');
   }
@@ -402,9 +397,7 @@
         const p = b.nearest(game);
         const times = ph === 1 ? [10, 32] : ph === 2 ? [8, 24, 40] : [8, 20, 32];
         for (const tt of times) if (b.t === tt) throwCookie(b, game, p);
-        if (b.t === (ph === 1 ? 48 : 52)) lobCookie(b, game, p);
-        if (ph === 3 && b.t === 64) lobCookie(b, game, p);
-        if (b.t >= (ph === 3 ? 74 : 62)) { b.go('idle'); b.timer = PAUSE[ph]; }
+        if (b.t >= (ph === 3 ? 56 : 50)) { b.go('idle'); b.timer = PAUSE[ph]; }
       } else if (b.state === 'pin') {
         b.vx = 0; b.body(game);
         if (((!b.pin || b.pin.dead) && b.t > 30) || b.t >= 480) { b.go('idle'); b.timer = PAUSE[ph]; }
