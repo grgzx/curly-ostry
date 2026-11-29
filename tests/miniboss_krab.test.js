@@ -21,11 +21,12 @@ async function arena(t, two = false) {
       Engine.step(1);
     };
     window.fight = () => { enter(); Engine.step(60); };
-    window.shoot = () => {
+    window.shootFrom = side => {
       const m = Game.miniboss, p = Game.players[0];
-      Game.boomerangs = [Object.assign(new Boomerang(p), { x: m.x + 10, y: m.y + 8 })];
+      Game.boomerangs = [Object.assign(new Boomerang(p), { x: side < 0 ? m.x + 10 : m.x + m.w - 18, y: m.y + 8 })];
       m.interact(Game);
     };
+    window.shoot = () => shootFrom(-1);
   }, two);
   return g;
 }
@@ -71,35 +72,95 @@ test('krab: wejście w strefę zamyka bramę, kopuła blokuje świeczkę', async
   assert.deepEqual(g.errors, []);
 });
 
-test('krab: poza oknem banan odbija się, w oknie zdejmuje 1; cztery trafienia go powalają', async t => {
+test('krab: banan od strony pancerza odbija się, od tyłu zdejmuje 1; cztery trafienia go powalają', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); Game.paused = true; });
   const a = await g.page.evaluate(() => {
     const m = Game.miniboss;
-    m.go('idle'); m.timer = 999; m.window = 0; m.inv = 0;
-    shoot();
-    return { hp: m.hp, reflect: m.reflectT };
+    m.go('idle'); m.timer = 999; m.inv = 0; m.hurtT = 0;
+    const out = {};
+    for (const [name, face, side] of [['przod-lewo', -1, -1], ['przod-prawo', 1, 1], ['tyl-lewo', 1, -1]]) {
+      m.face = face; m.inv = 0; m.hurtT = 0; m.state = 'idle'; m.reflectT = 0; m.hp = 4; m.hits = 0;
+      shootFrom(side);
+      out[name] = { hp: m.hp, reflect: m.reflectT, back: Game.boomerangs[0].back };
+    }
+    return out;
   });
-  assert.equal(a.hp, 4);
-  assert.ok(a.reflect > 0);
+  for (const k of ['przod-lewo', 'przod-prawo']) {
+    assert.equal(a[k].hp, 4, k + ': pancerz nie przepuszcza banana');
+    assert.ok(a[k].reflect > 0 && a[k].back, k + ': odbicie');
+  }
+  assert.equal(a['tyl-lewo'].hp, 3, 'od tyłu rani');
   await g.shot('krab-2-odbicie-banana');
   const hits = await g.page.evaluate(() => {
     const m = Game.miniboss, out = [];
+    m.hp = 4; m.hits = 0;
     for (let i = 0; i < 4; i++) {
-      m.state = 'stuck'; m.window = 50; m.inv = 0; m.hurtT = 0;
-      shoot();
-      out.push({ hp: m.hp, phase: m.phase, mode: m.mode });
+      m.state = 'stuck'; m.stuckT = 50; m.t = 0; m.inv = 0; m.hurtT = 0; m.face = 1;
+      shootFrom(-1);
+      out.push({ hp: m.hp, phase: m.phase, mode: m.mode, face: m.face });
     }
     return out;
   });
   assert.deepEqual(hits.map(h => h.hp), [3, 2, 1, 0]);
   assert.deepEqual(hits.map(h => h.phase), [1, 2, 3, 3]);
   assert.equal(hits[3].mode, 'dying');
+  assert.equal(hits[0].face, -1, 'po trafieniu pancerz obraca się do gracza');
   assert.ok(await g.page.evaluate(() => Game.level.things.some(x => x.type === 'heart' && x.miniDrop)), 'serce po 2. trafieniu');
   assert.deepEqual(g.errors, []);
 });
 
-test('krab: zapowiedź szarży i okno po utknięciu kleszczy w ścianie, wskok boli i nie zabija', async t => {
+test('krab: w spokoju obraca pancerz do gracza, utknięty kleszczami nie może się obrócić', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, p = Game.players[0];
+    m.go('idle'); m.timer = 9999; m.face = -1; m.turn = 0;
+    p.x = m.x + m.w + 40; p.y = m.gy - 20; p.vx = 0;
+    Engine.step(5);
+    const early = m.face;
+    Engine.step(70);
+    const late = m.face;
+    m.go('stuck'); m.stuckT = 60; m.t = 0; m.face = -1; m.turn = 0;
+    p.x = m.x + m.w + 40;
+    Engine.step(40);
+    return { early, late, stuck: m.face, hint: m.def.hint(m).text };
+  });
+  assert.equal(r.early, -1, 'obrót nie jest natychmiastowy');
+  assert.equal(r.late, 1, 'po chwili pancerz patrzy na gracza');
+  assert.equal(r.stuck, -1, 'utknięty nie obraca się');
+  assert.ok(r.hint.length > 0);
+  assert.deepEqual(g.errors, []);
+});
+
+test('krab: szarża przeskoczona lub minięta kończy się utknięciem, a banan w plecy kończy się trafieniem', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); const m = Game.miniboss; m.timer = 1; });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, p = Game.players[0];
+    for (let i = 0; i < 600; i++) {
+      p.x = m.mid; p.y = m.gy - 120; p.vy = 0; Engine.step(1);
+      if (m.state === 'stuck') break;
+    }
+    if (m.state !== 'stuck') return { stuck: false };
+    const out = { stuck: true, face: m.face, dir: m.dir, stuckT: m.stuckT };
+    p.invuln = 0; p.hp = 3; p.x = m.x + 20; p.y = m.gy - 20; p.vy = 0;
+    p.onGround = true; Engine.step(1);
+    out.hpTouch = p.hp;
+    p.y = m.gy - 200; p.vy = 0; p.invuln = 1e9;
+    m.inv = 0; m.hurtT = 0;
+    shootFrom(m.face > 0 ? -1 : 1);
+    out.hit = m.hp;
+    return out;
+  });
+  assert.ok(r.stuck);
+  assert.equal(r.face, r.dir);
+  assert.equal(r.hpTouch, 3, 'utknięty krab nie rani dotykiem z boku');
+  assert.equal(r.hit, 3, 'banan od tyłu zdejmuje życie');
+  assert.deepEqual(g.errors, []);
+});
+
+test('krab: zapowiedź szarży, utknięcie kleszczy w ścianie, wskok boli i nie zabija', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); const m = Game.miniboss; m.timer = 1; });
   const r = await g.page.evaluate(() => {
@@ -117,23 +178,21 @@ test('krab: zapowiedź szarży i okno po utknięciu kleszczy w ścianie, wskok b
   const w = await g.page.evaluate(() => {
     Game.paused = false;
     const m = Game.miniboss;
-    let maxWindow = 0;
     for (let i = 0; i < 400; i++) {
       Game.players[0].x = m.mid; Game.players[0].y = m.gy - 120; Game.players[0].vy = 0;
       Engine.step(1);
-      maxWindow = Math.max(maxWindow, m.window);
-      if (m.state === 'stuck' && m.window > 40) { Game.paused = true; break; }
+      if (m.state === 'stuck' && m.t > 10) { Game.paused = true; break; }
     }
-    return { maxWindow, state: m.state, phase: m.phase };
+    return { stuckT: m.stuckT, state: m.state, phase: m.phase };
   });
   assert.equal(w.state, 'stuck');
   assert.equal(w.phase, 1);
-  assert.ok(w.maxWindow >= 60 && w.maxWindow <= 68, 'okno w fazie 1: ' + w.maxWindow);
-  await g.shot('krab-4-okno-podatnosci');
+  assert.equal(w.stuckT, 96, 'kleszcze w ścianie w fazie 1');
+  await g.shot('krab-4-utkniety');
   const s = await g.page.evaluate(() => {
     Game.paused = false;
     const m = Game.miniboss, p = Game.players[0];
-    m.state = 'idle'; m.timer = 999; m.window = 60; m.inv = 0;
+    m.state = 'idle'; m.timer = 999; m.inv = 0;
     p.invuln = 0; p.hp = 3; p.x = m.x + 20; p.y = m.y - 14; p.prevFeet = m.y - 2; p.vy = 2;
     m.interact(Game);
     return { hp: p.hp, vy: p.vy, boss: m.hp };
@@ -194,7 +253,7 @@ test('krab: po pokonaniu brama się otwiera, kopuła pęka, świeczka kończy po
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, L = Game.level;
     Game.boomerangs = [];
-    for (let i = 0; i < 4; i++) { m.state = 'stuck'; m.window = 50; m.inv = 0; m.hurtT = 0; shoot(); }
+    for (let i = 0; i < 4; i++) { m.state = 'stuck'; m.stuckT = 50; m.t = 0; m.face = 1; m.inv = 0; m.hurtT = 0; shoot(); }
     Engine.step(52);
     Game.paused = true;
     return { mode: m.mode, gate: L.get(m.gateCol, 5), locked: L.candleLocked, dome: L.domeBreak };
@@ -253,7 +312,7 @@ test('krab 2P: celuje w bliższego gracza, banan któregokolwiek wystarcza', asy
     const n1 = m.nearest(Game) === b;
     a.x = m.x - 30; b.x = m.lo + 4;
     const n2 = m.nearest(Game) === a;
-    m.state = 'stuck'; m.window = 50; m.inv = 0;
+    m.state = 'stuck'; m.stuckT = 50; m.t = 0; m.face = 1; m.inv = 0;
     Game.boomerangs = [Object.assign(new Boomerang(b), { x: m.x + 10, y: m.y + 8 })];
     m.interact(Game);
     return { n1, n2, hp: m.hp, two: Game.players.length };
@@ -264,7 +323,7 @@ test('krab 2P: celuje w bliższego gracza, banan któregokolwiek wystarcza', asy
   assert.deepEqual(g.errors, []);
 });
 
-test('krab: w fazie 2 strzela trzema bąbelkami, w fazie 3 podskakuje z falą piasku i krótkim oknem', async t => {
+test('krab: w fazie 2 strzela trzema bąbelkami, w fazie 3 podskakuje z falą piasku', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
   const fan = await g.page.evaluate(() => {
@@ -286,13 +345,13 @@ test('krab: w fazie 2 strzela trzema bąbelkami, w fazie 3 podskakuje z falą pi
       Engine.step(1);
       if (m.state === 'jump') sawJump = true;
       maxWaves = Math.max(maxWaves, m.waves.length);
-      if (m.state === 'land') landWin = Math.max(landWin, m.window);
+      if (m.state === 'land') landWin = Math.max(landWin, m.stuckT);
     }
     return { sawJump, maxWaves, landWin };
   });
   assert.ok(slam.sawJump, 'podskok w fazie 3');
   assert.ok(slam.maxWaves >= 2, 'fala piasku po lądowaniu');
-  assert.ok(slam.landWin >= 30 && slam.landWin <= 36, 'krótkie okno po wbiciu kleszczy: ' + slam.landWin);
+  assert.equal(slam.landWin, 60, 'kleszcze w piasku po skoku: ' + slam.landWin);
   assert.deepEqual(g.errors, []);
 });
 
