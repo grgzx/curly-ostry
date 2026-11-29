@@ -193,18 +193,20 @@ Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świecz
 
 **Lista (propozycja nazw, do akceptacji):**
 
-| Poziom | Mini boss | Pomysł na wzorzec |
+| Poziom | Mini boss | Zasada trafienia i umiejętność (każdy boss gra inaczej) |
 | --- | --- | --- |
-| 1 Prosta Ścieżka (id `jungle-1`) | Wielki Jamnik ✔ | szarża z jednej ściany na drugą (okno po uderzeniu w ścianę), w fazie 2 dwie szarże pod rząd i skoki, w fazie 3 przywołuje jamnika-pomocnika (maks. 1) |
-| 2 Ogonowe Huśtawki | Goryl Kaskader | huśta się na linach nad areną i zrzuca kokosy, okno gdy ląduje |
-| 3 Skrzeczy i Kolce | Wielka Papuga | nurkowanie po łuku, deszcz piór, okno po wbiciu się w ziemię |
-| 4 Bananowa Zatoka | Krab Gigant | boczne szczypce, fale po piasku (przeskok), okno po chybionym uderzeniu |
-| 5 Fala za Falą | Żabi Król | wielkie skoki i fale uderzeniowe po lądowaniu, okno po lądowaniu |
-| 6 Dachy | Kocur Dachowy | skoki po platformach, rzut gwiazdkami z komina, okno po chybionym skoku |
-| 7 Neonowy Deszcz | Klaun z Wesołego Miasteczka | kule neonowe z odbiciami, wywołuje balony, okno przy żonglerce |
-| 8 Echo Kolców | Nietoperz Król | echo (dźwiękowe fale), spadające stalaktyty, okno po zderzeniu z sufitem |
-| 9 Niska Woda | Rekin z Płaszczyzn | kubistyczne płaszczyzny przestawiają się, wynurza się z wody, okno po wynurzeniu |
-| 10 Schody Torciakowe | Cukiernik | ciastka-pociski, fale bitej śmietany, wywołuje wrogów, okno po wyrzuceniu blachy |
+| 1 (`jungle-2`) | Goryl Kaskader ✔ | klasyka: wisi na lianach i rzuca kokosy, skacze na gracza i potyka się (okno), w fazie 3 fale uderzeniowe; banan w oknie |
+| 2 (`jungle-3`) | Wielka Papuga ✔ | lotnik: na ziemi chroni ją tarcza z piór; banan rani ją tylko ze skoku, gdy leci nisko nad areną (zapowiedziany przelot); pióra zostają na ziemi jako kolczaste kupki |
+| 3 (`jungle-1`) | Wielki Jamnik ✔ | klasyka: szarża od ściany do ściany, okno po uderzeniu w ścianę, w fazie 3 jamnik-pomocnik |
+| 4 (`beach-1`) | Krab Gigant ✔ | pancerz od frontu: banan odbija się od skorupy, rani tylko od tyłu; krab obraca się do gracza z opóźnieniem, a gdy utknie kleszczami, nie może się odwrócić |
+| 5 (`beach-2`) | Żabi Król ✔ | skoki: banan rani go tylko w szczycie skoku (kapelusz zielenieje); po lądowaniu dwie fale po ziemi (przeskok), język i żabki |
+| 6 (`city-2`) | Klaun z Wesołego Miasteczka ✔ | balony-tarcze: 2–3 kolorowe balony; banan pęka je po jednym (balon za plecami jest zasłonięty), po ostatnim klaun pada (okno); balony odrastają; żonglerka i jazda na piłce zostają jako ataki |
+| 7 (`city-1`) | Kocur Dachowy ✔ | iluzje: obok prawdziwego kota siedzą dwie półprzezroczyste kopie; banan w kopię ją rozwiewa, rani tylko prawdziwy (poznasz go po cieniu pod łapami) |
+| 8 (`cave-1`) | Nietoperz Król ✔ | ciemna arena (światło tylko wokół graczy i bananów); po każdym ataku nietoperz piszczy i rozświetla się, banan rani go tylko w tym świetle; echo i rój małych nietoperzy |
+| 9 (`cave-2`) | Rekin z Płaszczyzn ✔ | pływ: w przypływie rekin siedzi pod wodą, robi wyskoki i łuki wody, a banan odbija się od wody; po ataku odpływ, rekin leży na płyciźnie i wtedy można go trafić |
+| 10 (`tower-1`) | Cukiernik ✔ | linia produkcyjna: nad areną jedzie taśma z tortami; cukiernik jest nietykalny, dopóki jakiś wisi, więc trzeba je zbić bananem z wyskoku (w fazie 3 po numerach); potem się przypala i ma okno; ataki: ciastka, wałek, cukierki, pułapki, tort-bomba |
+
+**Zróżnicowanie bossów (decyzja Głównego Testera po v58):** Goryl i Jamnik zostają klasyczni (unikaj, okno, banan), a pozostałych osiem ma własną zasadę trafienia, widoczną w podpowiedzi pod paskiem zdrowia (`def.hint`). Szkielet daje haki `banana()`, `hint()` i `overlay()`.
 
 ### Podgry i dodatki (propozycje, do zrobienia)
 

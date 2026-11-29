@@ -7,11 +7,11 @@
 // miotacz ciastek, wałek po ziemi, deszcz cukierków, tortowe pułapki na kaflach,
 // w fazie 3 tort-bomba z opóźnionym wybuchem.
 (() => {
-  const WINDOW = [0, 110, 100, 90];      // okno podatności (dojście do bossa + rzut)
-  const PAUSE = [0, 100, 90, 80];         // kroczenie między atakami
-  const TELE = [0, 36, 32, 28];          // zapowiedź ataku (wałek: ok. pół sekundy)
+  const WINDOW = [0, 150, 135, 120];      // okno podatności (dojście do bossa + rzut)
+  const PAUSE = [0, 150, 135, 120];         // kroczenie między atakami
+  const TELE = [0, 40, 36, 32];          // zapowiedź ataku (wałek: ok. pół sekundy)
   const SHUFFLE = [0, 1.0, 1.1, 1.2];    // kroczenie za graczem (linia zatrzymania 110 px)
-  const NCAKES = [0, 1, 2, 3];           // torty na taśmie w fazie
+  const NCAKES = [0, 1, 2, 2];           // torty na taśmie w fazie
   const BELT_V = [0, 0.45, 0.6, 0.75];   // prędkość taśmy (w lewo)
   const CAKE_W = 16, CAKE_H = 14;
   const CAKE_Y = 54, RAIL_Y = 68;        // wysokość tortu i szyny nad podłogą (do wyskoku)

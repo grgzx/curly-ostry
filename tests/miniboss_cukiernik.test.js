@@ -202,7 +202,7 @@ test('cukiernik: bez zbitych tortów banan w ciało odbija się; okno mija i tor
     cakeShot(m.cakes[0]);
     const win = m.window;
     Game.boomerangs = [];
-    Engine.step(130);
+    Engine.step(170);
     return { hpWall, refl, win, cakes: m.cakes.length, state: m.state, hp: m.hp };
   });
   assert.equal(r.hpWall, 6);
