@@ -17,6 +17,9 @@ const OSTRY_HINTS = {
   boss: 'Banan, gdy Kong odpoczywa!',
 };
 
+// U tych bossów rytm ataków jest związany z oknem trafienia (skok żaby, pisk nietoperza), więc nie odciągamy ich uwagi.
+const OSTRY_NO_DISTRACT = ['zabi', 'nietoperz'];
+
 class OstryHelper {
   constructor(x, gy, lo, hi, id) {
     this.x = x; this.y = gy - 24; this.gy = gy; this.lo = lo; this.hi = hi; this.id = id;
@@ -84,7 +87,7 @@ class OstryHelper {
 
   distract(boss) {
     const waiting = 'mode' in boss ? boss.state === 'idle' : boss.state === 'walk';
-    if (!waiting || this.shouted[this.phase] || this.phaseT < 90) return;
+    if (!waiting || OSTRY_NO_DISTRACT.includes(this.id) || this.shouted[this.phase] || this.phaseT < 90) return;
     if (typeof boss.timer !== 'number' || boss.timer < 20) return;
     this.shouted[this.phase] = true;
     boss.timer += 60;
