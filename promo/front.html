@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'PS2P'; src: url('fonts/ps2p.ttf'); }
+@font-face { font-family: 'PX'; src: url('fonts/tiny5.ttf'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1748px; height: 2480px; }
+body { font-family: 'PS2P', monospace; color: #fff; background: linear-gradient(180deg, #1b1250 0%, #3a1a6a 55%, #6a2a7a 100%); position: relative; overflow: hidden; }
+.px { image-rendering: pixelated; }
+.stars i { position: absolute; background: #fff; width: 6px; height: 6px; }
+.banner { position: absolute; left: 0; top: 0; width: 1748px; height: 520px; overflow: hidden; border-bottom: 14px solid #1a1030; }
+.banner img { width: 1748px; height: auto; display: block; }
+.lead { position: absolute; top: 600px; left: 0; right: 0; text-align: center; }
+.lead .a { font-family: 'PX'; font-size: 92px; line-height: 100px; color: #ffd23f; text-shadow: 6px 6px 0 #000; }
+.lead .b { font-family: 'PX'; font-size: 62px; line-height: 78px; margin-top: 30px; color: #ffe9ff; text-shadow: 4px 4px 0 #000; }
+.hero { position: absolute; left: 104px; top: 1020px; width: 1540px; height: 780px; border: 14px solid #ffd23f; box-shadow: 14px 14px 0 #000; overflow: hidden; background: #000; }
+.hero img { position: absolute; width: 1900px; left: -180px; top: -270px; }
+.tag { position: absolute; left: 104px; top: 1920px; width: 1540px; display: flex; gap: 20px; }
+.tag div { flex: 1; background: #1a1030; border: 8px solid #ff57b6; padding: 26px 8px 22px; text-align: center; box-shadow: 8px 8px 0 #000; }
+.tag b { display: block; font-size: 64px; color: #ffd23f; text-shadow: 5px 5px 0 #000; font-weight: normal; }
+.tag span { display: block; font-family: 'PX'; font-size: 34px; margin-top: 14px; line-height: 40px; color: #bfe8ff; }
+.cta { position: absolute; left: 0; right: 0; top: 2220px; text-align: center; }
+.cta .p { display: inline-block; font-family: 'PX'; font-weight: 400; font-size: 58px; padding: 26px 46px; background: #3fa34d; border: 8px solid #fff; box-shadow: 10px 10px 0 #000; text-shadow: 4px 4px 0 #000; }
+.cta .u { margin-top: 24px; font-family: 'PX'; font-weight: 400; font-size: 44px; color: #ffd23f; text-shadow: 4px 4px 0 #000; }
+</style></head><body>
+<div class="stars" id="st"></div>
+<div class="banner"><img class="px" src="shots/title.png" alt=""></div>
+<div class="lead">
+  <div class="a">KING KONG PORWAŁ TORT OSTREGO!</div>
+  <div class="b">Curly i Prosty ruszają na pomoc.<br>Skacz, huśtaj się i rzucaj bananami!</div>
+</div>
+<div class="hero"><img class="px" src="shots/lv-jungle-2.png" alt=""></div>
+<div class="tag">
+  <div><b>11</b><span>POZIOMÓW</span></div>
+  <div><b>10</b><span>BOSSÓW,<br>KAŻDY GRA<br>INACZEJ</span></div>
+  <div><b>10</b><span>MINI-GIER<br>I ZAGADEK</span></div>
+  <div><b>1-2</b><span>GRACZY<br>NA JEDNEJ<br>KLAWIATURZE</span></div>
+</div>
+<div class="cta">
+  <div class="p">ZAGRAJ ZA DARMO W PRZEGLĄDARCE</div>
+  <div class="u">grgzx.github.io/curly-ostry</div>
+</div>
+<script>
+const st = document.getElementById('st');
+for (let i = 0; i < 70; i++) { const e = document.createElement('i'); e.style.left = (i * 211 + 37) % 1748 + 'px'; e.style.top = 780 + (i * 97) % 1650 + 'px'; e.style.opacity = 0.25 + (i % 5) * 0.12; st.appendChild(e); }
+</script>
+</body></html>

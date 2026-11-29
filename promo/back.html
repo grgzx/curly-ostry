@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'PS2P'; src: url('fonts/ps2p.ttf'); }
+@font-face { font-family: 'PX'; src: url('fonts/tiny5.ttf'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1748px; height: 2480px; }
+body { font-family: 'PS2P', monospace; color: #fff; background: linear-gradient(180deg, #6a2a7a 0%, #3a1a6a 40%, #1b1250 100%); position: relative; overflow: hidden; }
+.px { image-rendering: pixelated; }
+h1 { font-family: 'PX'; font-weight: 400; position: absolute; top: 80px; left: 0; right: 0; text-align: center; font-size: 96px; line-height: 104px; color: #ffd23f; text-shadow: 7px 7px 0 #000; }
+.sub { font-family: 'PX'; font-weight: 400; position: absolute; top: 310px; left: 120px; right: 120px; text-align: center; font-size: 44px; line-height: 58px; color: #ffe9ff; text-shadow: 4px 4px 0 #000; }
+.grid { position: absolute; top: 540px; left: 104px; width: 1540px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 36px; }
+.card { position: relative; }
+.shot { height: 380px; border: 10px solid #ffd23f; box-shadow: 10px 10px 0 #000; overflow: hidden; background: #000; position: relative; }
+.shot img { position: absolute; width: 760px; left: 0; top: -60px; }
+.card p { font-family: 'PX'; font-weight: 400; margin-top: 22px; font-size: 32px; line-height: 40px; color: #bfe8ff; text-shadow: 3px 3px 0 #000; text-align: center; }
+.card p b { display: block; color: #ffd23f; font-weight: 400; font-size: 40px; margin-bottom: 6px; }
+.box { position: absolute; left: 104px; width: 1540px; background: #1a1030; border: 8px solid #ff57b6; box-shadow: 10px 10px 0 #000; }
+.how { top: 1580px; padding: 26px 44px; height: 380px; }
+.how h2 { font-family: 'PX'; font-weight: 400; font-size: 48px; color: #ffd23f; margin-bottom: 24px; text-shadow: 4px 4px 0 #000; }
+.how table { width: 100%; border-collapse: collapse; font-family: 'PX'; font-weight: 400; font-size: 38px; line-height: 44px; }
+.how td { padding: 4px 0; }
+.how td:first-child { color: #bfe8ff; width: 46%; }
+.how td:nth-child(2) { color: #ffd23f; width: 27%; }
+.how td:nth-child(3) { color: #ff9ec9; }
+.how th { font-weight: 400; font-size: 30px; color: #fff; text-align: left; padding-bottom: 8px; }
+.go { top: 2010px; height: 380px; display: flex; align-items: center; gap: 40px; padding: 30px 44px; border-color: #3fa34d; }
+.go img { width: 300px; height: 300px; border: 10px solid #fff; flex: none; }
+.go .t { font-family: 'PX'; font-weight: 400; font-size: 58px; line-height: 64px; color: #ffd23f; text-shadow: 4px 4px 0 #000; }
+.go .t small { display: block; font-weight: 400; font-size: 32px; line-height: 40px; color: #fff; margin-top: 14px; }
+.go .u { font-family: 'PX'; font-weight: 400; font-size: 38px; color: #7fff9a; margin-top: 20px; text-shadow: 3px 3px 0 #000; }
+</style></head><body>
+<h1>URODZINOWY TORT<br>CZEKA NA RATUNEK!</h1>
+<div class="sub">Gra na 11. urodziny Ostrego. Od dżungli po wieżę King Konga, z kolegą lub siostrą na jednej klawiaturze.</div>
+<div class="grid">
+  <div class="card"><div class="shot"><img class="px" src="shots/lv-beach-1.png" alt=""></div><p><b>PLAŻA</b>Fale, kraby i skoki nad kolcami</p></div>
+  <div class="card"><div class="shot"><img class="px" src="shots/lv-city-2.png" alt=""></div><p><b>NEONOWE MIASTO</b>Deszcz, dachy i prezenty</p></div>
+  <div class="card"><div class="shot"><img class="px" src="shots/boss-city-2.png" alt=""></div><p><b>KLAUN</b>Pękaj jego balony bananami</p></div>
+  <div class="card"><div class="shot"><img class="px" src="shots/boss-cave-1.png" alt=""></div><p><b>NIETOPERZ KRÓL</b>Walka po ciemku, celuj w światło</p></div>
+</div>
+<div class="box how">
+  <h2>JAK SIĘ GRA</h2>
+  <table>
+    <tr><th></th><th>CURLY</th><th>PROSTY</th></tr>
+    <tr><td>Ruch</td><td>A D</td><td>← →</td></tr>
+    <tr><td>Skok</td><td>W</td><td>↑</td></tr>
+    <tr><td>Rzut bananem</td><td>C</td><td>. (kropka)</td></tr>
+    <tr><td>Huśtawka na lianie</td><td>V</td><td>, (przecinek)</td></tr>
+  </table>
+</div>
+<div class="box go">
+  <img src="qr.svg" alt="">
+  <div>
+    <div class="t">ZESKANUJ I GRAJ!<small>Nic nie instalujesz. Gra działa w przeglądarce na komputerze i zapisuje postęp.</small></div>
+    <div class="u">grgzx.github.io/curly-ostry</div>
+  </div>
+</div>
+</body></html>
