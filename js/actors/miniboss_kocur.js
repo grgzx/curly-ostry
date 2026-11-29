@@ -2,9 +2,13 @@
 // Pudło = ślizg zawsze w stronę przeciwną do gracza (wykoziłkuje i ucieka), a okno podatności
 // otwiera się po zatrzymaniu na ziemi. Kominy stawia poziom
 // (js/levels/level_07_starry.js): trzy piony 1x2, środki w kolumnach lo+4, lo+9, lo+14 (TS=16).
+// Iluzje: kocur ma dwie przezroczyste fioletowe kopie. Na kominach siedzą razem z nim (od pierwszej
+// sekundy walki), a w oknie podatności stają w innych „kieszeniach” między kominami (jedna zawsze
+// w kieszeni bliższego gracza). Banan w kopię ją rozwiewa i wraca; rani tylko prawdziwy kot
+// (ma cień pod łapami i zielony kapelusz z gwiazdkami). Kopie nie bolą i nie mają hitboxu.
 (() => {
   const SPEED = [0, 2.5, 2.9, 3.3];   // poziomo w locie, wg fazy
-  const WINDOW = [0, 86, 74, 62];     // klatki okna podatności po pudle
+  const WINDOW = [0, 130, 115, 100];  // klatki okna podatności po pudle (czas na przejście do prawdziwego)
   const PAUSE = [0, 52, 40, 30];      // odpoczynek po oknie / trafieniu
   const TELE = [0, 30, 28, 26];       // zapowiedź ataku
   const SLIDE = 22;                   // ślizg po pudle
@@ -13,6 +17,45 @@
   const perchX = (b, i) => b.lo + (4 + i * 5) * TS + 8;
   const perchTop = b => b.gy - 2 * TS;
   const perched = b => b.y + b.h < b.gy - 4;
+
+  // kieszenie na ziemi: 0 = od ściany do komina 0, 1, 2 = między kominami, 3 = za ostatnim
+  const pocketOf = (b, x) => [0, 1, 2].filter(i => x > perchX(b, i)).length;
+  const pocketLo = (b, i) => i === 0 ? b.lo : perchX(b, i - 1) + 8;
+  const pocketHi = (b, i) => i === 3 ? b.hi : perchX(b, i) - 8;
+
+  function wantMode(b) {
+    if ((b.state === 'idle' || b.state === 'tele') && perched(b) && b.onGround) return 'perch';
+    if (b.state === 'stun' && b.window > 0) return 'floor';
+    return null;
+  }
+  const live = b => (b.ghostMode === wantMode(b) ? b.ghosts : []);
+
+  function puff(game, x, y) {
+    for (let i = 0; i < 8; i++) game.fx.push({ x, y, vx: (Engine.rand() - 0.5) * 3, vy: -Engine.rand() * 2, life: 22, c: i % 2 ? '#c8bfff' : '#7a6ad8', g: 0.05 });
+  }
+
+  function syncGhosts(b, game) {
+    const want = wantMode(b);
+    if (want !== b.ghostMode) {
+      for (const g of b.ghosts) puff(game, g.x + b.w / 2, g.y + b.h / 2);
+      b.ghosts = []; b.ghostMode = want;
+      if (want === 'perch') {
+        const mine = [0, 1, 2].reduce((n, i) => Math.abs(perchX(b, i) - b.cx) < Math.abs(perchX(b, n) - b.cx) ? i : n, 0);
+        for (let i = 0; i < 3; i++) if (i !== mine) b.ghosts.push({ x: perchX(b, i) - b.w / 2, y: perchTop(b) - b.h, a: 0, pose: 'idle' });
+      } else if (want === 'floor') {
+        const p = b.nearest(game);
+        const real = pocketOf(b, b.cx), near = p ? pocketOf(b, p.cx) : real;
+        const order = [0, 1, 2, 3].filter(i => i !== real).sort((a, c) => Math.abs(a - near) - Math.abs(c - near) || a - c);
+        for (const i of order.slice(0, 2)) {
+          const g = { x: (pocketLo(b, i) + pocketHi(b, i)) / 2 - b.w / 2, y: b.gy - b.h, a: 0.4, pose: 'stun' };
+          b.ghosts.push(g);
+          puff(game, g.x + b.w / 2, g.y + b.h / 2);
+        }
+        Audio_.play('shield');
+      }
+    }
+    for (const g of b.ghosts) g.a = Math.min(1, g.a + 0.07);
+  }
 
   function planJump(b, p) {
     // łuk z aktualnej wysokości w stronę gracza (z przewidywaniem ruchu)
@@ -166,9 +209,28 @@
 
     init(b) {
       b.x = perchX(b, 1) - b.w / 2; b.y = perchTop(b) - b.h; b.dir = -1;
+      b.ghosts = []; b.ghostMode = null;
     },
 
-    begin(b) { b.go('idle'); b.timer = 40; b.summonCd = 0; b.bounces = 0; b.contact = false; b.slideDir = 1; },
+    begin(b) { b.go('idle'); b.timer = 40; b.summonCd = 0; b.bounces = 0; b.contact = false; b.slideDir = 1; b.ghosts = []; b.ghostMode = null; },
+
+    banana(b, game, boom) {
+      for (const g of live(b)) {
+        if (!aabb(boom, { x: g.x, y: g.y, w: b.w, h: b.h })) continue;
+        b.ghosts.splice(b.ghosts.indexOf(g), 1);
+        puff(game, g.x + b.w / 2, g.y + b.h / 2);
+        game.spawnFx('pop', g.x + b.w / 2, g.y + b.h / 2);
+        Audio_.play('puff');
+        boom.back = true; boom.bossReflected = true;
+        return true;
+      }
+      return false;
+    },
+
+    hint(b) {
+      if (b.window > 0) return { text: 'Banan w PRAWDZIWEGO kota!', color: '#7fff9a' };
+      return { text: 'Kocur ma kopie! Unikaj ataków', color: '#7fd6ff' };
+    },
 
     pause: b => PAUSE[b.phase],
 
@@ -176,6 +238,7 @@
       const ph = b.phase;
       const p = b.nearest(game);
       if (b.summonCd > 0) b.summonCd--;
+      syncGhosts(b, game);
       if (b.state === 'idle') {
         b.vx = 0; b.body(game);
         if (p) b.dir = p.cx > b.cx ? 1 : -1;
@@ -249,121 +312,153 @@
     head: b => ({ x: b.cx + b.dir * 14, y: b.y - 4 }),
 
     draw(b, ctx) {
-      const FUR = '#3a4058', FUR2 = '#4a5a82', BELLY = '#c8cede', OUT = '#161a2c';
-      const EYE = '#ffd23f', PINK = '#ff7fb0';
-      const lying = b.mode === 'dying' || b.mode === 'done';
-      const arch = b.state === 'tele' || b.state === 'summon';
-      const stretch = b.state === 'pounce' || b.state === 'wall' || b.state === 'cling';
-      const blink = b.state === 'idle' && b.timer > 24 && Engine.frame % 140 < 8;
       const px = Math.round(b.x - Camera.x), py = Math.round(b.y - Camera.y);
-      const cx = px + b.w / 2;
-
-      const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-
-      ctx.save();
-      if (lying) {
-        ctx.translate(0, py + b.h);
-        ctx.scale(1, -1);
+      for (const g of live(b)) drawGhost(b, ctx, g);
+      if (b.mode === 'fight' && b.state !== 'hurt') {
+        // cień pod łapami zdradza prawdziwego kota (kopie go nie mają)
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(px + 4, py + b.h, b.w - 8, 2);
+        ctx.fillRect(px + 8, py + b.h + 2, b.w - 16, 1);
       }
-      if (b.state === 'tele' && b.t % 4 < 2) ctx.translate(1, 0);
-      if (b.state === 'stun' && b.t % 8 < 4) ctx.translate(1, 0);
-
-      // ogon: zwisa z komina w spokoju, wyprostowany w locie
-      const tailUp = stretch || arch;
-      const sw = Math.sin(Engine.frame / 14) * 3;
-      if (!tailUp) {
-        rect(cx + b.dir * 20 + sw * 0.4, py - 2, 4, 14, FUR);
-        rect(cx + b.dir * 20 + sw * 0.4 - b.dir * 2, py + 10, 5, 4, FUR2);
-        rect(cx + b.dir * 21 + sw * 0.4, py + 12, 3, 3, PINK);
-      } else {
-        rect(cx + b.dir * 20, py - 6 + sw, 4, 12, FUR);
-        rect(cx + b.dir * 22, py - 12 + sw, 4, 8, FUR2);
-      }
-
-      // ciało
-      if (stretch) {
-        rect(px + 2, py + 2, b.w - 4, 14, FUR);
-        rect(px + 2, py + 6, b.w - 4, 8, FUR2);
-        rect(px + 6, py + 8, 18, 8, BELLY);
-        // łapy wyciągnięte do przodu, pazury
-        rect(px + (b.dir > 0 ? b.w - 4 : -6), py + 4, 10, 4, FUR2);
-        for (let i = 0; i < 3; i++) rect(px + (b.dir > 0 ? b.w + 5 : -9), py + 3 + i * 2, 3, 1, '#fff');
-      } else if (arch) {
-        rect(px + 4, py - 2, b.w - 8, 6, FUR);
-        rect(px + 3, py + 2, b.w - 6, 14, FUR);
-        rect(px + 8, py + 8, 20, 8, BELLY);
-        for (let i = 0; i < 4; i++) rect(px + 6 + i * 8, py - 5, 2, 4, FUR2);
-      } else if (b.state === 'slide') {
-        rect(px + 2, py + 6, b.w - 4, 11, FUR);
-        rect(px + 4, py + 10, b.w - 8, 6, FUR2);
-        rect(px - 2, py + 12, 8, 5, FUR);
-        rect(px + b.w - 6, py + 12, 8, 5, FUR);
-      } else {
-        rect(px + 4, py + 2, b.w - 8, 15, FUR);
-        rect(px + 6, py + 9, b.w - 16, 8, BELLY);
-        rect(px + 4, py + 13, b.w - 8, 4, FUR2);
-        // przednie łapy
-        if (b.state === 'proud') {
-          rect(px + (b.dir > 0 ? b.w - 16 : 8), py + 2, 5, 8, FUR2);
-        } else {
-          rect(px + (b.dir > 0 ? b.w - 12 : 6), py + 12, 5, 5, FUR2);
-          rect(px + (b.dir > 0 ? b.w - 15 : 10), py + 12, 5, 5, FUR2);
-        }
-      }
-
-      // głowa
-      const hx = cx + b.dir * 12 - 8, hy = stretch ? py - 2 : (arch ? py - 9 : py - 8);
-      rect(hx, hy, 16, 12, FUR);
-      rect(hx + 3, hy + 6, 10, 5, BELLY);
-      // uszy (położone przy syku)
-      if (arch) {
-        rect(hx + 1, hy - 1, 4, 4, FUR);
-        rect(hx + 11, hy - 1, 4, 4, FUR);
-      } else {
-        rect(hx + 1, hy - 5, 4, 6, FUR);
-        rect(hx + 11, hy - 5, 4, 6, FUR);
-        rect(hx + 2, hy - 3, 2, 3, PINK);
-        rect(hx + 12, hy - 3, 2, 3, PINK);
-      }
-      // pyszczok
-      rect(hx + 5, hy + 8, 6, 4, BELLY);
-      rect(hx + 7, hy + 8, 2, 2, PINK);
-      // oczy
-      if (b.state === 'stun') {
-        rect(hx + 3, hy + 4, 4, 1, OUT); rect(hx + 9, hy + 4, 4, 1, OUT);
-      } else if (blink || b.state === 'proud') {
-        rect(hx + 3, hy + 5, 3, 1, OUT); rect(hx + 10, hy + 5, 3, 1, OUT);
-      } else {
-        rect(hx + 3, hy + 3, 3, 4, EYE);
-        rect(hx + 10, hy + 3, 3, 4, EYE);
-        rect(hx + 3 + (b.dir > 0 ? 1 : 0), hy + 3, 1, 4, OUT);
-        rect(hx + 10 + (b.dir > 0 ? 1 : 0), hy + 3, 1, 4, OUT);
-      }
-      // otwarty pysk przy syku i miauczeniu, wąsy
-      if (arch) {
-        rect(hx + 6, hy + 10, 4, 3, OUT);
-        rect(hx + 6, hy + 10, 1, 2, '#fff'); rect(hx + 9, hy + 10, 1, 2, '#fff');
-      }
-      for (let i = 0; i < 2; i++) {
-        rect(hx + (b.dir > 0 ? 14 : -3), hy + 7 + i * 3, 4, 1, '#aab2c0');
-      }
-
-      // pazury przy drapaniu
-      if (b.state === 'swipe') {
-        const k = Math.floor(b.t / 12) % 2;
-        const bx = b.dir > 0 ? px + b.w + 2 : px - 20;
-        for (let i = 0; i < 3; i++) {
-          rect(bx + i * 6, py + 2 + k * 4, 4, 1, '#fff');
-          rect(bx + i * 6 + 1, py + 5 + k * 4, 4, 1, PINK);
-        }
-      }
-      ctx.restore();
-
+      drawCat(b, ctx, px, py);
       if (b.mode === 'sleep') {
         const o = Math.floor(Engine.frame / 30) % 2;
-        drawText(ctx, 'z Z', Math.round(cx + 10 - Camera.x), Math.round(b.y - 16 - o - Camera.y), 8, '#fff', 'center');
+        drawText(ctx, 'z Z', Math.round(px + b.w / 2 + 10), Math.round(py - 16 - o), 8, '#fff', 'center');
       }
-      if (b.mode === 'dying' && b.mt % 8 < 4) drawText(ctx, '* *', Math.round(cx - Camera.x), Math.round(b.y - 12 - Camera.y), 8, '#ffd23f', 'center');
+      if (b.mode === 'dying' && b.mt % 8 < 4) drawText(ctx, '* *', Math.round(px + b.w / 2), Math.round(py - 12), 8, '#ffd23f', 'center');
     },
   };
+
+  // przezroczysta fioletowa kopia: rysunek kota do bufora, tint, potem półprzezroczyście na ekran
+  let buf = null;
+  function drawGhost(b, ctx, g) {
+    if (!buf) { buf = document.createElement('canvas'); buf.width = 90; buf.height = 56; }
+    const c = buf.getContext('2d');
+    c.clearRect(0, 0, buf.width, buf.height);
+    c.imageSmoothingEnabled = false;
+    const keep = { state: b.state, t: b.t, mode: b.mode, timer: b.timer, window: b.window };
+    b.state = g.pose; b.mode = 'fight'; b.timer = 0; b.t = Engine.frame % 40;
+    drawCat(b, c, 25, 20);
+    Object.assign(b, keep);
+    c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = 'rgba(150,120,255,0.5)';
+    c.fillRect(0, 0, buf.width, buf.height);
+    c.globalCompositeOperation = 'source-over';
+    const flick = 0.5 + 0.12 * Math.sin(Engine.frame / 5 + g.x);
+    ctx.save();
+    ctx.globalAlpha = g.a * flick;
+    ctx.drawImage(buf, Math.round(g.x - Camera.x) - 25, Math.round(g.y - Camera.y) - 20);
+    ctx.restore();
+  }
+
+  function drawCat(b, ctx, px, py) {
+    const FUR = '#3a4058', FUR2 = '#4a5a82', BELLY = '#c8cede', OUT = '#161a2c';
+    const EYE = '#ffd23f', PINK = '#ff7fb0';
+    const lying = b.mode === 'dying' || b.mode === 'done';
+    const arch = b.state === 'tele' || b.state === 'summon';
+    const stretch = b.state === 'pounce' || b.state === 'wall' || b.state === 'cling';
+    const blink = b.state === 'idle' && b.timer > 24 && Engine.frame % 140 < 8;
+    const cx = px + b.w / 2;
+
+    const rect = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+    ctx.save();
+    if (lying) {
+      ctx.translate(0, py + b.h);
+      ctx.scale(1, -1);
+    }
+    if (b.state === 'tele' && b.t % 4 < 2) ctx.translate(1, 0);
+    if (b.state === 'stun' && b.t % 8 < 4) ctx.translate(1, 0);
+
+    // ogon: zwisa z komina w spokoju, wyprostowany w locie
+    const tailUp = stretch || arch;
+    const sw = Math.sin(Engine.frame / 14) * 3;
+    if (!tailUp) {
+      rect(cx + b.dir * 20 + sw * 0.4, py - 2, 4, 14, FUR);
+      rect(cx + b.dir * 20 + sw * 0.4 - b.dir * 2, py + 10, 5, 4, FUR2);
+      rect(cx + b.dir * 21 + sw * 0.4, py + 12, 3, 3, PINK);
+    } else {
+      rect(cx + b.dir * 20, py - 6 + sw, 4, 12, FUR);
+      rect(cx + b.dir * 22, py - 12 + sw, 4, 8, FUR2);
+    }
+
+    // ciało
+    if (stretch) {
+      rect(px + 2, py + 2, b.w - 4, 14, FUR);
+      rect(px + 2, py + 6, b.w - 4, 8, FUR2);
+      rect(px + 6, py + 8, 18, 8, BELLY);
+      // łapy wyciągnięte do przodu, pazury
+      rect(px + (b.dir > 0 ? b.w - 4 : -6), py + 4, 10, 4, FUR2);
+      for (let i = 0; i < 3; i++) rect(px + (b.dir > 0 ? b.w + 5 : -9), py + 3 + i * 2, 3, 1, '#fff');
+    } else if (arch) {
+      rect(px + 4, py - 2, b.w - 8, 6, FUR);
+      rect(px + 3, py + 2, b.w - 6, 14, FUR);
+      rect(px + 8, py + 8, 20, 8, BELLY);
+      for (let i = 0; i < 4; i++) rect(px + 6 + i * 8, py - 5, 2, 4, FUR2);
+    } else if (b.state === 'slide') {
+      rect(px + 2, py + 6, b.w - 4, 11, FUR);
+      rect(px + 4, py + 10, b.w - 8, 6, FUR2);
+      rect(px - 2, py + 12, 8, 5, FUR);
+      rect(px + b.w - 6, py + 12, 8, 5, FUR);
+    } else {
+      rect(px + 4, py + 2, b.w - 8, 15, FUR);
+      rect(px + 6, py + 9, b.w - 16, 8, BELLY);
+      rect(px + 4, py + 13, b.w - 8, 4, FUR2);
+      // przednie łapy
+      if (b.state === 'proud') {
+        rect(px + (b.dir > 0 ? b.w - 16 : 8), py + 2, 5, 8, FUR2);
+      } else {
+        rect(px + (b.dir > 0 ? b.w - 12 : 6), py + 12, 5, 5, FUR2);
+        rect(px + (b.dir > 0 ? b.w - 15 : 10), py + 12, 5, 5, FUR2);
+      }
+    }
+
+    // głowa
+    const hx = cx + b.dir * 12 - 8, hy = stretch ? py - 2 : (arch ? py - 9 : py - 8);
+    rect(hx, hy, 16, 12, FUR);
+    rect(hx + 3, hy + 6, 10, 5, BELLY);
+    // uszy (położone przy syku)
+    if (arch) {
+      rect(hx + 1, hy - 1, 4, 4, FUR);
+      rect(hx + 11, hy - 1, 4, 4, FUR);
+    } else {
+      rect(hx + 1, hy - 5, 4, 6, FUR);
+      rect(hx + 11, hy - 5, 4, 6, FUR);
+      rect(hx + 2, hy - 3, 2, 3, PINK);
+      rect(hx + 12, hy - 3, 2, 3, PINK);
+    }
+    // pyszczok
+    rect(hx + 5, hy + 8, 6, 4, BELLY);
+    rect(hx + 7, hy + 8, 2, 2, PINK);
+    // oczy
+    if (b.state === 'stun') {
+      rect(hx + 3, hy + 4, 4, 1, OUT); rect(hx + 9, hy + 4, 4, 1, OUT);
+    } else if (blink || b.state === 'proud') {
+      rect(hx + 3, hy + 5, 3, 1, OUT); rect(hx + 10, hy + 5, 3, 1, OUT);
+    } else {
+      rect(hx + 3, hy + 3, 3, 4, EYE);
+      rect(hx + 10, hy + 3, 3, 4, EYE);
+      rect(hx + 3 + (b.dir > 0 ? 1 : 0), hy + 3, 1, 4, OUT);
+      rect(hx + 10 + (b.dir > 0 ? 1 : 0), hy + 3, 1, 4, OUT);
+    }
+    // otwarty pysk przy syku i miauczeniu, wąsy
+    if (arch) {
+      rect(hx + 6, hy + 10, 4, 3, OUT);
+      rect(hx + 6, hy + 10, 1, 2, '#fff'); rect(hx + 9, hy + 10, 1, 2, '#fff');
+    }
+    for (let i = 0; i < 2; i++) {
+      rect(hx + (b.dir > 0 ? 14 : -3), hy + 7 + i * 3, 4, 1, '#aab2c0');
+    }
+
+    // pazury przy drapaniu
+    if (b.state === 'swipe') {
+      const k = Math.floor(b.t / 12) % 2;
+      const bx = b.dir > 0 ? px + b.w + 2 : px - 20;
+      for (let i = 0; i < 3; i++) {
+        rect(bx + i * 6, py + 2 + k * 4, 4, 1, '#fff');
+        rect(bx + i * 6 + 1, py + 5 + k * 4, 4, 1, PINK);
+      }
+    }
+    ctx.restore();
+  }
 })();
