@@ -126,7 +126,7 @@ test('kocur: zapowiedź ataku i okno po pudle, wskok boli i nie zabija', async t
     return { maxWindow, state: m.state };
   });
   assert.equal(w.state, 'stun', 'pudło kończy się ogłuszeniem');
-  assert.ok(w.maxWindow >= 80 && w.maxWindow <= 90, 'okno podatności w fazie 1: ' + w.maxWindow);
+  assert.ok(w.maxWindow >= 125 && w.maxWindow <= 135, 'okno podatności w fazie 1: ' + w.maxWindow);
   await g.shot('kocur-3-okno-podatnosci');
   const s = await g.page.evaluate(() => {
     Game.paused = false;
@@ -214,6 +214,104 @@ test('kocur 2P: celuje w bliższego gracza, banan któregokolwiek wystarcza', as
   });
   assert.equal(r.two, 2);
   assert.ok(r.n1 && r.n2);
+  assert.equal(r.hp, 4);
+  assert.deepEqual(g.errors, []);
+});
+
+test('kocur: na kominach od pierwszej sekundy walki siedzą dwie kopie, nie mają hitboxu i znikają przy skoku', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); Game.paused = true; });
+  const r = await g.page.evaluate(() => {
+    Game.paused = false;
+    const m = Game.miniboss;
+    m.go('idle'); m.timer = 200;
+    Engine.step(30);
+    Game.paused = true;
+    const ps = [0, 1, 2].map(i => m.lo + (4 + i * 5) * TS + 8);
+    return { n: m.ghosts.length, mode: m.ghostMode, alpha: m.ghosts.map(x => x.a), pockets: m.ghosts.map(x => ps.findIndex(c => Math.abs(c - (x.x + m.w / 2)) < 1)), mine: ps.findIndex(c => Math.abs(c - m.cx) < 1) };
+  });
+  assert.equal(r.n, 2);
+  assert.equal(r.mode, 'perch');
+  assert.ok(r.alpha.every(a => a > 0.9));
+  assert.ok(r.pockets.every(i => i >= 0) && !r.pockets.includes(r.mine), 'kopie na innych kominach niż prawdziwy');
+  await g.shot('kocur-6-kopie-na-kominach');
+  const h = await g.page.evaluate(() => {
+    Game.paused = false;
+    const m = Game.miniboss, p = Game.players[0], gh = m.ghosts[0];
+    p.invuln = 0; p.hp = 3; p.x = gh.x + 10; p.y = gh.y + 2; p.vy = 0; p.prevFeet = gh.y + 40;
+    m.timer = 200; Engine.step(2);
+    const hp = p.hp;
+    m.go('tele'); m.next = 'pounce'; m.tele = 1;
+    Engine.step(3);
+    return { hp, after: m.ghosts.length, state: m.state };
+  });
+  assert.equal(h.hp, 3, 'kopia nie rani');
+  assert.equal(h.after, 0, 'skok kota rozwiewa kopie');
+  assert.deepEqual(g.errors, []);
+});
+
+test('kocur: w oknie dwie kopie stoją w innych kieszeniach; banan w kopię nie rani i ją rozwiewa, w prawdziwego rani', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); Game.paused = true; });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, p = Game.players[0];
+    m.go('idle'); m.timer = 999; m.inv = 0;
+    // prawdziwy na ziemi w kieszeni 1, gracz w kieszeni 0
+    const ch = i => m.lo + (4 + i * 5) * TS + 8;
+    m.x = ch(1) + 8 + 4; m.y = m.gy - m.h; m.vy = 0; m.dir = -1;
+    p.x = m.lo + 20; p.y = m.gy - p.h; p.vy = 0;
+    m.state = 'stun'; m.t = 0; m.window = 120; Game.paused = false; Engine.step(1); Game.paused = true;
+    const pocket = x => [0, 1, 2].filter(i => x > ch(i)).length;
+    const out = { n: m.ghosts.length, real: pocket(m.cx), ghosts: m.ghosts.map(x => pocket(x.x + m.w / 2)), win: m.window };
+    // banan w kopię z kieszeni gracza
+    const gh = m.ghosts.find(x => pocket(x.x + m.w / 2) === 0);
+    Game.boomerangs = [Object.assign(new Boomerang(p), { x: gh.x + 10, y: gh.y + 8 })];
+    m.interact(Game);
+    out.afterGhost = { hp: m.hp, ghosts: m.ghosts.length, back: Game.boomerangs[0].back, win: m.window };
+    // banan w prawdziwego
+    Game.boomerangs = [Object.assign(new Boomerang(p), { x: m.x + 10, y: m.y + 8 })];
+    m.interact(Game);
+    out.afterReal = { hp: m.hp };
+    return out;
+  });
+  assert.equal(r.n, 2);
+  assert.ok(!r.ghosts.includes(r.real), 'kopie nie stoją w kieszeni prawdziwego');
+  assert.ok(r.ghosts.includes(0), 'jedna kopia w kieszeni gracza');
+  assert.equal(r.afterGhost.hp, 5);
+  assert.equal(r.afterGhost.ghosts, 1);
+  assert.ok(r.afterGhost.back);
+  assert.ok(r.afterGhost.win > 0, 'okno trwa po trafieniu kopii');
+  assert.equal(r.afterReal.hp, 4);
+  await g.shot('kocur-7-kopie-w-oknie');
+  const gone = await g.page.evaluate(() => {
+    const m = Game.miniboss;
+    Game.paused = false; Engine.step(70);
+    return { state: m.state, ghosts: m.ghosts.length };
+  });
+  assert.equal(gone.ghosts, 0, 'po trafieniu kopie znikają');
+  assert.deepEqual(g.errors, []);
+});
+
+test('kocur 2P: kopia staje w kieszeni bliższego gracza, a banan drugiego gracza rani prawdziwego', async t => {
+  const g = await arena(t, true);
+  await g.page.evaluate(() => { fight(); Game.paused = true; });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, [a, b] = Game.players;
+    a.invuln = b.invuln = 1e9;
+    const ch = i => m.lo + (4 + i * 5) * TS + 8;
+    const pocket = x => [0, 1, 2].filter(i => x > ch(i)).length;
+    m.go('idle'); m.timer = 999; m.inv = 0;
+    m.x = ch(0) + 12; m.y = m.gy - m.h; m.vy = 0;
+    a.x = m.hi - 40; b.x = m.hi - 20; a.y = b.y = m.gy - a.h;
+    m.state = 'stun'; m.t = 0; m.window = 120; Game.paused = false; Engine.step(1); Game.paused = true;
+    const out = { real: pocket(m.cx), ghosts: m.ghosts.map(x => pocket(x.x + m.w / 2)) };
+    Game.boomerangs = [Object.assign(new Boomerang(b), { x: m.x + 10, y: m.y + 8 })];
+    m.interact(Game);
+    out.hp = m.hp;
+    return out;
+  });
+  assert.equal(r.real, 1);
+  assert.ok(r.ghosts.includes(3), 'kopia w kieszeni graczy: ' + JSON.stringify(r));
   assert.equal(r.hp, 4);
   assert.deepEqual(g.errors, []);
 });
