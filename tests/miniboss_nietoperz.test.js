@@ -59,7 +59,7 @@ test('nietoperz: wejście zamyka bramę, kopuła blokuje świeczkę, strop nad a
   assert.deepEqual(g.errors, []);
 });
 
-test('nietoperz: poza oknem banan odbija się, w oknie zdejmuje 1; pięć trafień go powala', async t => {
+test('nietoperz: banan w ciemnego nietoperza odbija się, w świecącego zdejmuje 1; pięć trafień go powala', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); Game.paused = true; });
   const a = await g.page.evaluate(() => {
@@ -70,11 +70,19 @@ test('nietoperz: poza oknem banan odbija się, w oknie zdejmuje 1; pięć trafie
   });
   assert.equal(a.hp, 5);
   assert.ok(a.reflect > 0);
+  const pi = await g.page.evaluate(() => {
+    const m = Game.miniboss;
+    m.go('pisk'); m.window = 0; m.inv = 0; Game.boomerangs = [];
+    shoot();
+    return { hp: m.hp, reflect: m.reflectT };
+  });
+  assert.equal(pi.hp, 5, 'w trakcie piśnięcia jeszcze nie świeci');
+  assert.ok(pi.reflect > 0);
   await g.shot('nietoperz-1-odbicie-banana');
   const hits = await g.page.evaluate(() => {
     const m = Game.miniboss, out = [];
     for (let i = 0; i < 5; i++) {
-      m.state = 'stun'; m.window = 50; m.inv = 0; m.hurtT = 0;
+      m.state = 'lit'; m.window = 50; m.inv = 0; m.hurtT = 0;
       shoot();
       out.push({ hp: m.hp, phase: m.phase, mode: m.mode });
     }
@@ -87,7 +95,7 @@ test('nietoperz: poza oknem banan odbija się, w oknie zdejmuje 1; pięć trafie
   assert.deepEqual(g.errors, []);
 });
 
-test('nietoperz: zapowiedź nurkowania, okno po uderzeniu w ścianę, wskok boli i nie zabija', async t => {
+test('nietoperz: zapowiedź nurkowania, po ataku pisk i świecenie, wskok boli i nie zabija', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); Game.miniboss.timer = 1; Game.miniboss.last = 'echo'; });
   const r = await g.page.evaluate(() => {
@@ -108,24 +116,27 @@ test('nietoperz: zapowiedź nurkowania, okno po uderzeniu w ścianę, wskok boli
   const w = await g.page.evaluate(() => {
     Game.paused = false;
     const m = Game.miniboss;
-    let maxWindow = 0, skim = false;
+    let maxWindow = 0, skim = false, sawPisk = false, sawStun = false;
     for (let i = 0; i < 400; i++) {
       Game.players[0].x = m.mid; Game.players[0].y = m.gy - 120; Game.players[0].vy = 0;
       Engine.step(1);
       if (m.state === 'skim') skim = true;
       maxWindow = Math.max(maxWindow, m.window);
-      if (m.state === 'stun' && m.window > 60) { Game.paused = true; break; }
+      if (m.state === 'pisk') sawPisk = true;
+      if (m.state === 'stun') sawStun = true;
+      if (m.state === 'lit' && m.window > 60) { Game.paused = true; break; }
     }
-    return { maxWindow, state: m.state, skim, ok: m.y + m.h <= m.gy + 0.5 };
+    return { maxWindow, state: m.state, skim, sawPisk, sawStun, ok: m.y + m.h <= m.gy + 0.5 };
   });
-  assert.equal(w.state, 'stun');
+  assert.equal(w.state, 'lit');
+  assert.ok(w.sawPisk && w.sawStun, 'ściana, potem pisk, potem światło');
   assert.ok(w.skim && w.ok);
   assert.ok(w.maxWindow >= 90 && w.maxWindow <= 96);
-  await g.shot('nietoperz-3-okno-podatnosci');
+  await g.shot('nietoperz-3-swieci');
   const s = await g.page.evaluate(() => {
     Game.paused = false;
     const m = Game.miniboss, p = Game.players[0];
-    m.state = 'tele'; m.next = 'dive'; m.tele = 999; m.window = 60; m.inv = 0;
+    m.state = 'tele'; m.next = 'dive'; m.tele = 999; m.window = 0; m.inv = 0;
     p.invuln = 0; p.hp = 3; p.x = m.x + 10; p.y = m.y - 14; p.prevFeet = m.y - 2; p.vy = 2;
     m.interact(Game);
     return { hp: p.hp, vy: p.vy, boss: m.hp };
@@ -161,13 +172,57 @@ test('nietoperz: echo to okręgi lecące poziomo, nisko i wysoko; w fazie 3 mał
   assert.deepEqual(g.errors, []);
 });
 
+test('nietoperz: ciemność z światłem wokół gracza, podpowiedź i czerwone oczy; światło bossa tylko po piśnięciu', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); Game.paused = true; });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, def = MINIBOSSES.nietoperz, out = {};
+    m.go('idle'); m.timer = 999; m.window = 0; m.needPisk = false;
+    out.idle = def.hint(m).text;
+    m.go('pisk'); m.t = 5; out.pisk = def.hint(m).text;
+    m.go('lit'); m.window = 40; out.lit = def.hint(m).text;
+    const ctx = Engine.canvas.getContext('2d');
+    Game.draw(ctx);
+    const px = Math.round(Game.players[0].cx - Camera.x), py = Math.round(Game.players[0].cy - Camera.y);
+    out.near = ctx.getImageData(px, py, 1, 1).data[3];
+    out.far = ctx.getImageData(W - 4, H - 4, 1, 1).data[3];
+    return out;
+  });
+  assert.match(r.idle, /gdy świeci/);
+  assert.match(r.pisk, /Pisk/);
+  assert.match(r.lit, /Świeci/);
+  assert.ok(r.far > 0 && r.near > 0);
+  await g.shot('nietoperz-5-ciemnosc');
+  assert.deepEqual(g.errors, []);
+});
+
+test('nietoperz: po każdym ataku jest pisk (zapowiedź), dopiero potem okno; bez piśnięcia okno się nie otwiera', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss, seq = [];
+    let windowWithoutPisk = false, lastState = '';
+    for (let i = 0; i < 3000; i++) {
+      Game.players[0].x = m.mid - 90; Game.players[0].y = m.gy - 20; Game.players[0].vy = 0;
+      Engine.step(1);
+      if (m.state !== lastState) { seq.push(m.state); lastState = m.state; }
+      if (m.window > 0 && m.state !== 'lit') windowWithoutPisk = true;
+    }
+    const litAfterPisk = seq.every((s, i) => s !== 'lit' || seq[i - 1] === 'pisk');
+    return { seq, windowWithoutPisk, litAfterPisk, n: seq.filter(s => s === 'lit').length };
+  });
+  assert.ok(r.n >= 2, 'kilka okien w ciągu 50 s');
+  assert.ok(r.litAfterPisk && !r.windowWithoutPisk);
+  assert.deepEqual(g.errors, []);
+});
+
 test('nietoperz: po pokonaniu brama się otwiera, kopuła pęka, świeczka kończy poziom', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, L = Game.level;
     Game.boomerangs = [];
-    for (let i = 0; i < 5; i++) { m.state = 'stun'; m.window = 50; m.inv = 0; m.hurtT = 0; shoot(); }
+    for (let i = 0; i < 5; i++) { m.state = 'lit'; m.window = 50; m.inv = 0; m.hurtT = 0; shoot(); }
     Engine.step(52);
     Game.paused = true;
     return { mode: m.mode, gate: L.get(m.gateCol, 5), locked: L.candleLocked, dome: L.domeBreak, shots: Game.shots.length };
@@ -227,7 +282,7 @@ test('nietoperz 2P: celuje w bliższego gracza, banan któregokolwiek wystarcza'
     const n1 = m.nearest(Game) === b;
     a.x = m.x - 10; b.x = m.lo + 4;
     const n2 = m.nearest(Game) === a;
-    m.state = 'stun'; m.window = 50; m.inv = 0;
+    m.state = 'lit'; m.window = 50; m.inv = 0;
     Game.boomerangs = [Object.assign(new Boomerang(b), { x: m.x + 10, y: m.y + 8 })];
     m.interact(Game);
     return { n1, n2, hp: m.hp, two: Game.players.length };
