@@ -212,19 +212,21 @@ function buildSprites() {
   ], 16, 16);
 
   Sprites.jrt = makeSprite([
-    '................',
-    '................',
-    '.k.......kkk....',
-    '.kk.....kBBBkk..',
-    '..kk....kBBbbbk.',
-    '..kkkkkkkkbbebwk',
-    '.kbbbbbbbbbbbwwk',
-    '.kbbbbbbbbbwwwk.',
-    '..kBbbbbbbbwwk..',
-    '..kbk.kBk.kwwk..',
-    '..kwk.kwk.kwwk..',
-    '..kkk.kkk.kkkk..',
-  ], 16, 16);
+    '....................',
+    '.kk.........kkk.....',
+    '.kbk.......kBBBkk...',
+    '..kbk......kBBBBbk..',
+    '..kbkkkkkkkkkBBbbbkk',
+    '..kbbbbbbbbbbbbbebwk',
+    '.kbbbbbbbbbbbbbbwwwk',
+    '.kBbbbbbbbbbbbbbwwwk',
+    '..kBbbbbbbbbbbbwwk..',
+    '..kbbbbbbbbbbbwwwwk.',
+    '..kbk.kBk...kwwwk...',
+    '..kwk.kwk...kwwwk...',
+    '..kwk.kwk...kwwwk...',
+    '..kkk.kkk...kkkkk...',
+  ], 20, 14);
 
   Sprites.boomerang = [
     makeSprite(['..yy....', '.yYy....', 'yYy.....', 'yYyyyy..', '.yYYYYy.', '..yyyyy.'], 8, 8),

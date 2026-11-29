@@ -90,7 +90,7 @@ const Finale = (() => {
       { s: () => Sprites.curly.standR, w: 20, h: 24, x: -40, tx: 8 },
       { s: () => Sprites.prosty.standR, w: 20, h: 24, x: -80, tx: 50 },
       { s: () => Sprites.dachshund, w: 28, h: 14, x: -120, tx: 92 },
-      { s: () => Sprites.jrt, w: 14, h: 11, x: W + 40, tx: 300 },
+      { s: () => Sprites.jrt, w: 20, h: 14, x: W + 40, tx: 300 },
       { s: () => Sprites.frog, w: 12, h: 12, x: W + 80, tx: 328 },
       { s: () => Sprites.hedgehog, w: 14, h: 11, x: W + 120, tx: 352 },
       { s: () => Sprites.parrot, w: 12, h: 10, x: W + 160, tx: 320, fly: true },
