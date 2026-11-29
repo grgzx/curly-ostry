@@ -1,14 +1,20 @@
-// Krab Gigant (poziom beach-1): chodzi bokiem po arenie, szarżuje kleszczami przez pozycję gracza
-// (okno podatności, gdy kleszcz utknie w piasku albo w ścianie), strzela bąbelkami łukiem,
-// a w fazie 3 podskakuje i ląduje z falą piasku (okno, gdy kleszcze utkną w piasku).
+// Krab Gigant (poziom beach-1): chodzi bokiem po arenie, z jednej strony ma pancerz (b.face = strona
+// pancerza, krab odwraca się dopiero do ataku). Banan od strony pancerza odbija się, rani tylko
+// od tyłu. Szarżuje kleszczami przez pozycję gracza (kto go przeskoczy, jest za jego plecami),
+// utknięty (stuck/land) jest nieszkodliwy i można go obejść. Strzela bąbelkami łukiem,
+// a w fazie 3 podskakuje i ląduje z falą piasku.
 (() => {
   const SPEED = [0, 2.6, 3.0, 3.4];  // szarża kleszczami w fazie
-  const WINDOW = [0, 68, 58, 48];    // okno po utknięciu kleszczy w ścianie
-  const SLAM_WIN = 36;               // okno po wbiciu kleszczy w piasek
+  const STUCK = [0, 96, 84, 72];     // klatki z kleszczami w ścianie (nie może się odwrócić)
+  const LAND_T = 60;                 // klatki z kleszczami w piasku po skoku
+  const REACH = 110;                 // plecy „świecą”, gdy gracz jest w tym zasięgu rzutu
+  const TURN = [0, 55, 48, 42];      // klatki, po których krab w spokoju obraca pancerz do gracza
   const PAUSE = [0, 50, 42, 34];     // odpoczynek bossa po trafieniu
   const TELE = [0, 30, 28, 26];      // zapowiedź ataku
-  const IDLE = [0, 46, 40, 34];      // przerwa między atakami
+  const IDLE = [0, 72, 62, 54];      // przerwa między atakami
   const G = 0.08;                    // grawitacja bąbelka
+
+  function behind(b, p) { return (p.cx >= b.cx ? 1 : -1) !== b.face; }
 
   function choose(b, game) {
     const opts = [['pinch', 3], ['spit', 2]];
@@ -27,7 +33,8 @@
       const p = b.nearest(game);
       b.dir = p ? (p.cx >= b.cx ? 1 : -1) : b.dir;
       b.dashTo = Math.max(b.lo, Math.min(b.hi - b.w, (p ? p.cx : b.cx) + b.dir * 50));
-    } else if (name !== 'spit') { const p = b.nearest(game); if (p) b.dir = p.cx >= b.cx ? 1 : -1; }
+    } else { const p = b.nearest(game); if (p) b.dir = p.cx >= b.cx ? 1 : -1; }
+    b.face = b.dir;
     b.tele = TELE[b.phase];
     b.go('tele');
     b.warn({ pinch: 'SZCZYPCE!', spit: 'BĄBELKI!', slam: 'PODSKOK!' }[name], b.tele);
@@ -47,7 +54,7 @@
     game.shakeT = 10;
     game.spawnFx('pop', b.cx + b.dir * 30, b.y + 6);
     dust(b, game, 8);
-    b.window = WINDOW[b.phase];
+    b.stuckT = STUCK[b.phase];
     b.go('stuck');
     Audio_.play('banana');
   }
@@ -104,7 +111,7 @@
     game.spawnFx('pop', b.cx, b.y + b.h);
     dust(b, game, 10);
     for (const d of [-1, 1]) b.waves.push({ x: b.cx - 7 + d * 14, y: b.gy - 8, w: 14, h: 8, vx: d * 2.3, life: 200 });
-    b.window = SLAM_WIN;
+    b.stuckT = LAND_T;
     b.go('land');
     Audio_.play('banana');
   }
@@ -121,16 +128,40 @@
     ctx.fillRect(x, y + 8, 14, 2);
   }
 
+  // pancerz od frontu: x to lewy brzeg (14 px), y górny (24 px)
+  function shield(ctx, x, y) {
+    ctx.fillStyle = '#3d4f78';
+    ctx.fillRect(x + 2, y, 10, 24); ctx.fillRect(x, y + 3, 14, 18);
+    ctx.fillStyle = '#8fa6cc';
+    ctx.fillRect(x + 3, y + 1, 8, 22); ctx.fillRect(x + 1, y + 4, 12, 16);
+    ctx.fillStyle = '#c9d8f0';
+    ctx.fillRect(x + 3, y + 3, 3, 15);
+    ctx.fillStyle = '#3d4f78';
+    ctx.fillRect(x + 4, y + 5, 2, 2); ctx.fillRect(x + 9, y + 5, 2, 2);
+    ctx.fillRect(x + 4, y + 17, 2, 2); ctx.fillRect(x + 9, y + 17, 2, 2);
+    ctx.fillRect(x + 6, y + 11, 3, 2);
+  }
+
+  // miękki tył: pulsująca jasna plamka (słaby punkt), jaśniejsza gdy plecy są w zasięgu banana
+  function weakSpot(b, ctx, x, y) {
+    const k = Math.floor(Engine.frame / 8) % 2;
+    ctx.fillStyle = '#7a1f12'; ctx.fillRect(x - 1, y - 1, 10, 10);
+    ctx.fillStyle = b.window > 0 ? '#7fff9a' : '#ffe27a'; ctx.fillRect(x, y, 8, 8);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x + 2, y + 2, 4, 4);
+    ctx.fillStyle = b.window > 0 ? '#7fff9a' : '#ffd23f';
+    if (k) { ctx.fillRect(x + 3, y - 3, 2, 2); ctx.fillRect(x + 3, y + 9, 2, 2); ctx.fillRect(x - 3, y + 3, 2, 2); ctx.fillRect(x + 9, y + 3, 2, 2); }
+  }
+
   function drawCrab(b, ctx, sx, oy, dead) {
-    const st = b.state, t = b.t;
+    const st = b.state, t = b.t, f = b.face;
     let lcy = oy + 2, rcy = oy + 2, ldx = 0, rdx = 0;   // pozycje kleszczy wg stanu
     if (st === 'tele') { lcy = rcy = oy - 7 + (t % 4 < 2 ? 1 : 0); ldx = -2; rdx = 2; }
     else if (st === 'dash') {
-      if (b.dir > 0) { rcy = oy + 3; rdx = 5; lcy = oy + 5; ldx = -3; }
+      if (f > 0) { rcy = oy + 3; rdx = 5; lcy = oy + 5; ldx = -3; }
       else { lcy = oy + 3; ldx = -5; rcy = oy + 5; rdx = 3; }
     } else if (st === 'spit') { lcy = rcy = oy - 3; ldx = 4; rdx = -4; }
     else if (st === 'stuck') {
-      if (b.dir > 0) { rcy = oy + 6; rdx = 7; lcy = oy + 3; }
+      if (f > 0) { rcy = oy + 6; rdx = 7; lcy = oy + 3; }
       else { lcy = oy + 6; ldx = -7; rcy = oy + 3; }
     } else if (st === 'land') { lcy = rcy = oy + 7; ldx = -3; rdx = 3; }
     else if (st === 'jump') { lcy = rcy = oy - 4; }
@@ -170,6 +201,11 @@
       }
     }
 
+    if (!dead) {
+      shield(ctx, f > 0 ? sx + 34 : sx - 2, oy - 9);
+      weakSpot(b, ctx, f > 0 ? sx - 5 : sx + 43, oy + 4);
+    }
+
     // oczy na słupkach (u pokonanego złożone)
     const cx = sx + 23;
     if (dead) {
@@ -185,7 +221,7 @@
         ctx.fillRect(cx - 12, oy - 10, 4, 2); ctx.fillRect(cx + 8, oy - 10, 4, 2);
       } else {
         ctx.fillStyle = '#1a1a1a';
-        const look = b.dir > 0 ? 2 : 0;
+        const look = f > 0 ? 2 : 0;
         ctx.fillRect(cx - 12 + look, oy - 10, 2, 3); ctx.fillRect(cx + 8 + look, oy - 10, 2, 3);
       }
     }
@@ -195,7 +231,7 @@
     name: 'Krab Gigant', hp: 4, w: 46, h: 16, harmless: ['stuck', 'land'],
 
     init(b) {
-      b.x = b.hi - b.w - 56; b.y = b.gy - b.h; b.dir = -1;
+      b.x = b.hi - b.w - 56; b.y = b.gy - b.h; b.dir = -1; b.face = -1; b.stuckT = 0; b.turn = 0;
       b.bubbles = []; b.waves = []; b.last = null; b.anim = 0;
     },
 
@@ -203,14 +239,37 @@
 
     pause: b => PAUSE[b.phase],
 
+    banana(b, game, boom) {
+      if (!aabb(boom, { x: b.x, y: b.y, w: b.w, h: b.h }) || boom.bossReflected) return false;
+      boom.back = true; boom.bossReflected = true;
+      const right = boom.x + 4 >= b.cx;
+      if ((right ? b.face < 0 : b.face > 0) && b.inv <= 0 && b.state !== 'hurt') {
+        b.hit(game);
+        if (boom.owner) b.face = boom.owner.cx >= b.cx ? 1 : -1;   // po trafieniu odwraca pancerz do gracza
+        return true;
+      }
+      b.reflectT = 12;
+      Audio_.play('shield');
+      for (let i = 0; i < 6; i++) game.fx.push({ x: boom.x + 4, y: boom.y + 4, vx: (i - 2.5) * 0.6, vy: -1.5 + i % 2, life: 16, c: '#c9d8f0' });
+      return true;
+    },
+
+    hint(b) {
+      if (b.window > 0) return { text: 'TERAZ! Banan w plecy!', color: '#7fff9a' };
+      if (b.state === 'stuck' || b.state === 'land') return { text: 'Utknął! Obejdź go z tyłu', color: '#ffd23f' };
+      return { text: 'Pancerz! Zajdź go z tyłu', color: '#7fd6ff' };
+    },
+
     update(b, game) {
       const ph = b.phase;
+      b.window = game.players.some(p => !p.dead && behind(b, p) && Math.abs(p.cx - b.cx) < REACH) ? 2 : 0;   // wskaźnik (zielony kapelusz): ktoś jest za plecami kraba
       b.anim += Math.abs(b.vx) * 0.2;
       stepBubbles(b, game);
       stepWaves(b, game);
       if (b.state === 'idle') {
         const p = b.nearest(game);
         b.vx = p ? (p.cx < b.cx ? 0.45 : -0.45) : 0;   // cofa się bokiem od gracza
+        if (p && (p.cx >= b.cx ? 1 : -1) !== b.face) { if (++b.turn >= TURN[ph]) { b.face = -b.face; b.turn = 0; } } else b.turn = 0;
         b.body(game);
         if (--b.timer <= 0 && b.onGround) choose(b, game);
       } else if (b.state === 'tele') {
@@ -221,7 +280,7 @@
             const p = b.nearest(game);
             b.vy = -6.4;
             b.vx = p ? Math.max(-3.2, Math.min(3.2, (p.cx - b.cx) / 51)) : 0;
-            if (b.vx) b.dir = b.vx > 0 ? 1 : -1;
+            if (b.vx) b.dir = b.face = b.vx > 0 ? 1 : -1;
             b.go('jump'); Audio_.play('dash');
           } else if (b.next === 'spit') {
             b.go('spit');
@@ -243,10 +302,10 @@
       } else if (b.state === 'stuck') {
         b.vx = 0; b.body(game);
         if (b.t % 14 === 0 && b.t < 42) dust(b, game, 1);
-        if (b.window <= 0) { b.go('idle'); b.timer = IDLE[ph]; }
+        if (b.t >= b.stuckT) { b.go('idle'); b.timer = IDLE[ph]; }
       } else if (b.state === 'land') {
         b.vx = 0; b.body(game);
-        if (b.window <= 0) { b.go('idle'); b.timer = IDLE[ph]; }
+        if (b.t >= b.stuckT) { b.go('idle'); b.timer = IDLE[ph]; }
       } else if (b.state === 'jump') {
         b.body(game);
         if (b.t > 6 && b.onGround) slamLand(b, game);
