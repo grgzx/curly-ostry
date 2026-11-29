@@ -1,17 +1,20 @@
-// Cukiernik (poziom tower-1): miotacz ciastek i bitej śmietany, wałek toczony
-// po ziemi, deszcz cukierków i tortowe pułapki na kaflach podłogi. Depcze za
-// graczem do bliskiego dystansu rzutu. Okno podatności otwiera się, gdy
-// poślizgnie się na własnej śmietanie (świeża ląduje tuż za graczem —
-// cofnięcie po jej upadku wabia go prosto na plamę) albo gdy odbity od ściany
-// wałek podetnie mu nogi. W fazie 3 dorzuca tort-bombę z opóźnionym wybuchem.
-// Bita śmietana na podłodze jest zdradliwa tylko dla niego samego — gracz
-// chodzi po niej swobodnie.
+// Cukiernik (poziom tower-1): „linia produkcyjna”. Nad areną jedzie taśma z
+// tortami. Cukiernik jest bezpieczny, dopóki na taśmie wisi choć jeden tort:
+// trzeba podskoczyć i rzucić bananem w torty (każdy banan zbija jeden i wraca).
+// Gdy zniknie ostatni, ciasto się przypala, cukiernik się ogłusza i otwiera się
+// okno podatności; trafiony dostaje nową partię tortów. W fazie 3 torty mają
+// numery i zbija się je po kolei (zły numer tylko odbija banana). Ataki:
+// miotacz ciastek, wałek po ziemi, deszcz cukierków, tortowe pułapki na kaflach,
+// w fazie 3 tort-bomba z opóźnionym wybuchem.
 (() => {
-  const WINDOW = [0, 78, 66, 54];        // długość okna podatności w fazie
-  const PAUSE = [0, 72, 56, 44];         // kroczenie między atakami
-  const TELE = [0, 34, 30, 26];          // zapowiedź ataku (wałek: ok. pół sekundy)
+  const WINDOW = [0, 110, 100, 90];      // okno podatności (dojście do bossa + rzut)
+  const PAUSE = [0, 100, 90, 80];         // kroczenie między atakami
+  const TELE = [0, 36, 32, 28];          // zapowiedź ataku (wałek: ok. pół sekundy)
   const SHUFFLE = [0, 1.0, 1.1, 1.2];    // kroczenie za graczem (linia zatrzymania 110 px)
-  const CREAM = 420;                     // żywotność plamy śmietany (klatek)
+  const NCAKES = [0, 1, 2, 3];           // torty na taśmie w fazie
+  const BELT_V = [0, 0.45, 0.6, 0.75];   // prędkość taśmy (w lewo)
+  const CAKE_W = 16, CAKE_H = 14;
+  const CAKE_Y = 54, RAIL_Y = 68;        // wysokość tortu i szyny nad podłogą (do wyskoku)
   const PINSPD = [0, 2.0, 2.3, 2.6];     // prędkość wałka w drodze do ściany
   const G = 0.12;                        // grawitacja pocisków cukiernika
 
@@ -38,17 +41,34 @@
 
   function openWindow(b, game) {
     b.window = WINDOW[b.phase];
+    if (b.pin) b.pin.dead = true;
+    b.rainMarks = [];
     b.go('stun');
+    b.warn('PRZYPALIŁ SIĘ!', 40);
     Audio_.play('banana');
     game.spawnFx('pop', b.cx, b.y + b.h);
   }
 
-  function slip(b, game, patch) {
-    b.cream.splice(b.cream.indexOf(patch), 1);
-    b.vx = b.dir * 1.7;
-    b.go('slip');
-    Audio_.play('spin');
-    game.spawnFx('pop', b.cx, b.y);
+  const cakeBox = (b, c) => ({ x: c.x, y: b.gy - CAKE_Y - (c.ap || 0), w: CAKE_W, h: CAKE_H });
+  const nextCake = b => b.cakes.reduce((n, c) => Math.min(n, c.n), 99);
+
+  function respawn(b) {
+    const n = NCAKES[b.phase], len = b.hi - b.lo + CAKE_W * 2;
+    const nums = [1, 2, 3].slice(0, n);
+    if (b.phase === 3) for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Engine.rand() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    b.cakes = [];
+    for (let i = 0; i < n; i++) b.cakes.push({ x: b.lo - CAKE_W + len * (i + 0.5) / n, n: b.phase === 3 ? nums[i] : 0, ap: 26, shake: 0 });
+  }
+
+  function breakCake(b, game, c) {
+    b.cakes.splice(b.cakes.indexOf(c), 1);
+    Audio_.play('puff');
+    const x = c.x + CAKE_W / 2, y = b.gy - CAKE_Y;
+    for (let i = 0; i < 8; i++) game.fx.push({ x, y: y + 4, vx: (Engine.rand() - 0.5) * 3, vy: -Engine.rand() * 2, life: 22, c: i % 2 ? '#ff7fb0' : '#f6e9a8', g: 0.12 });
+    if (!b.cakes.length) openWindow(b, game);
   }
 
   function dropPin(b, game) {
@@ -65,18 +85,10 @@
     Audio_.play('throw');
   }
 
-  function throwCream(b, game, p) {
-    const dx = p ? p.cx - b.cx : b.dir * 80;
-    // /78 = rzeczywisty czas lotu kłębu (78 klatek): plama spada u stóp gracza,
-    // a nie kilkadziesiąt pikseli za nim — świeża śmietana zawsze leży tam, gdzie
-    // cukiernik dojdzie w pościgu za cofającym się graczem
-    b.proj.push({ kind: 'cream', x: b.cx - 4 + b.dir * 10, y: b.y - 2, vx: clamp(dx / 78, -2.1, 2.1), vy: -4.4, w: 8, h: 8, life: 300 });
-    Audio_.play('puff');
-  }
-
   function lobBomb(b, game) {
     const p = b.nearest(game);
-    const dx = p ? p.cx - b.cx : b.dir * 90;
+    // ląduje ok. 45 px bliżej cukiernika niż gracz: gracz pod ścianą ma gdzie uciec
+    const dx = p ? p.cx - b.cx - Math.sign(p.cx - b.cx) * 45 : b.dir * 90;
     b.bomb = { x: b.cx - 7, y: b.y + 2, vx: clamp(dx / 56, -2.4, 2.4), vy: -4.2, fuse: 0, landed: false, dead: false };
     Audio_.play('throw');
   }
@@ -115,13 +127,7 @@
       pr.life--;
       pr.vy = Math.min(3.4, pr.vy + G);
       pr.x += pr.vx; pr.y += pr.vy;
-      if (pr.kind === 'cream' && pr.y >= b.gy - 5) {
-        b.cream.push({ x: clamp(pr.x, b.lo + 10, b.hi - 10), life: CREAM });
-        if (b.cream.length > 6) b.cream.shift();
-        pr.life = 0;
-        Audio_.play('puff');
-        for (let i = 0; i < 4; i++) game.fx.push({ x: pr.x, y: b.gy - 4, vx: (Engine.rand() - 0.5) * 1.6, vy: -Engine.rand() * 1.4, life: 16, c: '#ffffff', g: 0.1 });
-      } else if (pr.kind !== 'cream' && pr.y >= b.gy - pr.h) {
+      if (pr.y >= b.gy - pr.h) {
         pr.life = 0;
         if (pr.kind === 'cookie') crumbs(b, game, pr, '#8b5a2b', '#5a3a1a');
         else crumbs(b, game, pr, ['#e0392b', '#3fa34d', '#3b6fe0'][pr.hue], '#ffffff');
@@ -152,12 +158,12 @@
     for (const p of game.players) {
       if (!p.dead && aabb(p, pin)) p.hurt(game, p.cx < pin.x + pin.w / 2 ? -1 : 1);
     }
-    // odbity od ściany wałek wraca i podcina cukiernikowi nogi → okno podatności
-    if (pin.bounced && b.state === 'pin' && pin.x + pin.w > b.x + 6 && pin.x < b.x + b.w - 6) {
+    // odbity od ściany wałek wraca do cukiernika i się rozbija o jego buty
+    if (pin.bounced && pin.x + pin.w > b.x + 6 && pin.x < b.x + b.w - 6) {
       pin.dead = true;
-      game.shakeT = 8;
+      game.shakeT = 6;
       Audio_.play('stomp');
-      openWindow(b, game);
+      crumbs(b, game, { x: pin.x + 8 }, '#d9c9a0', '#8b5a2b');
     }
   }
 
@@ -211,8 +217,6 @@
         for (const p of game.players) {
           if (!p.dead && Math.hypot(p.cx - cx, p.cy - (b.gy - 10)) < 44) p.hurt(game, p.cx < cx ? -1 : 1);
         }
-        for (const t of [-26, 26]) b.cream.push({ x: clamp(cx + t, b.lo + 10, b.hi - 10), life: CREAM });
-        if (b.cream.length > 6) b.cream.splice(0, b.cream.length - 6);
       }
     }
   }
@@ -222,9 +226,6 @@
     if (pr.kind === 'cookie') {
       ctx.fillStyle = '#8b5a2b'; ctx.fillRect(x, y + 1, 7, 5); ctx.fillRect(x + 1, y, 5, 7);
       ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x + 1, y + 2, 2, 2); ctx.fillRect(x + 4, y + 4, 2, 2); ctx.fillRect(x + 4, y + 1, 1, 1);
-    } else if (pr.kind === 'cream') {
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y + 2, 8, 5); ctx.fillRect(x + 1, y, 6, 8);
-      ctx.fillStyle = '#f6e9a8'; ctx.fillRect(x + 2, y + 5, 4, 2);
     } else {
       ctx.fillStyle = ['#e0392b', '#3fa34d', '#3b6fe0'][pr.hue];
       ctx.fillRect(x, y + 1, 6, 4); ctx.fillRect(x + 1, y, 4, 6);
@@ -273,28 +274,83 @@
     ctx.fillRect(x + 7, y - 5 - h, 2, 2);
   }
 
-  function drawCream(ctx, c, px, py, gy) {
-    const x = px(c.x - 9), y = py(gy);
-    ctx.globalAlpha = c.life < 60 ? c.life / 60 : 1;
+  function drawBelt(b, ctx, px, py) {
+    const y = py(b.gy - RAIL_Y), x0 = px(b.lo - 6), x1 = px(b.hi + 6);
+    ctx.fillStyle = '#3a3a4a'; ctx.fillRect(x0, y, x1 - x0, 4);
+    ctx.fillStyle = '#8a8fa8'; ctx.fillRect(x0, y, x1 - x0, 1);
+    ctx.fillStyle = '#ffd23f';
+    const off = Math.floor(b.beltT) % 14;
+    for (let x = x1 - 14 - off; x > x0; x -= 14) ctx.fillRect(x, y + 2, 5, 1);
+    for (const gx of [x0, x1 - 8]) {
+      ctx.fillStyle = '#5a5a70'; ctx.fillRect(gx, y - 2, 8, 8);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(gx + 3, y + 1, 2, 2);
+    }
+  }
+
+  function drawCake(b, ctx, c, px, py, next) {
+    const ph = b.phase, ap = c.ap || 0;
+    let x = px(c.x), y = py(b.gy - CAKE_Y - ap);
+    if (c.shake > 0) x += c.shake % 4 < 2 ? 1 : -1;
+    const rail = py(b.gy - RAIL_Y) + 4;
+    ctx.fillStyle = '#8a8fa8';
+    ctx.fillRect(x + 7, rail, 2, Math.max(0, y - rail));
+    ctx.fillRect(x + 4, y - 2, 8, 2);
+    ctx.fillStyle = '#d9c9a0'; ctx.fillRect(x, y + 8, CAKE_W, 6);
+    ctx.fillStyle = '#8b5a2b'; ctx.fillRect(x, y + 12, CAKE_W, 2);
+    ctx.fillStyle = c.shake > 0 && c.shake % 4 < 2 ? '#e0392b' : '#ff7fb0';
+    ctx.fillRect(x + 1, y + 3, CAKE_W - 2, 6);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x + 2, y - 4, 14, 4); ctx.fillRect(x, y - 3, 18, 3);
-    ctx.fillStyle = '#f6e9a8';
-    ctx.fillRect(x + 3, y - 2, 12, 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x + 5, y - 6, 4, 3);
-    ctx.globalAlpha = 1;
+    ctx.fillRect(x + 1, y + 3, CAKE_W - 2, 2);
+    ctx.fillStyle = '#e0392b'; ctx.fillRect(x + 7, y, 3, 3);
+    if (ph === 3) {
+      const mine = c.n === next;
+      if (mine && Math.floor(Engine.frame / 6) % 2) {
+        ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1;
+        ctx.strokeRect(x - 1.5, y - 1.5, CAKE_W + 3, CAKE_H + 3);
+      }
+      drawText(ctx, String(c.n), x + 8, y + 3, 8, mine ? '#ffd23f' : '#ffffff', 'center');
+    }
   }
 
   MINIBOSSES.cukiernik = {
-    name: 'Cukiernik', hp: 6, w: 44, h: 24, harmless: ['slip', 'stun'],
+    name: 'Cukiernik', hp: 6, w: 44, h: 24, harmless: ['stun'],
 
     init(b) {
       b.x = b.hi - b.w - 12; b.y = b.gy - b.h; b.dir = -1; b.last = null;
-      b.proj = []; b.cream = []; b.traps = []; b.rainMarks = [];
-      b.pin = null; b.bomb = null;
+      b.proj = []; b.cakes = []; b.traps = []; b.rainMarks = [];
+      b.pin = null; b.bomb = null; b.beltT = 0;
     },
 
-    begin(b) { b.go('idle'); b.timer = 40; },
+    begin(b) { b.go('idle'); b.timer = 40; respawn(b); },
+
+    banana(b, game, boom) {
+      if (b.state === 'hurt' || boom.dead) return false;
+      if (b.window > 0) {
+        if (boom.bossReflected || b.inv > 0 || !aabb(boom, { x: b.x, y: b.y, w: b.w, h: b.h })) return false;
+        boom.back = true;
+        b.hit(game);
+        respawn(b);
+        return true;
+      }
+      for (const c of b.cakes) {
+        if (!aabb(boom, cakeBox(b, c))) continue;
+        if (b.phase === 3 && c.n !== nextCake(b)) {
+          if (!c.shake) { c.shake = 14; Audio_.play('shield'); }
+          boom.back = true;
+          return true;
+        }
+        boom.back = true;
+        breakCake(b, game, c);
+        return true;
+      }
+      return false;
+    },
+
+    hint(b) {
+      if (b.window > 0 && b.state === 'stun') return { text: 'TERAZ! Banan w cukiernika!', color: '#7fff9a' };
+      if (b.phase === 3) return { text: 'Skocz! Torty po kolei: teraz nr ' + nextCake(b), color: '#ffd23f' };
+      return { text: 'Skocz i zbij torty! (zostało ' + b.cakes.length + ')', color: '#7fd6ff' };
+    },
 
     pause: b => PAUSE[b.phase],
 
@@ -304,8 +360,14 @@
       stepPin(b, game);
       stepTraps(b, game);
       stepBomb(b, game);
-      for (const c of b.cream) c.life--;
-      b.cream = b.cream.filter(c => c.life > 0);
+      const len = b.hi - b.lo + CAKE_W * 2;
+      b.beltT += BELT_V[ph];
+      for (const c of b.cakes) {
+        if (c.ap > 0) c.ap = Math.max(0, c.ap - 1.5);
+        if (c.shake > 0) c.shake--;
+        c.x -= BELT_V[ph];
+        if (c.x < b.lo - CAKE_W) c.x += len;
+      }
 
       if (b.state === 'idle') {
         const p = b.nearest(game);
@@ -315,14 +377,11 @@
           // cukiernik depcze za graczem i zatrzymuje się na dystansie rzutu — do ciała
           // nigdy nie dochodzi (linia zatrzymania jest poza zasięgiem kontaktu), a
           // gracza nie da się zepchnąć w narożnik: kto cofa się pod ścianę, sam się
-          // tam zapędza. Śmietana ląduje u stóp gracza, więc cofnięcie po jej
-          // upadku wabia cukiernika na własną plamę — poślizg otwiera okno.
+          // tam zapędza.
           const ad = Math.abs(dx);
           b.vx = ad > 110 ? b.dir * SHUFFLE[ph] : 0;
         } else b.vx = 0;
         b.body(game);
-        const patch = b.cream.find(c => b.x + b.w > c.x - 9 && b.x < c.x + 9);
-        if (patch && b.onGround) { slip(b, game, patch); return; }
         if (--b.timer <= 0 && b.onGround) choose(b);
       } else if (b.state === 'tele') {
         b.vx = 0; b.body(game);
@@ -338,9 +397,7 @@
         const p = b.nearest(game);
         const times = ph === 1 ? [10, 32] : ph === 2 ? [8, 24, 40] : [8, 20, 32];
         for (const tt of times) if (b.t === tt) throwCookie(b, game, p);
-        if (b.t === (ph === 1 ? 48 : 52)) throwCream(b, game, p);
-        if (ph === 3 && b.t === 64) throwCream(b, game, p);
-        if (b.t >= (ph === 3 ? 74 : 62)) { b.go('idle'); b.timer = PAUSE[ph]; }
+        if (b.t >= (ph === 3 ? 56 : 50)) { b.go('idle'); b.timer = PAUSE[ph]; }
       } else if (b.state === 'pin') {
         b.vx = 0; b.body(game);
         if (((!b.pin || b.pin.dead) && b.t > 30) || b.t >= 480) { b.go('idle'); b.timer = PAUSE[ph]; }
@@ -359,14 +416,10 @@
         b.vx = 0; b.body(game);
         if (b.t === 10) lobBomb(b, game);
         if (b.t >= 60) { b.go('idle'); b.timer = PAUSE[ph]; }
-      } else if (b.state === 'slip') {
-        b.vx *= 0.94;
-        b.body(game);
-        if (b.t % 6 === 0) game.fx.push({ x: b.cx + (Engine.rand() - 0.5) * 30, y: b.y + 4, vx: (Engine.rand() - 0.5), vy: -0.8, life: 20, c: '#ffd23f', g: 0.04 });
-        if (b.t >= 30) openWindow(b, game);
       } else if (b.state === 'stun') {
         b.vx = 0; b.body(game);
-        if (b.window <= 0) { b.go('idle'); b.timer = PAUSE[ph]; }
+        if (b.t % 8 === 0) game.fx.push({ x: b.cx + (Engine.rand() - 0.5) * 24, y: b.y - 6, vx: (Engine.rand() - 0.5) * 0.6, vy: -0.7, life: 24, c: '#9a9aa8', g: -0.01 });
+        if (b.window <= 0) { b.go('idle'); b.timer = PAUSE[ph]; respawn(b); }
       }
     },
 
@@ -374,11 +427,15 @@
 
     draw(b, ctx) {
       if (b.mode === 'dying') {
-        b.proj.length = 0; b.traps.length = 0; b.cream.length = 0;
+        b.proj.length = 0; b.traps.length = 0; b.cakes.length = 0;
         b.pin = null; b.bomb = null; b.rainMarks = [];
       }
       const px = v => Math.round(v - Camera.x), py = v => Math.round(v - Camera.y);
-      for (const c of b.cream) drawCream(ctx, c, px, py, b.gy);
+      if (b.mode === 'fight') {
+        drawBelt(b, ctx, px, py);
+        const next = nextCake(b);
+        for (const c of b.cakes) drawCake(b, ctx, c, px, py, next);
+      }
       for (const tr of b.traps) drawTrap(b, ctx, tr, px, py);
       if (b.state === 'rain') for (const mk of b.rainMarks) {
         if (b.t >= mk.at) continue;
@@ -399,11 +456,7 @@
       const bob = b.state === 'idle' ? Math.round(Math.sin(Engine.frame * 0.15)) : 0;
       ctx.save();
       const lying = b.mode === 'dying' || b.mode === 'done';
-      if (b.state === 'slip') {
-        ctx.translate(px(b.cx), py(b.gy));
-        ctx.rotate(Math.sin(b.t * 0.5) * 0.5);
-        ctx.translate(-px(b.cx), -py(b.gy));
-      } else if (b.state === 'stun') {
+      if (b.state === 'stun') {
         ctx.translate(px(b.cx), py(b.gy));
         ctx.rotate(0.12 * b.dir);
         ctx.translate(-px(b.cx), -py(b.gy));

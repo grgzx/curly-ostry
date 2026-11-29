@@ -26,6 +26,18 @@ async function arena(t, two = false) {
       Game.boomerangs = [Object.assign(new Boomerang(p), { x: m.x + 10, y: m.y + 8 })];
       m.interact(Game);
     };
+    // banan z gracza 0 stojącego na wysokości tortu (po wyskoku), lecący w stronę tortu
+    window.cakeShot = (c, hang = 60) => {
+      const m = Game.miniboss, p = Game.players[0];
+      p.x = c.x - 40; p.y = m.gy - hang; p.vy = 0; p.vx = 0; p.facing = 1; p.invuln = 1e9;
+      Game.boomerangs = [new Boomerang(p)];
+      for (let i = 0; i < 40 && Game.boomerangs.length; i++) {
+        p.y = m.gy - hang; p.vy = 0;
+        const bm = Game.boomerangs[0];
+        if (!bm.back) { const box = { x: c.x, y: m.gy - 54 - (c.ap || 0), w: 16, h: 14 }; if (bm.x + 8 > box.x && bm.y + 8 > box.y && bm.y < box.y + box.h) { Engine.step(1); break; } }
+        Engine.step(1);
+      }
+    };
     // wymusza zapowiedź konkretnego ataku, z pominięciem losowego wyboru
     window.forceAttack = (name, tele) => {
       const m = Game.miniboss;
@@ -106,20 +118,20 @@ test('cukiernik: poza oknem banan odbija się, w oknie zdejmuje 1; sześć trafi
   assert.deepEqual(g.errors, []);
 });
 
-test('cukiernik: wałek z zapowiedzią toczy się po ziemi, odbija od ściany i otwiera okno', async t => {
+test('cukiernik: wałek z zapowiedzią toczy się po ziemi, odbija od ściany i nie otwiera okna', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => {
     Game.players[0].invuln = 1e9; fight();
     const m = Game.miniboss, p = Game.players[0];
     p.x = m.mid; p.y = m.gy - 20; p.vx = 0; p.vy = 0;
     forceAttack('pin', 30);
-    Game.paused = true; // pauza w klatce 0 zapowiedzi — wałek jeszcze nie istnieje
+    Game.paused = true;
   });
   await g.shot('cukiernik-2-zapowiedz-walka');
   const r = await g.page.evaluate(() => {
     Game.paused = false;
     const m = Game.miniboss, p = Game.players[0];
-    let pinAt = -1, flew = 0, bounced = false, win = 0, state = '';
+    let pinAt = -1, flew = 0, bounced = false, stunned = false;
     for (let i = 0; i < 900; i++) {
       p.x = m.mid; p.vy = 0; Engine.step(1);
       if (m.pin && !m.pin.dead) {
@@ -127,42 +139,114 @@ test('cukiernik: wałek z zapowiedzią toczy się po ziemi, odbija od ściany i 
         flew = Math.max(flew, m.gy - m.pin.y - m.pin.h);
         if (m.pin.bounced) bounced = true;
       }
-      if (m.state === 'stun' && m.window > 0) { win = m.window; state = m.state; Game.paused = true; break; }
+      if (m.state === 'stun') stunned = true;
+      if (bounced && (!m.pin || m.pin.dead)) break;
     }
-    return { pinAt, flew, bounced, win, state, hp: m.hp };
+    return { pinAt, flew, bounced, stunned, hp: m.hp, cakes: m.cakes.length };
   });
-  await g.shot('cukiernik-3-okno-podatnosci');
   assert.ok(r.pinAt >= 25, 'wałek pojawia się dopiero po zapowiedzi (~0,5 s): ' + r.pinAt);
   assert.equal(r.flew, 0, 'wałek toczy się po ziemi');
   assert.ok(r.bounced, 'wałek odbił się od ściany');
-  assert.equal(r.state, 'stun');
-  assert.ok(r.win >= 70 && r.win <= 78, 'okno podatności: ' + r.win);
-  assert.equal(r.hp, 6, 'wałek nie szkodzi bossowi');
+  assert.equal(r.stunned, false, 'wałek nie otwiera okna');
+  assert.equal(r.hp, 6);
+  assert.equal(r.cakes, 1, 'torty nietknięte');
   assert.deepEqual(g.errors, []);
 });
 
-test('cukiernik: poślizg na własnej śmietanie otwiera okno i zjada plamę', async t => {
+test('cukiernik: banan w torty (nie w cukiernika) zbija je; ostatni otwiera okno; potem nowe torty', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
   const r = await g.page.evaluate(() => {
     const m = Game.miniboss, p = Game.players[0];
-    // gracz na drugim końcu areny — cukiernik wychodzi mu naprzeciw i musi wejść na plamę
-    p.x = m.lo + 40; p.y = m.gy - 20; p.vx = 0; p.vy = 0;
-    m.go('idle'); m.timer = 999;
-    m.cream.push({ x: m.x - 30, life: 300 });
-    let slipped = false, win = 0, state = '';
-    for (let i = 0; i < 300; i++) {
-      p.x = m.lo + 40; p.vy = 0; Engine.step(1);
-      if (m.state === 'slip') slipped = true;
-      if (m.state === 'stun' && m.window > 0) { win = m.window; state = m.state; break; }
-    }
-    return { slipped, win, state, hp: m.hp, patches: m.cream.length };
+    m.go('idle'); m.timer = 9999;
+    // 1) banan z ziemi leci pod tortami: nic się nie dzieje
+    m.cakes = [{ x: m.lo + 60, n: 0, ap: 0, shake: 0 }, { x: m.lo + 80, n: 0, ap: 0, shake: 0 }];
+    const n0 = m.cakes.length;
+    p.x = m.lo + 20; p.y = m.gy - 20; p.vy = 0; p.facing = 1;
+    Game.boomerangs = [new Boomerang(p)];
+    Engine.step(30);
+    const underCakes = m.cakes.length;
+    // 2) banan na wysokości wyskoku trafia tort
+    m.cakes.forEach((c, i) => { c.x = m.lo + 60 + i * 20; c.ap = 0; });
+    cakeShot(m.cakes[0]);
+    const afterFirst = m.cakes.length, stateFirst = m.state;
+    // 3) ostatni tort
+    cakeShot(m.cakes[0]);
+    const afterLast = m.cakes.length, stateLast = m.state, win = m.window;
+    // banan w oknie rani i dowozi nowe torty
+    m.inv = 0; shoot();
+    return { n0, underCakes, afterFirst, stateFirst, afterLast, stateLast, win, hp: m.hp, cakesAfterHit: m.cakes.length, state: m.state };
   });
-  assert.ok(r.slipped, 'cukiernik się poślizgnął');
-  assert.equal(r.state, 'stun');
-  assert.ok(r.win >= 70 && r.win <= 78, 'okno podatności: ' + r.win);
-  assert.equal(r.patches, 0, 'plama zużyta');
-  assert.equal(r.hp, 6);
+  assert.equal(r.n0, 2);
+  assert.equal(r.underCakes, 2, 'banan z ziemi nie trafia tortów wiszących nad głową');
+  assert.equal(r.afterFirst, 1);
+  assert.notEqual(r.stateFirst, 'stun', 'jeden tort zbity: okna jeszcze nie ma');
+  assert.equal(r.afterLast, 0);
+  assert.equal(r.stateLast, 'stun');
+  assert.ok(r.win >= 85, 'okno po ostatnim torcie: ' + r.win);
+  assert.equal(r.hp, 5, 'banan w oknie zdejmuje życie');
+  assert.ok(r.cakesAfterHit >= 1, 'po trafieniu taśma dowozi nowe torty');
+  assert.deepEqual(g.errors, []);
+});
+
+test('cukiernik: bez zbitych tortów banan w ciało odbija się; okno mija i torty wracają', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss;
+    m.go('idle'); m.timer = 9999; m.inv = 0;
+    shoot();
+    const hpWall = m.hp, refl = m.reflectT;
+    m.cakes.length = 1;
+    m.cakes[0].ap = 0;
+    cakeShot(m.cakes[0]);
+    const win = m.window;
+    Game.boomerangs = [];
+    Engine.step(130);
+    return { hpWall, refl, win, cakes: m.cakes.length, state: m.state, hp: m.hp };
+  });
+  assert.equal(r.hpWall, 6);
+  assert.ok(r.refl > 0);
+  assert.ok(r.win > 0);
+  assert.equal(r.hp, 6, 'okno bez banana nic nie daje');
+  assert.equal(r.cakes, 1, 'torty wróciły po oknie');
+  assert.notEqual(r.state, 'stun');
+  await g.shot('cukiernik-3-okno-podatnosci');
+  assert.deepEqual(g.errors, []);
+});
+
+test('cukiernik: w fazie 3 torty mają numery; zły numer odbija banana, dobry zbija', async t => {
+  const g = await arena(t);
+  await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
+  const r = await g.page.evaluate(() => {
+    const m = Game.miniboss;
+    m.hits = 4; m.hp = 2;
+    m.go('idle'); m.timer = 9999;
+    m.cakes = [{ x: m.lo + 70, n: 2, ap: 0, shake: 0 }, { x: m.lo + 180, n: 1, ap: 0, shake: 0 }, { x: m.lo + 290, n: 3, ap: 0, shake: 0 }];
+    Game.paused = true;
+    return null;
+  });
+  await g.shot('cukiernik-6-torty-z-numerami');
+  const q = await g.page.evaluate(() => {
+    Game.paused = false;
+    const m = Game.miniboss;
+    const seq = [];
+    cakeShot(m.cakes.find(c => c.n === 2));
+    seq.push(m.cakes.map(c => c.n).sort().join(''));
+    cakeShot(m.cakes.find(c => c.n === 3));
+    seq.push(m.cakes.map(c => c.n).sort().join(''));
+    for (const want of [1, 2, 3]) {
+      cakeShot(m.cakes.find(c => c.n === want));
+      seq.push(m.cakes.map(c => c.n).sort().join(''));
+      if (m.state === 'stun') break;
+    }
+    return { seq, state: m.state, hint: MINIBOSSES.cukiernik.hint(m).text };
+  });
+  assert.equal(q.seq[0], '123', 'tort 2 przed 1 nie pęka');
+  assert.equal(q.seq[1], '123', 'tort 3 przed 1 nie pęka');
+  assert.equal(q.seq[2], '23', 'tort 1 pęka');
+  assert.equal(q.seq[3], '3');
+  assert.equal(q.state, 'stun');
   assert.deepEqual(g.errors, []);
 });
 
@@ -225,7 +309,7 @@ test('cukiernik: tortowe pułapki stoją na kaflach, wybuchają i znikają', asy
   assert.deepEqual(g.errors, []);
 });
 
-test('cukiernik: tort-bomba wybucha z opóźnieniem i zostawia śmietanę', async t => {
+test('cukiernik: tort-bomba wybucha z opóźnieniem', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => { Game.players[0].invuln = 1e9; fight(); });
   const r = await g.page.evaluate(() => {
@@ -246,14 +330,13 @@ test('cukiernik: tort-bomba wybucha z opóźnieniem i zostawia śmietanę', asyn
       }
       if (waited >= 0) {
         waited++;
-        if (!m.bomb || m.bomb.dead) return { waited, hp: p.hp, max: Game.maxHp, patches: m.cream.length, bossHp: m.hp };
+        if (!m.bomb || m.bomb.dead) return { waited, hp: p.hp, max: Game.maxHp, bossHp: m.hp };
       }
     }
-    return { waited, hp: p.hp, max: Game.maxHp, patches: m.cream.length, bossHp: m.hp };
+    return { waited, hp: p.hp, max: Game.maxHp, bossHp: m.hp };
   });
   assert.ok(r.waited >= 80, 'bomba wybuchła z opóźnieniem: ' + r.waited);
   assert.equal(r.hp, r.max - 1, 'wybuch boli z bliska');
-  assert.ok(r.patches >= 2, 'po wybuchu zostaje śmietana: ' + r.patches);
   assert.equal(r.bossHp, 2, 'własna bomba nie szkodzi cukiernikowi');
   assert.deepEqual(g.errors, []);
 });
@@ -323,13 +406,21 @@ test('cukiernik 2P: celuje w bliższego gracza, banan któregokolwiek wystarcza'
     const n1 = m.nearest(Game) === b;
     a.x = m.x - 30; b.x = m.lo + 4;
     const n2 = m.nearest(Game) === a;
-    m.state = 'stun'; m.window = 50; m.inv = 0;
+    // tort zbija banan drugiego gracza, potem okno i banan trafia cukiernika
+    m.go('idle'); m.timer = 9999; m.cakes = [m.cakes[0]]; m.cakes[0].ap = 0; m.cakes[0].x = m.lo + 80;
+    const c = m.cakes[0];
+    b.x = c.x - 40; b.y = m.gy - 60; b.vy = 0; b.facing = 1;
+    Game.boomerangs = [new Boomerang(b)];
+    for (let i = 0; i < 40 && m.cakes.length; i++) { b.y = m.gy - 60; b.vy = 0; Engine.step(1); }
+    const opened = m.state === 'stun';
+    m.inv = 0;
     Game.boomerangs = [Object.assign(new Boomerang(b), { x: m.x + 10, y: m.y + 8 })];
     m.interact(Game);
-    return { n1, n2, hp: m.hp, two: Game.players.length };
+    return { n1, n2, opened, hp: m.hp, two: Game.players.length };
   });
   assert.equal(r.two, 2);
   assert.ok(r.n1 && r.n2);
+  assert.ok(r.opened, 'ostatni tort zbity bananem gracza 2 otwiera okno');
   assert.equal(r.hp, 5);
   assert.deepEqual(g.errors, []);
 });
