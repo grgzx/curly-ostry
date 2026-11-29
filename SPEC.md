@@ -142,7 +142,7 @@ Zwierzaki „zwerbowane" przez King Konga. Nikt nie ginie — pokonany zwierzak 
 | **Żaba** | skacze łukami w stronę gracza, przesiaduje na platformach | banan |
 | **Jeż** | kolczasty; wolny, ale blokuje przejście | banan / omijanie |
 
-Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, żaba od 4, Jack Russell od 6 (tempo). Ponieważ banan jest jedynym sposobem, poziomy mają więcej wrogów i dają mniej miejsca na bezkarne omijanie niż w v0.3.
+Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 2, żaba od 4, Jack Russell od 6 (tempo). Ponieważ banan jest jedynym sposobem, poziomy mają więcej wrogów i dają mniej miejsca na bezkarne omijanie niż w v0.3.
 
 ## 9. Poziomy — 11, w 5 tilesetach (paleta-swap = tanio i klimatycznie)
 
@@ -150,7 +150,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | --- | --- | --- | --- |
 | 1 | Dżungla: Ogonowe Huśtawki | dżungla | huśtanie na lianach i ogonie, dash (P2), jamnik, automat arkadowy (kokosowa inwazja) |
 | 2 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż, **podgra: ortografia** |
-| 3 | Dżungla: Prosta Ścieżka | dżungla | ruch, skok, banan, jamnik, liany, kłody, wodospady, ruchome platformy (najdłuższa i najtrudniejsza dżungla, 31 jamników) |
+| 3 | Dżungla: Prosta Ścieżka | dżungla | ruch, skok, banan, jamnik, liany, kłody, wodospady, ruchome platformy (najdłuższa i najtrudniejsza dżungla, 29 jamników, automaty „jednoręki bandyta”) |
 | 4 | Plaża: Bananowa Zatoka | plaża | żaba |
 | 5 | Plaża: Fala za Falą | plaża | żaba + jamnik na przewrotkach, **podgra: wyścig rowerowy** |
 | 6 | Miasto: Neonowy Deszcz | miasto nocą | Jack Russell + papugi, **wesołe miasteczko ze strzelnicą (podgra: kaczki w widoku FPS)**, **podgra: angielskie słówka** |
@@ -158,7 +158,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 | 8 | Jaskinia: Echo Kolców | jaskinia | jeż na max, ciemniejsza paleta, **podgra: tabliczka mnożenia** |
 | 9 | Jaskinia: Niska Woda | jaskinia | żaby, kolce, ślizg, **oprawa kubistyczna (styl Picassa)** |
 | 10 | Wieża: Schody Torciakowe | wieża tortu | wszyscy wrogowie, wspinaczka pionowa |
-| 11 | Wieża: Szczyt | wieża tortu | **BOSS: OSTRO** |
+| 11 | Wieża: Szczyt | wieża tortu | **BOSS: KING KONG** |
 
 Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co kilkadziesiąt kafli, trudność narastająca (1–3 lekko, 4–7 średnio, 8–10 wymagająco, 11 emocjonująco). Po uwagach testerów („za krótki, za łatwy”) poziom 1 ma 260 kafli szerokości i **32 wiersze wysokości** (kilka pięter, wspinaczka po kłodach i lianach); poziom 2 ma 240 × 32. Poziomy mogą mieć własną wysokość (`h`).
 
@@ -560,13 +560,13 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ◐ | Muzyka adaptacyjna: tempo, gęstość i motywy zwierzaków zależne od wrogów w pobliżu, loopy per świat (`js/core/audio.js`, `tests/music.test.js`); brzmienie niesprawdzone na słuch |
 | ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”, dotyk) i kartki ze zdaniem zwierzaka po poziomach 1–10; wygląd widziany tylko na zrzutach, dotyk na telefonie niesprawdzony |
 | ◐ | Tryb dotyku: przyciski ekranowe P1, wielodotyk, dotyk jako Spacja na ekranach i wybór 1/2 graczy (`js/screens/touch.js`, `tests/touch.test.js`); wygląd, czucie i działanie na prawdziwym telefonie niesprawdzone; w 2P przyciski ma tylko P1 |
-| ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
+| ◐ | Złoty kawałek tortu (poz. 2, 6–10) i balony (poz. 4, 6–9) rozstawione na poziomach; zapadające się platformy nadal do zrobienia |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
 | ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc (po 8 s) wychodzi bez nagrody i kary, a małpy stają po prawej wejścia; wejście włącza się samo za pierwszym razem |
 | ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, jest zdeterminowany, biegnie) |
 | ✔ | Czytelność: ciemny pas pod HUD, panele przegranej ułamków i pasków ciągów, szyldy miasta, kolce-gwiazdki, organy kolejkowe, celebracja strzelnicy |
 | ✔ | Nowe tła plaży (wyspa z latarnią, żaglówka, fale, mewy) i jaskini (kryształy, kurz, mgła); poprawka `cave-2` kol. 30–33 |
-| ○ | Oprawa kubistyczna w stylu Picassa (poziom 9), tło „Gwiaździsta noc” Van Gogha na poziomie 7 |
+| ✔ | Oprawa kubistyczna w stylu Picassa (poziom 9, `bg_cubist`) i tło „Gwiaździsta noc” Van Gogha (poziom 7, `bg_starry`); ruchome romby-platformy z opisu „Oprawa 5” nie są zrobione; wygląd do oceny testera |
 
 Sprzeczności z wcześniejszymi wersjami speca rozstrzygnięte w v0.4: **game over i timer jednak są** (wcześniej „zero game over, brak timera”); **depnięcie wroga już nie zabija**; **Prosty ma banan**, więc jego „deptanie” przestało być unikatem; **poziomy mają być dłuższe niż 1–3 min**.
 

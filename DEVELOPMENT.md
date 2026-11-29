@@ -127,8 +127,8 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Poziomy 3–10 (plaża, miasto, jaskinia, wieża) | ✔ | patrz wiersze poniżej i `js/levels/` |
 | Tła i tilesety poza dżunglą | ✔ | `js/backgrounds/bg_*.js` |
 | Motywy trasy per świat (liany, kłody, platformy, kafel `=`, wodospady) | ◐ | `js/gfx/themes.js`, `TILESETS[...].theme`, `skin: 'gondola'` w `mplat` (poziom 6); dżungla bez zmian (test skrótów kadrów). Wygląd widziany tylko przez zrzuty w `tests/out/theme-*`, ocena testera |
-| Wrogowie żaba, jeż, papuga, Jack Russell na poziomach | ○ | kod i sprite'y są, poziomów z nimi nie ma |
-| Złoty kawałek tortu (`cake`), balony, zapadające się platformy | ○ | `cake` i `balloon` mają kod, zapadających się platform brak |
+| Wrogowie żaba, jeż, papuga, Jack Russell na poziomach | ✔ | sprawdzone w uruchomionej grze (zliczone `Game.enemies`): jamnik na poz. 1–5, 8, 10; papuga i jeż od poz. 2; żaba od poz. 4; Jack Russell od poz. 6 (poz. 6, 7, 8, 10); poz. 10 ma wszystkie typy; `rolldog` na poz. 5. Poz. 3 to sami jamnicy (29) |
+| Złoty kawałek tortu (`cake`), balony, zapadające się platformy | ◐ | `cake` stoi na poz. 2, 6, 7, 8, 9, 10, `balloon` na poz. 4, 6, 7, 8, 9 (zliczone w uruchomionej grze); zapadających się platform nadal brak (typu nie ma w `THINGS`) |
 | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”) | ◐ | `js/screens/cakemap.js`, stan `cakemap`, `tests/cakemap.test.js`; po tytule, intro i ukończonym poziomie (nie po wyjściu z podgry); wygląd i dotyk na telefonie niesprawdzone |
 | Muzyka adaptacyjna i motywy zwierzaków, loopy per świat | ◐ | `Audio_.musicParams` (czysta funkcja), `Audio_.adapt` wołane z `Game.update` przez `Game.musicInput`; `tests/music.test.js`. Brzmienia nikt nie słyszał: proporcje motywów, ostrość jeża i tempo bossa do oceny na słuch. Organy kolejkowe z poziomu 6 bez własnej pętli |
 | Tryb dotyku (tylko 1P), skalowanie pod telefon | ◐ | `js/screens/touch.js` (`TouchUI`), `Engine.virtualTap`, `tests/touch.test.js` (12 testów, w tym kontekst `hasTouch`). Przyciski pojawiają się po pierwszym dotyku; wygląd i czucie na telefonie niesprawdzone |
@@ -156,7 +156,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Podgra: kokosowa inwazja (styl Space Invaders) na automacie arkadowym (poziom 1) | ◐ | `js/screens/invaders.js`, SPEC „Podgra 5” |
 | Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 6) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
 | Nagrody za podgry (3 prezenty, raz na zapis) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), wszystkie 10 podgier istnieje; Esc po 8 s (`Game.SKIP_T`) wychodzi z nich bez nagrody i kary, a małpy stają po prawej wejścia (`Game.exitMini`) |
-| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 7) | ○ | poziom 7, `js/backgrounds/bg_starry.js`; kubizm `js/backgrounds/bg_cubist.js` |
+| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 7) | ✔ | poz. 7 (`city-1`) ma `bg: 'starry'` (`js/backgrounds/bg_starry.js`: wiry, gwiazdy-rozbłyski, cyprysy, wieś), poz. 9 (`cave-2`) ma `bg: 'cubist'` (`js/backgrounds/bg_cubist.js`: rozbite płaszczyzny, gitary, twarz na ścianie). Obejrzane na zrzutach; ruchome romby-platformy z opisu w SPEC nie są zrobione; wygląd do oceny testera |
 
 ## Do zrobienia
 
@@ -165,9 +165,9 @@ Kolejność sugerowana. Pierwsze zadanie ma zawsze pierwszeństwo.
 | # | Zadanie | Szczegóły |
 | --- | --- | --- |
 | 1 | **Wnioski z testów użytkownika** | Zapytaj, co zgłosił, i napraw, zanim ruszysz nowe poziomy. Jego uwagi są najcenniejszym źródłem prawdy. Sprawdzić zwłaszcza: wykonalność poziomów 1–2, uczciwość bossa, czucie huśtawki, brzmienie muzyki i „Sto lat” |
-| 2 | **Poziomy 3–10** | Zgodnie z tabelą w §9 specu: dżungla 3, plaża 4–5, miasto 6–7, jaskinia 8–9, wieża 10. Każdy 3–5 min, wielopiętrowy (`h: 32` lub więcej). Wzorzec: `LEVELS[0]` i `LEVELS[1]` w `js/levels/level.js`. Do każdego test (ładuje się, da się dojść do świeczki) |
-| 3 | **Tła i tilesety** | Pełne tło ma dziś tylko dżungla. Dla plaży, miasta, jaskini i wieży trzeba osobnych warstw tła w stylu `buildBackground('jungle')` oraz palet w `TILESETS` |
-| 4 | **Rozstawić elementy** | Złoty kawałek tortu na poziomach 3 i 7, balony, wrogowie (żaba od 4, papuga i jeż od 3, Jack Russell od 6). Dopisać zapadające się platformy (z oryginału) |
+| 2 | ~~**Poziomy 3–10**~~ zrobione | Zgodnie z tabelą w §9 specu: dżungla 3, plaża 4–5, miasto 6–7, jaskinia 8–9, wieża 10. Każdy 3–5 min, wielopiętrowy (`h: 32` lub więcej). Wzorzec: `LEVELS[0]` i `LEVELS[1]` w `js/levels/level.js`. Do każdego test (ładuje się, da się dojść do świeczki) |
+| 3 | ~~**Tła i tilesety**~~ zrobione | Pełne tło ma dziś tylko dżungla. Dla plaży, miasta, jaskini i wieży trzeba osobnych warstw tła w stylu `buildBackground('jungle')` oraz palet w `TILESETS` |
+| 4 | ~~**Rozstawić elementy**~~ zrobione poza zapadającymi się platformami | Złoty kawałek tortu na poziomach 3 i 7, balony, wrogowie (żaba od 4, papuga i jeż od 3, Jack Russell od 6). Dopisać zapadające się platformy (z oryginału) |
 | 5 | ~~Przestawić bossa na koniec~~ | Zrobione: boss to poziom 11 (`id: 'boss'`). Nowe poziomy wstawiaj przed nim. `Game.beatBoss` korzysta z `level.boss`, nie z indeksu, a testy szukają go przez `LEVELS.findIndex(l => l.boss)` |
 | 6 | ~~**Mapa-tort**~~ zrobione | Tort z 11 świeczkami, zaliczony poziom = świecąca świeca, wybór poziomu, „zacznij od nowa”. Dziś `Game.begin` od razu startuje poziom 0 |
 | 7 | **Muzyka adaptacyjna** (zrobione w kodzie, zostaje ocena na słuch i dostrojenie: `WORLDS`, `MOTIFS`, `BATTLE_K` w `js/core/audio.js`) | Tempo i gęstość zależne od odległości do wrogów, motyw każdego zwierzaka. Sekwencer w `js/core/audio.js` (`playStep`, `tick`, `music`, dane `LEAD`, `ROOTS`, `ARP`). Loopy per tileset |
