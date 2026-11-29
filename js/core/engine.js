@@ -12,6 +12,8 @@ const Engine = (() => {
     keys[code] = true;
   }
   function virtualRelease(code) { keys[code] = false; }
+  // jedno krótkie naciśnięcie (dotknięcie): świeże w tej klatce, bez trzymania
+  function virtualTap(code) { virtualPress(code); virtualRelease(code); }
   window.addEventListener('keydown', e => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash'].includes(e.code)) e.preventDefault();
     virtualPress(e.code);
@@ -108,7 +110,7 @@ const Engine = (() => {
   }
 
   return {
-    canvas, held, hit, keyHit, anyKeyHit, setSolo, start, stats, virtualPress, virtualRelease,
+    canvas, held, hit, keyHit, anyKeyHit, setSolo, start, stats, virtualPress, virtualRelease, virtualTap,
     get scale() { return scale; },
     get frame() { return frameNo; },
     step, seed, rand,

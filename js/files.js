@@ -57,6 +57,7 @@ var GAME_FILES = [
   'js/screens/finale.js',
   'js/screens/card.js',
   'js/screens/cakemap.js',
+  'js/screens/touch.js',
   'js/screens/states.js',
   'js/levels/level_01_jungle.js',
   'js/levels/level_02_jungle.js',
