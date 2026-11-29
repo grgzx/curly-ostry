@@ -38,6 +38,12 @@ class OstryHelper {
     if (this.queue.length > 2) this.queue.shift();
   }
 
+  // Iskry bez losowania: Ostry nie może zmieniać ciągu Engine.rand(), z którego korzysta boss.
+  sparks(game, x, y, n) {
+    const cols = ['#ff7fb0', '#ffd23f', '#7fd6ff', '#3fa34d', '#ffffff'];
+    for (let i = 0; i < n; i++) game.fx.push({ x, y, vx: Math.cos(i * 2.4) * 1.8, vy: -1 - (i % 3) * 0.8, life: 35, c: cols[i % 5], g: 0.12 });
+  }
+
   doing(name, frames) { this.act = name; this.actT = frames; }
 
   fighting(boss) { return 'mode' in boss ? boss.mode === 'fight' : boss.state !== 'done'; }
@@ -49,7 +55,7 @@ class OstryHelper {
     if (this.sayCool > 0) this.sayCool--;
     if (this.sayT <= 0 && this.queue.length) { const q = this.queue.shift(); this.say = q.text; this.sayT = q.frames; }
     if (this.t === 1) {
-      game.spawnFx('pop', this.x + 8, this.y + 12);
+      this.sparks(game, this.x + 8, this.y + 12, 6);
       Audio_.play('puff');
       this.say = 'Ostry!'; this.sayT = 70;
       this.doing('hello', 50);
@@ -134,7 +140,7 @@ class OstryHelper {
     if (this.cheered) return;
     this.cheered = true;
     this.say = 'Brawo!'; this.sayT = 200; this.queue = [];
-    game.spawnFx('conf', this.x + 8, this.y);
+    this.sparks(game, this.x + 8, this.y, 12);
     Audio_.play('cheer');
   }
 
