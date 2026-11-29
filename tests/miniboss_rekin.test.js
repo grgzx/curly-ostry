@@ -64,16 +64,16 @@ test('Rekin: wejście zamyka bramę, kopuła blokuje świeczkę i kamera staje',
   assert.deepEqual(g.errors, []);
 });
 
-test('Rekin: banan odbity poza oknem, sześć trafień i jedno serce po drugim', async t => {
+test('Rekin: banan odbity od wody w przypływie, sześć trafień i jedno serce po drugim', async t => {
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     enterRekin();
     const m = Game.miniboss;
-    shootRekin();
-    const reflected = m.hp === 6 && Game.boomerangs[0].bossReflected && m.reflectT > 0;
+    m.state = 'idle'; shootRekin();
+    const reflected = m.hp === 6 && Game.boomerangs[0].bossReflected && Game.boomerangs[0].back && m.reflectT > 0;
     const hits = [], hearts = [], phases = [];
     for (let i = 0; i < 6; i++) {
-      m.state = 'stun'; m.window = 90; m.inv = 0; shootRekin();
+      m.state = 'beach'; m.window = 90; m.inv = 0; shootRekin();
       hits.push(m.hp); phases.push(m.phase);
       hearts.push(Game.level.things.filter(t => t.miniDrop).length);
       m.interact(Game);
@@ -115,6 +115,7 @@ test('Rekin: każdy wyskok i woda mają zapowiedź, fazy dają serie 1/2/3 i nat
         }
         if (m.state === 'leap' && previous === 'tele') { counts.leaps++; counts.tele.push(duration); }
         if (m.state === 'spitTele') counts.spit++;
+        if (m.state === 'ebb') counts.ebb = true;
         counts.drops = Math.max(counts.drops, m.drops.length);
         if (m.window > 0) { counts.window = m.window; break; }
         previous = m.state;
@@ -125,8 +126,9 @@ test('Rekin: każdy wyskok i woda mają zapowiedź, fazy dają serie 1/2/3 i nat
   });
   for (let i = 0; i < 3; i++) {
     const r = phases[i];
+    assert.ok(r.ebb, 'przed oknem jest odpływ');
     assert.equal(r.leaps, i + 1); assert.ok(r.tele.every(n => n >= 42));
-    assert.ok(r.lockedTarget && r.window >= 90);
+    assert.ok(r.lockedTarget && r.window >= 100);
     assert.equal(r.spit, i ? 42 : 0); assert.equal(r.drops, i ? i + 1 : 0);
   }
   await g.shot('rekin-2-okno-zielony-kapelusz');
@@ -160,7 +162,7 @@ test('Rekin: po zwycięstwie kopuła pęka, otwarta brama i świeczka kończą p
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     enterRekin(); const m = Game.miniboss;
-    for (let i = 0; i < 6; i++) { m.state = 'stun'; m.inv = 0; m.window = 90; shootRekin(); }
+    for (let i = 0; i < 6; i++) { m.state = 'beach'; m.inv = 0; m.window = 90; shootRekin(); }
     Game.boomerangs = []; Game.paused = false; Engine.step(51); Game.paused = true;
     return { mode: m.mode, locked: Game.level.candleLocked, gate: m.gateClosed, dome: Game.level.domeBreak };
   });
@@ -204,11 +206,57 @@ test('Rekin 2P: zamknięcie nie zostawia partnera, celuje w bliższego, banan dr
     Engine.step(50); Game.paused = true;
     a.x = m.lo + 5; b.x = m.x - 20;
     m.timer = 0; m.def.update(m, Game); const target = m.targetX, nearest = m.nearest(Game) === b;
-    m.state = 'stun'; m.window = 90; m.inv = 0; shootRekin(1);
+    m.state = 'beach'; m.window = 90; m.inv = 0; shootRekin(1);
     a.dead = true; m.state = 'idle'; m.timer = 0; m.def.update(m, Game);
     return { inside, nearest, target, expected: b.cx, hp: m.hp, survivor: m.nearest(Game) === b };
   });
   assert.ok(r.inside, 'partner w arenie'); assert.ok(r.nearest, 'cel to bliższy gracz'); assert.ok(r.survivor, 'żywy partner pozostaje celem');
   assert.equal(r.target, r.expected); assert.equal(r.hp, 5);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Rekin: pływ — w odpływie banan rani, w przypływie i w wyskoku odbija się', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    enterRekin(); Game.players[0].invuln = 1e9;
+    const m = Game.miniboss, out = {};
+    m.timer = 9999; m.state = 'idle'; m.tide = 1; Engine.step(2);
+    shootRekin(); out.idle = { hp: m.hp, back: Game.boomerangs[0].back };
+    m.state = 'leap'; m.window = 0; m.inv = 0; m.y = m.gy - 40; shootRekin(); out.leap = { hp: m.hp, back: Game.boomerangs[0].back };
+    m.y = m.gy - m.h; m.state = 'ebb'; m.t = 0; m.tide = 1; Game.paused = false; Engine.step(2); Game.paused = true;
+    shootRekin(); out.ebb = { hp: m.hp, tide: m.tide };
+    m.go('idle'); m.timer = 9999; m.tide = 1; m.state = 'ebb'; m.t = 0;
+    Game.paused = false; Engine.step(36 + 60); Game.paused = true;
+    out.tideLow = m.tide; out.state = m.state; out.window = m.window;
+    shootRekin(); out.beach = { hp: m.hp, state: m.state };
+    m.inv = 0; m.hits = 0; m.hp = 6; m.state = 'beach'; m.window = 100; m.t = 0; m.tide = 0;
+    Game.paused = false; Engine.step(100); Game.paused = true;
+    out.back = { state: m.state, tide: m.tide };
+    Engine.step(0);
+    Game.paused = false; Engine.step(60); Game.paused = true;
+    out.after = { state: m.state, tide: m.tide };
+    return out;
+  });
+  assert.deepEqual(r.idle, { hp: 6, back: true });
+  assert.deepEqual(r.leap, { hp: 6, back: true });
+  assert.equal(r.ebb.hp, 6);
+  assert.ok(r.tideLow < 0.1 && r.state === 'beach' && r.window > 0);
+  assert.equal(r.beach.hp, 5);
+  assert.ok(r.back.tide > 0.5, 'woda wraca przed końcem okna');
+  assert.equal(r.after.state, 'idle'); assert.ok(r.after.tide > 0.95);
+  await g.shot('rekin-4-odplyw');
+  assert.deepEqual(g.errors, []);
+});
+
+test('Rekin: hint i poziom wody są widoczne, gdy trwa walka', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    enterRekin(); const m = Game.miniboss;
+    const idle = m.def.hint(m).text;
+    m.state = 'beach'; m.window = 100; const beach = m.def.hint(m).text;
+    m.window = 20; const back = m.def.hint(m).text;
+    return { idle, beach, back };
+  });
+  assert.match(r.idle, /Przypływ/); assert.match(r.beach, /Odpływ/); assert.match(r.back, /Woda/);
   assert.deepEqual(g.errors, []);
 });
