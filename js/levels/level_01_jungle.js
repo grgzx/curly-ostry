@@ -50,8 +50,6 @@ defineLevel({
     for (const x of [185, 190]) L.add('dachshund', x, 21);
     for (const x of [225, 231, 236]) L.add('dachshund', x, 7);
 
-    L.add('slot1', 84, 12);
-    L.add('slot2', 89, 12);
     L.add('arcade', 81, 12);
 
     L.add('gift', 31, 17);

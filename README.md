@@ -43,7 +43,7 @@ Pozostałe klawisze:
 
 | Klawisz | Działanie |
 | --- | --- |
-| Esc | pauza (w pauzie: Esc wraca do gry, Q wychodzi do menu); w podgrze Esc wychodzi z niej bez nagrody i kary |
+| Esc | pauza (w pauzie: Esc wraca do gry, Q wychodzi do menu); w podgrze Esc wychodzi z niej bez nagrody i kary (dopiero po 8 sekundach) |
 | M | wyciszenie dźwięku |
 | R (ekran tytułowy) | zacznij grę od nowa, kasuje postęp po potwierdzeniu (T lub Enter, N lub Esc anuluje) |
 
@@ -54,7 +54,7 @@ Pozostałe klawisze:
 - **Prosty** robi krótki dash (`,`), a w powietrzu blisko liany `,` łapie się jej.
 - Skakanie po wrogach ich **nie** pokonuje, a dotyk boli. Trzeba trafić bananem.
 - Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się w powietrzu, trzymając przycisk huśtawki: **`** (Curly, ogonem) albo **/** (Prosty, rękami). Puść albo skocz, żeby się wyrwać.
-- **Automaty na poziomie 1:** podejdź i wciśnij **↓ / S**. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (C / `.`). Zwycięzca dostaje pełny tort.
+- **Automaty na poziomie 3:** wystarczy obok nich przejść. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (C / `.`). Zwycięzca dostaje pełny tort.
 - **Walka z King Kongiem** (poziom 11): trzeba go nakarmić bananami, pięć trafień i trzy fazy. **Poczekaj na gwiazdki i zielony kapelusz — wtedy rzuć bananem!** Okazje pojawiają się po mega-skoku lub rzucie; poza nimi tarcza odbija banana. Wskok działa tylko w oknie pierwszej fazy, później kolce odbijają i zabierają tort. Unikaj zapowiadanych prezentów, przeskakuj fale, rozbijaj paczki i odpędzaj jamniki bananem. Po drugim i czwartym śmiechu spada leczenie. Finał pozostaje ten sam: „Sto lat”, dmuchanie 11 świeczek (W / ↑ / Spacja, pomaga każdy gracz) i fajerwerki zależne od prezentów. Pomiar sprawnego bota: około minuty; trudność dla człowieka wymaga oceny podczas gry.
 - **Wielki Jamnik** (koniec poziomu „Prosta Ścieżka”): świeczka jest pod szklaną kopułą, a po wbiegnięciu na arenę zamyka się brama. Uciekaj przed szarżą (zapowiada ją „!”), a gdy jamnik ogłuszony uderzy w ścianę, rzuć banan. Wskok na jamnika boli.
 - **Telefon i tablet (poziomo):** po pierwszym dotknięciu ekranu pojawiają się przyciski: strzałki z lewej oraz skok, banan, huśtawka i kucanie z prawej, a także mała drwina i pauza. Można trzymać kierunek i skakać jednocześnie. Dotknięcie ekranu w innym miejscu działa jak Spacja (tytuł, intro, wyniki, „Spróbuj jeszcze raz!”). Na ekranie wyboru dotknij lewej połowy dla jednego gracza, prawej dla dwóch; przyciski ekranowe ma tylko gracz 1.

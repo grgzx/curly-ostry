@@ -126,7 +126,7 @@ test('programowanie: tablica, wejście S i ↓, wspólny edytor 2P, Esc nie wych
 test('programowanie: Esc wychodzi z podgry bez nagrody i bez kary', async t => {
   const g = await setup(t);
   await g.page.evaluate(() => coderKey('KeyS'));
-  await g.page.evaluate(() => coderKey('Escape'));
+  await g.page.evaluate(() => { Game.miniT = Game.SKIP_T; }); await g.page.evaluate(() => coderKey('Escape'));
   const out = await g.page.evaluate(() => ({ state: Game.state, paused: Game.paused, hp: Game.players.map(p => p.hp), gifts: Game.miniGifts(Game.level.id), mini: ((Save.read().lv || {})[Game.level.id] || {}).mini }));
   assert.equal(out.state, 'play');
   assert.equal(out.paused, false);

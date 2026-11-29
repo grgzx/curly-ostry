@@ -3,7 +3,7 @@ THINGS.codeboard = {
   onTouch(game, p, t) {
     if (game.state !== 'play') return;
     t.near = 2;
-    if (Engine.hit(p.id, 'down')) Coder.start(game);
+    if (wantsIn(p, t)) { t.seen = true; Coder.start(game); }
   },
   draw(ctx, t) {
     const x = Math.round(t.x - Camera.x), y = Math.round(t.y - Camera.y);

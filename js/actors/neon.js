@@ -191,6 +191,16 @@ const Neon = (() => {
     return !!n && !game.paused && (n.active || n.panel > 0);
   }
 
+  // Esc po 8 s próby: koniec próby bez nagrody i bez kary (szyld można zagrać jeszcze raz)
+  function skip(game) {
+    const n = game.level && game.level.neon;
+    if (!n || game.paused || !n.active || n.t < game.SKIP_T) return false;
+    n.active = false; n.done = false; n.result = null; n.panel = 0;
+    for (const t of lettersOf(game)) resetLetter(t);
+    Audio_.play('catch');
+    return true;
+  }
+
   function reveal(w) {
     w.revealed = true;
     for (let i = 0; i < w.len; i++) w.slots[i] = w.en[i];
@@ -232,7 +242,8 @@ const Neon = (() => {
   function touchSign(game, p, t) {
     if (game.state !== 'play') return;
     t.near = 2;
-    if (!Engine.hit(p.id, 'down') || game.level.neon.active) return;
+    const n = game.level.neon;
+    if (n.active || (n.played && !Engine.hit(p.id, 'down'))) return;
     startAttempt(game);
   }
 
@@ -384,7 +395,7 @@ const Neon = (() => {
     const hint = n.active && n.words.find(w => !w.done && !w.revealed && w.wrongRun >= HINT);
     ctx.fillStyle = '#171326'; ctx.fillRect(18, 29, W - 36, hint ? 46 : 32);
     let text;
-    if (n.active) text = 'NEONY ' + done + '/' + ROUNDS + ' (trzeba ' + WIN + ')';
+    if (n.active) text = 'NEONY ' + done + '/' + ROUNDS + ' (trzeba ' + WIN + ')' + (n.t >= game.SKIP_T ? '  Esc - pomiń' : '');
     else if (n.done && n.result) text = 'Słowa: ' + n.result.score + '/' + ROUNDS + '  ↓ / S - jeszcze raz';
     else text = '↓ / S przy szyldzie - angielskie słówka';
     drawText(ctx, text, W / 2, 31, 8, '#fff4b8', 'center');
@@ -417,5 +428,5 @@ const Neon = (() => {
     draw: drawLetter,
   };
 
-  return { escape, drawHUD, icons: ICONS, ROUNDS, WIN, BURN, TIME, RETRY_T, WON_T };
+  return { escape, skip, drawHUD, icons: ICONS, ROUNDS, WIN, BURN, TIME, RETRY_T, WON_T };
 })();

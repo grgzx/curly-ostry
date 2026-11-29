@@ -2,7 +2,7 @@
 // Odblokowane są poziomy ukończone i następny po ukończonym; boss dopiero po ukończeniu wszystkich 10 poprzednich.
 const CakeMap = (() => {
   const N = 11;
-  const MINI_THINGS = ['arcade', 'dictation', 'pattern', 'rangebooth', 'bikeshop', 'worldmap', 'caketable', 'codeboard', 'neonword', 'mathgate'];
+  const MINI_THINGS = ['slot1', 'arcade', 'dictation', 'pattern', 'rangebooth', 'bikeshop', 'worldmap', 'caketable', 'codeboard', 'neonword', 'mathgate'];
   const BASE_Y = 112;
   const RESET_BTN = { x: 6, y: 194, w: 112, h: 14 };
   const YES_BTN = { x: 112, y: 128, w: 70, h: 14 };

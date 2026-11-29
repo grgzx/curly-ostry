@@ -102,7 +102,7 @@ test('strzelnica w poziomie: wbiegnięcie bez przycisku, zamrożony poziom i Esc
   const after = await g.page.evaluate(() => ({ time: Game.time, hp: Game.players.map(p => p.hp), x: Game.players.map(p => p.x) }));
   assert.deepEqual(after, before);
   const boothX = await g.page.evaluate(() => Game.miniEntry.right);
-  await g.tap('Escape');
+  await g.page.evaluate(() => { Game.miniT = Game.SKIP_T; }); await g.tap('Escape');
   const out = await g.page.evaluate(() => ({ state: Game.state, xs: Game.players.map(p => p.x), hp: Game.players.map(p => p.hp), gifts: Game.miniGifts('city-2'), mini: ((Save.read().lv || {})['city-2'] || {}).mini }));
   assert.equal(out.state, 'play', 'Esc wychodzi z podgry');
   assert.deepEqual(out.hp, before.hp);

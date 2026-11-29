@@ -112,7 +112,7 @@ test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc nic nie zm
   await g.step(300);
   await g.shot('race-start');
   const before = await g.page.evaluate(() => ({ t: Race.t, ready: Race.ready }));
-  await g.tap('Escape');
+  await g.page.evaluate(() => { Game.miniT = Game.SKIP_T; }); await g.tap('Escape');
   await g.step(20);
   const after = await g.page.evaluate(() => ({
     state: Game.state, paused: Game.paused, t: Race.t, mini: ((Save.read().lv || {})['beach-2'] || {}).mini, gifts: Game.miniGifts('beach-2'), hp: Game.players.map(p => p.hp),
@@ -122,7 +122,7 @@ test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc nic nie zm
   assert.equal(after.mini, undefined, 'nic nie zapisane przed końcem');
   assert.equal(after.gifts, 0);
   assert.deepEqual(after.hp, [3], 'kawałki tortu nietknięte');
-  await g.page.evaluate(() => { Game.state = 'race'; Race.start(Game); Engine.virtualPress('Escape'); Race.update(Game); Engine.virtualRelease('Escape'); });
+  await g.page.evaluate(() => { Game.state = 'race'; Race.start(Game); Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Race.update(Game); Engine.virtualRelease('Escape'); });
   assert.equal(await g.page.evaluate(() => Game.state), 'play', 'Esc działa też na planszy „Gotowi?”');
   assert.deepEqual(g.errors, []);
 });

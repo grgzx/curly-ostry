@@ -73,7 +73,7 @@ const Card = (() => {
     const w = s.img.width * s.k, h = s.img.height * s.k;
     const bob = Math.round(Math.abs(Math.sin(t * 0.12)) * 3);
     ctx.fillStyle = '#e8d4a8'; ctx.fillRect(W / 2 - w / 2 - 4, 112, w + 8, 4);
-    ctx.drawImage(s.img, Math.round(W / 2 - w / 2), 112 - h - bob, w, h);
+    ctx.drawImage(s.img, Math.round(W / 2 - w / 2), 112 - h - bob + footPad(s.img) * s.k, w, h);
 
     ctx.fillStyle = '#5a3410'; ctx.fillRect(62, 126, 260, 40);
     ctx.fillStyle = '#fff'; ctx.fillRect(64, 128, 256, 36);

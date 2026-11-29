@@ -58,7 +58,7 @@ const Slots = (() => {
 
   function update() {
     t++;
-    if (Engine.keyHit('Escape') && !endT) {
+    if (Engine.keyHit('Escape') && !endT && Game.canSkip()) {
       for (const m of machines) { m.pulls = PULLS; m.spin = 0; }
     }
     for (const m of machines) {

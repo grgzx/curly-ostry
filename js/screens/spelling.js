@@ -88,7 +88,7 @@ const Dictation = (() => {
   }
 
   function update(game) {
-    if (Engine.keyHit('Escape')) { leave(game); return; }
+    if (Engine.keyHit('Escape') && game.canSkip()) { leave(game); return; }
     const enemies = game.enemies;
     game.enemies = [];
     game.updatePlay();

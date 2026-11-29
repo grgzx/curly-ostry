@@ -132,7 +132,7 @@ async function enter(t, two = false, seed = 7) {
     Game.start(LEVELS.findIndex(l => l.id === 'tower-1'), two);
     Game.enemies.forEach(e => { e.dead = true; });
     const c = Game.level.things.find(q => q.type === 'caketable');
-    window.table = c;
+    window.table = c; c.seen = true;
     Game.players.forEach((p, i) => { p.invuln = 1e9; p.x = c.x + 4 + i * 14; p.y = c.y + 32 - p.h; p.vx = p.vy = 0; });
     Camera.x = c.x - W / 2 + 20; Camera.y = c.y - H / 2;
     window.press = code => { Engine.virtualPress(code); Engine.step(1); Engine.virtualRelease(code); };
@@ -200,7 +200,7 @@ test('ułamki: wejście ↓ / S, Esc wychodzi bez nagrody i kary', async t => {
     out.after = Game.state; out.ready = Fractions.ready; out.throwers = Fractions.throwers.length;
     Engine.step(Fractions.READY_T + 2);
     out.phase = Fractions.phase;
-    Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
+    Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
     out.stillState = Game.state; out.stillPaused = Game.paused; out.idx = Fractions.idx;
     out.save = ((Save.read().lv || {})['tower-1'] || {}).mini;
     out.hp = Game.players.map(p => p.hp);

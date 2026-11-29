@@ -97,7 +97,8 @@ const TouchUI = (() => {
     if (g.paused && PAUSABLE.includes(s)) return PAUSE_BTNS;
     const list = [];
     if (CTRL_STATES.includes(s)) {
-      list.push(...CONTROLS, { id: 'pause', x: 366, y: 27, w: 16, h: 16, code: 'Escape', once: true, icon: s === 'play' ? 'pause' : 'exit' });
+      list.push(...CONTROLS);
+      if (s === 'play' || g.canSkip()) list.push({ id: 'pause', x: 366, y: 27, w: 16, h: 16, code: 'Escape', once: true, icon: s === 'play' ? 'pause' : 'exit' });
     }
     const e = escButton(g);
     if (e) list.push(e);

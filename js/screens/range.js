@@ -63,7 +63,7 @@ const Range = (() => {
   }
 
   function update(game) {
-    if (Engine.keyHit('Escape')) { leave(game); return; }
+    if (Engine.keyHit('Escape') && game.canSkip()) { leave(game); return; }
     if (ready > 0) { ready--; return; }
     if (end) {
       if (end > 0) {

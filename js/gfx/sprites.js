@@ -22,6 +22,25 @@ function makeSprite(rows, w, h, pal) {
   return c;
 }
 
+const footCache = new WeakMap();
+// Liczba całkiem przezroczystych wierszy u dołu sprite'a: o tyle trzeba go opuścić, żeby stał na podłodze.
+function footPad(img) {
+  if (footCache.has(img)) return footCache.get(img);
+  let pad = 0;
+  try {
+    const w = img.width, h = img.height;
+    const d = img.getContext('2d').getImageData(0, 0, w, h).data;
+    for (let y = h - 1; y >= 0; y--) {
+      let any = false;
+      for (let x = 0; x < w && !any; x++) any = d[(y * w + x) * 4 + 3] > 0;
+      if (any) break;
+      pad++;
+    }
+  } catch (e) { pad = 0; }
+  footCache.set(img, pad);
+  return pad;
+}
+
 function flipSprite(src) {
   const c = document.createElement('canvas');
   c.width = src.width; c.height = src.height;

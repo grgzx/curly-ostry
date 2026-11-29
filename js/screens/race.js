@@ -266,7 +266,7 @@ const Race = (() => {
   }
 
   function update(game) {
-    if (Engine.keyHit('Escape')) { leave(game); return; }
+    if (Engine.keyHit('Escape') && game.canSkip()) { leave(game); return; }
     if (ready > 0) {
       ready--;
       if (ready === 150 || ready === 100 || ready === 50) Audio_.play('slotstop');

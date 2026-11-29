@@ -13,6 +13,9 @@ const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
 const ARCADE_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 const BIKESHOP_BOX = t => ({ x: t.x - 6, y: t.y, w: 44, h: 32 });
 
+// Wejście do podgry: pierwszy raz samo (wystarczy dojść), potem trzeba nacisnąć ↓ / S.
+function wantsIn(p, t) { return !t.seen || Engine.hit(p.id, 'down'); }
+
 function drawThingSprite(bobbing) {
   return (ctx, t) => {
     const img = Sprites[t.type];
@@ -35,8 +38,6 @@ const slotThing = {
   init(game, t) { if (t.type === 'slot2' && !game.twoPlayers) t.taken = true; },
   onTouch(game, p, t) {
     if (t.used) return;
-    t.nearT = 2;
-    if (!Engine.hit(p.id, 'down')) return;
     for (const q of game.level.things) if (q.type === 'slot1' || q.type === 'slot2') q.used = true;
     Audio_.play('spin');
     game.state = 'slots';
@@ -46,7 +47,6 @@ const slotThing = {
     ctx.globalAlpha = t.used ? 0.45 : 1;
     drawSprite(ctx, Sprites[t.type], t.x, t.y);
     ctx.globalAlpha = 1;
-    if (!t.used && t.nearT > 0) { t.nearT--; drawText(ctx, '↓ / S - zagraj', Math.round(t.x + 12 - Camera.x), Math.round(t.y - 12 - Camera.y), 8, '#ffd23f', 'center'); }
   },
 };
 
@@ -109,8 +109,8 @@ const THINGS = {
     onTouch(game, p, t) {
       if (game.state !== 'play') return;
       t.nearT = 2;
-      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
-      t.nextEntry = Engine.frame + 90;
+      if (Engine.frame < t.nextEntry || !wantsIn(p, t)) return;
+      t.seen = true; t.nextEntry = Engine.frame + 90;
       Audio_.play('spin');
       game.state = 'invaders';
       Invaders.start(game);
@@ -142,8 +142,8 @@ const THINGS = {
     onTouch(game, p, t) {
       if (game.state !== 'play') return;
       t.nearT = 2;
-      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
-      t.nextEntry = Engine.frame + 90;
+      if (Engine.frame < t.nextEntry || !wantsIn(p, t)) return;
+      t.seen = true; t.nextEntry = Engine.frame + 90;
       Audio_.play('spin');
       game.state = 'race';
       Race.start(game);
@@ -170,7 +170,7 @@ const THINGS = {
     onTouch(game, p, t) {
       if (game.state !== 'play') return;
       t.near = 2;
-      if (Engine.hit(p.id, 'down')) Dictation.start(game, t);
+      if (wantsIn(p, t)) { t.seen = true; Dictation.start(game, t); }
     },
     draw: (ctx, t, game) => Dictation.drawWorld(ctx, t, game),
   },
@@ -180,7 +180,7 @@ const THINGS = {
     onTouch(game, p, t) {
       if (game.state !== 'play') return;
       t.near = 2;
-      if (Engine.hit(p.id, 'down')) Patterns.start(game, t);
+      if (wantsIn(p, t)) { t.seen = true; Patterns.start(game, t); }
     },
     draw: (ctx, t, game) => Patterns.drawWorld(ctx, t, game),
   },
@@ -215,8 +215,8 @@ const THINGS = {
     onTouch(game, p, t) {
       if (game.state !== 'play') return;
       t.nearT = 2;
-      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
-      t.nextEntry = Engine.frame + 90;
+      if (Engine.frame < t.nextEntry || !wantsIn(p, t)) return;
+      t.seen = true; t.nextEntry = Engine.frame + 90;
       Audio_.play('spin');
       game.state = 'atlas';
       Atlas.start(game);
@@ -264,8 +264,8 @@ const THINGS = {
     onTouch(game, p, t) {
       if (game.state !== 'play') return;
       t.nearT = 2;
-      if (Engine.frame < t.nextEntry || !Engine.hit(p.id, 'down')) return;
-      t.nextEntry = Engine.frame + 90;
+      if (Engine.frame < t.nextEntry || !wantsIn(p, t)) return;
+      t.seen = true; t.nextEntry = Engine.frame + 90;
       Audio_.play('spin');
       game.state = 'fractions';
       Fractions.start(game);

@@ -62,7 +62,7 @@
       } else if (b.state === 'stun' && b.window <= 0) { b.go('idle'); b.timer = 90; }
       balls(b, game);
       b.body(game);
-      if (b.state === 'ride' && (b.hitWall || b.x <= b.lo + 1 || b.x + b.w >= b.hi - 1)) {
+      if (b.state === 'ride' && b.t > 2 && ((b.dir < 0 && (b.hitWall || b.x <= b.lo + 1)) || (b.dir > 0 && (b.hitWall || b.x + b.w >= b.hi - 1)))) {
         b.vx = 0; b.balls = []; b.go('stun'); b.window = 110;
         game.spawnFx('pop', b.cx, b.y); game.shakeT = 8; Audio_.play('banana');
       }

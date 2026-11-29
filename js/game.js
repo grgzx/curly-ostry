@@ -2,6 +2,7 @@ finalizeLevels();
 
 // Podgry wycofane ze starych zapisów: ich wygrana nie liczy się do prezentów.
 const RETIRED_MINIS = ['asteroids'];
+const MINI_STATES = ['slots', 'coder', 'range', 'race', 'invaders', 'atlas', 'fractions', 'dictation', 'pattern'];
 
 const Game = {
   maxHp: 3,
@@ -25,6 +26,8 @@ const Game = {
   gifts: 0,
   checkpointX: null,
   paused: false,
+  miniT: 0,
+  SKIP_T: 480,
   doneT: 0,
   boss: null,
   miniboss: null,
@@ -196,11 +199,15 @@ const Game = {
     const playing = (this.state === 'play' || this.state === 'dictation' || this.state === 'pattern') && !this.paused;
     Audio_.music(playing);
     if (playing) Audio_.adapt(this.musicInput());
+    this.miniT = MINI_STATES.includes(this.state) ? this.miniT + 1 : 0;
     STATES[this.state].update(this);
   },
 
+  // Podgrę można pominąć Esc dopiero po 8 sekundach (bez nagrody i bez kary)
+  canSkip() { return this.miniT >= this.SKIP_T; },
+
   updatePlay() {
-    if (Engine.keyHit('Escape') && !Neon.escape(this)) this.paused = !this.paused;
+    if (Engine.keyHit('Escape') && this.state === 'play' && !Neon.skip(this) && !MathGates.skip(this) && !Neon.escape(this)) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
     if (this.paused) {
       if (Engine.keyHit('KeyQ')) { this.paused = false; this.state = 'title'; }
@@ -450,6 +457,7 @@ const Game = {
 
   draw(ctx) {
     STATES[this.state].draw(this, ctx);
+    if (MINI_STATES.includes(this.state) && this.canSkip()) drawText(ctx, 'Esc - pomiń podgrę', W - 4, H - 10, 7, '#c9c0e0', 'right');
   },
 
   drawScene(ctx) {

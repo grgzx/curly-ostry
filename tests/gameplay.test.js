@@ -167,14 +167,14 @@ test('po zaliczeniu poziomu 1 Spacja prowadzi przez kartkę i mapę-tort do pozi
   assert.deepEqual(g.errors, []);
 });
 
-test('poziom 2: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
+test('poziom 3: w trybie 2P są dwa automaty i rozgrywka PvP', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit2'); await g.tap('Space');
-  await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), true); Game.enemies.forEach(e => e.dead = true); });
+  await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'jungle-1'), true); Game.enemies.forEach(e => e.dead = true); });
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 2, 'dwa automaty w 2P');
-  await g.page.evaluate(() => { const p = Game.players[0]; p.x = 85 * 16 + 4; p.y = 12 * 16 - 8; p.vy = 0; const q = Game.players[1]; q.x = 87 * 16; q.y = 12 * 16 - 8; q.vy = 0; Camera.x = 85 * 16 - 190; Camera.y = 8 * 16; });
+  await g.page.evaluate(() => { const p = Game.players[0]; p.x = 60 * 16; p.y = 12 * 16 - 20; p.vy = 0; const q = Game.players[1]; q.x = 61 * 16; q.y = 12 * 16 - 20; q.vy = 0; Camera.x = 60 * 16 - 190; Camera.y = 8 * 16; });
   await g.wait(250);
   await g.tap('KeyS');
   await g.wait(100);
@@ -207,11 +207,11 @@ test('automat: trzy małpy wypadają w ok. 10% ciągnięć, nigdy przez przypade
   assert.equal(r.bad, 0);
 });
 
-test('poziom 2: w trybie 1P jest jeden automat', async (t) => {
+test('poziom 3: w trybie 1P jest jeden automat', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1'); await g.tap('Space');
-  await g.page.evaluate(() => Game.start(LEVELS.findIndex(l => l.id === 'jungle-2'), false));
+  await g.page.evaluate(() => Game.start(LEVELS.findIndex(l => l.id === 'jungle-1'), false));
   const n = await g.page.evaluate(() => Game.level.things.filter(x => /^slot/.test(x.type) && !x.taken).length);
   assert.equal(n, 1);
   assert.deepEqual(g.errors, []);

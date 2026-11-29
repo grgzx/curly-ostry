@@ -148,7 +148,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 3, ża
 
 | # | Nazwa robocza | Tileset | Wprowadza |
 | --- | --- | --- | --- |
-| 1 | Dżungla: Ogonowe Huśtawki | dżungla | huśtanie na lianach i ogonie, dash (P2), jamnik, **automaty „jednoręki bandyta” (easter egg)** |
+| 1 | Dżungla: Ogonowe Huśtawki | dżungla | huśtanie na lianach i ogonie, dash (P2), jamnik, automat arkadowy (kokosowa inwazja) |
 | 2 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż, **podgra: ortografia** |
 | 3 | Dżungla: Prosta Ścieżka | dżungla | ruch, skok, banan, jamnik, liany, kłody, wodospady, ruchome platformy (najdłuższa i najtrudniejsza dżungla, 31 jamników) |
 | 4 | Plaża: Bananowa Zatoka | plaża | żaba |
@@ -169,9 +169,9 @@ Każdy poziom: **3–5 min** (dłuższe niż w v0.3), checkpointy numerowane co 
 - **Ruchome platformy** — drewniane belki jeżdżące poziomo lub pionowo, gracz jedzie razem z nimi.
 - **Wodospady** — animowane kafle wody spadające z klifów.
 
-### Poziom 1 (dawniej 2) — easter egg: automaty „jednoręki bandyta” (zrobione)
-Na platformie na środkowym piętrze poziomu 1 (kafle 84 i 89, wiersz 12) stoją **automaty z małpami**:
-- **Tryb 2P:** dwa automaty (czerwony dla Curly'ego, niebieski dla Prostego). Wystarczy, że **którykolwiek** gracz podejdzie i wciśnie ↓ / S, a gra przechodzi na ekran automatów dla **obu** graczy naraz — to **PvP: kto wyciągnie więcej małp**.
+### Poziom 3 (jungle-1) — easter egg: automaty „jednoręki bandyta” (zrobione)
+Na głównej drodze poziomu 3 (kafle 59 i 64, wiersz 10, tuż za pierwszym odcinkiem) stoją **automaty z małpami**, które trudno ominąć: wystarczy obok nich przejść, a gra sama przechodzi na ekran automatów (da się je też przeskoczyć). Wcześniej stały na poziomie 1, obok automatu arkadowego, i zostały przeniesione, żeby poziom 1 nie miał dwóch wejść do podgier obok siebie:
+- **Tryb 2P:** dwa automaty (czerwony dla Curly'ego, niebieski dla Prostego). Wystarczy, że **którykolwiek** gracz obok nich przejdzie, a gra przechodzi na ekran automatów dla **obu** graczy naraz — to **PvP: kto wyciągnie więcej małp**.
 - **Tryb 1P:** jeden automat. Do nagrody trzeba wyciągnąć co najmniej 8 małp.
 - **Zasady rundy:** każdy gracz ma **10 ciągnięć** (C lub V dla P1, `.` lub `,` dla P2). Trzy bębny, symbole: małpa (30%), banan, tort, prezent, świeca. Każda małpa na bębnie = +1 do wyniku (max 3 za ciągnięcie, „JACKPOT!"). Wyciągnięte małpy układają się na dole automatu.
 - **Wynik:** wygrywa więcej małp; remis = obaj wygrywają. Zwycięzca dostaje pełny tort (wszystkie kawałki), a przy co najmniej 8 małpach także **prezent** (+1 do licznika). Esc kończy rundę wcześniej. Spacja wraca do gry.
@@ -212,7 +212,8 @@ Nowy pomysł z rozmów po v0.5: poziomy dostają krótkie **podgry** (1–3 min)
 
 **Zasady podgier (obowiązują wszystkie, decyzja Głównego Testera):**
 - **Podgra to przerywnik: krótka (ok. 1 minuta, najwyżej 1,5), łatwa i przyjemna.** Progi wygranej i trudność są łagodne, tak by 11-latek wygrywał przy drugiej–trzeciej próbie, a często za pierwszym razem.
-- **Z podgry można wyjść ręcznie klawiszem Esc** (bez nagrody i bez kary w tortach, w dowolnym momencie, także na „Gotowi?” i po przegranej); nie ma przycisku „Pomiń”. Każda podgra i tak **kończy się sama** (czas, liczba zadań albo limit prób na zadanie, po którym pokazuje się rozwiązanie i gra idzie dalej), więc nikt nie utknie. **Po wyjściu z podgry (Esc albo koniec) obie małpy stają po prawej stronie wejścia**, na twardym gruncie, żeby nie musiały jej obchodzić (`Game.exitMini`).
+- **Wejście do podgry:** pierwszy raz wystarczy dojść do wejścia (podgra włącza się sama; da się je przeskoczyć), kolejne wejścia po naciśnięciu ↓ / S.
+- **Z podgry można wyjść ręcznie klawiszem Esc, ale dopiero po 8 sekundach** od jej początku (`Game.SKIP_T`, `Game.canSkip()`; od tej chwili na dole ekranu pojawia się „Esc - pomiń podgrę”). Wyjście jest bez nagrody i bez kary w tortach, także na „Gotowi?” i po przegranej; nie ma przycisku „Pomiń”. W neonach i bramach tabliczki Esc po 8 sekundach przerywa próbę, bez nagrody i bez kary. Każda podgra i tak **kończy się sama** (czas, liczba zadań albo limit prób na zadanie, po którym pokazuje się rozwiązanie i gra idzie dalej), więc nikt nie utknie. **Po wyjściu z podgry (Esc albo koniec) obie małpy stają po prawej stronie wejścia**, na twardym gruncie, żeby nie musiały jej obchodzić (`Game.exitMini`).
 - **Intro:** Ostry cieszy się z tortu (skacze, nuty), po porwaniu jest tylko lekko zły i zdeterminowany (zmarszczone brwi, zaciśnięte pięści, bez czerwieni i bez „#!?”), chce odzyskać tort, a w scenie pościgu biegnie z małpami animowanym biegiem (`Intro.ostryPose`).
 - **Przegrana nie blokuje drogi:** to po prostu brak 3 prezentów. Można iść dalej, a potem wrócić i wejść jeszcze raz (prezenty tylko za pierwszą wygraną). Podgry nie są bramą do dalszej części poziomu.
 - Po przegranej plansza końcowa pokazuje „Spróbuj jeszcze raz!” i od razu ją powtarza albo wraca do poziomu (decyzja gracza klawiszem banana).
@@ -260,7 +261,7 @@ Pomysł: **neonowe szyldy i zbieranie liter**, pasujące do miasta nocą.
 - **Technika:** obiekty poziomu `neonword` i `letter` w `js/words_en.js` (dane) i `js/actors/neon.js` (logika i render). Ikony słów w `js/gfx/sprites.js`.
 
 #### Podgra 5 — kokosowa inwazja na automacie (poziom 1, dżungla „Ogonowe Huśtawki”; zamiast pierwotnego Asteroids)
-Obok automatów „jednoręki bandyta” stoi **automat arkadowy** z grą w stylu Space Invaders (stan gry `invaders`, `js/screens/invaders.js`). Wejście: podejść i nacisnąć ↓ / S.
+Na poziomie 1 stoi **automat arkadowy** z grą w stylu Space Invaders (stan gry `invaders`, `js/screens/invaders.js`). Wejście: podejść i nacisnąć ↓ / S.
 - **Gra:** statek w kształcie małpy w kosmosie, ekran zawija się na krawędziach. Lewo/prawo obracają, skok (W / ↑) daje ciąg, banan (C / `.`) strzela bananami. **Asteroidy to kokosy**: duże pękają na średnie, średnie na małe. Trafienie w statek odbiera jedno z 3 żyć (krótka nietykalność po odrodzeniu), po utracie ostatniego koniec gry. Raz na poziom leci spodek z ufo, który strzela do gracza.
 - **Czas i wygrana:** 60 s. Wygrana to **co najmniej 1500 punktów** (duży kokos 20, średni 50, mały 100, ufo 200). Za pierwszą wygraną **3 prezenty** jak w innych podgrach (`Game.awardMini('asteroids', punkty, wygrana)`), rekord zapisuje się w `lv[id].mini.asteroids.best`.
 - **2P:** dwa statki (Curly i Prosty) współpracują na wspólny wynik, każdy ma własne 3 życia.
@@ -525,7 +526,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ✔ | Poziomy 7 (Miasto: Neonowy Deszcz), 8 (Jaskinia: Echo Kolców) i 10 (Wieża: Schody Torciakowe, pionowa 48 × 120) z własnymi tłami (`bg_city`, `bg_cave`, `bg_tower`) |
 | ✔ | Poziom 9 (Jaskinia: Niska Woda, tło kubistyczne `bg_cubist`), woda jaskiń w ciemnych błękitach |
 | ✔ | HUD: numer poziomu i liczba zebranych świeczek (np. „Poziom 3/11 Świeczki 2/11”); jamniki ruszają łapami (dwie klatki chodu); huśtawka nie wprowadza ciała w ziemię; liny jaskini 8 obniżone, test zasięgu każdej liany |
-| ✔ | Automaty „jednoręki bandyta” na poziomie 1: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
+| ✔ | Automaty „jednoręki bandyta” na poziomie 3: 2 w trybie 2P, PvP na małpy (10 ciągnięć), 1 w trybie 1P |
 | ✔ | Refaktor architektury 1: rejestr obiektów poziomu `THINGS` (`js/actors/things.js`); nowy typ obiektu to jeden wpis, bez zmian w `game.js` |
 | ✔ | Refaktor 2: zachowanie wroga z pola `ai` w `ENEMY_DEFS` (`walker`, `chaser`, `hopper`, `flyer`); `rolldog` to zwykły wpis, bez podmiany prototypu |
 | ✔ | Refaktor 3: rejestr stanów gry `STATES` (`js/screens/states.js`); pauza jest częścią stanu `play` |
@@ -542,7 +543,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ◐ | Tryb dotyku: przyciski ekranowe P1, wielodotyk, dotyk jako Spacja na ekranach i wybór 1/2 graczy (`js/screens/touch.js`, `tests/touch.test.js`); wygląd, czucie i działanie na prawdziwym telefonie niesprawdzone; w 2P przyciski ma tylko P1 |
 | ○ | Złoty kawałek tortu, balony i zapadające się platformy rozstawione na poziomach (mechanika `cake`/`balloon` w kodzie jest) |
 | ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
-| ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc wychodzi bez nagrody i kary, a małpy stają po prawej wejścia |
+| ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc (po 8 s) wychodzi bez nagrody i kary, a małpy stają po prawej wejścia; wejście włącza się samo za pierwszym razem |
 | ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, jest zdeterminowany, biegnie) |
 | ✔ | Czytelność: ciemny pas pod HUD, panele przegranej ułamków i pasków ciągów, szyldy miasta, kolce-gwiazdki, organy kolejkowe, celebracja strzelnicy |
 | ✔ | Nowe tła plaży (wyspa z latarnią, żaglówka, fale, mewy) i jaskini (kryształy, kurz, mgła); poprawka `cave-2` kol. 30–33 |

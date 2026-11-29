@@ -34,7 +34,7 @@ const Coder = (() => {
     else message = 'Maksymalnie 16 poleceń. Użyj pętli!';
   }
   function update(game) {
-    if (Engine.keyHit('Escape')) { leave(game); return; }
+    if (Engine.keyHit('Escape') && game.canSkip()) { leave(game); return; }
     const hit = action => game.players.some(p => Engine.hit(p.id, action));
     if (phase === 'end') {
       if (!result.won && timer <= RETRY_DELAY - 20 && hit('action')) { retry(); return; }

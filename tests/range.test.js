@@ -66,7 +66,7 @@ test('strzelnica: Esc wychodzi na „Gotowi?”, w rundzie i po przegranej, bez 
   t.after(() => g.close());
   await g.tap('Digit1'); await g.tap('Space');
   const r = await g.page.evaluate(() => {
-    const esc = () => { Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape'); };
+    const esc = () => { Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape'); };
     const open = () => { Game.start(LEVELS.findIndex(l => l.id === 'city-2'), false); Engine.seed(2); Game.miniEntry = { right: 100, y: 100 }; Game.state = 'range'; Range.start(Game); };
     const out = {};
     open(); esc(); out.ready = [Game.state, Game.paused];
@@ -165,7 +165,7 @@ test('budka uruchamia strzelnicę, Esc wychodzi, a dwa celowniki są w 2P z jedn
   assert.equal(state.target, 12);
   await g.page.evaluate(() => { Range.start(Game); Game.state = 'range'; });
   await g.shot('range-fps');
-  await g.tap('Escape');
+  await g.page.evaluate(() => { Game.miniT = Game.SKIP_T; }); await g.tap('Escape');
   assert.equal((await g.state()).state, 'play', 'Esc wychodzi ze strzelnicy');
   assert.deepEqual(g.errors, []);
 });
@@ -195,7 +195,7 @@ test('strzelnica: pełna celebracja po wygranej trwa 2,5 s, gra dźwięk, rysuje
     Engine.step(40); out.mid = trace();
     Engine.step(Range.end - 6);
     out.late = trace(); out.beforeLeave = Game.state;
-    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
     out.afterEsc = Game.state;
     Engine.step(5);
     out.state = Game.state; out.played = played.slice();

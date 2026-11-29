@@ -195,7 +195,7 @@ test('mapa świata: wejście ↓ / S, sterowanie P1, Esc wychodzi bez nagrody', 
   // Esc w trakcie pytania wychodzi bez nagrody i kary
   const esc = await g.page.evaluate(() => {
     const out = {};
-    Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
+    Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
     out.state = Game.state; out.paused = Game.paused; out.idx = Atlas.idx; out.right = Atlas.right;
     out.save = saved(); out.gifts = Game.miniGifts('cave-2'); out.hp = Game.players.map(p => p.hp);
     return out;
@@ -212,7 +212,7 @@ test('mapa świata: Esc na karcie startowej też wychodzi', async (t) => {
   const g = await enter(t, false, 6);
   const r = await g.page.evaluate(() => {
     press('KeyS');
-    Engine.virtualPress('Escape'); Engine.step(3); Engine.virtualRelease('Escape');
+    Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(3); Engine.virtualRelease('Escape');
     return { state: Game.state, ready: Atlas.ready, paused: Game.paused };
   });
   assert.equal(r.state, 'play');

@@ -148,7 +148,7 @@ test('automat arkadowy: wejście ↓ / S, 2P na wspólny wynik, sterowanie i Esc
   assert.deepEqual(ctrl.shots, ['p1', 'p2'], 'C i kropka strzelają bananami obu graczy');
   assert.deepEqual(ctrl.score, [0, 40], 'wspólny wynik: 30 + 10');
 
-  await g.tap('Escape'); await g.wait(30);
+  await g.page.evaluate(() => { Game.miniT = Game.SKIP_T; }); await g.tap('Escape'); await g.wait(30);
   const after = await g.page.evaluate(() => ({
     state: Game.state,
     mini: ((Save.read().lv || {})['jungle-2'] || {}).mini,
@@ -174,7 +174,7 @@ test('invaders: Esc wychodzi także z planszy „Gotowi?” i po przegranej', as
     Invaders.start(Game);
     Game.state = 'invaders';
     const out = {};
-    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
     out.ready = Game.state;
     Invaders.start(Game); Game.state = 'invaders';
     Engine.step(200);
@@ -182,7 +182,7 @@ test('invaders: Esc wychodzi także z planszy „Gotowi?” i po przegranej', as
     Invaders.hitShip(Invaders.ships[0]);
     Engine.step(2);
     out.end = Invaders.end;
-    Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
+    Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape');
     out.lost = Game.state;
     return out;
   });
@@ -443,27 +443,43 @@ test('poziom jungle-2 z automatem: struktura i osiągalność', async (t) => {
   const info = await g.page.evaluate(ANALYZE);
   assert.deepEqual(info.errors, [], 'struktura poziomu bez zarzutów');
   assert.equal(info.counts.arcade, 1, 'jeden automat arkadowy');
-  assert.equal(info.counts.slot1 + info.counts.slot2, 2, 'automaty jednorękie bandyty zostają');
+  assert.equal(info.counts.slot1 || 0, 0, 'jednoręcy bandyci przeniesieni na poziom 3');
   const near = await g.page.evaluate(() => {
     const L = Game.level;
     const a = L.things.find(q => q.type === 'arcade');
-    const slots = L.things.filter(q => q.type === 'slot1' || q.type === 'slot2');
     const solid = (x, y) => 'G#B=L'.includes(L.get(x, y));
     const from = Math.floor((a.x - 6) / 16), to = Math.floor((a.x + 30) / 16);
     let grounded = true;
     for (let x = from; x <= to; x++) if (!solid(x, 14) || solid(x, 13) || solid(x, 12)) grounded = false;
-    let walk = true;
-    const s0 = Math.round(slots[0].x / 16), aa = Math.round(a.x / 16);
-    for (let x = Math.min(aa, s0); x <= Math.max(aa, s0); x++) if (!solid(x, 14) || solid(x, 13)) walk = false;
-    const noOverlap = slots.every(s => {
-      const b1 = THINGS.arcade.box(a), b2 = THINGS[s.type].box(s);
-      return b1.x + b1.w <= b2.x || b2.x + b2.w <= b1.x || b1.y + b1.h <= b2.y || b2.y + b2.h <= b1.y;
-    });
-    return { grounded, walk, noOverlap };
+    return { grounded };
   });
   assert.ok(near.grounded, 'szafka stoi na gruncie, nad nią wolna przestrzeń');
-  assert.ok(near.walk, 'między automatem a bandytami prowadzi ciągły chodnik');
-  assert.ok(near.noOverlap, 'szafka nie nachodzi na automaty do gry');
+  assert.deepEqual(g.errors, []);
+});
+
+test('poziom jungle-1 z automatami jednorękiego bandyty: struktura i osiągalność', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.tap('Digit1'); await g.tap('Space');
+  await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'jungle-1'), false); });
+  const info = await g.page.evaluate(ANALYZE);
+  assert.deepEqual(info.errors, [], 'struktura poziomu bez zarzutów');
+  assert.equal(info.counts.slot1 + info.counts.slot2, 2, 'dwa automaty jednorękie bandyty');
+  const near = await g.page.evaluate(() => {
+    const L = Game.level;
+    const slots = L.things.filter(q => q.type === 'slot1' || q.type === 'slot2');
+    const solid = (x, y) => 'G#B=L'.includes(L.get(x, y));
+    let grounded = true, free = true;
+    for (const s of slots) {
+      const x0 = Math.floor((s.x - 6) / 16), x1 = Math.floor((s.x + 30) / 16);
+      for (let x = x0; x <= x1; x++) { if (!solid(x, 12)) grounded = false; for (let y = 8; y <= 11; y++) if (solid(x, y)) free = false; }
+    }
+    const [a, b] = slots.map(s => THINGS[s.type].box(s));
+    return { grounded, free, apart: a.x + a.w <= b.x || b.x + b.w <= a.x };
+  });
+  assert.ok(near.grounded, 'automaty stoją na ziemi');
+  assert.ok(near.free, 'nad automatami jest wolna przestrzeń, nic ich nie zasłania');
+  assert.ok(near.apart, 'automaty nie nachodzą na siebie');
   assert.deepEqual(g.errors, []);
 });
 

@@ -42,6 +42,8 @@ defineLevel({
     L.spikes(218, 219, 27);
     L.spikes(246, 247, 11);
 
+    L.add('slot1', 59, 10);
+    L.add('slot2', 64, 10);
     L.add('mplat', 100, 20, { w: 3, axis: 'x', range: 2, speed: 0.55 });
     L.add('mplat', 229, 28, { w: 3, axis: 'y', range: 16, speed: 0.6 });
     L.add('vine', 164, 3, { len: 56 });
@@ -49,7 +51,7 @@ defineLevel({
     L.add('vine', 171, 3, { len: 56 });
 
     for (const x of [14, 24]) L.add('dachshund', x, 27);
-    for (const x of [46, 52, 60, 66, 72, 78]) L.add('dachshund', x, 11);
+    for (const x of [46, 52, 73, 78]) L.add('dachshund', x, 11);
     for (const x of [85, 92, 96]) L.add('dachshund', x, 19);
     for (const x of [108, 113, 118]) L.add('dachshund', x, 19);
     for (const x of [130, 138, 142, 148, 154, 160]) L.add('dachshund', x, 7);

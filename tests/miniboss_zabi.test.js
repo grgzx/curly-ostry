@@ -16,7 +16,7 @@ async function arena(t, two = false) {
     };
     window.enter = () => {
       const m = Game.miniboss;
-      Game.players.forEach((p, i) => { p.x = m.lo + 30 + i * 12; p.y = m.gy - 20; p.vx = 0; p.vy = 0; });
+      Game.players.forEach((p, i) => { p.x = m.lo + 30 + i * 12; p.y = m.gy - 20; p.vx = 0; p.vy = 0; }); Camera.x = m.lo - 100; Camera.y = m.gy - 176;
       Engine.step(1);
     };
     window.fight = () => { enter(); Engine.step(60); };

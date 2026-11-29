@@ -218,7 +218,7 @@ const Atlas = (() => {
   }
 
   function update(game) {
-    if (Engine.keyHit('Escape')) { leave(game); return; }
+    if (Engine.keyHit('Escape') && game.canSkip()) { leave(game); return; }
     if (ready > 0) { ready--; return; }
     if (phase === 'end') {
       if (end > 0) { if (--end <= 0) leave(game); return; }

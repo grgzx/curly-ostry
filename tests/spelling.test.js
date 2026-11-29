@@ -10,7 +10,7 @@ async function setup(t, two = false) {
     Game.start(LEVELS.findIndex(l => l.id === 'jungle-3'), two);
     Game.enemies.forEach(e => e.dead = true);
     const d = Game.level.things.find(q => q.type === 'dictation');
-    window.dict = d;
+    window.dict = d; d.seen = true;
     Game.players.forEach((p, i) => { p.invuln = 1e9; p.x = d.x + 4 + i * 14; p.y = d.gy * TS - p.h; p.vx = p.vy = 0; });
     Camera.x = d.x - 190; Camera.y = d.gy * TS - 150;
     window.press = () => { Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS'); };
@@ -273,7 +273,7 @@ test('dyktando: Esc wychodzi z podgry bez nagrody i kary, małpy stają po prawe
   const g = await setup(t);
   await g.page.evaluate(() => { press(); Engine.step(2); answer(true); Engine.step(1); });
   const entry = await g.page.evaluate(() => Game.miniEntry && Game.miniEntry.right);
-  await g.tap('Escape');
+  await g.page.evaluate(() => { Game.miniT = Game.SKIP_T; }); await g.tap('Escape');
   const out = await g.page.evaluate(() => ({ state: Game.state, paused: Game.paused, mini: ((Save.read().lv || {})['jungle-3'] || {}).mini, gifts: Game.miniGifts('jungle-3'), hp: Game.players.map(p => p.hp), xs: Game.players.map(p => p.x), phase: Dictation.phase }));
   assert.equal(out.state, 'play');
   assert.equal(out.paused, false);

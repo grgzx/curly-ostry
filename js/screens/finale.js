@@ -526,8 +526,8 @@ const Finale = (() => {
     ctx.drawImage(os, 266, 118 + bounce, 40, 60);
     for (const c of cast) {
       const img = c.s();
-      const y = c.fly ? 112 + Math.round(Math.sin(Date.now() / 200) * 4) : 170 - c.h * (c.w > 18 ? 2 : 1.5);
       const mul = c.w > 18 ? 2 : 1.5;
+      const y = c.fly ? 112 + Math.round(Math.sin(Date.now() / 200) * 4) : 170 - c.h * mul + footPad(img) * mul;
       const jump = (stage >= S.gifts || stage === S.sing) && !c.fly ? -Math.abs(Math.round(Math.sin(Date.now() / 160 + c.tx) * 4)) : 0;
       ctx.drawImage(img, Math.round(c.x), Math.round(y + jump), Math.round(c.w * mul), Math.round(c.h * mul));
     }

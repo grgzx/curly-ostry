@@ -7,7 +7,7 @@ const MathGates = (() => {
   const MAX_ERRORS = 3, GATE_TRIES = 2, TASK_T = 600, MISS_T = 35, REVEAL_T = 100, WON_T = 220, RETRY_T = 240, RETRY_LOCK = 30;
   const gates = game => game.level.things.filter(t => t.type === 'mathgate');
   const rolls = () => Array.from({ length: 4 }, () => Engine.rand());
-  const fresh = () => ({ opened: 0, errors: 0, active: null, done: false, lost: false, first: false, endT: 0 });
+  const fresh = () => ({ opened: 0, errors: 0, active: null, done: false, lost: false, first: false, endT: 0, t: 0 });
 
   function bubbles(game, t) {
     return game.players.flatMap((p, n) => t.task.choices.map((value, i) => ({
@@ -36,6 +36,16 @@ const MathGates = (() => {
       p.x = list[0].x - 70 - i * 14; p.y = list[0].y + 32 - p.h; p.invuln = 60;
     });
     Camera.x = Math.max(0, list[0].x - 160); Camera.y = Math.max(0, list[0].y - 100);
+  }
+
+  // Esc po 8 s przy bramie: bramy się otwierają, bez nagrody i bez kary
+  function skip(game) {
+    const m = game.level && game.level.math;
+    if (!m || game.paused || m.done || !m.active || m.t < game.SKIP_T) return false;
+    for (const t of gates(game)) t.open = true;
+    m.opened = gates(game).length; m.done = true; m.active = null; m.lost = false; m.endT = 0;
+    Audio_.play('catch');
+    return true;
   }
 
   function nearGate(game, t) {
@@ -74,7 +84,7 @@ const MathGates = (() => {
     }
     if (m.done) return;
     const near = nearGate(game, t);
-    if (near && !t.open) m.active = t;
+    if (near && !t.open) { m.active = t; m.t++; }
     if (t.reveal > 0) { if (--t.reveal === 0) open(game, t, m); return; }
     if (t.cooldown > 0) { t.cooldown--; return; }
     if (t.open) return;
@@ -143,7 +153,7 @@ const MathGates = (() => {
     ctx.fillStyle = '#7fff9a'; ctx.fillRect(28, 43, (W - 56) * m.opened / total, 3);
     drawText(ctx, t.task.a + ' × ' + t.task.b + ' = ?', W / 2, 49, 9, '#ffd23f', 'center');
     if (reveal) drawText(ctx, 'Zobacz: ' + t.task.hint, W / 2, 63, 8, '#7fff9a', 'center');
-    else drawText(ctx, 'Traf liczbę bananem!', W / 2, 63, 7, '#fff', 'center');
+    else drawText(ctx, m.t >= game.SKIP_T ? 'Traf liczbę bananem!   Esc - pomiń bramy' : 'Traf liczbę bananem!', W / 2, 63, 7, '#fff', 'center');
   }
 
   THINGS.mathgate = {
@@ -162,5 +172,5 @@ const MathGates = (() => {
       restart(game, true);
     },
   };
-  return { drawHUD, bubbles, MAX_ERRORS, TASK_T };
+  return { skip, drawHUD, bubbles, MAX_ERRORS, TASK_T };
 })();
