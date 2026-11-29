@@ -42,6 +42,7 @@ var GAME_FILES = [
   'js/words_pl.js',
   'js/words_en.js',
   'js/screens/spelling.js',
+  'js/actors/ostry.js',
   'js/actors/boss.js',
   'js/actors/miniboss.js',
   'js/actors/miniboss_jamnik.js',
