@@ -12,8 +12,13 @@ async function arena(t, two = false) {
     Game.paused = true;
     window.enterPapuga = () => {
       const b = Game.miniboss;
+      Camera.x = b.lo - 100; Camera.y = b.gy - 176;
       Game.players.forEach((p, i) => { p.x = b.lo + 30 + i * 14; p.y = b.gy - p.h; p.vx = p.vy = 0; });
       Game.paused = false; Engine.step(51);
+    };
+    window.fly = () => {
+      const b = Game.miniboss;
+      b.go('pass'); b.window = 2; b.inv = 0; b.x = b.mid - b.w / 2; b.y = b.gy - 46; b.vx = b.vy = 0;
     };
     window.shootPapuga = (player = 0) => {
       const b = Game.miniboss;
@@ -44,24 +49,47 @@ test('Papuga: wejście zamyka bramę i blokuje świeczkę', async t => {
   assert.deepEqual(g.errors, []);
 });
 
-test('Papuga: tarcza odbija banana, trzy okna i serce po drugim trafieniu', async t => {
+test('Papuga: banan z ziemi i w inne stany odbija się, w przelocie rani (jedno trafienie na banan)', async t => {
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     enterPapuga(); Game.paused = true;
     const b = Game.miniboss;
-    shootPapuga();
-    const reflected = { hp: b.hp, back: Game.boomerangs[0].back, reflected: Game.boomerangs[0].bossReflected, sound: b.reflectT };
-    const hp = [], phases = [];
-    for (let i = 0; i < 3; i++) {
-      b.state = 'stun'; b.window = 110; b.inv = 0; shootPapuga();
-      hp.push(b.hp); phases.push(b.phase);
-      b.interact(Game);
-      if (b.hp !== hp[i]) throw new Error('Wielokrotne trafienie jednym bananem');
+    const out = {};
+    for (const st of ['idle', 'rain', 'dive', 'rest', 'climb', 'flyTele']) {
+      b.go(st); b.inv = 0; shootPapuga();
+      out[st] = { hp: b.hp, back: Game.boomerangs[0].back, refl: Game.boomerangs[0].bossReflected };
     }
-    return { reflected, hp, phases, mode: b.mode, hearts: Game.level.things.filter(t => t.miniDrop && t.type === 'heart').length };
+    // pass, ale banan leci po ziemi pod brzuchem
+    fly();
+    Game.boomerangs = [Object.assign(new Boomerang(Game.players[0]), { x: b.x + 12, y: b.gy - 14 })];
+    b.interact(Game);
+    out.ground = { hp: b.hp, state: b.state };
+    fly(); shootPapuga();
+    out.air = { hp: b.hp, back: Game.boomerangs[0].back, state: b.state, hurt: b.hurtT };
+    b.interact(Game);
+    out.again = b.hp;
+    return out;
   });
-  assert.equal(r.reflected.hp, 3);
-  assert.ok(r.reflected.back && r.reflected.reflected && r.reflected.sound > 0);
+  for (const st of ['idle', 'rain', 'dive', 'rest', 'climb', 'flyTele']) {
+    assert.equal(r[st].hp, 3, st); assert.ok(r[st].back && r[st].refl, st);
+  }
+  assert.equal(r.ground.hp, 3);
+  assert.equal(r.ground.state, 'pass');
+  assert.equal(r.air.hp, 2);
+  assert.ok(r.air.back);
+  assert.equal(r.air.state, 'hurt');
+  assert.equal(r.again, 2);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Papuga: trzy trafienia w przelocie, serce po drugim, pokonanie', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    enterPapuga(); Game.paused = true;
+    const b = Game.miniboss, hp = [], phases = [];
+    for (let i = 0; i < 3; i++) { fly(); shootPapuga(); hp.push(b.hp); phases.push(b.phase); }
+    return { hp, phases, mode: b.mode, hearts: Game.level.things.filter(t => t.miniDrop && t.type === 'heart').length };
+  });
   assert.deepEqual(r.hp, [2, 1, 0]);
   assert.deepEqual(r.phases, [2, 3, 3]);
   assert.equal(r.mode, 'dying');
@@ -69,76 +97,108 @@ test('Papuga: tarcza odbija banana, trzy okna i serce po drugim trafieniu', asyn
   assert.deepEqual(g.errors, []);
 });
 
-test('Papuga: zapowiedzi piór i nurkowania, cień pozostaje w miejscu, naturalne okno', async t => {
+test('Papuga: kolejność ataków z zapowiedziami, pióra zostawiają kupki, po nurkowaniu przelot', async t => {
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     enterPapuga();
     const b = Game.miniboss, p = Game.players[0]; p.invuln = 99999;
-    let rain = 0, tele = 0, shadow = null, fixed = true, win = 0;
-    for (let i = 0; i < 900; i++) {
+    let rain = 0, tele = 0, flyTele = 0, shadow = null, fixed = true, piles = 0, order = [], prev = '', passAt = 0;
+    for (let i = 0; i < 1200; i++) {
       if (b.state === 'rainTele') rain++;
       if (b.state === 'tele') { tele++; if (shadow === null) shadow = b.targetX; else fixed = fixed && b.targetX === shadow; }
+      if (b.state === 'flyTele') flyTele++;
+      piles = Math.max(piles, b.piles.length);
+      if (b.state !== prev) order.push(b.state);
+      prev = b.state;
+      if (b.state === 'pass') { passAt = b.y; break; }
       Engine.step(1);
-      if (b.window > 0) { win = b.window; break; }
     }
     Camera.x = b.ax; Camera.y = b.gy - 176; Game.paused = true;
-    return { rain, tele, fixed, win, state: b.state, grounded: b.onGround, hitbox: [b.w, b.h] };
+    return { rain, tele, flyTele, fixed, piles, order, low: b.gy - passAt, hitbox: [b.w, b.h], hint: b.def.hint(b).text, hp: p.hp };
   });
   assert.equal(r.rain, 36);
   assert.equal(r.tele, 36);
+  assert.equal(r.flyTele, 40);
   assert.ok(r.fixed);
-  assert.equal(r.state, 'stun');
-  assert.equal(r.win, 110);
-  assert.ok(r.grounded);
+  assert.ok(r.piles >= 3, 'pióra zostają na ziemi');
+  assert.deepEqual(r.order.filter(s => ['rainTele', 'tele', 'dive', 'rest', 'climb', 'flyTele', 'pass'].includes(s)), ['rainTele', 'tele', 'dive', 'rest', 'climb', 'flyTele', 'pass']);
+  assert.ok(r.low > 30 && r.low < 60, 'przelot nisko, w zasięgu skoku: ' + r.low);
   assert.deepEqual(r.hitbox, [40, 18]);
-  await g.shot('papuga-2-zielony-kapelusz');
+  assert.match(r.hint, /banana/);
+  await g.shot('papuga-2-przelot');
   assert.deepEqual(g.errors, []);
 });
 
-test('Papuga: faza 2 nurkuje dwa razy z przeciwnych stron, faza 3 dodaje boczne pióra', async t => {
-  const g = await arena(t);
-  const r = await g.page.evaluate(() => {
-    enterPapuga();
-    const b = Game.miniboss, p = Game.players[0]; p.invuln = 99999;
-    b.hits = 1; b.hp = 2; b.timer = 1;
-    const starts = []; let prev = '';
-    for (let i = 0; i < 1000 && !b.window; i++) {
-      Engine.step(1);
-      if (b.state === 'dive' && prev !== 'dive') starts.push(b.fromX);
-      prev = b.state;
-    }
-    const window = b.window;
-    b.hits = 2; b.hp = 1; b.window = 0; b.go('idle'); b.timer = 1; Engine.step(1);
-    const columns = b.columns.length, tele = b.warnT;
-    Game.paused = true;
-    return { starts, mid: b.mid, window, columns, tele };
-  });
-  assert.equal(r.starts.length, 2);
-  assert.ok(r.starts[0] < r.mid && r.starts[1] > r.mid);
-  assert.equal(r.window, 110);
-  assert.equal(r.columns, 5);
-  assert.equal(r.tele, 36);
-  await g.shot('papuga-3-zapowiedz-pior');
-  assert.deepEqual(g.errors, []);
-});
-
-test('Papuga: wskok nie zabija, kontakt i pióro kosztują tylko kawałek tortu', async t => {
+test('Papuga: kupka z pióra ma chwilę zwłoki, potem rani; skok ją omija', async t => {
   const g = await arena(t);
   const r = await g.page.evaluate(() => {
     enterPapuga(); Game.paused = true;
     const b = Game.miniboss, p = Game.players[0];
-    b.go('stun'); b.window = 100;
+    b.go('idle'); b.timer = 9999;
+    b.feathers = [{ x: b.mid, y: b.gy - 14, w: 6, h: 12 }];
+    b.def.update(b, Game);
+    const pile = b.piles[0];
+    p.x = pile.x; p.y = b.gy - p.h; p.invuln = 0; p.hp = 3; p.vy = 0;
+    const fresh = { n: b.piles.length, armed: pile.t > 40 };
+    b.def.update(b, Game);
+    const early = p.hp;
+    for (let i = 0; i < 45; i++) b.def.update(b, Game);
+    const late = p.hp;
+    p.hp = 3; p.invuln = 0; p.y = b.gy - p.h - 24;
+    b.def.update(b, Game);
+    return { fresh, early, late, jump: p.hp, life: pile.life };
+  });
+  assert.deepEqual(r.fresh, { n: 1, armed: false });
+  assert.equal(r.early, 3);
+  assert.equal(r.late, 2);
+  assert.equal(r.jump, 3);
+  assert.ok(r.life > 0);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Papuga: faza 3 robi dwa przeloty z przeciwnych stron i szersze deszcze piór', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    enterPapuga();
+    const b = Game.miniboss, p = Game.players[0]; p.invuln = 99999;
+    b.hits = 2; b.hp = 1; b.timer = 1;
+    let prev = '', cols = 0; const dirs = [];
+    for (let i = 0; i < 1600; i++) {
+      Engine.step(1);
+      if (b.state === 'rainTele') cols = Math.max(cols, b.columns.length);
+      if (b.state === 'pass' && prev !== 'pass') dirs.push(b.dir);
+      prev = b.state;
+      if (dirs.length === 2) break;
+    }
+    Game.paused = true;
+    return { cols, dirs };
+  });
+  assert.equal(r.cols, 5);
+  assert.deepEqual(r.dirs.map(d => d * -r.dirs[0]), [-1, 1]);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Papuga: wskok nie zabija, kontakt w przelocie nie boli; pióro to kawałek tortu', async t => {
+  const g = await arena(t);
+  const r = await g.page.evaluate(() => {
+    enterPapuga(); Game.paused = true;
+    const b = Game.miniboss, p = Game.players[0];
+    b.go('idle'); b.timer = 9999; b.x = b.mid - 20; b.y = b.gy - b.h;
     p.hp = 3; p.invuln = 0; p.x = b.x + 10; p.y = b.y - 14; p.prevFeet = b.y - 2; p.vy = 2;
     b.interact(Game);
     const stomp = { hp: p.hp, vy: p.vy, boss: b.hp };
+    fly(); p.hp = 3; p.invuln = 0; p.x = b.x + 10; p.y = b.y; p.vy = 0; p.prevFeet = undefined;
+    b.interact(Game);
+    const pass = p.hp;
     b.go('rain'); b.feathers = [{ x: p.x, y: p.y, w: 6, h: 12 }]; p.invuln = 0;
     b.def.update(b, Game);
-    return { stomp, hp: p.hp };
+    return { stomp, pass, hp: p.hp };
   });
-  assert.deepEqual(r.stomp.hp, 2);
+  assert.equal(r.stomp.hp, 2);
   assert.equal(r.stomp.boss, 3);
   assert.ok(r.stomp.vy < 0);
-  assert.equal(r.hp, 1);
+  assert.equal(r.pass, 3);
+  assert.equal(r.hp, 2);
   assert.deepEqual(g.errors, []);
 });
 
@@ -180,7 +240,7 @@ test('Papuga 2P: bliższy gracz jest celem, drugi zostaje w arenie i może trafi
     a.x = b.lo + 150; p.x = b.lo + 45; a.y = p.y = b.gy - 20;
     b.go('approach'); b.t = 90; b.runs = 1; b.def.update(b, Game);
     const target = b.targetX, nearest = b.nearest(Game) === p;
-    b.go('stun'); b.window = 100; b.inv = 0; shootPapuga(1);
+    fly(); shootPapuga(1);
     p.dead = true;
     const survivor = b.nearest(Game) === a;
     Game.paused = true;
@@ -197,7 +257,7 @@ test('Papuga: pokonana otwiera bramę, rozbija kopułę i pozwala skończyć poz
   const r = await g.page.evaluate(() => {
     enterPapuga(); Game.players[0].invuln = 99999;
     const b = Game.miniboss;
-    for (let i = 0; i < 3; i++) { b.go('stun'); b.window = 100; b.inv = 0; shootPapuga(); }
+    for (let i = 0; i < 3; i++) { fly(); shootPapuga(); }
     Engine.step(52); Game.paused = true;
     return { mode: b.mode, gate: b.gateClosed, locked: Game.level.candleLocked, dome: Game.level.domeBreak };
   });

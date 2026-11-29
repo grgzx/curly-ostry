@@ -15,12 +15,12 @@
     Audio_.play('grapple');
   }
 
-  const LOW = 52, FLY = 110, ARM = 30;
+  const LOW = 46, FLY = 110, ARM = 40;
   const edge = (b, from) => from < 0 ? b.lo + b.w / 2 + 4 : b.hi - b.w / 2 - 4;
 
   function land(b, x) {
-    b.piles.push({ x: Math.max(b.lo + 2, Math.min(b.hi - 14, x - 6)), y: b.gy - 7, w: 12, h: 7, life: 270, t: 0 });
-    if (b.piles.length > 8) b.piles.shift();
+    b.piles.push({ x: Math.max(b.lo + 2, Math.min(b.hi - 14, x - 6)), y: b.gy - 7, w: 12, h: 7, life: 150, t: 0 });
+    if (b.piles.length > 4) b.piles.shift();
   }
 
   function pass(b) {
@@ -41,7 +41,7 @@
 
     banana(b, game, boom) {
       if (b.state !== 'pass' || b.inv > 0 || boom.bossReflected) return false;
-      if (!aabb(boom, b)) return false;
+      if (!aabb(boom, { x: b.x, y: b.y - 14, w: b.w, h: b.h + 24 })) return false;
       boom.back = true; boom.bossReflected = true;
       b.hit(game);
       return true;
@@ -88,7 +88,6 @@
           b.x = b.targetX - b.w / 2; b.y = b.gy - b.h;
           b.vx = 0; b.vy = 0; b.runs--;
           game.spawnFx('pop', b.cx, b.gy); game.shakeT = 8; Audio_.play('stomp');
-          land(b, b.cx - 34); land(b, b.cx + 34);
           if (b.runs > 0) { b.go('approach'); b.warn('JESZCZE RAZ!', 36); }
           else { b.go('rest'); Audio_.play('shield'); }
         }
