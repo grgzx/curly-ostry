@@ -1,11 +1,16 @@
-// Żabi Król (poziom beach-2): duże skoki z jednego końca areny na drugi, język i żabki; okno po ciężkim lądowaniu.
+// Żabi Król (poziom beach-2): skacze po arenie, a po lądowaniu rozchodzą się fale. Banan rani go tylko w powietrzu,
+// w szczycie skoku (wtedy kapelusz robi się zielony, a brzuch miga); na ziemi tarcza odbija banana.
 (() => {
   const TELE = [0, 32, 30, 26];
-  const WINDOW = [0, 80, 62, 50];
   const PAUSE = [0, 60, 45, 36];
   const TONGUE = [0, 90, 110, 130];
-  const FILL = [0, 1, 2, 2];
-  const HOP = [0, -7, -7, -6.2];
+  const WAVE = [0, 1.4, 1.6, 1.8];
+  const WAVE_RANGE = 110;
+  const HOP = -4.4;
+  const REACH = 120;
+  const REACH_DOWN = 30;
+  const SIDE = 50;
+  const WAVE_W = 12, WAVE_H = 8;
   const OUT = 7, HOLD = 12, BACK = 10;
   const MOUTH_Y = 14, MOUTH_H = 6;
   const SKY = '#1a0f1f';
@@ -18,21 +23,32 @@
 
   const face = (b, game) => { const p = b.nearest(game); if (p) b.dir = p.cx > b.cx ? 1 : -1; };
 
+  const peak = v0 => {
+    let vy = v0, y = 0, top = 0;
+    do { vy = Math.min(MAXFALL, vy + GRAV); y += vy; top = Math.min(top, y); } while (y < 0);
+    return -top;
+  };
+  const LIFT = peak(HOP);
+  const lift = b => b.gy - (b.y + b.h);
+  const apex = b => b.mode === 'fight' && b.state === 'jump' && lift(b) >= LIFT * 0.5;
+
   function target(b, kind, game) {
     const lo = b.lo + 24, hi = b.hi - 24;
-    if (kind === 'far') return b.cx < b.mid ? hi : lo;
-    const p = b.nearest(game);
-    return p ? Math.max(lo, Math.min(hi, p.cx)) : b.mid;
+    let x;
+    if (kind === 'far') x = b.cx < b.mid ? b.cx + REACH : b.cx - REACH;
+    else {
+      const p = b.nearest(game);
+      x = p ? Math.max(b.cx - REACH, Math.min(b.cx + REACH, p.cx + (b.cx > p.cx ? SIDE : -SIDE))) : b.mid;
+    }
+    return Math.max(lo, Math.min(hi, x));
   }
 
   function choose(b, game) {
     const ph = b.phase;
-    const heavy = b.fill <= 0;
-    const opts = heavy ? (ph === 3 ? [['triple', 1]] : [['far', 1]])
-      : ph === 1 ? [['tongue', 1]]
-        : [['aim', 2], ['tongue', 2]];
-    if (!heavy && ph >= 2 && b.helpers(game) < 2) opts.push(['summon', 2]);
-    if (!heavy) b.fill--;
+    const opts = ph === 1 ? [['aim', 2], ['far', 1], ['tongue', 1]]
+      : ph === 2 ? [['aim', 2], ['far', 1], ['tongue', 2]]
+        : [['triple', 2], ['aim', 1], ['tongue', 1]];
+    if (ph >= 2 && b.helpers(game) < 2) opts.push(['summon', 1]);
     const avail = opts.filter(o => o[0] !== b.last);
     const list = avail.length ? avail : opts;
     let r = Engine.rand() * list.reduce((n, o) => n + o[1], 0);
@@ -53,7 +69,7 @@
 
   function hop(b) {
     b.seq.shift();
-    const v0 = HOP[b.phase], T = airtime(v0);
+    const v0 = HOP, T = airtime(v0);
     b.vy = v0; b.jvx = (b.tx - b.cx) / T; b.vx = b.jvx;
     if (Math.abs(b.jvx) > 0.3) b.dir = b.jvx > 0 ? 1 : -1;
     b.go('jump');
@@ -67,22 +83,32 @@
     }
   }
 
+  function waves(b, game) {
+    for (const d of [-1, 1]) b.waves.push({ x: b.cx + d * (b.w / 2 + 2), d, x0: b.cx + d * (b.w / 2 + 2) });
+  }
+
   function land(b, game) {
     b.vx = 0;
     Audio_.play('stomp');
     game.shakeT = 12;
     dust(b, game, 8);
+    waves(b, game);
     if (b.seq.length) {
       b.tx = target(b, b.seq[0], game);
       b.go('squat'); b.warn('JESZCZE RAZ!', 22);
-    } else if (b.next === 'aim') {
-      b.go('idle'); b.timer = PAUSE[b.phase];
     } else {
-      b.window = WINDOW[b.phase];
-      b.fill = FILL[b.phase];
-      b.go('stun');
-      Audio_.play('banana');
+      b.go('idle'); b.timer = PAUSE[b.phase];
     }
+  }
+
+  function moveWaves(b, game) {
+    const sp = WAVE[b.phase];
+    for (const w of b.waves) {
+      w.x += w.d * sp;
+      const box = { x: w.x - WAVE_W / 2, y: b.gy - WAVE_H, w: WAVE_W, h: WAVE_H };
+      for (const p of game.players) if (!p.dead && aabb(p, box)) p.hurt(game, w.d);
+    }
+    b.waves = b.waves.filter(w => w.x > b.lo - 12 && w.x < b.hi + 12 && Math.abs(w.x - w.x0) < WAVE_RANGE);
   }
 
   function spit(b, game) {
@@ -109,7 +135,6 @@
     if (b.state === 'tele' && (b.next === 'far' || b.next === 'aim' || b.next === 'triple')) return 1 - 0.2 * Math.min(1, b.t / 14);
     if (b.state === 'squat') return 0.8;
     if (b.state === 'jump') return 1.06;
-    if (b.state === 'stun') return 0.92;
     return 1;
   };
 
@@ -151,13 +176,14 @@
     const open = b.mode === 'fight' && (b.state === 'tongue' || b.state === 'summon' || (b.state === 'tele' && (b.next === 'tongue' || b.next === 'summon')));
     const infl = b.mode === 'fight' && b.state === 'tele' && b.next !== 'tongue' && b.next !== 'summon' ? Math.min(3, Math.floor(b.t / 8)) : 0;
     const shut = b.mode === 'sleep';
-    const dizzy = b.state === 'stun' || b.state === 'hurt' || b.mode === 'dying' || b.mode === 'done';
+    const glow = apex(b) && Engine.frame % 8 < 4;
+    const dizzy = b.state === 'hurt' || b.mode === 'dying' || b.mode === 'done';
     const L = '#7fd66a', G = '#3fa34d', D = '#1f6b3a';
     blob(ctx, -23, -5, 9, 4, G); blob(ctx, 23, -5, 9, 4, G);
     ctx.fillStyle = D;
     for (const x of [-30, -25, -20, 18, 23, 28]) ctx.fillRect(x, -2, 3, 2);
     blob(ctx, 0, -17, 27 + infl, 14 + (infl > 1 ? 1 : 0), G);
-    ell(ctx, 0, -12, 17 + infl, 9, '#e8f0b0');
+    ell(ctx, 0, -12, 17 + infl, 9, glow ? '#fff08a' : '#e8f0b0');
     ctx.fillStyle = '#cbd890'; ctx.fillRect(-12, -8, 24, 1); ctx.fillRect(-9, -5, 18, 1);
     ctx.fillStyle = L; ctx.fillRect(-18, -27, 5, 2); ctx.fillRect(13, -27, 5, 2);
     ctx.fillStyle = D; ctx.fillRect(-24, -17, 3, 3); ctx.fillRect(21, -17, 3, 3); ctx.fillRect(-21, -10, 2, 2); ctx.fillRect(19, -10, 2, 2);
@@ -184,6 +210,17 @@
     }
   }
 
+  function drawWaves(b, ctx) {
+    for (const w of b.waves) {
+      const x = Math.round(w.x - Camera.x), y = Math.round(b.gy - Camera.y), r = Engine.frame % 8 < 4;
+      ctx.fillStyle = '#1a0f1f'; ctx.fillRect(x - 8, y - WAVE_H - 1, 16, WAVE_H + 1);
+      ctx.fillStyle = '#bfe8ff'; ctx.fillRect(x - 7, y - WAVE_H, 14, WAVE_H);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 5 + w.d * 2, y - WAVE_H, 8, 2);
+      ctx.fillStyle = '#5aa8e8'; ctx.fillRect(x - 7, y - (r ? 3 : 2), 14, 2);
+      ctx.fillRect(x - 3 + w.d * 3, y - 6, 3, 2);
+    }
+  }
+
   function marker(b, ctx) {
     if (b.mode !== 'fight' || b.tx === undefined) return;
     const live = (b.state === 'tele' && b.next !== 'tongue' && b.next !== 'summon') || b.state === 'squat' || b.state === 'jump';
@@ -194,18 +231,19 @@
   }
 
   MINIBOSSES.zabi = {
-    name: 'Żabi Król', hp: 4, w: 40, h: 22, harmless: ['stun'],
+    name: 'Żabi Król', hp: 4, w: 40, h: 22,
 
     init(b) {
-      b.x = b.hi - b.w - 10; b.y = b.gy - b.h; b.dir = -1; b.last = null; b.tl = 0; b.fill = 1;
+      b.x = b.hi - b.w - 10; b.y = b.gy - b.h; b.dir = -1; b.last = null; b.tl = 0; b.waves = [];
     },
 
-    begin(b) { b.go('idle'); b.timer = 45; },
+    begin(b) { b.go('idle'); b.timer = 45; b.waves = []; },
 
     pause: b => PAUSE[b.phase],
 
     update(b, game) {
       const ph = b.phase;
+      moveWaves(b, game);
       if (b.state === 'idle') {
         b.vx = 0; b.body(game);
         if (--b.timer <= 0 && b.onGround) choose(b, game);
@@ -222,7 +260,8 @@
         }
       } else if (b.state === 'jump') {
         b.vx = b.jvx; b.body(game);
-        if (b.t > 6 && b.onGround) land(b, game);
+        b.window = apex(b) ? 2 : 0;
+        if (b.t > 6 && b.onGround) { b.window = 0; land(b, game); }
       } else if (b.state === 'squat') {
         b.vx = 0; b.body(game);
         if (b.t < 10) b.tx = target(b, b.seq[0], game);
@@ -234,10 +273,22 @@
       } else if (b.state === 'summon') {
         b.vx = 0; b.body(game);
         if (b.t >= 40) { b.go('idle'); b.timer = PAUSE[ph]; }
-      } else if (b.state === 'stun') {
-        b.vx = 0; b.body(game);
-        if (b.window <= 0) { b.go('idle'); b.timer = PAUSE[ph]; }
       }
+    },
+
+    banana(b, game, boom) {
+      if (!apex(b) || b.inv > 0) return false;
+      const box = { x: b.x, y: b.y, w: b.w, h: b.h + REACH_DOWN };
+      if (!aabb(boom, box)) return false;
+      boom.back = true;
+      b.waves = [];
+      b.hit(game);
+      return true;
+    },
+
+    hint(b) {
+      if (apex(b)) return { text: 'TERAZ! BANAN!', color: '#7fff9a' };
+      return { text: b.state === 'jump' ? 'Czekaj na szczyt skoku!' : 'Banan w szczyt skoku!', color: '#7fd6ff' };
     },
 
     head: b => ({ x: b.cx, y: b.y + b.h - 42 * bodyK(b) }),
@@ -249,6 +300,7 @@
       if (b.mode === 'fight' && b.state === 'tele') ox += b.t % 4 < 2 ? 1 : -1;
       if (b.state === 'hurt') ox += b.t % 4 < 2 ? 2 : -2;
       marker(b, ctx);
+      drawWaves(b, ctx);
       ctx.save();
       ctx.translate(ox, oy);
       if (lying) { ctx.translate(0, -30); ctx.scale(1, -1); }
