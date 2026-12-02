@@ -9,7 +9,9 @@ const ANALYZE = () => {
   const counts = {};
   for (const t of L.things) counts[t.type] = (counts[t.type] || 0) + 1;
 
-  const standOn = (x, y) => 'G#B=L'.includes(L.get(x, y)) && L.get(x, y) !== '.';
+  const bridgeCells = new Set();
+  for (const b of L.things) if (b.type === 'bridge') for (let i = 0; i < (b.w || 6); i++) bridgeCells.add((Math.round(b.x / TS) + i) + ',' + Math.round(b.y / TS));
+  const standOn = (x, y) => bridgeCells.has(x + ',' + y) || ('G#B=Li'.includes(L.get(x, y)) && L.get(x, y) !== '.');
   const nodes = [];
   const byKey = new Map();
   const addNode = (x, y) => {
@@ -104,7 +106,7 @@ const ANALYZE = () => {
       }
       continue;
     }
-    if (t.type === 'mplat' || t.type === 'vine' || t.type === 'gate' || t.type === 'puzzle') continue; // krata stoi w murze, pokój to prostokąt
+    if (t.type === 'mplat' || t.type === 'vine' || t.type === 'gate' || t.type === 'puzzle' || t.type === 'crack' || t.type === 'dirt' || t.type === 'bridge' || t.type === 'ice' || t.type === 'cannon' || t.type === 'magnet') continue; // krata stoi w murze, pokój to prostokąt
     if (L.solid(tx, ty)) errors.push('wmurowany: ' + t.type + ' @' + tx + ',' + ty);
     let hit = false;
     for (const n of seen) {

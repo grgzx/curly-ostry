@@ -293,14 +293,14 @@ test('nietoperz 2P: celuje w bliższego gracza, banan któregokolwiek wystarcza'
   assert.deepEqual(g.errors, []);
 });
 
-test('poziom cave-1: ostatni odcinek (od checkpointu 8) przez arenę sięga świeczki, zamkniętej kopułą', async t => {
+test('poziom cave-1: ostatni odcinek (od ostatniego checkpointu) przez arenę sięga świeczki, zamkniętej kopułą', async t => {
   const g = await launch();
   t.after(() => g.close());
   await g.page.evaluate(() => { Game.start(LEVELS.findIndex(l => l.id === 'cave-1'), false); });
   const r = await g.page.evaluate(() => {
     const L = Game.level, a = L.things.find(x => x.type === 'arena'), c = L.things.find(x => x.type === 'candle');
     const cps = L.things.filter(x => x.type === 'checkpoint');
-    const cp = cps.find(x => x.n === 8);
+    const cp = cps.reduce((a, b) => (b.n > a.n ? b : a));
     let ground = true;
     for (let x = cp.x / TS; x <= c.x / TS; x++) if (L.get(x, 20) !== 'G' || L.solid(x, 19) || L.get(x, 19) === '^') ground = false;
     return { locked: L.candleLocked, boss: a.boss, gap: c.x / TS - a.x / TS, cpBefore: Math.max(...cps.map(x => x.x)) < a.x, ground, wall: L.solid(L.w - 2, 10), w: L.w, n: cps.length };

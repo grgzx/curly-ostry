@@ -47,12 +47,12 @@ defineLevel({
     L.spikes(71, 72, 25);
     L.spikes(99, 100, 21);
     L.spikes(129, 130, 23);
-    L.spikes(155, 156, 26);
+    L.spikes(156, 157, 19);
     L.spikes(188, 189, 18);
     L.spikes(213, 214, 20);
 
-    for (const [x, y] of [[16, 25], [38, 25], [68, 25], [96, 21], [126, 23], [152, 26], [186, 18], [210, 20], [248, 12]]) L.add('jrt', x, y);
-    for (const [x, y] of [[44, 25], [74, 25], [102, 21], [132, 23], [158, 26], [191, 18], [216, 20], [246, 12]]) L.add('hedgehog', x, y);
+    for (const [x, y] of [[16, 25], [38, 25], [68, 25], [96, 21], [126, 23], [153, 19], [186, 18], [210, 20], [248, 12]]) L.add('jrt', x, y);
+    for (const [x, y] of [[44, 25], [74, 25], [102, 21], [132, 23], [161, 19], [191, 18], [216, 20], [246, 12]]) L.add('hedgehog', x, y);
 
     L.add('heart', 8, 25);
     L.add('heart', 35, 25);
@@ -67,6 +67,22 @@ defineLevel({
     L.add('gift', 78, 23);
     L.add('gift', 136, 21);
     L.add('gift', 194, 16);
+    // Optional room 'schodek2' (150-166, under a roof that carries the main route). Crate 1 -> plate A next to the 3-high
+    // block (also a step up onto it); crate 2 is pushed off the block onto plate B. Gates a and b (in series) guard the gift.
+    L.plat(146, 25, 2);
+    L.plat(148, 23, 2);
+    L.set(149, 21, '=');
+    L.plat(150, 20, 17, '#');
+    L.wall(166, 21, 26);
+    L.wall(157, 24, 26); L.wall(158, 24, 26);
+    L.add('puzzle', 150, 21, { id: 'schodek2', w: 17, h: 6, goal: { x: 164, y: 22, w: 2, h: 5 }, main: false });
+    L.add('crate', 154, 26);
+    L.add('crate', 158, 23);
+    L.add('plate', 156, 26, { color: 'a' });
+    L.add('plate', 159, 26, { color: 'b' });
+    L.add('gate', 162, 22, { h: 5, color: 'a' });
+    L.add('gate', 163, 22, { h: 5, color: 'b' });
+    L.add('gift', 165, 26);
     L.add('cake', 112, 28); // ukryty na balkonie pod trasą ruchomej platformy
     L.add('balloon', 94, 21);
 
@@ -81,7 +97,7 @@ defineLevel({
     L.add('checkpoint', 40, 24, { n: 1 });
     L.add('checkpoint', 81, 24, { n: 2 });
     L.add('checkpoint', 118, 22, { n: 3 });
-    L.add('checkpoint', 160, 25, { n: 4 });
+    L.add('checkpoint', 144, 25, { n: 4 });
     L.add('checkpoint', 204, 19, { n: 5 });
     L.add('checkpoint', 244, 11, { n: 6 });
     L.add('checkpoint', 255, 12, { n: 7 });

@@ -76,26 +76,24 @@ defineLevel({
     L.spikes(10, 11, 26);
     L.spikes(50, 50, 23);
     L.spikes(58, 58, 20);
-    L.spikes(90, 91, 27);
-    L.spikes(99, 99, 27);
-    L.spikes(129, 129, 13);
-    L.spikes(145, 145, 19);
+        L.spikes(129, 129, 13);
+    L.spikes(144, 145, 19);
     L.spikes(200, 200, 13);
     L.spikes(204, 204, 13);
-    L.spikes(235, 236, 23);
+    L.spikes(220, 220, 12);
 
-    for (const [x, y] of [[16, 26], [28, 26], [65, 18], [87, 27], [134, 12], [150, 21], [197, 13], [224, 12], [231, 23]]) L.add('frog', x, y);
-    for (const [x, y] of [[95, 27], [126, 14]]) L.add('hedgehog', x, y);
+    for (const [x, y] of [[16, 26], [28, 26], [65, 18], [82, 27], [134, 12], [150, 21], [197, 13], [224, 12], [222, 12]]) L.add('frog', x, y);
+    for (const [x, y] of [[120, 12], [126, 14]]) L.add('hedgehog', x, y);
 
     L.add('heart', 36, 26);
     L.add('heart', 74, 16);
-    L.add('heart', 85, 26);
+    L.add('heart', 83, 26);
     L.add('heart', 113, 12);
     L.add('heart', 156, 27);
     L.add('heart', 186, 23);
     L.add('heart', 206, 13);
     L.add('heart', 227, 23);
-    L.add('heart', 245, 23);
+    L.add('heart', 249, 21);
     L.add('gift', 32, 22);
     L.add('gift', 59, 18);
     L.add('gift', 99, 11);
@@ -106,16 +104,52 @@ defineLevel({
     L.add('cake', 80, 27);
     L.add('balloon', 117, 11);
 
-    L.add('checkpoint', 38, 26, { n: 1 });
-    L.add('checkpoint', 73, 16, { n: 2 });
-    L.add('checkpoint', 111, 13, { n: 3 });
-    L.add('checkpoint', 158, 27, { n: 4 });
+    L.add('checkpoint', 6, 26, { n: 1 });
+    L.add('checkpoint', 38, 26, { n: 2 });
+    L.add('checkpoint', 73, 16, { n: 3 });
+    L.add('checkpoint', 111, 13, { n: 4 });
+    L.add('checkpoint', 158, 27, { n: 5 });
     L.add('worldmap', 146, 19);
-    L.add('checkpoint', 189, 23, { n: 5 });
-    L.add('checkpoint', 218, 12, { n: 6 });
-    L.add('checkpoint', 243, 23, { n: 7 });
-    L.add('checkpoint', 257, 19, { n: 8 });
+    L.add('checkpoint', 189, 23, { n: 6 });
+    L.add('checkpoint', 218, 12, { n: 7 });
+    L.add('checkpoint', 228, 23, { n: 8 });
+    L.add('checkpoint', 257, 19, { n: 9 });
     L.add('arena', 260, 19, { boss: 'rekin' });
+
+    // Optional room "Tratwa" (x 84-104; the wall at 105 closes the cellar from the mplat side): the cellar floor. Water 90-96 (7 wide) is level with the floor; crate 88 is pushed in
+    // (floats at 90), bananas move it to 94, then crate 86 is pushed to 91; the two stones are 3 tiles apart. The far bank 97-104 is sealed by a ceiling (row 21) and a wall (105).
+    L.water_(90, 96, 28);
+    for (let x = 90; x <= 105; x++) L.set(x, 21, '#');
+    L.wall(105, 21, 27);
+    L.add('crate', 88, 27); L.add('crate', 86, 27);
+    L.add('gift', 100, 27);
+    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 97, y: 22, w: 8, h: 6 }, main: false });
+
+    // Main-route room "Slizg do plyty" (x 229-247): chamber floor 231-244 is ice (pit 239-240 filled), plate 243, stopper block (245,23) under the gate 245 (rows 18-22).
+    // Push the far crate (236) first: it slides to 244 against the gate, the near one (233) then stops on the plate.
+    L.ground(239, 240, 24);
+    L.add('ice', 231, 24, { w: 14, h: 1 });
+    L.add('crate', 233, 23); L.add('crate', 236, 23);
+    L.add('plate', 243, 23, { color: 'a' });
+    L.set(245, 23, '#');
+    L.add('gate', 245, 18, { h: 5, color: 'a' });
+    L.add('puzzle', 229, 18, { id: 'slizg', w: 19, h: 6, goal: { x: 246, y: 18, w: 2, h: 6 }, main: true });
     L.add('candle', 281, 19);
+
+    // Optional room "Magnes" (x 9-32): a floating island (floor row 19, x 9-30) above the start area, reached by one-way steps at x 4-8.
+    // Iron crate (13) lies behind spikes 15-18, plate 20, magnet block (21,18) in the wall 21 (rows 13-17); the wall 26 reaches the sky, gate 26 rows 16-18.
+    // Climb over the wall 21 by the platforms (rows 17, 15, 13), drop into the pocket 22-25, throw a banana left at the magnet: the crate flies onto the plate.
+    L.plat(4, 25, 2); L.plat(6, 23, 2); L.plat(7, 21, 2);
+    L.plat(9, 19, 22, 'G');
+    L.plat(11, 17, 3); L.plat(15, 15, 2); L.plat(18, 13, 3);
+    L.wall(21, 13, 17);
+    L.wall(26, 0, 15);
+    L.spikes(15, 18, 18);
+    L.add('magnet', 21, 18, { dir: 'left', range: 8, on: false });
+    L.add('crate', 13, 18, { iron: true });
+    L.add('plate', 20, 18, { color: 'a' });
+    L.add('gate', 26, 16, { h: 3, color: 'a' });
+    L.add('gift', 29, 18);
+    L.add('puzzle', 9, 10, { id: 'magnes', w: 24, h: 12, goal: { x: 27, y: 16, w: 4, h: 3 }, main: false });
   },
 });

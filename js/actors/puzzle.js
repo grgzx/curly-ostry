@@ -21,7 +21,7 @@ const Puzzle = {
     }
     for (const t of L.things) {
       const tx = Math.round(t.x / TS), ty = Math.round(t.y / TS);
-      if (t.type === 'crate') P.crates.push({ sx: tx, sy: ty, tx, ty, x: tx * TS, y: ty * TS, w: TS, h: TS, state: 'rest', dir: 0, t: 0, vy: 0, rest: 0, touchN: 0, touch: false, lift: 0, room: null, pusher: null });
+      if (t.type === 'crate' || t.type === 'barrel') P.crates.push({ kind: t.type, sx: tx, sy: ty, tx, ty, x: tx * TS, y: ty * TS, w: TS, h: TS, state: 'rest', dir: 0, t: 0, vy: 0, rest: 0, touchN: 0, touch: false, lift: 0, room: null, pusher: null });
       else if (t.type === 'plate') P.plates.push({ tx, ty, color: t.color || 'a', pressed: false, room: null });
       else if (t.type === 'gate') P.gates.push({ tx, ty, h: t.h || 1, color: t.color || 'a', closed: false, room: null });
     }
@@ -34,8 +34,18 @@ const Puzzle = {
       const snap = st.solved[r.id];
       if (snap) r.crates.forEach((c, i) => { if (snap.crates[i]) { c.tx = snap.crates[i][0]; c.ty = snap.crates[i][1]; c.x = c.tx * TS; c.y = c.ty * TS; } });
     }
+    for (const m of this.modules) if (m.init) m.init(game, P, st);
     this.updatePlates(game);
     this.updateGates(game, true);
+  },
+
+  // Extension modules (lever, barrel/crack, boulder...) live in their own files and register here.
+  // Optional hooks: init(game, P, st), update(game, P), draw(ctx, game, P), reset(game, room),
+  // solved(game, room, snap) (fill snap to persist), dirty(game, room) (true = reset after respawn), noDetect(game, room) -> true disables the dead-end detector, hud(ctx, game, P) (screen-space overlay).
+  modules: [],
+  register(m) { this.modules.push(m); },
+  roomAtCell(game, cx, cy) {
+    return game.puz.rooms.find(r => cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h) || null;
   },
 
   active(game) { return game.puz && game.state === 'play' && !game.paused; },
@@ -55,7 +65,9 @@ const Puzzle = {
     return null;
   },
 
-  isHazard(L, x, y) { return L.hazard(x, y) || L.water(x, y); },
+  // crates (and barrels) float on water, so water is only a hazard for the rest (boulders)
+  floats(c) { return !!c && (c.kind === 'crate' || c.kind === 'barrel'); },
+  isHazard(L, x, y, c) { return L.hazard(x, y) || (L.water(x, y) && !this.floats(c)); },
 
   smoke(game, x, y) { game.puz.smokes.push({ x, y, age: 0 }); },
 
@@ -92,7 +104,7 @@ const Puzzle = {
 
 Object.assign(Puzzle, {
   supported(game, x, y, except) {
-    return game.level.solid(x, y + 1) || !!this.crateAt(game, x, y + 1, except);
+    return game.level.solid(x, y + 1) || !!this.crateAt(game, x, y + 1, except) || (this.floats(except) && game.level.water(x, y + 1));
   },
 
   playerIn(game, box, except) {
@@ -101,7 +113,10 @@ Object.assign(Puzzle, {
 
   canPush(game, c, dir, pusher) {
     const L = game.level, nx = c.tx + dir;
-    if (L.solid(nx, c.ty) || this.isHazard(L, nx, c.ty)) return false;
+    if (c.kind === 'boulder') return false;
+    if (this.modules.some(m => m.blockPush && m.blockPush(game, c, dir))) return false;
+    if (L.solid(nx, c.ty) || this.isHazard(L, nx, c.ty, c)) return false;
+    if (this.floats(c) && L.water(c.tx, c.ty + 1) && !L.water(nx, c.ty + 1)) return false;
     if (this.crateAt(game, nx, c.ty, c) || this.crateAt(game, c.tx, c.ty - 1, c)) return false;
     if (c.room && !(nx >= c.room.x && nx < c.room.x + c.room.w)) return false;
     const box = { x: nx * TS, y: c.ty * TS, w: TS, h: TS };
@@ -128,13 +143,14 @@ Object.assign(Puzzle, {
 
   updateCrate(game, c) {
     const L = game.level;
+    if (c.state === 'mag') return;
     if (c.state === 'push') {
-      const dx = PUZ.PUSH_SPEED * c.dir;
+      const dx = (c.pf ? TS / c.pf : PUZ.PUSH_SPEED) * c.dir;
       c.x += dx; c.t++;
       for (const p of game.players) if (p.onCrate === c && !p.dead) p.x += dx;
-      if (c.t >= PUZ.PUSH_FRAMES) {
+      if (c.t >= (c.pf || PUZ.PUSH_FRAMES)) {
         c.tx += c.dir; c.x = c.tx * TS; c.state = 'rest'; c.rest = 0; c.dir = 0; c.pusher = null;
-        if (this.isHazard(L, c.tx, c.ty)) return this.sendHome(game, c);
+        if (this.isHazard(L, c.tx, c.ty, c)) return this.sendHome(game, c);
       }
       return;
     }
@@ -142,7 +158,7 @@ Object.assign(Puzzle, {
       c.vy = Math.min(MAXFALL, c.vy + GRAV);
       let y = c.y + c.vy;
       while (y >= (c.ty + 1) * TS) {
-        if (this.isHazard(L, c.tx, c.ty + 1) || c.ty + 1 >= L.h) return this.sendHome(game, c);
+        if (this.isHazard(L, c.tx, c.ty + 1, c) || c.ty + 1 >= L.h) return this.sendHome(game, c);
         c.ty++;
         if (this.supported(game, c.tx, c.ty, c)) {
           y = c.ty * TS; c.state = 'rest'; c.vy = 0; c.rest = 0;
@@ -155,7 +171,7 @@ Object.assign(Puzzle, {
     }
     c.rest++;
     if (!this.supported(game, c.tx, c.ty, c)) { c.state = 'fall'; c.vy = 0; c.rest = 0; return; }
-    if (this.isHazard(L, c.tx, c.ty)) return this.sendHome(game, c);
+    if (this.isHazard(L, c.tx, c.ty, c)) return this.sendHome(game, c);
     if (c.touch === game.time && c.touchPlayer) {
       if (++c.touchN >= PUZ.CONTACT && this.canPush(game, c, c.touchDir, c.touchPlayer)) this.startPush(c, c.touchDir, c.touchPlayer);
     } else c.touchN = 0;
@@ -202,7 +218,9 @@ Object.assign(Puzzle, {
 
   solve(game, room) {
     room.solved = true;
-    game.puzState.solved[room.id] = { crates: room.crates.map(c => [c.tx, c.ty]) };
+    const snap = { crates: room.crates.map(c => [c.tx, c.ty]) };
+    for (const m of this.modules) if (m.solved) m.solved(game, room, snap);
+    game.puzState.solved[room.id] = snap;
     if (game.puz.dead === room) game.puz.dead = null;
     if (game.puz.holdRoom === room) { game.puz.holdT = 0; game.puz.holdRoom = null; }
     Audio_.play('ding');
@@ -216,6 +234,7 @@ Object.assign(Puzzle, {
       c.state = 'rest'; c.vy = 0; c.rest = 0; c.touchN = 0; c.dir = 0; c.pusher = null;
     }
     for (const p of game.players) if (!p.dead) for (const c of room.crates) if (aabb(p, c)) { p.y = c.y - p.h; p.vy = 0; }
+    for (const m of this.modules) if (m.reset) m.reset(game, room, withSmoke);
     this.updatePlates(game);
     this.updateGates(game, false);
     game.puz.holdT = 0;
@@ -236,6 +255,7 @@ Object.assign(Puzzle, {
 
   // true = pewny ślepy zaułek (solver przeszedł całą przestrzeń i nie znalazł wyjścia dla żadnego gracza)
   deadEnd(game, room, ps) {
+    if (this.modules.some(m => m.noDetect && m.noDetect(game, room))) return false;
     const key = room.crates.map(c => c.tx + ',' + c.ty).join(';') + '|' + ps.map(p => Math.floor(p.cx / TS) + ',' + Math.floor((p.y + p.h - 1) / TS)).join(';');
     if (!room.memo) room.memo = new Map();
     if (room.memo.has(key)) return room.memo.get(key);
@@ -258,6 +278,7 @@ Object.assign(Puzzle, {
     for (const s of P.smokes) s.age++;
     P.smokes = P.smokes.filter(s => s.age < 30);
     for (const c of P.crates) this.updateCrate(game, c);
+    for (const m of this.modules) if (m.update) m.update(game, P);
     this.updatePlates(game);
     this.updateGates(game, false);
 
@@ -327,7 +348,7 @@ Object.assign(Puzzle, {
     if (!P) return;
     P.dead = null;
     for (const r of P.rooms) if (!r.solved && !this.playersIn(game, r).length) {
-      if (r.crates.some(c => c.tx !== c.sx || c.ty !== c.sy)) this.resetRoom(game, r, true);
+      if (r.crates.some(c => c.tx !== c.sx || c.ty !== c.sy) || this.modules.some(m => m.dirty && m.dirty(game, r))) this.resetRoom(game, r, true);
     }
   },
 
@@ -337,7 +358,8 @@ Object.assign(Puzzle, {
     const t = game.time;
     for (const pl of P.plates) PuzzleArt.plate(ctx, pl.tx * TS - Camera.x, pl.ty * TS - Camera.y, pl.pressed, pl.color);
     for (const g of P.gates) PuzzleArt.gate(ctx, g.tx * TS - Camera.x, g.ty * TS - Camera.y, g.h, !g.closed, g.color, t);
-    for (const c of P.crates) PuzzleArt.crate(ctx, c.x - Camera.x, c.y - Camera.y, { sliding: c.state === 'push' });
+    for (const c of P.crates) if (c.kind === 'crate' && !c.iron) PuzzleArt.crate(ctx, c.x - Camera.x, c.y - Camera.y, { sliding: c.state === 'push' });
+    for (const m of this.modules) if (m.draw) m.draw(ctx, game, P);
     for (const s of P.smokes) PuzzleArt.smoke(ctx, s.x - Camera.x, s.y - Camera.y, s.age);
   },
 
@@ -349,5 +371,6 @@ Object.assign(Puzzle, {
       const p = this.playersIn(game, P.holdRoom)[0];
       if (p) PuzzleArt.progress(ctx, p.cx - 10 - Camera.x, p.y - 8 - Camera.y, 20, P.holdT / PUZ.RESET_HOLD, '#3b8ae8');
     }
+    for (const m of this.modules) if (m.hud) m.hud(ctx, game, P);
   },
 });

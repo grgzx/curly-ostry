@@ -31,13 +31,13 @@ test('Rekin: płaska arena ma dostęp od ostatnich odłamków, checkpoint i ści
     L.start = { x: 249, y: 21 };
     const rows = [];
     for (let y = 17; y <= 20; y++) rows.push(Array.from({ length: 38 }, (_, i) => L.get(247 + i, y)).join(''));
-    return { rows, w: L.w, cp: L.things.find(t => t.type === 'checkpoint' && t.n === 8).x, zx: m.zx,
+    return { rows, w: L.w, cp: L.things.find(t => t.type === 'checkpoint' && t.n === 9).x, zx: m.zx,
       flat: Array.from({ length: 29 }, (_, i) => L.get(256 + i, 20)).every(c => c === 'G'),
       clear: Array.from({ length: 27 }, (_, i) => L.get(256 + i, 19)).every(c => c === '.'), wall: L.get(283, 0) };
   });
   const graph = await g.page.evaluate(ANALYZE);
   assert.deepEqual(graph.errors, []);
-  assert.ok(graph.reach.checkpoint8 && graph.reach.arena && graph.reach.candle);
+  assert.ok(graph.reach.checkpoint9 && graph.reach.arena && graph.reach.candle);
   assert.equal(r.w, 285);
   assert.ok(r.cp < r.zx && r.flat && r.clear);
   assert.equal(r.wall, '#');
@@ -179,7 +179,7 @@ test('Rekin: po zwycięstwie kopuła pęka, otwarta brama i świeczka kończą p
 test('Rekin: porażka przywraca prawdziwy checkpoint, otwartą bramę i sześć żyć', async t => {
   const g = await arena(t);
   await g.page.evaluate(() => {
-    const cp = Game.level.things.find(t => t.type === 'checkpoint' && t.n === 8), p = Game.players[0];
+    const cp = Game.level.things.find(t => t.type === 'checkpoint' && t.n === 9), p = Game.players[0];
     p.x = cp.x; p.y = cp.y - 4; Game.paused = false; Engine.step(1);
     enterRekin(); Game.miniboss.hp = 1; Game.miniboss.hits = 5;
     p.hp = 1; p.invuln = 0; p.hurt(Game, 1); Game.paused = false; Engine.step(180);

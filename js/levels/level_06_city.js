@@ -16,13 +16,15 @@ defineLevel({
     L.ground(176, 201, 15);
     L.ground(202, 213, 23);
     L.ground(221, 240, 21);
-    L.ground(249, 271, 15);
+    L.ground(249, 253, 15);
+    L.ground(260, 271, 15);
     L.start = { x: 2, y: 25 };
 
     L.water_(46, 58, 31);
     L.water_(131, 148, 31);
     L.water_(164, 175, 31);
     L.water_(214, 220, 31);
+    L.water_(254, 259, 31);
 
     // Dach wejściowy, zejście do kanału i zakręt rusztowania ku górze.
     for (const [x, y, w] of [
@@ -48,11 +50,16 @@ defineLevel({
       [202, 17, 4], [208, 19, 4], [214, 21, 5],
       [241, 19, 4], [245, 17, 4],
       [10, 24, 4], [32, 22, 4], [60, 27, 4],
-      [106, 15, 4], [150, 21, 4], [180, 13, 4], [224, 19, 4], [254, 13, 4],
+      [106, 15, 4], [150, 21, 4], [180, 13, 4], [224, 19, 4],
     ]) L.plat(x, y, w);
     L.add('mplat', 165, 26, { w: 4, axis: 'y', range: 7, speed: 0.7 });
     L.add('mplat', 211, 19, { w: 4, axis: 'x', range: 7, speed: 0.8, skin: 'gondola' });
     L.add('mplat', 242, 21, { w: 3, axis: 'y', range: 5, speed: 0.65 });
+
+    // Room 'most' (249-266): a 6-tile gap (254-259) with a bridge; the lever on the far edge answers to the banana.
+    L.add('puzzle', 249, 12, { id: 'most', w: 18, h: 4, goal: { x: 262, y: 12, w: 5, h: 4 }, main: true });
+    L.add('bridge', 254, 15, { w: 6, id: 'most' });
+    L.add('lever', 260, 14, { id: 'dzwignia', target: 'most' });
 
     L.add('coaster', 204, 16);
     L.add('ferris', 216, 20);
@@ -73,12 +80,12 @@ defineLevel({
 
     for (const [x, y] of [
       [13, 25], [21, 25], [34, 23], [69, 28], [110, 16], [151, 22],
-      [184, 14], [192, 14], [208, 22], [228, 20], [258, 14], [264, 14],
+      [184, 14], [192, 14], [208, 22], [228, 20], [186, 14], [193, 14],
     ]) L.add('jrt', x, y);
     for (const [x, y] of [[35, 23], [65, 28], [181, 14], [234, 20]]) L.add('hedgehog', x, y);
     for (const [x, y] of [
       [21, 20], [52, 21], [70, 22], [96, 16], [110, 11],
-      [138, 17], [176, 10], [188, 9], [216, 15], [258, 9],
+      [138, 17], [176, 10], [188, 9], [216, 15], [240, 10],
     ]) L.add('parrot', x, y);
 
     for (const [x, y] of [[7, 25], [30, 23], [60, 28], [79, 28], [104, 16], [146, 22], [159, 22], [199, 14], [223, 20], [251, 14]]) L.add('heart', x, y);

@@ -50,15 +50,15 @@ defineLevel({
     block(13, 97); block(21, 97); block(30, 79); block(9, 61); block(22, 61); block(24, 43); block(14, 25); block(25, 7);
 
     // lukrowe kolce
-    L.spikes(24, 25, 115);
+    L.spikes(31, 32, 115);
     L.spikes(18, 19, 97);
     L.spikes(11, 12, 61);
     L.spikes(38, 39, 43);
     L.spikes(38, 39, 7);
 
     // wrogowie
-    L.add('dachshund', 12, 115);
-    L.add('jrt', 22, 115);
+    L.add('dachshund', 36, 115);
+    L.add('jrt', 43, 115);
     L.add('hedgehog', 16, 97);
     L.add('parrot', 28, 86);
     L.add('frog', 33, 79);
@@ -78,7 +78,7 @@ defineLevel({
     L.add('parrot', 30, 3);
 
     // serca
-    for (const [x, y] of [[20, 115], [23, 97], [27, 79], [25, 61], [22, 43], [23, 25], [26, 7]]) L.add('heart', x, y);
+    for (const [x, y] of [[29, 115], [23, 97], [27, 79], [25, 61], [22, 43], [23, 25], [26, 7]]) L.add('heart', x, y);
     // prezenty
     for (const [x, y] of [[44, 115], [38, 109], [18, 82], [43, 77], [8, 49], [40, 42], [4, 24], [35, 5]]) L.add('gift', x, y);
     // sekret: półeczka za schodami piętra 1
@@ -86,12 +86,27 @@ defineLevel({
     L.add('cake', 44, 102);
 
     L.add('checkpoint', 25, 96, { n: 1 });
-    L.add('checkpoint', 25, 78, { n: 2 });
+    L.add('checkpoint', 44, 78, { n: 2 });
     L.add('checkpoint', 27, 60, { n: 3 });
     L.add('checkpoint', 21, 42, { n: 4 });
     L.add('checkpoint', 25, 24, { n: 5 });
     L.add('checkpoint', 24, 6, { n: 6 });
     L.add('checkpoint', 47, 6, { n: 7 });
+
+    // pokój 12 "Teleporty" (trasa główna): mur sięga spodu półki 98, więc tylko portal go omija
+    L.wall(16, 99, 115);
+    L.add('warp', 10, 115, { pair: 'blue' });
+    L.add('warp', 20, 115, { pair: 'blue' });
+    L.add('crate', 7, 115);
+    L.add('plate', 21, 115, { color: 'a' });
+    L.add('gate', 24, 112, { h: 4, color: 'a' });
+    L.add('puzzle', 4, 107, { id: 'portal', w: 24, h: 9, goal: { x: 25, y: 112, w: 3, h: 4 }, main: true });
+    // pokój 14 "Działo z kremem" (opcjonalny): korytarz wykuty w skale na prawo od półki 80
+    for (let x = 46; x <= 63; x++) for (let y = 75; y <= 79; y++) L.set(x, y, '.');
+    L.add('crate', 49, 79);
+    L.add('cannon', 63, 79, { dir: -1, period: 120 });
+    L.add('gift', 61, 79);
+    L.add('puzzle', 46, 75, { id: 'dzialo', w: 18, h: 5, goal: { x: 61, y: 76, w: 2, h: 4 }, main: false });
     L.add('caketable', 42, 6);
     L.add('arena', 51, 7, { boss: 'cukiernik' });
     L.add('candle', 72, 7);

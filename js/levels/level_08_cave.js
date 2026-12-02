@@ -59,8 +59,7 @@ defineLevel({
     L.spikes(116, 117, 23);
     L.spikes(139, 140, 19);
     L.spikes(149, 150, 19);
-    L.spikes(172, 173, 21);
-    L.spikes(181, 182, 21);
+    L.spikes(186, 187, 21);
     L.spikes(203, 204, 17);
     L.spikes(213, 214, 17);
     L.spikes(232, 233, 19);
@@ -74,8 +73,8 @@ defineLevel({
     L.add('mplat', 184, 17, { w: 3, axis: 'y', range: 5, speed: 0.5 });
     L.add('mplat', 218, 16, { w: 3, axis: 'x', range: 4, speed: 0.6 });
 
-    for (const [x, y] of [[14, 25], [38, 23], [68, 20], [77, 20], [99, 23], [132, 19], [143, 19], [164, 21], [176, 21], [198, 17], [208, 17], [229, 19], [246, 19]]) L.add('hedgehog', x, y);
-    for (const [x, y] of [[26, 25], [57, 23], [121, 23], [187, 21], [238, 19]]) L.add('dachshund', x, y);
+    for (const [x, y] of [[14, 25], [38, 23], [68, 20], [77, 20], [99, 23], [132, 19], [143, 19], [164, 21], [160, 21], [198, 17], [208, 17], [229, 19], [200, 17]]) L.add('hedgehog', x, y);
+    for (const [x, y] of [[26, 25], [57, 23], [121, 23], [187, 21], [210, 17]]) L.add('dachshund', x, y);
     for (const [x, y] of [[86, 20], [153, 19], [218, 17]]) L.add('jrt', x, y);
 
     for (const [x, y] of [[7, 25], [33, 23], [63, 20], [94, 23], [126, 19], [158, 21], [191, 17], [224, 19]]) L.add('heart', x, y);
@@ -91,10 +90,41 @@ defineLevel({
     L.add('checkpoint', 66, 20, { n: 2 });
     L.add('checkpoint', 97, 23, { n: 3 });
     L.add('checkpoint', 128, 19, { n: 4 });
-    L.add('checkpoint', 160, 21, { n: 5 });
-    L.add('checkpoint', 193, 17, { n: 6 });
-    L.add('checkpoint', 226, 19, { n: 7 });
-    L.add('checkpoint', 252, 19, { n: 8 });
+    L.add('checkpoint', 130, 17, { n: 5 });
+    L.add('checkpoint', 160, 21, { n: 6 });
+    L.add('checkpoint', 193, 17, { n: 7 });
+    L.add('checkpoint', 226, 19, { n: 8 });
+    L.add('checkpoint', 235, 19, { n: 9 });
+    L.add('checkpoint', 252, 19, { n: 10 });
+
+    // Optional room "Zapalnik" (x 135-150): rock shelf above the main floor, reached by steps 129-134.
+    // Barrels 138, 141, 144, 146 (gaps 3, 3, 2): push the 2nd one tile and the 1st two tiles right -> gaps of 2.
+    // One tough crack column (148, rows 10-12) closes the chamber 149-150 with the gift.
+    L.plat(129, 18, 3);
+    L.plat(132, 16, 3);
+    L.plat(133, 14, 2);
+    L.plat(135, 13, 17, '#');
+    L.wall(148, 0, 9);
+    L.wall(151, 0, 12);
+    L.add('crack', 148, 10, { w: 1, h: 3, tough: true });
+    for (const x of [138, 141, 144, 146]) L.add('barrel', x, 12);
+    L.add('gift', 150, 12);
+    L.add('puzzle', 135, 8, { id: 'zapalnik', w: 16, h: 5, goal: { x: 149, y: 8, w: 2, h: 5 }, main: false });
+
+    // Main-route room "Wysadzanie" (x 236-249): rock curtain above a plug of tough cracks (246-247, rows 17-19).
+    L.wall(246, 0, 16); L.wall(247, 0, 16);
+    L.add('crack', 246, 17, { w: 2, h: 3, tough: true });
+    L.add('barrel', 239, 19);
+    L.add('puzzle', 236, 12, { id: 'wysadzanie', w: 14, h: 8, goal: { x: 248, y: 12, w: 2, h: 8 }, main: true });
+    // Main-route room "Głaz na płytę" (x 167-183): dig the dirt (173-174), the boulder drops onto the plate in the shaft (174), gate 178 opens.
+    for (let x = 169; x <= 173; x++) { L.set(x, 22, '.'); L.set(x, 23, 'G'); }
+    L.set(174, 23, '.'); L.set(174, 24, '.');
+    L.add('dirt', 173, 22, { w: 2, h: 1 });
+    L.add('boulder', 174, 21);
+    L.add('plate', 174, 24, { color: 'a' });
+    L.wall(178, 0, 18);
+    L.add('gate', 178, 19, { h: 3, color: 'a' });
+    L.add('puzzle', 167, 15, { id: 'glaz', w: 17, h: 12, goal: { x: 179, y: 18, w: 5, h: 4 }, main: true });
     L.add('arena', 254, 19, { boss: 'nietoperz' });
     L.add('candle', 275, 19);
   },
