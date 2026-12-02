@@ -1,0 +1,6 @@
+tests/out/
+node_modules/
+package-lock.json
+promo/*.pdf
+promo/*.png
+promo/shots/

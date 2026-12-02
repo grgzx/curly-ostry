@@ -1,23 +1,42 @@
-// Rutyna po zmianie w grze: składnia, zgodność nazwy cache, pełne testy. Wypisuje kilka linii zamiast całego logu.
-// npm run done [-- --skip-tests]   (log pełnych testów: katalog tymczasowy systemu, plik curly-ostry-full.log)
+// Rutyna po zmianie w grze: składnia, zgodność cache, kompletność js/files.js i testy.
+// npm run done [-- --bump] [-- --fast] [-- --skip-tests]
+//   --bump        automatycznie podbija wersję CACHE w sw.js
+//   --fast        uruchamia tylko structure.test.js + testy pasujące do zmienionych plików z git diff
+//   --skip-tests  pomija testy
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { summarize } = require('./summary');
+const { summarize, details } = require('./summary');
 
 const root = path.join(__dirname, '..');
+const argv = process.argv.slice(2);
 let bad = 0;
 const say = (ok, msg) => { console.log((ok ? '✔ ' : '✖ ') + msg); if (!ok) bad++; };
+
+const swPath = path.join(root, 'sw.js');
+let swSrc = fs.readFileSync(swPath, 'utf8');
+if (argv.includes('--bump')) {
+  const next = swSrc.replace(/const CACHE = 'curly-ostry-v(\d+)'/, (_, n) => `const CACHE = 'curly-ostry-v${Number(n) + 1}'`);
+  if (next === swSrc) { console.log('✖ Nie udało się podbić CACHE w sw.js'); process.exit(1); }
+  swSrc = next;
+  fs.writeFileSync(swPath, swSrc);
+}
+const sw = /const CACHE = '([^']+)'/.exec(swSrc)[1];
 
 const check = spawnSync('npm', ['run', 'check', '--silent'], { cwd: root, encoding: 'utf8' });
 say(check.status === 0, 'składnia (npm run check)' + (check.status ? '\n' + (check.stderr || check.stdout).slice(0, 600) : ''));
 
-const sw = /const CACHE = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'))[1];
-const dev = fs.readFileSync(path.join(root, 'DEVELOPMENT.md'), 'utf8');
-say(dev.includes(sw), 'cache w sw.js (' + sw + ') ' + (dev.includes(sw) ? 'jest też w DEVELOPMENT.md' : 'NIE występuje w DEVELOPMENT.md, podbij oba'));
+const diffBase = spawnSync('git', ['rev-parse', '--verify', 'origin/master'], { cwd: root, encoding: 'utf8' }).status === 0 ? 'origin/master' : 'HEAD';
+const diffCommitted = (spawnSync('git', ['diff', '--name-only', diffBase], { cwd: root, encoding: 'utf8' }).stdout || '').split('\n');
+const diffWork = (spawnSync('git', ['diff', '--name-only', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout || '').split('\n');
+const untracked = (spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).stdout || '').split('\n');
+const changed = [...new Set([...diffCommitted, ...diffWork, ...untracked].map(s => s.trim()).filter(Boolean))];
+const jsTouched = changed.some(f => f.startsWith('js/') || f === 'index.html');
+const swTouched = changed.includes('sw.js') || argv.includes('--bump');
+say(!jsTouched || swTouched, 'cache w sw.js (' + sw + ')' + (!jsTouched || swTouched ? '' : ' NIE został podbity przy zmianie w js/ (użyj: npm run bump)'));
 
-const files = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.test.js')).map(f => path.join('tests', f));
+const allTests = fs.readdirSync(path.join(root, 'tests')).filter(f => f.endsWith('.test.js'));
 const all = fs.readFileSync(path.join(root, 'js', 'files.js'), 'utf8');
 const missing = [];
 (function walk(d) {
@@ -28,14 +47,45 @@ const missing = [];
 })('js');
 say(!missing.length, 'wszystkie pliki js/ są w js/files.js' + (missing.length ? ': brak ' + missing.join(', ') : ''));
 
-if (!process.argv.includes('--skip-tests')) {
+const LEVEL_TEST_MAP = {
+  'level_01_jungle': ['gameplay.test.js'],
+  'level_02_jungle': ['levels_3_6.test.js'],
+  'level_03_jungle': ['gameplay.test.js', 'puzzle_room_03.test.js'],
+  'level_04_beach': ['levels_3_6.test.js', 'puzzle_room_04.test.js'],
+  'level_05_beach': ['levels_3_6.test.js', 'puzzle_room_05.test.js'],
+  'level_06_city': ['level_07.test.js', 'puzzle_room_06.test.js', 'funfair.test.js'],
+  'level_07_starry': ['levels_3_6.test.js', 'puzzle_room_07.test.js'],
+  'level_08_cave': ['level_08.test.js', 'puzzle_room_08a.test.js', 'puzzle_room_08b.test.js'],
+  'level_09_cubist': ['level_09.test.js', 'puzzle_room_09.test.js', 'puzzle_room_09b.test.js'],
+  'level_10_tower': ['level_10.test.js', 'puzzle_room_10a.test.js', 'puzzle_room_10b.test.js'],
+  'level_11_tower': ['boss.test.js'],
+};
+
+if (!argv.includes('--skip-tests')) {
+  let files = allTests.map(f => path.join('tests', f));
+  if (argv.includes('--fast')) {
+    const pick = new Set(['structure.test.js']);
+    const workChanged = [...new Set([...diffWork, ...untracked].map(s => s.trim()).filter(Boolean))];
+    const scope = workChanged.length ? workChanged : changed;
+    for (const f of scope) {
+      if (f.startsWith('tests/') && f.endsWith('.test.js')) pick.add(path.basename(f));
+      const base = path.basename(f, '.js').replace(/_(data|draw|logic)$/, '');
+      if (LEVEL_TEST_MAP[base]) LEVEL_TEST_MAP[base].forEach(t => pick.add(t));
+      for (const t of allTests) if (t.includes(base)) pick.add(t);
+      if (f.startsWith('js/puzzle/')) for (const t of allTests) if (t.startsWith('puzzle')) pick.add(t);
+      if (f === 'js/game.js' || f.startsWith('js/core/')) ['core.test.js', 'gameplay.test.js', 'screens.test.js'].forEach(t => pick.add(t));
+      if (f === 'js/screens/title.js') ['screens.test.js', 'hidden_start.test.js', 'core.test.js'].forEach(t => pick.add(t));
+    }
+    files = [...pick].map(f => path.join('tests', f));
+  }
   const log = path.join(os.tmpdir(), 'curly-ostry-full.log');
-  console.log('… testy (' + files.length + ' plików, to potrwa kilkanaście minut)');
+  console.log('… testy (' + files.length + ' plików' + (argv.includes('--fast') ? ', tryb --fast (częściowy): ' + files.join(' ') : ', pełny bieg') + ')');
   const r = spawnSync('node', ['--test', '--test-concurrency=2', ...files], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 29 });
-  fs.writeFileSync(log, (r.stdout || '') + (r.stderr || ''));
-  const s = summarize(fs.readFileSync(log, 'utf8'));
+  const text = (r.stdout || '') + (r.stderr || '');
+  fs.writeFileSync(log, text);
+  const s = summarize(text);
   say(s.fail === 0 && s.tests > 0, s.line);
-  if (s.failed.length) console.log(s.failed.map(x => '    ' + x).join('\n') + '\n  Pełny log: ' + log);
+  if (s.failed.length) console.log(details(text, s.failed) + '\n  Pełny log: ' + log);
 }
 console.log(bad ? 'WYNIK: są błędy, nie wypychaj' : 'WYNIK: wszystko zielone, można commitować i wypchnąć');
 process.exit(bad ? 1 : 0);

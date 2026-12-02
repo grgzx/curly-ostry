@@ -7,7 +7,9 @@
     "check": "find js sw.js -name \"*.js\" | while read f; do node --check \"$f\" || exit 1; done",
     "test": "node --test tests/",
     "t": "node tools/t.js",
-    "done": "node tools/done.js"
+    "done": "node tools/done.js",
+    "fast": "node tools/done.js --fast",
+    "bump": "node tools/done.js --bump --skip-tests"
   },
   "devDependencies": {
     "playwright-core": "^1.50.0"
