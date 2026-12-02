@@ -116,7 +116,7 @@ const Game = {
     return true;
   },
 
-  start(i, twoPlayers) {
+  start(i, twoPlayers, keepPuz) {
     this.maxHp = Math.max(3, Math.min(MAX_HP, Save.read().maxHp || 3));
     Engine.setSolo(!twoPlayers);
     this.levelIndex = i;
@@ -143,6 +143,7 @@ const Game = {
       const def = THINGS[t.type];
       if (def && def.init) def.init(this, t);
     }
+    Puzzle.init(this, keepPuz);
     Camera.x = 0; Camera.y = 0;
     this.state = 'play';
     this.paused = false;
@@ -150,7 +151,7 @@ const Game = {
 
   retry() {
     const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, time: this.time, taken: this.level.things.map(t => t.taken) };
-    this.start(this.levelIndex, this.twoPlayers);
+    this.start(this.levelIndex, this.twoPlayers, keep.cx === null ? null : this.puzState);
     if (keep.cx === null) return;
     this.maxHp = keep.maxHp; this.cakeGot = keep.cakeGot;
     for (const p of this.players) p.hp = this.maxHp;
@@ -175,6 +176,7 @@ const Game = {
     p.dead = false; p.invuln = 120; p.hook = null;
     p.h = 20; p.ducking = false; p.fall = false; p.boom = null;
     Audio_.play('respawn');
+    Puzzle.onRespawn(this);
   },
 
   musicInput() {
@@ -230,6 +232,7 @@ const Game = {
         if (!t.taken && def && def.collide) def.collide(this, p, t);
       }
       this.ridePlatforms(p);
+      Puzzle.collide(this, p);
       if (p.fall) {
         p.fall = false;
         p.hp--;
@@ -240,6 +243,8 @@ const Game = {
       this.checkHazards(p);
       this.checkThings(p);
     }
+
+    Puzzle.update(this);
 
     if (this.players.every(p => p.dead)) {
       if (++this.deadT > 70) { this.state = 'gameover'; this.overT = 40; }
@@ -471,6 +476,7 @@ const Game = {
       const def = THINGS[t.type];
       if (!t.taken && def && def.draw) def.draw(ctx, t, this);
     }
+    Puzzle.draw(ctx, this);
     for (const e of this.enemies) if (!e.dead) e.draw(ctx);
     if (this.boss) this.boss.draw(ctx);
     if (this.miniboss) this.miniboss.draw(ctx);
@@ -490,6 +496,7 @@ const Game = {
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
     MathGates.drawHUD(ctx, this);
     Neon.drawHUD(ctx, this);
+    Puzzle.drawHud(ctx, this);
     if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) this.drawPause(ctx);
   },

@@ -38,14 +38,12 @@ defineLevel({
     L.add('vine', 200, 19, { len: 44 });
 
     // platformy nad plażą
-    L.log(54, 24, 3);
     L.log(89, 23, 3);
     L.log(126, 19, 3);
     L.log(178, 23, 3);
     L.log(211, 19, 3);
 
     L.spikes(31, 32, 26);
-    L.spikes(60, 61, 25);
     L.spikes(68, 69, 25);
     L.spikes(101, 102, 24);
     L.spikes(121, 122, 20);
@@ -54,12 +52,25 @@ defineLevel({
     L.spikes(218, 219, 20);
     L.spikes(233, 234, 26);
 
-    for (const [x, y] of [[16, 26], [56, 25], [98, 24], [124, 20], [137, 25], [182, 24], [214, 20], [236, 26]]) L.add('dachshund', x, y);
-    for (const [x, y] of [[28, 26], [48, 25], [64, 25], [92, 24], [118, 20], [139, 25], [141, 25], [175, 24], [188, 24], [208, 20], [240, 26]]) L.add('frog', x, y);
+    for (const [x, y] of [[16, 26], [88, 24], [98, 24], [124, 20], [137, 25], [182, 24], [214, 20], [236, 26]]) L.add('dachshund', x, y);
+    for (const [x, y] of [[28, 26], [66, 25], [92, 24], [118, 20], [139, 25], [141, 25], [175, 24], [188, 24], [208, 20], [240, 26]]) L.add('frog', x, y);
+
+    // pokój „Zrzut na płytę” (x 43..63): schodki 1 i 2, półka (x 47..50) ze skrzynią na krawędzi, płyta u stóp półki,
+    // schodki 1 i 2 po prawej (powrót na półkę po przeskoczeniu skrzyni) i krata (x 58) w murze do nieba
+    L.wall(45, 25, 25);
+    L.wall(46, 24, 25);
+    for (let x = 47; x <= 50; x++) L.wall(x, 23, 25);
+    L.wall(52, 25, 25);
+    L.wall(53, 24, 25);
+    L.wall(58, 0, 22);
+    L.add('puzzle', 43, 16, { id: 'zrzut', w: 21, h: 11, goal: { x: 59, y: 22, w: 5, h: 4 }, main: true });
+    L.add('crate', 50, 22);
+    L.add('plate', 51, 25, { color: 'a' });
+    L.add('gate', 58, 23, { h: 3, color: 'a' });
 
     L.add('pattern', 154, 24, { gy: 26 }); // tablica z ciągiem na płaskim odcinku 148–160
     L.add('heart', 8, 26);
-    L.add('heart', 52, 25);
+    L.add('heart', 61, 25);
     L.add('heart', 95, 24);
     L.add('heart', 116, 20);
     L.add('heart', 158, 25);

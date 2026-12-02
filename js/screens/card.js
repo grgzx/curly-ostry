@@ -10,7 +10,7 @@ const Card = (() => {
     { sprite: 'dachshund2', lines: ['Kong kazał mi biegać szybciej.', 'Więc się turlam. Wychodzi szybciej.'] },
     { sprite: 'jrt', lines: ['Kong obiecał mi watę cukrową.', 'Od tego czasu nie umiem usiedzieć.'] },
     { sprite: 'hedgehog', lines: ['Kong kazał mi pilnować neonów.', 'Dotknąłem jednego. Teraz błyszczę.'] },
-    { sprite: 'dachshund', lines: ['Kong chciał kogoś do wąskich nor.', 'Jamnik pasuje. Ogon trochę mniej.'] },
+    { sprite: 'dachshund', lines: ['Kong chciał kogoś do wąskich nor.', 'Pasuję idealnie.'] },
     { sprite: 'frog', lines: ['Kong obiecał mi wielki staw.', 'Jest kałuża. Ale za to głęboka.'] },
     { sprite: 'parrot', lines: ['Kong kazał mi wołać „Stój, tort!”.', 'Sam nigdy nie stoi. Ucieka z nim.'] },
     { sprite: 'kong', lines: ['Banany? Poproszę. Tort oddam,', 'ale dopiero po jeszcze jednym.'] },

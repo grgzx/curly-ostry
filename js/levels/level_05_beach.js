@@ -44,18 +44,35 @@ defineLevel({
     L.log(139, 19, 3);
     L.log(195, 22, 3);
 
+    // opcjonalny pokój „Piętrowy mur” (151–166): trasa główna biegnie mostem nad nim (kłody 148–152, most 153–166).
+    // Półka (153–158) ma sufit tuż nad głową, więc sama nie daje dostępu do muru 160–161 (4 kafle); skrzynia spod półki
+    // idzie pod mur (kol. 159), druga spada na nią z krawędzi półki: stos 2 skrzyń, z którego da się wskoczyć na mur.
+    L.log(148, 24, 2);
+    L.log(150, 22, 2);
+    L.log(152, 20, 1);
+    L.plat(153, 18, 14, '#');
+    L.wall(166, 19, 25);
+    L.set(151, 25, '#'); // stopień przed półką
+    L.plat(153, 23, 6, '#'); // półka 153–158
+    L.plat(153, 20, 6, '#'); // sufit nad półką
+    for (let x = 160; x <= 161; x++) L.wall(x, 22, 25); // mur
+    L.set(162, 25, '#'); L.wall(163, 24, 25); // schodki w komorze: powrót na mur
+    L.add('puzzle', 151, 20, { id: 'pietrowy', w: 16, h: 6, goal: { x: 162, y: 21, w: 4, h: 5 }, main: false });
+    L.add('crate', 155, 25);
+    L.add('crate', 156, 22);
+    L.add('gift', 165, 25);
+
     L.spikes(24, 25, 27);
     L.spikes(37, 38, 27);
     L.spikes(74, 75, 25);
     L.spikes(107, 108, 24);
     L.spikes(133, 134, 20);
-    L.spikes(159, 160, 25);
     L.spikes(189, 190, 23);
     L.spikes(215, 216, 20);
 
     for (const [x, y] of [[10, 27], [33, 27], [113, 24]]) L.add('dachshund', x, y);
-    for (const [x, y] of [[70, 25], [104, 24], [130, 20], [156, 25], [186, 23], [212, 20]]) L.add('rolldog', x, y);
-    for (const [x, y] of [[18, 27], [42, 27], [78, 25], [110, 24], [136, 20], [162, 25], [180, 23], [192, 23], [218, 20]]) L.add('frog', x, y);
+    for (const [x, y] of [[70, 25], [104, 24], [130, 20], [52, 25], [186, 23], [212, 20]]) L.add('rolldog', x, y);
+    for (const [x, y] of [[18, 27], [42, 27], [78, 25], [110, 24], [136, 20], [97, 24], [180, 23], [192, 23], [218, 20]]) L.add('frog', x, y);
 
     L.add('bikeshop', 124, 19); // wypożyczalnia rowerów (podgra: wyścig), płaski odcinek 121–142
     L.add('heart', 6, 27);
@@ -63,7 +80,7 @@ defineLevel({
     L.add('heart', 64, 25);
     L.add('heart', 101, 24);
     L.add('heart', 127, 20);
-    L.add('heart', 153, 25);
+    L.add('heart', 149, 25);
     L.add('heart', 183, 23);
     L.add('heart', 209, 20);
     L.add('gift', 82, 23);
@@ -74,7 +91,7 @@ defineLevel({
     L.add('checkpoint', 40, 26, { n: 1 });
     L.add('checkpoint', 78, 24, { n: 2 });
     L.add('checkpoint', 114, 23, { n: 3 });
-    L.add('checkpoint', 152, 24, { n: 4 });
+    L.add('checkpoint', 147, 24, { n: 4 });
     L.add('checkpoint', 187, 22, { n: 5 });
     L.add('checkpoint', 230, 25, { n: 6 });
     L.add('checkpoint', 236, 25, { n: 7 });

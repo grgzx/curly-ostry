@@ -5,13 +5,15 @@
 // bramy i tak są otwarte, plansza „Spróbuj jeszcze raz!” czeka na banan (po ok. 4 s znika). Esc to zwykła pauza poziomu.
 const MathGates = (() => {
   const MAX_ERRORS = 3, GATE_TRIES = 2, TASK_T = 600, MISS_T = 35, REVEAL_T = 100, WON_T = 220, RETRY_T = 240, RETRY_LOCK = 30;
+  // Bąble jednego gracza dzieli 24 px przerwy; w 2P bąble drugiego gracza leżą pośrodku tych przerw.
+  const BUBBLE_STEP = 48;
   const gates = game => game.level.things.filter(t => t.type === 'mathgate');
   const rolls = () => Array.from({ length: 4 }, () => Engine.rand());
   const fresh = () => ({ opened: 0, errors: 0, active: null, done: false, lost: false, first: false, endT: 0, t: 0 });
 
   function bubbles(game, t) {
     return game.players.flatMap((p, n) => t.task.choices.map((value, i) => ({
-      owner: p, value, x: t.x - 82 + i * 30, y: t.y - 6 - i * 8 - n * 16, w: 24, h: 14,
+      owner: p, value, x: t.x - 134 + i * BUBBLE_STEP + n * 24, y: t.y - 6 - i * 10 - n * 14, w: 24, h: 14,
     })));
   }
 
@@ -49,7 +51,7 @@ const MathGates = (() => {
   }
 
   function nearGate(game, t) {
-    return game.players.some(p => !p.dead && Math.abs(p.cx - t.x) < 112 && Math.abs(p.cy - t.y - 16) < 72);
+    return game.players.some(p => !p.dead && Math.abs(p.cx - t.x) < 160 && Math.abs(p.cy - t.y - 16) < 72);
   }
 
   function open(game, t, m) {
@@ -166,7 +168,7 @@ const MathGates = (() => {
         p.x = p.cx < t.x + 8 ? t.x - p.w : t.x + 16; p.vx = 0;
       }
     },
-    box: t => ({ x: t.x - 90, y: t.y - 34, w: 110, h: 66 }),
+    box: t => ({ x: t.x - 150, y: t.y - 34, w: 170, h: 66 }),
     onTouch(game, p) {
       if (!game.level.math.lost || !Engine.hit(p.id, 'down')) return;
       restart(game, true);

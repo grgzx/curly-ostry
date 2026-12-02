@@ -19,6 +19,11 @@ defineLevel({
     L.waterfall(201, 201, 8, 27);
     L.start = { x: 2, y: 26 };
 
+    // pokój „Schodek”: mur 3 kafle (x 18..19), skrzynię trzeba przepchnąć pod mur i wejść na nią
+    for (let y = 25; y <= 27; y++) { L.set(18, y, '#'); L.set(19, y, '#'); }
+    L.add('puzzle', 4, 18, { id: 'schodek', w: 24, h: 10, goal: { x: 21, y: 24, w: 7, h: 4 }, main: true });
+    L.add('crate', 10, 27);
+
     [[26, 'R'], [24, 'L'], [22, 'R'], [20, 'L'], [18, 'R'], [16, 'L'], [14, 'R']].forEach(([r, s]) => L.log(s === 'R' ? 36 : 30, r, 4));
     [[18, 'R'], [16, 'L'], [14, 'R'], [12, 'L'], [10, 'R']].forEach(([r, s]) => L.log(s === 'R' ? 122 : 115, r, 4));
 
@@ -50,7 +55,7 @@ defineLevel({
     L.add('vine', 168, 3, { len: 56 });
     L.add('vine', 171, 3, { len: 56 });
 
-    for (const x of [14, 24]) L.add('dachshund', x, 27);
+    for (const x of [32, 35]) L.add('dachshund', x, 27);
     for (const x of [46, 52, 73, 78]) L.add('dachshund', x, 11);
     for (const x of [85, 92, 96]) L.add('dachshund', x, 19);
     for (const x of [108, 113, 118]) L.add('dachshund', x, 19);
@@ -71,13 +76,14 @@ defineLevel({
     L.add('heart', 156, 6);
     L.add('heart', 196, 6);
     L.add('heart', 224, 26);
-    L.add('checkpoint', 42, 10, { n: 1 });
-    L.add('checkpoint', 84, 18, { n: 2 });
-    L.add('checkpoint', 128, 6, { n: 3 });
-    L.add('checkpoint', 175, 6, { n: 4 });
-    L.add('checkpoint', 203, 26, { n: 5 });
-    L.add('checkpoint', 235, 10, { n: 6 });
-    L.add('checkpoint', 262, 10, { n: 7 });
+    L.add('checkpoint', 3, 26, { n: 1 });
+    L.add('checkpoint', 42, 10, { n: 2 });
+    L.add('checkpoint', 84, 18, { n: 3 });
+    L.add('checkpoint', 128, 6, { n: 4 });
+    L.add('checkpoint', 175, 6, { n: 5 });
+    L.add('checkpoint', 203, 26, { n: 6 });
+    L.add('checkpoint', 235, 10, { n: 7 });
+    L.add('checkpoint', 262, 10, { n: 8 });
     L.add('arena', 266, 11, { boss: 'jamnik' });
     L.add('candle', 287, 11);
   },

@@ -47,6 +47,7 @@ const Engine = (() => {
     return list.some(c => pressed[c]);
   }
   function keyHit(code) { return !!pressed[code]; }
+  function keyDown(code) { return !!keys[code]; }
   // dowolny klawisz (także wirtualny) świeżo naciśnięty w tej klatce, z pominięciem kodów z listy `except`
   function anyKeyHit(except) {
     for (const k in pressed) if (pressed[k] && !(except && except.includes(k))) return true;
@@ -110,7 +111,7 @@ const Engine = (() => {
   }
 
   return {
-    canvas, held, hit, keyHit, anyKeyHit, setSolo, start, stats, virtualPress, virtualRelease, virtualTap,
+    canvas, held, hit, keyHit, keyDown, anyKeyHit, setSolo, start, stats, virtualPress, virtualRelease, virtualTap,
     get scale() { return scale; },
     get frame() { return frameNo; },
     step, seed, rand,

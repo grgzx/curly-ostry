@@ -250,6 +250,10 @@ test('tabliczka: łuk nie zasłania tablicy, stojącej małpy ani kolców; każd
     const a = result.layout[i], b = result.layout[j];
     assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, 'bąble obu graczy nie nachodzą na siebie');
   }
+  for (const owner of [0, 1]) {
+    const own = result.layout.slice(owner * 3, owner * 3 + 3).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < own.length; i++) assert.ok(own[i].x - (own[i - 1].x + own[i - 1].w) >= 20, 'bąble jednego gracza leżą za blisko siebie');
+  }
   for (const hit of result.hits) assert.equal(hit.reached, true, JSON.stringify(hit));
   await g.page.evaluate(() => {
     const gate = mathTest.gates()[0]; gate.open = false;

@@ -5,7 +5,7 @@ const { JUNGLE_HASHES } = require('./theme_kit');
 
 // Skróty kadrów dżungli (patrz theme_kit.js), zdjęte w chrome-headless-shell; inna przeglądarka może dać inny antyaliasing.
 const JUNGLE_REF = {
-  'jungle-1:vine': 'dc5c7e12', 'jungle-1:mplat': '4e2750d2', 'jungle-1:log': '8169fdd8', 'jungle-1:fall': 'ca6bbffe',
+  'jungle-1:vine': '606fcf05', 'jungle-1:mplat': '4e2750d2', 'jungle-1:log': 'df2b1a20', 'jungle-1:fall': 'db3fd851',
   'jungle-2:vine': 'b4f6f5eb', 'jungle-2:mplat': 'f3719c1e', 'jungle-2:log': 'e6b12cda', 'jungle-2:fall': 'd7d3a608',
   sheet: 'd522c42c',
 };

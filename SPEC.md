@@ -262,7 +262,8 @@ Pomysł: **bramy z działaniem i odpowiedzi do ustrzelenia bananem**, czyli to, 
 - W jaskini są **kamienne bramy** z działaniem na tablicy, np. `7 × 8 = ?`. Obok bramy unosi się **kilka świecących liczb** (np. 54, 56, 63) w bąblach. Trzeba **trafić bananem w poprawną liczbę**. Brama się otwiera. Trafienie złej liczby: bąbel pęka z „echo” i brama się nie otwiera, pojawia się następny zestaw (po kilku błędach brama podpowiada: pokazuje wynik tabliczki w formie np. 7 + 7 + … ).
 - **Poziom trudności rośnie z postępem poziomu:** pierwsze bramy ×2, ×5, ×10, potem ×3, ×4, ×6, na końcu ×7, ×8, ×9 i działania do 10 × 10 = 100 (cała tabliczka). Odpowiedzi błędne są wiarygodne (np. wynik sąsiedniego mnożenia: 7 × 8 = 54 zamiast 56, odwrócone cyfry).
 - **Bramy blokują drogę** w głąb jaskini (ok. 6–8 bram na poziom). Poziom da się ominąć bramą alternatywną (trudniejszy skok z kolcami), więc matematyka nie jest przymusem, ale tańszą drogą.
-- W 2P każdy gracz ma swoje bąble (kolor bananów): poprawna odpowiedź jednego otwiera bramę dla obu.
+- **Rozstaw bąbli:** liczby są rozłożone szeroko, co 48 px (kula banana ma 24 px szerokości, więc przerwa między bąblami jednego gracza to 24 px) i wznoszą się łukiem, tak żeby dało się trafić w jedną bez zahaczenia o sąsiednią. Układ zajmuje ok. 130 px na lewo od bramy; działanie na tablicy i bąble pokazują się, gdy gracz jest bliżej niż 160 px.
+- W 2P każdy gracz ma swoje bąble (kolor bananów): poprawna odpowiedź jednego otwiera bramę dla obu. Bąble drugiego gracza leżą pośrodku przerw między bąblami pierwszego i są o 14 px niżej.
 - **Technika:** nowy typ obiektu poziomu `mathgate` z `a`, `b` (czynniki), tworzony w `js/actors/math.js` jako wpis w `THINGS`, reuse bumerangu z `entities.js`. Bez nowego stanu gry, bo to element poziomu. Generator zadań i dystraktorów jest w danych i testowany osobno.
 
 #### Podgra 3 — ortografia po polsku (poziom 2, dżungla z papugą)
@@ -325,7 +326,7 @@ Jaskinia staje się **galerią malowideł**: poziom 9 dostaje oprawę wizualną 
 
 Poziom 7 ma tło w stylu „Gwiaździstej nocy” Van Gogha (wieś i przedmieście nocą), więc w grze są dwie „galerie”: Van Gogh w mieście, Picasso w jaskini.
 
-### Łamigłówki w stylu Boulder Dash / Robbo (propozycja, do zrobienia)
+### Łamigłówki w stylu Boulder Dash / Robbo (etap 1 zrobiony, reszta do zrobienia)
 
 Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dostają **pokoje-łamigłówki**: miejsca, gdzie trzeba chwilę pomyśleć, zanim się skoczy. Gra dalej jest platformówką czasu rzeczywistego (bez ruchów turowych), a łamigłówki są osadzone w układzie kafli, więc silnik kafli nie zmienia się zasadniczo. Wzór to Robbo (skrzynie, klucze, drzwi, teleporty, magnesy) i Boulder Dash (kamienie spadające, kopanie ziemi).
 
@@ -364,7 +365,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 
 **Legenda szkiców** (widok z boku, jeden znak = kafel; szkice są poglądowe, dokładne wymiary wyjdą z poziomu i z testu rozwiązalności): `#` ściana, `.` pusto, `@` start małpy, `B` skrzynia, `P` płyta, `D` brama, `>` wyjście, `C` kruchy blok, `o` beczka, `O` głaz, `d` ziemia, `i` lód, `T` teleport, `^` kolce, `~` woda, `G` prezent, `K` klucz, `Z` zamek.
 
-#### Poziom 6 (Miasto: Neonowy Deszcz) — wprowadzenie, jedna skrzynia naraz
+#### Poziom 3 (Dżungla: Prosta Ścieżka, `jungle-1`) — wprowadzenie: jedna skrzynia
 
 **Pokój 1 „Schodek” (trasa główna, 1 ruch).** Mur 3 kafle, jedna skrzynia. Przepchnij ją pod mur, wejdź na nią i skocz.
 ```
@@ -375,6 +376,8 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 #######################
 ```
 
+#### Poziom 4 (Plaża: Bananowa Zatoka) — skrzynia i płyta
+
 **Pokój 2 „Zrzut na płytę” (trasa główna, 1 ruch).** Skrzynia stoi na półce; zepchnięta z krawędzi spada na płytę i trzyma bramę otwartą. Uczy, że skrzynia ma grawitację i że płyta „trzyma”, dopóki coś na niej leży.
 ```
 .......................
@@ -384,11 +387,15 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 #######################
 ```
 
+#### Poziom 5 (Plaża: Fala za Falą) — pierwszy pokój opcjonalny
+
 **Pokój 3 „Piętrowy mur” (opcjonalny, prezent, 3 ruchy).** Mur 4 kafle, dwie skrzynie. Pierwszą przepchnij pod mur, druga leży na półce nad nią: zepchnij ją z półki tak, żeby spadła na pierwszą (stos), wejdź po stosie i skocz. Półkę trzeba postawić tak, aby sama nie dawała dostępu do szczytu muru (inaczej stos jest zbędny; sprawdza to test).
 
-#### Poziom 7 (Miasto: Dachy)
+#### Poziom 6 (Miasto: Neonowy Deszcz) — banan jako narzędzie
 
 **Pokój 4 „Most z bumerangu” (trasa główna, 1 rzut).** Za przepaścią szerokości 6 kafli wisi dźwignia. Rzuć banan z krawędzi: bumerang trafia w dźwignię i wysuwa most, a potem wraca do ręki. Uczy, że banan to narzędzie.
+
+#### Poziom 7 (Miasto: Dachy)
 
 **Pokój 5 „Płyta pod schodkiem” (opcjonalny, prezent, 2 ruchy).** Półka 3 kafle wysoka stoi samotnie, na niej druga skrzynia. Obie płyty są ukryte w układzie: płyta A leży tuż pod prawą ścianą półki, płyta B pod jej lewą krawędzią, a brama otwiera się, gdy obie są wciśnięte. Pierwszą skrzynię pchasz na płytę A: ona jest jednocześnie schodkiem. Wchodzisz po niej na półkę i zrzucasz drugą skrzynię z lewej krawędzi na płytę B. Brama się otwiera. „Aha!”: schodek i płyta to jedna skrzynia.
 
@@ -425,7 +432,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 
 **Pokój 15 „Pokój Torcika” (opcjonalny, złoty kawałek tortu + prezent, 6 ruchów).** Finałowa zagadka pokoju: trzy orzechy (po jednym za płytę, dźwignię i teleport), brama wyjściowa otwiera się, gdy zbierzesz wszystkie. Łączy skrzynię-schodek, płytę, dźwignię i teleport; nie wprowadza nowych elementów. To „pokój Robbo” w czystej formie.
 
-**Podsumowanie rozłożenia:** poziom 6: 3 pokoje (2 na trasie, 1 opcjonalny), 7: 2 (1 + 1), 8: 3 (2 + 1), 9: 3 (1 + 2), 10: 4 (1 + 3), razem **15 pokoi** (6 na trasie, 9 opcjonalnych). Poziomy 1–5 i 11 bez łamigłówek; wyjątek: opcjonalny pokój z jedną skrzynią na poziomie 5, żeby gracz zobaczył ją wcześniej.
+**Podsumowanie rozłożenia (łamigłówki zaczynają się od poziomu 3):** poziom 3: 1 pokój (trasa), 4: 1 (trasa), 5: 1 (opcjonalny), 6: 1 (trasa), 7: 1 (opcjonalny), 8: 3 (2 + 1), 9: 3 (1 + 2), 10: 4 (1 + 3), razem **15 pokoi** (7 na trasie głównej: 1, 2, 4, 6, 8, 9, 12; 8 opcjonalnych: 3, 5, 7, 10, 11, 13, 14, 15). Poziomy 1–2 i 11 (boss) bez łamigłówek. **Stopniowanie:** poziomy 3–5 używają wyłącznie skrzyni, płyty i kraty (gracz uczy się pchać, spadać i stawiać skrzynię na płycie), 6–7 dokładają dźwignię na banan, 8 kruche bloki, beczki, głaz i ziemię, 9 lód, wodę i magnes, 10 teleporty, klucze i działo. Pierwsza skrzynia pojawia się więc już w trzecim poziomie, na trasie głównej, w pokoju, który da się przejść w kilka sekund, żeby nikt nie utknął na początku.
 
 **Nagrody i zapis.** Pokoje opcjonalne dają **prezent** albo **złoty kawałek tortu** (jak podgry, tylko za pierwsze rozwiązanie). Zapis: `lv[id].puz[pokój] = { done, resets }`, a prezenty liczą się do tej samej sumy co z poziomów i podgier. Pokoje na trasie głównej nagrody nie dają.
 
@@ -441,7 +448,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 - **Test:** `tests/puzzle.test.js` przechodzi wszystkie osiągalne stany każdego pokoju (przeszukanie wszerz po pchnięciach) i sprawdza trzy rzeczy: (1) rozwiązanie istnieje ze stanu początkowego, (2) stan ślepy wywołuje komunikat, a po 180 klatkach gracz jest na checkpoincie z pokojem w stanie początkowym i bez utraty tortu, (3) stan rozwiązywalny nigdy nie wywołuje komunikatu.
 
 **Etapy wdrożenia (propozycja).**
-1. `Crate` i płyta z bramą, pokoje 1–2, przycisk R, solver w teście i **detektor ślepego zaułka z odliczaniem 3 s** (musi być od pierwszego etapu, bo bez niego pokój z jedną skrzynią może zablokować grę). Dzięki temu poziom 6 ma pierwszy pokój.
+1. `Crate` i płyta z bramą, pokoje 1–2, przycisk R, solver w teście i **detektor ślepego zaułka z odliczaniem 3 s** (musi być od pierwszego etapu, bo bez niego pokój z jedną skrzynią może zablokować grę). Dzięki temu poziomy 3, 4 i 5 mają swoje pokoje (1, 2 i opcjonalny 3).
 2. Dźwignia na banan i most (pokój 4), kruche bloki i beczki (6–7), głaz i ziemia (8).
 3. Lód (9), woda i pływające skrzynie (10), magnes (11).
 4. Teleporty, klucze, działo (12–14) i pokój finałowy (15).
@@ -449,7 +456,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 **Do rozstrzygnięcia (decyzje Głównego Testera):**
 - **Głaz a „wrogowie giną tylko od banana”:** zasada projektu zabrania skoku na głowę. Proponuję, żeby głaz **nie zabijał** (pokój 8 działa na płytę), a wersja ze zrzutem na jamnika została ewentualnie jako opcjonalny dodatek. Wcześniejszy zapis „miażdży wrogów” należy wtedy uznać za przestarzały.
 - **Ziemia z boku:** kopanie wyłącznie od góry nie działa dla głazu leżącego na ziemi, więc zmieniam na „z boku lub od góry” (patrz słownik).
-- **Skala:** 15 pokoi to dużo pracy przy jednym solverze. Pierwsza wersja może zawierać 6 pokoi na trasie i 3 opcjonalne (3, 7, 13), a reszta dojdzie, jeśli się spodoba.
+- **Skala:** 15 pokoi to dużo pracy przy jednym solverze. Pierwsza wersja może zawierać 7 pokoi na trasie i 3 opcjonalne (3, 7, 13), a reszta dojdzie, jeśli się spodoba.
 - **Komunikat i czas:** 3 sekundy odliczania to decyzja Głównego Testera. Do potwierdzenia: czy napis ma mieć licznik („3… 2… 1…”), czy sam napis, oraz czy po resecie gra ma zachować rozwiązane już elementy w pokoju (propozycja: nie, pokój wraca do początku).
 - **Czy prezenty z pokoi mają zwiększać sumę w finale** (więcej fajerwerków), czy zastępować istniejące ukryte prezenty poziomu. Propozycja: zwiększają.
 
@@ -640,7 +647,7 @@ Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej 
 | ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”, dotyk) i kartki ze zdaniem zwierzaka po poziomach 1–10; wygląd widziany tylko na zrzutach, dotyk na telefonie niesprawdzony |
 | ◐ | Tryb dotyku: przyciski ekranowe P1, wielodotyk, dotyk jako Spacja na ekranach i wybór 1/2 graczy (`js/screens/touch.js`, `tests/touch.test.js`); wygląd, czucie i działanie na prawdziwym telefonie niesprawdzone; w 2P przyciski ma tylko P1 |
 | ◐ | Złoty kawałek tortu (poz. 2, 6–10) i balony (poz. 4, 6–9) rozstawione na poziomach; zapadające się platformy nadal do zrobienia |
-| ○ | Łamigłówki w stylu Robbo / Boulder Dash: skrzynie, płyty, dźwignie, beczki, głazy, lód, teleporty (poziomy 6–10) |
+| ◐ | Łamigłówki w stylu Robbo / Boulder Dash: **etap 1 zrobiony** (skrzynie, płyty, kraty, klawisz R, wykrywanie ślepego zaułka; pokoje 1–3 w poziomach 3–5). Zostają dźwignie, beczki, głazy, lód, woda, magnes, teleporty, klucze, działo (poziomy 6–10) |
 | ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc (po 8 s) wychodzi bez nagrody i kary, a małpy stają po prawej wejścia; wejście włącza się samo za pierwszym razem |
 | ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, jest zdeterminowany, biegnie) |
 | ✔ | Czytelność: ciemny pas pod HUD, panele przegranej ułamków i pasków ciągów, szyldy miasta, kolce-gwiazdki, organy kolejkowe, celebracja strzelnicy |

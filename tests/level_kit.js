@@ -104,7 +104,7 @@ const ANALYZE = () => {
       }
       continue;
     }
-    if (t.type === 'mplat' || t.type === 'vine') continue;
+    if (t.type === 'mplat' || t.type === 'vine' || t.type === 'gate' || t.type === 'puzzle') continue; // krata stoi w murze, pokój to prostokąt
     if (L.solid(tx, ty)) errors.push('wmurowany: ' + t.type + ' @' + tx + ',' + ty);
     let hit = false;
     for (const n of seen) {
