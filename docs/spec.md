@@ -3,7 +3,7 @@
 > Kodowa nazwa projektu: **Curly Ostry** · Tytuł gry: **Curly Monkey: Akcja u Ostrego**
 > Powód powstania: **11. urodziny Ostrego** 🎂
 > Budżet produkcji: **~3 wieczory**
-> Status: decyzje zapadły, speca traktujemy jako plan produkcji. v0.4 zebrała zmiany z testów po pierwszym wydaniu, v0.5 dopisuje stan po poziomach 1–2, automatach, bossie i finale (patrz §18). Stan faktyczny: gra ma 11 poziomów (poziomy 1–10 z mini bossem i łamigłówkami od poziomu 3, poziom 11 to King Kong), 10 podgier, mapę-tort, finał „Sto lat” i tryb dotyku; ◐ w §18 czeka na ocenę testerów. Bieżący stan prac i lista kroków: `DEVELOPMENT.md`. Gra jest hostowana na GitHub Pages.
+> Status: decyzje zapadły, speca traktujemy jako plan produkcji. v0.4 zebrała zmiany z testów po pierwszym wydaniu, v0.5 dopisuje stan po poziomach 1–2, automatach, bossie i finale (patrz [zmiany-po-testach.md](zmiany-po-testach.md)). Stan faktyczny: gra ma 11 poziomów (poziomy 1–10 z mini bossem i łamigłówkami od poziomu 3, poziom 11 to King Kong), 10 podgier, mapę-tort, finał „Sto lat” i tryb dotyku; ◐ w zmiany-po-testach.md czeka na ocenę testerów. Bieżący stan prac i lista kroków: `DEVELOPMENT.md`. Gra jest hostowana na GitHub Pages.
 
 ## Indeks
 
@@ -13,17 +13,16 @@
 | Mechaniki, zdrowie, zbieranie, sterowanie (klawiatura, dotyk) | §7 |
 | Wrogowie | §8 |
 | Poziomy (tabela, tilesety, rozmiary), automaty | §9 |
-| Mini bossy 1–10 i King Kong (poziom 11) | [docs/bossowie.md](docs/bossowie.md) |
-| Podgry i oprawy (wyścig, ortografia, angielski, tabliczka, strzelnica, inwazja, ułamki, kod, kontynenty, wzory, kubizm) | [docs/podgry.md](docs/podgry.md) |
-| Łamigłówki w stylu Boulder Dash / Robbo | [docs/lamiglowki.md](docs/lamiglowki.md) |
+| Mini bossy 1–10 i King Kong (poziom 11) | [bossowie.md](bossowie.md) |
+| Podgry i oprawy (wyścig, ortografia, angielski, tabliczka, strzelnica, inwazja, ułamki, kod, kontynenty, wzory, kubizm) | [podgry.md](podgry.md) |
+| Łamigłówki w stylu Boulder Dash / Robbo | [lamiglowki.md](lamiglowki.md) |
 | Mapa-tort, ekrany, intro, HUD, finał | §11 |
 | Pixel art | §12 |
 | Audio | §13 |
 | Technologia, struktura kodu, zapis, testy | §14 |
-| Statusy zmian po testach: w toku (◐) i otwarte pytania | §18 |
-| Statusy zmian po testach: zrobione (✔) i sprzeczności rozstrzygnięte | [docs/zmiany-po-testach.md](docs/zmiany-po-testach.md) |
-| Plan 3 wieczorów, zakres, decyzje z v0.3 (historyczne) | [docs/decyzje.md](docs/decyzje.md) |
-| Pełna tabela „Stan prac”, lista zrobionych zadań, testy | [docs/stan-prac.md](docs/stan-prac.md), [docs/historia.md](docs/historia.md), [docs/testy.md](docs/testy.md) |
+| Zmiany po testach (v0.4): ✔, ◐, otwarte pytania, sprzeczności rozstrzygnięte | [zmiany-po-testach.md](zmiany-po-testach.md) |
+| Plan 3 wieczorów, zakres, decyzje z v0.3 (historyczne) | [decyzje.md](decyzje.md) |
+| Pełna tabela „Stan prac”, lista zrobionych zadań, testy | [stan-prac.md](stan-prac.md), [historia.md](historia.md), [testy.md](testy.md) |
 
 ---
 
@@ -126,7 +125,7 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 - **Kawałki tortu na trasie** (w kodzie: `heart`) — podniesienie odnawia 1 kawałek (do aktualnego maksimum, 3–5). Wyglądają jak kawałek tortu, nie jak serce.
 - **Banany to broń** (pocisk-bumerang), **nie znajdźki** — nie ma ich na trasie ani w liczniku.
 - **Świece (11)** — cel fabularny, po jednej na koniec poziomu.
-- **Prezenty** — ukryte; im więcej zebranych w całej grze, tym mocniejsze fajerwerki w finale (suma z zapisu). Pierwotny plan to 3 × 11 = 33 ukryte prezenty plus 15 za podgry. Dziś (zliczone w uruchomionej grze) poziomy 1–10 mają po kolei 5, 5, 5, 5, 6, 8, 6, 9, 9 i 10 prezentów, czyli 68, a 10 podgier po 5 daje 50 (patrz [docs/podgry.md](docs/podgry.md), „Nagrody za podgry”), razem 118. Docelową liczbę nadal ustalimy przy doszlifowaniu.
+- **Prezenty** — ukryte; im więcej zebranych w całej grze, tym mocniejsze fajerwerki w finale (suma z zapisu). Pierwotny plan to 3 × 11 = 33 ukryte prezenty plus 15 za podgry. Dziś (zliczone w uruchomionej grze) poziomy 1–10 mają po kolei 5, 5, 5, 5, 6, 8, 6, 9, 9 i 10 prezentów, czyli 68, a 10 podgier po 5 daje 50 (patrz [podgry.md](podgry.md), „Nagrody za podgry”), razem 118. Docelową liczbę nadal ustalimy przy doszlifowaniu.
 
 ### Power-up (jeden, żeby nie rozdmuchiwać zakresu)
 - **Balon** — trzymanie skoku = podwójny skok na baloniku; balon pęka z komicznym „POP!". *Balony stoją na poziomach 4, 6 (dwa), 7, 8 i 9 (sprawdzone w uruchomionej grze); brakuje osobnego „POP” w dźwięku.*
@@ -200,19 +199,19 @@ Na głównej drodze poziomu 3 (kafle 59 i 64, wiersz 10, tuż za pierwszym odcin
 
 ### Mini bossy na końcu poziomów 1–10
 
-Pełny opis (zasady wspólne, tabela bossów, zróżnicowanie zasad trafienia, Ostry w walkach): [docs/bossowie.md](docs/bossowie.md).
+Pełny opis (zasady wspólne, tabela bossów, zróżnicowanie zasad trafienia, Ostry w walkach): [bossowie.md](bossowie.md).
 
 ### Podgry i dodatki
 
-Dziesięć podgier i oprawy (wyścig, ortografia, angielski, tabliczka, strzelnica, inwazja, ułamki, kod, kontynenty, wzory, kubizm): [docs/podgry.md](docs/podgry.md).
+Dziesięć podgier i oprawy (wyścig, ortografia, angielski, tabliczka, strzelnica, inwazja, ułamki, kod, kontynenty, wzory, kubizm): [podgry.md](podgry.md).
 
 ### Łamigłówki w stylu Boulder Dash / Robbo
 
-Słownik elementów, zasady, ślepy zaułek, pokoje poziomów 3–10: [docs/lamiglowki.md](docs/lamiglowki.md).
+Słownik elementów, zasady, ślepy zaułek, pokoje poziomów 3–10: [lamiglowki.md](lamiglowki.md).
 
 ## 10. Boss: King Kong (poziom 11)
 
-Opis walki (fazy, ataki, okna, prezenty, finał): [docs/bossowie.md](docs/bossowie.md), sekcja „Boss: King Kong”.
+Opis walki (fazy, ataki, okna, prezenty, finał): [bossowie.md](bossowie.md), sekcja „Boss: King Kong”.
 
 ## 11. Mapa-tort i ekrany
 
@@ -227,8 +226,8 @@ Opis walki (fazy, ataki, okna, prezenty, finał): [docs/bossowie.md](docs/bossow
    - **Pauza (Esc)** pokazuje: Esc = wróć, Q = wyjdź do menu, M = dźwięk.
    - **Ekran końca poziomu:** czas, rekord („NOWY REKORD!”), prezenty i 5 ostatnich wyników.
 5. **Kartka między poziomami** (po poziomach 1–10, przed mapą-tortem) — ilustracja zwierzaka z poziomu i jedno żartobliwe zdanie bez imion; zwierzaki to „rekruci” King Konga, ale sympatyczni. Zamyka się dowolnym klawiszem lub dotykiem po 1 s, Esc pomija. Stan `card`, `js/screens/card.js`, dane `Card.DATA` (11 zdań).
-6. **Finał** — opis w [docs/bossowie.md](docs/bossowie.md), sekcja „Boss: King Kong”, kod `js/screens/finale.js`.
-7. **Extras** (za 100%) — sala fajerwerków + kostiumy dla Curly. *Jeszcze niezrobione (w kodzie nie ma ekranu extras), patrz „v1.1” w [docs/decyzje.md](docs/decyzje.md).*
+6. **Finał** — opis w [bossowie.md](bossowie.md), sekcja „Boss: King Kong”, kod `js/screens/finale.js`.
+7. **Extras** (za 100%) — sala fajerwerków + kostiumy dla Curly. *Jeszcze niezrobione (w kodzie nie ma ekranu extras), patrz „v1.1” w [decyzje.md](decyzje.md).*
 
 ## 12. Pixel art — kierunek
 
@@ -237,7 +236,7 @@ Opis walki (fazy, ataki, okna, prezenty, finał): [docs/bossowie.md](docs/bossow
 - Styl: grube kontury, czytelne sylwetki, animacje z **odgórnym priorytetem na ogon** (idle = ogon się kręci, huśtawka = ogon napięty). Ogon jest znakiem firmowym Curly — ma być czytelny w ruchu.
 - **Wygląd małp (po uwagach testerów, że były „niemałpowe”):** uszy, pyszczek z jasną maską, jasny brzuch, **ogon zakręcony do góry widoczny na każdej klatce**, ciemny kontur. Curly ma czerwone futro i ciemnobrązową grzywkę z falą, Prosty pomarańczowe futro i krótką, prostą, żołnierską fryzurę (ciemnobrązowy jeżyk z płaskim czubkiem).
 - Lista animacji MVP: idle, bieg (4 klatki), skok, huśtawka (2), rzut bananem (2), trafienie wroga bananem (konfetti), śmiech bossa (3), śpiewanie (finał).
-- **Pipeline assetów:** sprite'y i kafle są **rysowane w kodzie** (pixel-mapy znakowe plus paleta), bez PNG. Pierwotny plan (sprite'y z promptów AI, brudna grafika podmieniana w wieczorze 3) jest w [docs/decyzje.md](docs/decyzje.md).
+- **Pipeline assetów:** sprite'y i kafle są **rysowane w kodzie** (pixel-mapy znakowe plus paleta), bez PNG. Pierwotny plan (sprite'y z promptów AI, brudna grafika podmieniana w wieczorze 3) jest w [decyzje.md](decyzje.md).
 
 ## 13. Audio
 
@@ -251,7 +250,7 @@ Opis walki (fazy, ataki, okna, prezenty, finał): [docs/bossowie.md](docs/bossow
 
 ## 14. Technologia
 
-- Vanilla JS + Canvas 2D; struktura faktyczna: `index.html`, `js/files.js` (lista plików i kolejność ładowania), `js/core/` (`engine.js`: pętla odporna na wyjątki, wejście z klawiatury i wirtualne, `Engine.rand`/`step`/`frame`, skala, fizyka; `save.js`; `audio.js`), `js/gfx/` (`sprites.js`, `render.js`, `world.js`), `js/levels/` (`level.js` i pliki poziomów), `js/backgrounds/` (tła), `js/actors/` (`entities.js` gracze i banan, `things.js` rejestr obiektów poziomu `THINGS`, `enemies.js` wrogowie z polem `ai`, `enemy_rolldog.js`, `boss.js`), `js/puzzle/` (łamigłówki), `js/screens/` (`intro.js`, `cakemap.js`, `card.js`, `touch.js`, `slots.js` automaty, pliki podgier, `finale.js`, `states.js` rejestr stanów `STATES`), `js/actors/miniboss*.js` i `ostry.js` (mini bossy i Ostry w walkach), dane w `js/geo_data.js`, `js/words_pl.js`, `js/words_en.js`, `js/game.js` (logika gry; stany w `STATES`: title, intro, cakemap, card, play, slots, podgry — coder, range, race, invaders, atlas, fractions, dictation, pattern — oraz done, gameover, finale), `sw.js`. Brak `data/` i `img/` — poziomy i grafika są w kodzie.
+- Vanilla JS + Canvas 2D, zero zależności i zero builda. Struktura plików: mapa w `AGENTS.md` i lista ładowania w `js/files.js` (nie opisujemy jej tutaj, żeby nie dublować). Brak `data/` i `img/`: poziomy i grafika są w kodzie. Stany gry: title, intro, cakemap, card, play, slots, podgry (coder, range, race, invaders, atlas, fractions, dictation, pattern), done, gameover, finale (rejestr `STATES` w `js/screens/states.js`).
 - Poziomy jako **dane budowane w kodzie**: `build(L)` rysuje siatkę znakowych kafli generatorami `L.ground`, `L.plat`, `L.log`, `L.cliff`, `L.waterfall`, `L.spikes`, `L.water_` i `L.set` (`#` skała, `G` trawa, `B` klocek, `=` platforma jednokierunkowa, `L` kłoda (też jednokierunkowa), `W` wodospad, `^` kolce, `~` woda) plus obiekty (`L.add(...)`: `vine`, `mplat`, `slot1`/`slot2`, `checkpoint`, `heart`, `gift`, `candle`, wrogowie). Nowy typ obiektu to jeden wpis w `THINGS` (`js/actors/things.js`), nowy stan gry to wpis w `STATES`. Poziom ma własną wysokość `h` (domyślnie 14 wierszy, poziomy 1–9 mają 32, poziom 10 ma 120) i opcjonalną flagę `boss`.
 - Zapis postępu: `localStorage` + ciasteczko `curly-ostry-save` (kopia zapasowa). Pola: `v` (wersja zapisu, 2), `maxHp`, `lv[id]` (done, prezenty, `best`, `history`; `id` poziomu z `LEVEL_ORDER`; stare `l0`, `l1`, `l2` migrują), `mute`, `introSeen`. Reset zapisu: pozycja „Nowa gra” na tytule (potwierdzenie T/Enter).
 - **Offline:** service worker `sw.js`, który bierze listę plików z `js/files.js`; przy zmianie w kodzie lub dodaniu pliku JS dopisać go tylko tam i podbić `CACHE` (`npm run bump`).
@@ -262,29 +261,12 @@ Opis walki (fazy, ataki, okna, prezenty, finał): [docs/bossowie.md](docs/bossow
 
 ## 15. Plan: 3 wieczory (historyczny)
 
-Plan produkcji na trzy wieczory (ruch i dżungla, świat i zwierzaki, boss i świętowanie) jest wykonany, zakres jest pełny, a kolejność dalszych prac jest w `DEVELOPMENT.md`. Treść planu: [docs/decyzje.md](docs/decyzje.md).
+Plan produkcji na trzy wieczory (ruch i dżungla, świat i zwierzaki, boss i świętowanie) jest wykonany, zakres jest pełny, a kolejność dalszych prac jest w `DEVELOPMENT.md`. Treść planu: [decyzje.md](decyzje.md).
 
 ## 16. Zakres
 
-MVP na dzień urodzin jest zrobione (ruch P1/P2, banan-bumerang, graplin, dash, balon, 5 wrogów, 11 poziomów × 5 tilesetów, boss, mapa-tort, zapis, intro, finał, pixel art, muzyka, dotyk). **v1.1 (po urodzinach)** i **poza zakresem** (internet, konta, dłuższe cutscenki, level editor, więcej niż 11 poziomów): pełna lista w [docs/decyzje.md](docs/decyzje.md).
+MVP na dzień urodzin jest zrobione (ruch P1/P2, banan-bumerang, graplin, dash, balon, 5 wrogów, 11 poziomów × 5 tilesetów, boss, mapa-tort, zapis, intro, finał, pixel art, muzyka, dotyk). **v1.1 (po urodzinach)** i **poza zakresem** (internet, konta, dłuższe cutscenki, level editor, więcej niż 11 poziomów): pełna lista w [decyzje.md](decyzje.md).
 
 ## 17. Decyzje (stan na v0.3)
 
-Zapadły: zwierzaki bez imion, tytuł „Curly Monkey: Akcja u Ostrego”, nazwa P2 „Prosty”, intro tak. Decyzje techniczne (ekran 384×216, grafika w kodzie, auto-celowanie graplinu) są w §7, §12 i §14; pełna lista, także z zapisami nieaktualnymi od v0.3 (boss „3 depnięcia”, graplin na Spacji): [docs/decyzje.md](docs/decyzje.md).
-
-## 18. Zmiany po testach (v0.4)
-
-Zebrane wymagania zgłoszone przez testerów i wprowadzone po wydaniu pierwszej wersji. Status: ✔ zrobione, ◐ w toku, ○ do zrobienia. Zrobione (✔) i „Sprzeczności rozstrzygnięte” w v0.4: `docs/zmiany-po-testach.md`. Poniżej tylko to, co jeszcze czeka na ocenę lub dokończenie.
-
-| Status | Zmiana |
-| --- | --- |
-| ◐ | Boss King Kong (dawniej Ostry): 5 śmiechów, 3 fazy, tarcza i okna podatności 70/50/36 klatek, śmiech 24 klatki, nakładany deszcz i fala; 10 testów bossa. Pełne `npm test`: 75/75, `npm run check` poprawne. Ocena wyglądu, dźwięku i trudności przez człowieka nadal potrzebna |
-| ◐ | Ponowny pomiar bossa tym samym rozszerzonym skryptem (30 ziaren, 3 kawałki): przed zmianą bez uników 30/30 wygranych, strata 0, 12,3 s; przewidujący 30/30, strata 0, 12–18,4 s. Po zmianie bez uników 0/30, strata średnio 3,37 (z uwzględnieniem leczenia), porażka po 29,2–59,6 s; przewidujący 30/30, strata średnio 0,067, zwycięstwo po 62–76,5 s. Cele ≥70% porażek i ≥90% zwycięstw oraz czas 60–120 s osiągnięte; cel średnich strat 1–2 NIEOSIĄGNIĘTY (bot traci mniej). Bot nie zastępuje człowieka |
-| ◐ | Motywy trasy per świat: plaża (liny, driftwood, deski, tratwy), miasto (kable, dźwigary, kratownica, windy i gondole), jaskinia (korzenie, stemple, kamienna półka, płyty), wieża (wstążki, rolady, wafel, talerzyki); dżungla bez zmian (`js/gfx/themes.js`) |
-| ◐ | Muzyka adaptacyjna: tempo, gęstość i motywy zwierzaków zależne od wrogów w pobliżu, loopy per świat (`js/core/audio.js`, `tests/music.test.js`); brzmienie niesprawdzone na słuch |
-| ◐ | Mapa-tort (wybór poziomu, świece, „zacznij od nowa”, dotyk) i kartki ze zdaniem zwierzaka po poziomach 1–10; wygląd widziany tylko na zrzutach, dotyk na telefonie niesprawdzony |
-| ◐ | Tryb dotyku: przyciski ekranowe P1, wielodotyk, dotyk jako Spacja na ekranach i wybór 1/2 graczy (`js/screens/touch.js`, `tests/touch.test.js`); wygląd, czucie i działanie na prawdziwym telefonie niesprawdzone; w 2P przyciski ma tylko P1 |
-| ◐ | Złoty kawałek tortu (poz. 2, 6–10) i balony (poz. 4, 6–9) rozstawione na poziomach; zapadające się platformy nadal do zrobienia |
-| ◐ | Łamigłówki w stylu Robbo / Boulder Dash: **etapy 1–4 zrobione** (15 obowiązkowych pokoi na poziomach 3–10: skrzynie, płyty, kraty, R + podpowiedź po 40 s, wykrywanie ślepego zaułka, dźwignie, beczki, kruche bloki, głazy, ziemia, lód, woda, magnes, teleporty, klucze, działo, orzechy); ocena trudności przez człowieka nadal potrzebna |
-
-Otwarte pytania (do testerów): czy poziomy 1–2 są wykonalne i uczciwie trudne, czy walka z bossem jest sprawiedliwa (prezenty da się unikać), czy huśtawka na ogonie i lianach dobrze czuje się w dłoni, czy wskok na głowę bossa zostaje jako druga opcja obok banana, czy melodia „Sto lat” brzmi dobrze, czy przydział podgier do poziomów (3 ortografia, 5 rowery, 7 angielski, 8 matematyka, 9 kubizm) jest dobry i czy podgry mają dawać prezent, czy kawałek tortu, czy łamigłówki mają być na trasie głównej, czy tylko opcjonalne (propozycja: proste na trasie, trudniejsze opcjonalne), oraz czy przycisk „zacznij pokój od nowa” (R) wystarczy jako zabezpieczenie przed zablokowaniem skrzyni. Szczegóły i kolejność prac: `DEVELOPMENT.md`.
+Zapadły: zwierzaki bez imion, tytuł „Curly Monkey: Akcja u Ostrego”, nazwa P2 „Prosty”, intro tak. Decyzje techniczne (ekran 384×216, grafika w kodzie, auto-celowanie graplinu) są w §7, §12 i §14; pełna lista, także z zapisami nieaktualnymi od v0.3 (boss „3 depnięcia”, graplin na Spacji): [decyzje.md](decyzje.md).

@@ -1,6 +1,6 @@
 # Bossowie: mini bossy (poziomy 1–10) i King Kong (poziom 11)
 
-Część specyfikacji przeniesiona z `SPEC.md` bez zmian treści (indeks: `SPEC.md` §9–10).
+Część specyfikacji przeniesiona z `docs/spec.md` bez zmian treści (indeks: `docs/spec.md` §9–10).
 
 ### Mini bossy na końcu poziomów 1–10 (w toku: zrobiony szkielet i Wielki Jamnik)
 

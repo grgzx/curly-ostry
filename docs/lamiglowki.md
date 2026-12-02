@@ -1,6 +1,6 @@
 # Łamigłówki w stylu Boulder Dash / Robbo
 
-Część specyfikacji przeniesiona z `SPEC.md` bez zmian treści (indeks: `SPEC.md` §9–10).
+Część specyfikacji przeniesiona z `docs/spec.md` bez zmian treści (indeks: `docs/spec.md` §9–10).
 
 ### Łamigłówki w stylu Boulder Dash / Robbo (etapy 1–4 zrobione: 15 obowiązkowych pokoi)
 

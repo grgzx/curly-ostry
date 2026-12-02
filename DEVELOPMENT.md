@@ -5,7 +5,7 @@ Jedyny dokument dla osoby (lub sesji), która przejmuje projekt. **Zacznij od se
 ## Spis dokumentacji
 
 - [README.md](README.md): opis gry, sterowanie, uruchamianie.
-- [SPEC.md](SPEC.md): plan produkcji i decyzje (§18 ma statusy zmian po testach).
+- [docs/spec.md](docs/spec.md): plan produkcji i decyzje (statusy zmian po testach: [docs/zmiany-po-testach.md](docs/zmiany-po-testach.md)).
 - [docs/bossowie.md](docs/bossowie.md), [docs/podgry.md](docs/podgry.md), [docs/lamiglowki.md](docs/lamiglowki.md): pełne opisy mini bossów, podgier i łamigłówek (wydzielone ze specu).
 - [docs/stan-prac.md](docs/stan-prac.md): pełna tabela „Stan prac” (wyniki botów, liczby testów); tu są tylko skróty.
 - [docs/testy.md](docs/testy.md): co sprawdzają testy; [docs/historia.md](docs/historia.md): zrobione zadania, stare commity, dawny układ plików.
@@ -20,7 +20,7 @@ Jedyny dokument dla osoby (lub sesji), która przejmuje projekt. **Zacznij od se
 
 ## Zasady
 
-- **Spec jest planem.** Zmiana zakresu lub mechaniki najpierw trafia do `SPEC.md`, potem do kodu. Decyzje zapadają w sekcji „Decyzje”.
+- **Spec jest planem.** Zmiana zakresu lub mechaniki najpierw trafia do `docs/spec.md`, potem do kodu. Decyzje zapadają w sekcji „Decyzje”.
 - **Zero zależności w grze.** Czysty HTML, JS i Canvas, bez builda. Narzędzia testowe (`playwright-core`) są tylko w `devDependencies` i nie trafiają do gry.
 - **Grafika w kodzie.** Sprite'y i kafle to pixel-mapy w `js/gfx/sprites.js` (reszta rysowana w `world.js`, `render.js`, `boss.js`), bez plików PNG. Wzorujemy się na Curly Monkey 1 (§2 w specu).
 - **Ekran 384×216**, kafel 16×16, 60 FPS, skalowanie całkowite, a gdy się nie mieści z zapasem > 85% okna, ułamkowe do pełnego okna (`image-rendering: pixelated`).
@@ -114,7 +114,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 
 ## Otwarte decyzje (do potwierdzenia przez użytkownika)
 
-1. **Balans bossa:** zatwierdzone okna i tarcza są w kodzie, wskok tylko w oknie fazy 1. Boty symulacyjne (skrypt `sim_boss.cjs` poza repo, `BOSS_BEFORE=1` uruchamia je na starej klasie z `boss_before.js`) osiągnęły cele procentowe i czasowe, ze stratami niższymi niż plan; tabela porównawcza jest w SPEC. Bot nie zastępuje człowieka: potrzebne ręczne przejście i ocena czytelności. Pełny opis botów: [docs/historia.md](docs/historia.md).
+1. **Balans bossa:** zatwierdzone okna i tarcza są w kodzie, wskok tylko w oknie fazy 1. Boty symulacyjne (skrypt `sim_boss.cjs` poza repo, `BOSS_BEFORE=1` uruchamia je na starej klasie z `boss_before.js`) osiągnęły cele procentowe i czasowe, ze stratami niższymi niż plan; tabela porównawcza jest w `docs/zmiany-po-testach.md`. Bot nie zastępuje człowieka: potrzebne ręczne przejście i ocena czytelności. Pełny opis botów: [docs/historia.md](docs/historia.md).
 2. **PvP w automacie:** 10 ciągnięć na gracza, wygrywa więcej małp. Alternatywa: runda na czas (np. 20 s). Użytkownik nie odpowiedział, więc zostało 10 ciągnięć.
 3. **Tekst intro sceny 4:** „Curly i Prosty ruszają w pościg. Odzyskajcie wszystkie świeczki!” (roboczy).
 4. **Liczba prezentów:** ustalić po zbudowaniu wszystkich poziomów.
@@ -141,7 +141,7 @@ Nikt, łącznie z autorem kodu, **nie przeszedł ręcznie** poziomów 1–2 ani 
 2. W poziomie: ostatni odcinek ok. 24 kafli płaskiej ziemi, checkpoint przed areną, `L.add('arena', x, y, { boss: '<id>' })` (x, y to kolumna i wiersz kafla stojącego tuż nad ziemią, zob. układ areny w `miniboss.js`) i świeczka w kolumnie `x + 21`. Świeczka jest sama zamykana, gdy poziom ma `arena`. Za areną potrzebna jest ściana (`L.wall`).
 3. Test: dołóż do `tests/miniboss.test.js` przypadki dla nowego bossa (wejście zamyka bramę, banan poza oknem odbija się, w oknie zdejmuje 1, po pokonaniu świeczka kończy poziom). `ANALYZE` w `tests/level_kit.js` nie dochodzi do świeczki przez arenę (brama i kopuła), więc poziom z areną sprawdzaj od ostatniego checkpointu przed nią, jak test jungle-1.
 4. Symulacja trudności: `node tools/bossbot.js <id> --runs=30` (bot bez uników `none` i rozsądny `sensible`; dla nowej reguły trafienia dopisz ją w `targets()` w `tools/bossbot_lib.js`). Stan na dziś: `none` wygrywa tylko z Żabim Królem (12/30) i Nietoperzem (20/30), `sensible` wygrywa 24–30/30 wszędzie poza Kocurem (8/30, bot nie radzi sobie z kominem i oknem z kopiami; to ograniczenie bota, nie dowód trudności). Cel: bez uników traci co najmniej 2 kawałki tortu lub przegrywa, rozsądny traci 0–1.
-5. Zaktualizuj SPEC (lista mini bossów, §18), tabelę „Stan prac” i README.
+5. Zaktualizuj `docs/bossowie.md` (lista mini bossów), tabelę „Stan prac” i README.
 
 ## Pułapki, na które już wpadliśmy
 

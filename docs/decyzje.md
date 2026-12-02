@@ -1,6 +1,6 @@
 # Decyzje i plan historyczny
 
-Część specyfikacji przeniesiona z `SPEC.md` (dawne §15–17) bez zmian treści. Dokument jest **historyczny**: kolejność prac jest w `DEVELOPMENT.md`, a decyzje, które nadal obowiązują, mają odpowiedniki w `SPEC.md` (§7, §8, §14). Niektóre zapisy z v0.3 są już nieaktualne (np. licznik śmiechu bossa „3 depnięcia”, graplin na Spacji, skala ekranu), bo późniejsze wersje je zmieniły: aktualne zasady są w `SPEC.md` i `docs/bossowie.md`.
+Część specyfikacji przeniesiona z `docs/spec.md` (dawne §15–17) bez zmian treści. Dokument jest **historyczny**: kolejność prac jest w `DEVELOPMENT.md`, a decyzje, które nadal obowiązują, mają odpowiedniki w `docs/spec.md` (§7, §8, §14). Niektóre zapisy z v0.3 są już nieaktualne (np. licznik śmiechu bossa „3 depnięcia”, graplin na Spacji, skala ekranu), bo późniejsze wersje je zmieniły: aktualne zasady są w `docs/spec.md` i `docs/bossowie.md`.
 
 ## Plan: 3 wieczory (historyczny — zakres jest już pełny, kolejność prac w `DEVELOPMENT.md`)
 

@@ -46,19 +46,19 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Refaktor 7: fanfara finału w klatkach zamiast `setTimeout` | ✔ | kolejka klatek w `Finale` |
 | Refaktor 8: `Level` kopiuje pola przez `Object.assign` | ✔ | test w `structure.test.js` |
 | Refaktor 9: podział `browser.test.js` na pliki | ✔ | `core`, `gameplay`, `screens`, `sw`; wspólne w `helper.js` |
-| Refaktor 10: martwy kod i rozjazdy w dokumentach | ✔ | liczby testów, ścieżki, opis testu bossa, SPEC §14 |
+| Refaktor 10: martwy kod i rozjazdy w dokumentach | ✔ | liczby testów, ścieżki, opis testu bossa, `docs/spec.md` §14 |
 | Kartki ze zdaniem zwierzaka między poziomami | ◐ | `js/screens/card.js`, stan `card`, 11 zdań w `Card.DATA`; treść robocza, do oceny |
 | Testy na tablecie i telefonie, balans trudności | ○ | |
 | Łamigłówki Robbo / Boulder Dash (poziomy 3–10) | ◐ | **Etapy 1–4 zrobione:** skrzynia, płyta, krata, pokój, R, detektor ślepego zaułka (3 s), dźwignia i most, beczki, kruche bloki, głaz, ziemia, lód, pływające skrzynie, magnes, teleporty, klucze, działo, orzechy. Pliki w `js/puzzle/` (`puzzle.js` rdzeń i moduły rozszerzeń przez `Puzzle.register`, `solver.js`, `lever`, `blast`, `boulder`, `ice`, `magnet`, `warp`, `key`, `cannon`, `nut`) i `js/gfx/puzzle_art.js`; testy `puzzle*.test.js`, `puzzle_room_*.test.js`. **Wszystkie pokoje są obowiązkowe** (nie ma opcjonalnych, brute-force skoków w testach każdego pokoju sprawdza brak obejścia). Braki: podpowiedzi po 2 i 4 resetach, zapis `lv[id].puz`, blokada kamery w pokoju, skrzynia na ruchomej platformie, wrogowie ignorują skrzynie |
 | Poziomy 3–6 (Dżungla, Plaża ×2, Miasto: Dachy), tła plaży i „Gwiaździstej nocy”, wróg `rolldog` | ✔ | `js/levels/level_03_…06_*.js`, `tests/levels_3_6.test.js` (graf osiągalności, zrzuty). Wygląd i trudność niesprawdzone ręcznie |
 | Poziomy 6, 8, 10 (miasto nocą, jaskinia, wieża) | ✔ | `js/levels/level_06_city.js`, `level_08_cave.js`, `level_10_tower.js`, testy `tests/level_07.test.js`, `level_08.test.js`, `level_10.test.js` (graf osiągalności). Wygląd widziany na zrzutach, trudność i przejście ręczne niesprawdzone; graf nie uwzględnia sufitów |
 | Poziom 9 (jaskinia z wodą, kubizm) | ✔ | `js/levels/level_09_cubist.js`, `js/backgrounds/bg_cubist.js`, `tests/level_09.test.js`. Wygląd tła i czytelność platform na gęstym tle niesprawdzone na żywo |
-| Podgra: wyścig rowerowy z góry (poziom 5) | ◐ | opis w SPEC „Podgry i dodatki”, plik `js/screens/race.js` |
+| Podgra: wyścig rowerowy z góry (poziom 5) | ◐ | opis w `docs/podgry.md`, plik `js/screens/race.js` |
 | Podgra: ortografia, papuga dyktuje (poziom 2) | ◐ | `js/screens/spelling.js`, dane `js/words_pl.js` |
 | Podgra: angielskie słówka, neonowe litery (poziom 7) | ◐ | `js/actors/neon.js`, `js/words_en.js` |
 | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ◐ | `js/actors/math.js` |
-| Podgra: tort na ułamki (poziom 10), programowanie małpy (2), który kontynent (9), ciągi i wzory (4) | ◐ | SPEC „Podgra 7–10”, pliki `js/screens/fractions.js`, `coder.js`, `atlas.js`, `js/actors/patterns.js` |
-| Podgra: kokosowa inwazja (styl Space Invaders) na automacie arkadowym (poziom 1) | ◐ | `js/screens/invaders.js`, SPEC „Podgra 5” |
+| Podgra: tort na ułamki (poziom 10), programowanie małpy (2), który kontynent (9), ciągi i wzory (4) | ◐ | `docs/podgry.md`, pliki `js/screens/fractions.js`, `coder.js`, `atlas.js`, `js/actors/patterns.js` |
+| Podgra: kokosowa inwazja (styl Space Invaders) na automacie arkadowym (poziom 1) | ◐ | `js/screens/invaders.js`, `docs/podgry.md` |
 | Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 6) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
 | Nagrody za podgry (5 prezentów, raz na zapis; wejście tylko po ↓ / S) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), wszystkie 10 podgier istnieje; Esc po 8 s (`Game.SKIP_T`) wychodzi z nich bez nagrody i kary, a małpy stają po prawej wejścia (`Game.exitMini`) |
-| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 7) | ✔ | poz. 7 (`city-1`) ma `bg: 'starry'` (`js/backgrounds/bg_starry.js`: wiry, gwiazdy-rozbłyski, cyprysy, wieś), poz. 9 (`cave-2`) ma `bg: 'cubist'` (`js/backgrounds/bg_cubist.js`: rozbite płaszczyzny, gitary, twarz na ścianie). Obejrzane na zrzutach; ruchome romby-platformy z opisu w SPEC nie są zrobione; wygląd do oceny testera |
+| Oprawa kubistyczna Picassa (poziom 9), tło Van Gogha (poziom 7) | ✔ | poz. 7 (`city-1`) ma `bg: 'starry'` (`js/backgrounds/bg_starry.js`: wiry, gwiazdy-rozbłyski, cyprysy, wieś), poz. 9 (`cave-2`) ma `bg: 'cubist'` (`js/backgrounds/bg_cubist.js`: rozbite płaszczyzny, gitary, twarz na ścianie). Obejrzane na zrzutach; ruchome romby-platformy z opisu w `docs/spec.md` nie są zrobione; wygląd do oceny testera |

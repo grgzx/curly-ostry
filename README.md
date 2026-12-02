@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które pomagają Ostremu odzyskać urodzinowy tort porwany przez King Konga. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), 10 podgier (każda za 5 prezentów, wejście klawiszem `↓` / `S`), 15 pokoi łamigłówek i 10 mini bossów, a na końcu **walka z King Kongiem i finał „Sto lat”**. Szczegóły i plany są w [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md).
+Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), 10 podgier (każda za 5 prezentów, wejście klawiszem `↓` / `S`), 15 pokoi łamigłówek i 10 mini bossów, a na końcu **walka z King Kongiem i finał „Sto lat”**. Szczegóły i plany są w [docs/spec.md](docs/spec.md) i [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Jak zagrać
 
@@ -67,7 +67,7 @@ Pozostałe klawisze:
 
 ## Rozwój
 
-Gra to czysty HTML, JS i Canvas, bez zależności i bez budowania. Szczegóły projektu są w [SPEC.md](SPEC.md).
+Gra to czysty HTML, JS i Canvas, bez zależności i bez budowania. Szczegóły projektu są w [docs/spec.md](docs/spec.md).
 
 ```sh
 npm install      # tylko narzędzia do testów

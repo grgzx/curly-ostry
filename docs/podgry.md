@@ -1,6 +1,6 @@
 # Podgry i dodatki
 
-Część specyfikacji przeniesiona z `SPEC.md` bez zmian treści (indeks: `SPEC.md` §9–10).
+Część specyfikacji przeniesiona z `docs/spec.md` bez zmian treści (indeks: `docs/spec.md` §9–10).
 
 ### Podgry i dodatki (propozycje, do zrobienia)
 

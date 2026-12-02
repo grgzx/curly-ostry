@@ -16,17 +16,17 @@ Gra: **Curly Monkey: Akcja u Ostrego**, przeglądarkowa platformówka 2D (1–2 
 
 | Zmieniasz | Kod | Dokumentacja (czytaj ten plik, nie cały spec) |
 | --- | --- | --- |
-| mechanika gracza, sterowanie, zdrowie | `js/actors/entities.js`, `js/game.js`, `js/core/engine.js` | `SPEC.md` §7 |
-| wrogowie | `js/actors/enemies.js`, `enemy_*.js` | `SPEC.md` §8 |
-| poziom (układ, wrogowie, obiekty) | `js/levels/level_NN_*.js`, `js/levels/level.js` | tabela poziomów niżej + `SPEC.md` §9 |
+| mechanika gracza, sterowanie, zdrowie | `js/actors/entities.js`, `js/game.js`, `js/core/engine.js` | `docs/spec.md` §7 |
+| wrogowie | `js/actors/enemies.js`, `enemy_*.js` | `docs/spec.md` §8 |
+| poziom (układ, wrogowie, obiekty) | `js/levels/level_NN_*.js`, `js/levels/level.js` | tabela poziomów niżej + `docs/spec.md` §9 |
 | mini boss | `js/actors/miniboss.js` + `miniboss_<id>.js` | `docs/bossowie.md` |
 | King Kong | `js/actors/boss.js` | `docs/bossowie.md` |
 | Ostry w walkach | `js/actors/ostry.js` | `docs/bossowie.md` |
 | podgra | `js/screens/*.js`, `js/actors/{neon,math,patterns}*.js` | `docs/podgry.md` |
 | łamigłówki (skrzynie, płyty, klucze…) | `js/puzzle/*.js`, `js/gfx/puzzle_art.js` | `docs/lamiglowki.md` |
-| ekrany (tytuł, pauza, game over, intro, mapa-tort, kartki, finał, dotyk) | `js/screens/{title,intro,cakemap,card,finale,touch,states}.js` | `SPEC.md` §11 |
-| dźwięk i muzyka | `js/core/audio.js` | `SPEC.md` §13 |
-| tła, kafle, motywy | `js/backgrounds/`, `js/gfx/` | `SPEC.md` §12 |
+| ekrany (tytuł, pauza, game over, intro, mapa-tort, kartki, finał, dotyk) | `js/screens/{title,intro,cakemap,card,finale,touch,states}.js` | `docs/spec.md` §11 |
+| dźwięk i muzyka | `js/core/audio.js` | `docs/spec.md` §13 |
+| tła, kafle, motywy | `js/backgrounds/`, `js/gfx/` | `docs/spec.md` §12 |
 | nowy plik JS | dopisz w `js/files.js` (jedyna lista dla `index.html` i `sw.js`) | – |
 | kartka reklamowa | `promo/` (`node promo/render.js`, `node promo/pdf.js`) | – |
 
@@ -66,7 +66,7 @@ Poziom to id (`jungle-1`, `city-2`, `boss`…) albo numer 1–11.
 
 ## Jak pracować oszczędnie
 
-1. **Nie czytaj całego `SPEC.md` ani `DEVELOPMENT.md`.** Użyj tabel wyżej, a resztę znajdź przez `grep -n`.
+1. **Nie czytaj całego `docs/spec.md` ani `DEVELOPMENT.md`.** Użyj tabel wyżej, a resztę znajdź przez `grep -n`.
 2. **Najpierw liczby, potem obraz.** Stan gry sprawdzaj `tools/eval.js` i `tools/count.js`. Zrzut (`tools/shot.js`) rób tylko dla zmian wizualnych, najwyżej dwa na zmianę. Zrzut czytaj **osobnym krokiem po zakończeniu skryptu** (w tym samym kroku plik jeszcze nie istnieje).
 3. **Testy:** w trakcie pracy `npm run t -- <nazwa>` lub `npm run fast`, pełny bieg (`npm run done`) przed pushem.
 4. **Podagenci** dostają krótki brief: cel, lista plików, kryterium zakończenia, limit raportu (15 linii). Zasady twarde wskazujesz odesłaniem do tego pliku i do `MODELE.local.md`, nie kopiujesz. Zakaz otwierania obrazów, osobny worktree i gałąź, bez push i merge.
