@@ -157,7 +157,7 @@ test('budka uruchamia strzelnicę, Esc wychodzi, a dwa celowniki są w 2P z jedn
   });
   await g.shot('range-booth');
   const state = await g.page.evaluate(() => {
-    const p = Game.players[0]; p.x = 89; p.y = 100; Game.checkThings(p);
+    const p = Game.players[0]; p.x = 89; p.y = 100; p.onGround = true; Game.checkThings(p);
     return { state: Game.state, cursors: Range.cursors.length, players: Game.players.length, target: RANGE_DATA.target.duo };
   });
   assert.equal(state.state, 'range');

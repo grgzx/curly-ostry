@@ -13,8 +13,20 @@ const RANGE_BOX = t => ({ x: t.x + 8, y: t.y + 18, w: 16, h: 18 });
 const ARCADE_BOX = t => ({ x: t.x - 6, y: t.y, w: 36, h: 32 });
 const BIKESHOP_BOX = t => ({ x: t.x - 6, y: t.y, w: 44, h: 32 });
 
-// Wejście do podgry: pierwszy raz samo (wystarczy dojść), potem trzeba nacisnąć ↓ / S.
-function wantsIn(p, t) { return !t.seen || Engine.hit(p.id, 'down'); }
+// Samoczynne wejście do podgry działa tylko na ziemi i w środku wejścia (rąbek 8 px z boku nie liczy się),
+// więc skok z rozbiegu (~56 px) przenosi gracza nad wejściem i podgra się nie włącza.
+function autoEntry(p, box) {
+  if (Engine.hit(p.id, 'down')) return true;
+  if (!p.onGround || p.hook) return false;
+  const m = box.w > 24 ? 8 : 0;
+  return p.cx >= box.x + m && p.cx <= box.x + box.w - m;
+}
+
+// Wejście do podgry: pierwszy raz samo (wystarczy dojść, można przeskoczyć), potem trzeba nacisnąć ↓ / S.
+function wantsIn(p, t) {
+  if (Engine.hit(p.id, 'down')) return true;
+  return !t.seen && autoEntry(p, (THINGS[t.type].box || THING_BOX)(t));
+}
 
 function drawThingSprite(bobbing) {
   return (ctx, t) => {
@@ -37,7 +49,7 @@ const slotThing = {
   box: SLOT_BOX,
   init(game, t) { if (t.type === 'slot2' && !game.twoPlayers) t.taken = true; },
   onTouch(game, p, t) {
-    if (t.used) return;
+    if (t.used || !autoEntry(p, SLOT_BOX(t))) return;
     for (const q of game.level.things) if (q.type === 'slot1' || q.type === 'slot2') q.used = true;
     Audio_.play('spin');
     game.state = 'slots';
@@ -188,7 +200,7 @@ const THINGS = {
     box: RANGE_BOX,
     init(game, t) { t.nextEntry = 0; },
     onTouch(game, p, t) {
-      if (Engine.frame < t.nextEntry || game.state !== 'play') return;
+      if (Engine.frame < t.nextEntry || game.state !== 'play' || !autoEntry(p, RANGE_BOX(t))) return;
       t.nextEntry = Engine.frame + 90;
       game.state = 'range';
       Range.start(game);

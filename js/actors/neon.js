@@ -243,7 +243,8 @@ const Neon = (() => {
     if (game.state !== 'play') return;
     t.near = 2;
     const n = game.level.neon;
-    if (n.active || (n.played && !Engine.hit(p.id, 'down'))) return;
+    if (n.active) return;
+    if (n.played ? !Engine.hit(p.id, 'down') : !autoEntry(p, THINGS.neonword.box(t))) return;
     startAttempt(game);
   }
 

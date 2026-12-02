@@ -27,6 +27,50 @@ test('podgra wchodzi sama przy pierwszym podejściu, potem trzeba ↓ / S', asyn
   assert.deepEqual(g.errors, []);
 });
 
+test('podgrę można ominąć skokiem nad wejściem, a po wylądowaniu na wejściu włącza się sama', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const r = await g.page.evaluate(() => {
+    const cases = [['tower-1', 'caketable'], ['jungle-3', 'dictation'], ['beach-2', 'bikeshop'], ['jungle-2', 'arcade'], ['city-2', 'rangebooth']];
+    const out = [];
+    for (const [id, type] of cases) {
+      const jumped = [];
+      for (let lead = 0; lead <= 60; lead += 2) {
+        Engine.seed(5);
+        Game.start(LEVELS.findIndex(l => l.id === id), false);
+        Game.enemies.forEach(e => { e.dead = true; });
+        const c = Game.level.things.find(q => q.type === type);
+        const box = (THINGS[c.type].box || THING_BOX)(c);
+        const P = Game.players[0];
+        P.invuln = 1e9; P.x = box.x - lead - P.w; P.y = box.y + box.h - P.h; P.vx = P.vy = 0; P.facing = 1;
+        Engine.step(20);
+        Engine.virtualPress('KeyD'); Engine.step(2);
+        Engine.virtualPress('KeyW'); Engine.step(1);
+        let entered = false;
+        for (let i = 0; i < 60 && !entered; i++) { P.invuln = 1e9; Engine.step(1); entered = Game.state !== 'play'; }
+        Engine.virtualRelease('KeyW'); Engine.virtualRelease('KeyD');
+        jumped.push({ lead, entered, past: P.x >= box.x + box.w, seen: !!c.seen });
+      }
+      Engine.seed(5);
+      Game.start(LEVELS.findIndex(l => l.id === id), false);
+      Game.enemies.forEach(e => { e.dead = true; });
+      const c = Game.level.things.find(q => q.type === type);
+      const box = (THINGS[c.type].box || THING_BOX)(c);
+      const P = Game.players[0];
+      P.invuln = 1e9; P.x = box.x + box.w / 2 - P.w / 2; P.y = box.y + box.h - P.h; P.vx = P.vy = 0;
+      Engine.step(10);
+      out.push({ type, jumped, walked: Game.state !== 'play' });
+    }
+    return out;
+  });
+  for (const e of r) {
+    assert.ok(e.walked, e.type + ': na wejściu włącza się sama');
+    assert.ok(e.jumped.some(j => !j.entered && j.past && !j.seen), e.type + ': skok pozwala ominąć wejście');
+    assert.ok(e.jumped.some(j => j.entered), e.type + ': lądowanie na wejściu je włącza');
+  }
+  assert.deepEqual(g.errors, []);
+});
+
 test('Esc w podgrze przed 8 sekundami nic nie robi, po 8 sekundach wychodzi', async (t) => {
   const g = await launch();
   t.after(() => g.close());
@@ -62,7 +106,7 @@ test('neony i tabliczka: Esc po 8 s przerywa podgrę bez nagrody', async (t) => 
     Game.enemies.forEach(e => { e.dead = true; });
     const s = Game.level.things.find(q => q.type === 'neonword');
     Game.players.forEach(p => { p.invuln = 1e9; p.x = s.x; p.y = s.y + 70 - p.h; p.vx = p.vy = 0; });
-    Engine.step(3);
+    Engine.step(30);
     const active = Game.level.neon.active;
     esc();
     const early = { active: Game.level.neon.active, paused: Game.paused };
