@@ -59,6 +59,7 @@ test('Piętrowy mur: fizycznie: pchnięcie, zrzut z półki, stos, skok na mur, 
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const [c1, c2] = T.crates(), p = T.p(), out = {};
+    Game.enemies.forEach(e => { e.dead = true; }); // żaby z okolicy dochodzą do pokoju (nie ma już mostu), a ten test sprawdza tylko fizykę skrzyń
     // 1. skrzynia z ziemi pod mur (kol. 159)
     T.put(153, 25);
     T.walk('right', () => c1.tx === 159 && c1.state === 'rest', 400);
