@@ -51,10 +51,10 @@ test('strzelnica zapisuje nagrodę tylko za pierwszą wygraną', async (t) => {
   assert.equal(won.one.first, true);
   assert.equal(won.one.state, 'play', 'po wygranej sama wraca do poziomu');
   assert.equal(won.one.mini.won, true);
-  assert.equal(won.one.gifts, 3);
+  assert.equal(won.one.gifts, 5);
   assert.equal(won.two.first, false, 'drugi raz bez nowych prezentów');
   assert.equal(won.two.mini.won, true);
-  assert.equal(won.two.gifts, 3);
+  assert.equal(won.two.gifts, 5);
   assert.ok(won.two.mini.best >= won.one.mini.best);
   await g.page.evaluate(() => { Game.rangeExit = { x: 100, y: 100 }; Game.state = 'range'; Range.start(Game); });
   await g.shot('range-win');
@@ -157,7 +157,7 @@ test('budka uruchamia strzelnicę, Esc wychodzi, a dwa celowniki są w 2P z jedn
   });
   await g.shot('range-booth');
   const state = await g.page.evaluate(() => {
-    const p = Game.players[0]; p.x = 89; p.y = 100; p.onGround = true; Game.checkThings(p);
+    const p = Game.players[0]; p.x = 89; p.y = 100; p.onGround = true; Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
     return { state: Game.state, cursors: Range.cursors.length, players: Game.players.length, target: RANGE_DATA.target.duo };
   });
   assert.equal(state.state, 'range');
@@ -202,7 +202,7 @@ test('strzelnica: pełna celebracja po wygranej trwa 2,5 s, gra dźwięk, rysuje
     return out;
   });
   assert.ok(r.end > 0 && r.end <= 150, 'celebracja najwyżej 2,5 s');
-  assert.ok(r.early.texts.includes('WYGRANA!') && r.early.texts.includes('+3 PREZENTY!'));
+  assert.ok(r.early.texts.includes('WYGRANA!') && r.early.texts.includes('+5 PREZENTÓW!'));
   assert.ok(r.mid.rects > r.late.rects, 'w środku celebracji więcej konfetti i błysków niż na końcu');
   assert.ok(r.mid.colors >= 5, 'konfetti ma kilka kolorów');
   assert.equal(r.beforeLeave, 'range');

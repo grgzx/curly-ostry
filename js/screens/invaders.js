@@ -441,7 +441,7 @@ const Invaders = (() => {
     drawText(ctx, 'KOKOSOWA INWAZJA', W / 2, 48, 16, '#ffd23f', 'center');
     drawText(ctx, 'Gotowi?', W / 2, 72, 12, '#7fff9a', 'center');
     drawText(ctx, 'Zestrzel kokosy bananami!', W / 2, 92, 8, '#fff', 'center');
-    drawText(ctx, WIN_SCORE + ' punktów albo wszystkie = 3 prezenty', W / 2, 104, 8, '#7fff9a', 'center');
+    drawText(ctx, WIN_SCORE + ' punktów albo wszystkie = 5 prezentów', W / 2, 104, 8, '#7fff9a', 'center');
     drawText(ctx, 'P1: A D ruch, C banan', W / 2, 122, 8, '#ffd23f', 'center');
     const two = ships.length > 1;
     if (two) drawText(ctx, 'P2: strzałki ruch, . banan', W / 2, 134, 8, '#7fd6ff', 'center');
@@ -454,7 +454,7 @@ const Invaders = (() => {
     if (won) {
       drawText(ctx, 'WYGRANA!', W / 2, 70, 16, '#7fff9a', 'center');
       drawText(ctx, 'Wynik: ' + score, W / 2, 98, 8, '#fff', 'center');
-      drawText(ctx, firstPrize ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
+      drawText(ctx, firstPrize ? '+5 PREZENTÓW!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
       if (end < 120) drawText(ctx, 'Za chwilę wrócisz do dżungli...', W / 2, 136, 8, '#ccc', 'center');
     } else {
       drawText(ctx, 'SPRÓBUJ JESZCZE RAZ!', W / 2, 70, 12, '#ff9f9f', 'center');

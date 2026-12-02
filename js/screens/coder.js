@@ -121,7 +121,7 @@ const Coder = (() => {
       ctx.fillStyle = '#10251a'; ctx.fillRect(36, 60, 312, 98); ctx.strokeStyle = '#ffd23f'; ctx.strokeRect(36, 60, 312, 98);
       drawText(ctx, result.won ? 'WYGRANA!' : 'SPRÓBUJ JESZCZE RAZ!', W / 2, 73, 14, '#ffd23f', 'center');
       drawText(ctx, 'Rozwiązane plansze: ' + result.score + '/' + total, W / 2, 98, 10, '#fff', 'center');
-      drawText(ctx, result.first ? '+3 PREZENTY DLA OSTREGO!' : result.won ? 'Nagroda już jest w zapisie.' : 'Potrzeba ' + WIN + ' dobrych plansz. Torty są bezpieczne!', W / 2, 119, 9, '#7fff9a', 'center');
+      drawText(ctx, result.first ? '+5 PREZENTÓW DLA OSTREGO!' : result.won ? 'Nagroda już jest w zapisie.' : 'Potrzeba ' + WIN + ' dobrych plansz. Torty są bezpieczne!', W / 2, 119, 9, '#7fff9a', 'center');
       drawText(ctx, result.won ? 'Za chwilę wrócisz do dżungli.' : 'C (P2: .): jeszcze raz. Bez klawisza wrócisz do dżungli.', W / 2, 140, 8, '#fff', 'center');
     }
   }

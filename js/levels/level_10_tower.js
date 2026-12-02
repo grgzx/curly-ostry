@@ -30,9 +30,10 @@ defineLevel({
     shelf(98, 11, 27);
     lift(8, 98);
     for (const [x, y] of [[11, 88], [14, 86], [17, 84], [20, 82]]) L.plat(x, y, 3);
-    // piętro 3: półka 80, schody zygzakiem nad nią
+    // piętro 3: półka 80; schody zaczynają się dopiero wysoko (rząd 72), na wyjściu tunelu nad działem
     shelf(80, 23, 45);
-    stairs(80, [37, 33, 37, 33, 37, 33, 37, 32]);
+    L.plat(40, 72, 6);
+    stairs(72, [37, 33, 37, 32]);
     // piętro 4: półka 62 i winda z lewej
     shelf(62, 7, 31);
     lift(4, 62);
@@ -47,13 +48,11 @@ defineLevel({
     shelf(8, 23, 73);
 
     // przegrody: wrogowie patrolują tylko swoją część półki
-    block(13, 97); block(21, 97); block(30, 79); block(9, 61); block(22, 61); block(24, 43); block(14, 25); block(25, 7);
+    block(13, 97); block(21, 97); block(30, 79); block(14, 25); block(25, 7);
 
     // lukrowe kolce
     L.spikes(31, 32, 115);
     L.spikes(18, 19, 97);
-    L.spikes(11, 12, 61);
-    L.spikes(38, 39, 43);
     L.spikes(38, 39, 7);
 
     // wrogowie
@@ -64,11 +63,7 @@ defineLevel({
     L.add('frog', 33, 79);
     L.add('dachshund', 40, 79);
     L.add('parrot', 24, 72);
-    L.add('hedgehog', 14, 61);
-    L.add('dachshund', 19, 61);
     L.add('parrot', 26, 50);
-    L.add('frog', 28, 43);
-    L.add('hedgehog', 33, 43);
     L.add('dachshund', 6, 25);
     L.add('jrt', 11, 25);
     L.add('parrot', 30, 18);
@@ -78,7 +73,7 @@ defineLevel({
     L.add('parrot', 30, 3);
 
     // serca
-    for (const [x, y] of [[29, 115], [23, 97], [27, 79], [25, 61], [22, 43], [23, 25], [26, 7]]) L.add('heart', x, y);
+    for (const [x, y] of [[29, 115], [23, 97], [27, 79], [33, 63], [18, 45], [23, 25], [26, 7]]) L.add('heart', x, y);
     // prezenty
     for (const [x, y] of [[44, 115], [38, 109], [18, 82], [43, 77], [8, 49], [40, 42], [4, 24], [35, 5]]) L.add('gift', x, y);
     // sekret: półeczka za schodami piętra 1
@@ -87,8 +82,8 @@ defineLevel({
 
     L.add('checkpoint', 25, 96, { n: 1 });
     L.add('checkpoint', 44, 78, { n: 2 });
-    L.add('checkpoint', 27, 60, { n: 3 });
-    L.add('checkpoint', 21, 42, { n: 4 });
+    L.add('checkpoint', 31, 60, { n: 3 });
+    L.add('checkpoint', 19, 43, { n: 4 });
     L.add('checkpoint', 25, 24, { n: 5 });
     L.add('checkpoint', 24, 6, { n: 6 });
     L.add('checkpoint', 47, 6, { n: 7 });
@@ -101,12 +96,42 @@ defineLevel({
     L.add('plate', 21, 115, { color: 'a' });
     L.add('gate', 24, 112, { h: 4, color: 'a' });
     L.add('puzzle', 4, 107, { id: 'portal', w: 24, h: 9, goal: { x: 25, y: 112, w: 3, h: 4 }, main: true });
-    // pokój 14 "Działo z kremem" (opcjonalny): korytarz wykuty w skale na prawo od półki 80
+    // pokój 14 "Działo z kremem" (obowiązkowy): korytarz w skale na prawo od półki 80; z celu schodki z lukru
+    // prowadzą szybem w górę do tunelu (wiersze 69-71, podłoga 72), który wraca do wieży na kładkę nad półką
     for (let x = 46; x <= 63; x++) for (let y = 75; y <= 79; y++) L.set(x, y, '.');
+    for (let x = 46; x <= 62; x++) for (let y = 69; y <= 71; y++) L.set(x, y, '.');
+    for (let x = 61; x <= 62; x++) for (let y = 73; y <= 74; y++) L.set(x, y, '.');
+    for (const y of [78, 76, 74, 72]) L.plat(61, y, 2);
     L.add('crate', 49, 79);
     L.add('cannon', 63, 79, { dir: -1, period: 120 });
     L.add('gift', 61, 79);
-    L.add('puzzle', 46, 75, { id: 'dzialo', w: 18, h: 5, goal: { x: 61, y: 76, w: 2, h: 4 }, main: false });
+    L.add('puzzle', 46, 75, { id: 'dzialo', w: 18, h: 5, goal: { x: 61, y: 76, w: 2, h: 4 }, main: true });
+    // pokój 13 "Klucze w kolejności" (obowiązkowy): korytarz na półce 44 pod dachem z lity, kraty zamykają go na całą wysokość;
+    // kieszeń w dachu (x23) z żółtą kłódką (x24) to pułapka (zużyty klucz = ślepy zaułek)
+    for (let x = 19; x <= 41; x++) for (let y = 37; y <= 40; y++) L.set(x, y, '#');
+    for (let y = 38; y <= 40; y++) L.set(23, y, '.');
+    L.add('key', 21, 43, { color: 'a' });
+    L.add('lock', 24, 38, { color: 'a', h: 3, decoy: true });
+    L.add('lock', 25, 41, { color: 'a', h: 3, id: 'l1' });
+    L.add('key', 28, 43, { color: 'b', after: 'l1' });
+    L.add('lock', 31, 41, { color: 'b', h: 3, id: 'l2', after: 'l1' });
+    L.add('key', 34, 43, { color: 'a', after: 'l2' });
+    L.add('lock', 37, 41, { color: 'a', h: 3, id: 'l3', after: 'l2' });
+    L.add('puzzle', 20, 38, { id: 'klucze', w: 22, h: 6, goal: { x: 38, y: 41, w: 4, h: 3 }, main: true, keyRoom: true });
+    // pokój 15 "Pokój Torcika" (obowiązkowy): tunel na półce 62, wejście z prawej (x31), wyjście do windy z lewej; dach z lity
+    for (let x = 9; x <= 30; x++) L.set(x, 54, '#');
+    L.wall(24, 59, 61); L.wall(25, 59, 61); L.wall(26, 59, 61);
+    L.add('crate', 28, 61);
+    L.add('nut', 25, 58);
+    L.add('crate', 20, 61);
+    L.add('plate', 18, 61, { color: 'a' });
+    L.add('gate', 16, 59, { h: 3, color: 'a' });
+    L.add('nut', 14, 61);
+    L.add('nut', 12, 61);
+    L.add('cannon', 10, 61, { dir: 1, period: 120 });
+    L.add('nutgate', 9, 55, { h: 7, need: 3 });
+    L.add('gift', 8, 60);
+    L.add('puzzle', 7, 55, { id: 'torcik', w: 24, h: 7, goal: { x: 7, y: 58, w: 2, h: 4 }, main: true });
     L.add('caketable', 42, 6);
     L.add('arena', 51, 7, { boss: 'cukiernik' });
     L.add('candle', 72, 7);

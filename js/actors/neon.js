@@ -1,6 +1,6 @@
 // Podgra „Angielskie słówka” (poziom 7, miasto nocą): neonowe szyldy na dachach
 // i litery zbierane w kolejności angielskiego słowa. Element poziomu bez zmiany
-// widoku: 3 szyldy, po złożeniu słowa serce, wygrana (2 z 3) daje 3 prezenty.
+// widoku: 3 szyldy, po złożeniu słowa serce, wygrana (2 z 3) daje 5 prezentów.
 // Bez Esc i bez wyjścia: próba kończy się sama (złożone lub pokazane słowa albo czas).
 const Neon = (() => {
   const ROUNDS = 3, WIN = 2, HINT = 2, BURN = 3, TIME = 75 * 60, RETRY_T = 240, WON_T = 150;
@@ -244,7 +244,7 @@ const Neon = (() => {
     t.near = 2;
     const n = game.level.neon;
     if (n.active) return;
-    if (n.played ? !Engine.hit(p.id, 'down') : !autoEntry(p, THINGS.neonword.box(t))) return;
+    if (!Engine.hit(p.id, 'down')) return;
     startAttempt(game);
   }
 
@@ -377,7 +377,7 @@ const Neon = (() => {
     if (won) {
       drawText(ctx, 'WYGRANA!', W / 2, 68, 14, '#7fff9a', 'center');
       drawText(ctx, 'Słowa: ' + n.result.score + ' z ' + ROUNDS, W / 2, 92, 8, '#fff', 'center');
-      drawText(ctx, n.first ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 106, 8, '#ffd23f', 'center');
+      drawText(ctx, n.first ? '+5 PREZENTÓW!' : 'Prezenty już odebrane', W / 2, 106, 8, '#ffd23f', 'center');
     } else {
       drawText(ctx, 'Spróbuj jeszcze raz!', W / 2, 68, 14, '#ff9f9f', 'center');
       drawText(ctx, 'Słowa: ' + n.result.score + ' z ' + ROUNDS + ' (trzeba ' + WIN + ')', W / 2, 92, 8, '#fff', 'center');

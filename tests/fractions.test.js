@@ -235,7 +235,7 @@ test('ułamki: wygrana (bez błędów), nagroda tylko raz, powrót na wieżę', 
   assert.equal(one.end, 150);
   assert.equal(one.first, true);
   assert.deepEqual(one.save, { ulamki: { won: true, best: 5 } });
-  assert.equal(one.gifts, 3);
+  assert.equal(one.gifts, 5);
   const back = await g.page.evaluate(() => { Engine.step(155); return Game.state; });
   assert.equal(back, 'play', 'wygrana sama wraca na wieżę');
 
@@ -249,7 +249,7 @@ test('ułamki: wygrana (bez błędów), nagroda tylko raz, powrót na wieżę', 
     return { first: Fractions.firstPrize, gifts: Game.miniGifts('tower-1'), save: Save.read().lv['tower-1'].mini };
   });
   assert.equal(two.first, false);
-  assert.equal(two.gifts, 3);
+  assert.equal(two.gifts, 5);
   assert.deepEqual(two.save, { ulamki: { won: true, best: 5 } });
   assert.deepEqual(g.errors, []);
 });
@@ -446,7 +446,7 @@ test('ułamki: 2P współpracują na wspólny wynik', async t => {
   assert.equal(r.right, 5, 'wspólny wynik');
   assert.equal(r.first, true);
   assert.deepEqual(r.save, { ulamki: { won: true, best: 5 } });
-  assert.equal(r.gifts, 3);
+  assert.equal(r.gifts, 5);
   assert.deepEqual(g.errors, []);
 });
 

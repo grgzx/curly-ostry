@@ -133,7 +133,7 @@ const MathGates = (() => {
       if (m.endT < RETRY_T - RETRY_LOCK) drawText(ctx, String(Math.ceil(m.endT / 60)), W / 2, 130, 8, '#8a8aa0', 'center');
     } else {
       drawText(ctx, 'WYGRANA!', W / 2, 68, 14, '#7fff9a', 'center');
-      drawText(ctx, m.first ? '+3 PREZENTY dla Ostrego!' : 'Nagroda już jest w zapisie', W / 2, 92, 8, '#ffd23f', 'center');
+      drawText(ctx, m.first ? '+5 PREZENTÓW dla Ostrego!' : 'Nagroda już jest w zapisie', W / 2, 92, 8, '#ffd23f', 'center');
       drawText(ctx, 'Bramy ' + total + '/' + total + ', pomyłki ' + m.errors, W / 2, 104, 8, '#fff', 'center');
     }
   }

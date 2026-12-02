@@ -353,7 +353,7 @@ const Game = {
     this.state = 'play';
   },
 
-  MINI_PRIZE: 3,
+  MINI_PRIZE: 5,
 
   miniWonNames(levelId) {
     const m = ((Save.read().lv || {})[levelId] || {}).mini || {};

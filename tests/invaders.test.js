@@ -209,7 +209,7 @@ test('invaders: bot strzelający wygrywa w 1P szybko, zapis i nagroda tylko raz'
   assert.equal(one.save.won, true);
   assert.equal(one.save.best, one.score);
   assert.equal(one.first, true, 'pierwsza wygrana daje prezenty');
-  assert.equal(one.gifts, 3);
+  assert.equal(one.gifts, 5);
 
   const two = await g.page.evaluate(`(() => {${BOT}
     Engine.seed(2);
@@ -220,7 +220,7 @@ test('invaders: bot strzelający wygrywa w 1P szybko, zapis i nagroda tylko raz'
   })()`);
   assert.ok(two.end > 0);
   assert.equal(two.first, false, 'druga wygrana nie daje prezentów');
-  assert.equal(two.gifts, 3, 'nagroda liczona raz');
+  assert.equal(two.gifts, 5, 'nagroda liczona raz');
   assert.equal(two.save.won, true);
 
   const back = await g.page.evaluate(() => {
@@ -394,7 +394,7 @@ test('invaders: najeźdźcy nisko = przegrana, a 2P wygrywa wspólnie', async (t
   })()`);
   assert.ok(co.end > 0, 'dwa boty wygrywają razem: ' + JSON.stringify(co));
   assert.ok(co.sec < 90);
-  assert.equal(co.gifts, 3);
+  assert.equal(co.gifts, 5);
   await g.page.evaluate(() => { Invaders.ships[0].lives = 2; });
   assert.deepEqual(g.errors, []);
 });
@@ -495,7 +495,7 @@ test('stare zapisy: klucz asteroids nie liczy się do prezentów, invaders tak',
     return { old, now: Game.miniGifts('jungle-2'), names: Game.miniWonNames('jungle-2'), totals: Game.giftTotals().minis };
   });
   assert.equal(r.old, 0, 'wygrana w dawnym Asteroids nie daje prezentów');
-  assert.equal(r.now, 3);
+  assert.equal(r.now, 5);
   assert.deepEqual(r.names, ['invaders']);
   assert.deepEqual(r.totals, ['invaders']);
   assert.deepEqual(g.errors, []);

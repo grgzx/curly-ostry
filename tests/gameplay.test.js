@@ -243,7 +243,7 @@ test('złoty tort: zdrowie zapisuje się dopiero po ukończeniu poziomu i liczy 
   assert.deepEqual(g.errors, []);
 });
 
-test('nagroda za podgrę: 3 prezenty tylko za pierwszą wygraną, wynik się zapisuje', async (t) => {
+test('nagroda za podgrę: 5 prezentów tylko za pierwszą wygraną, wynik się zapisuje', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.page.evaluate(() => { Save.update(s => { s.introSeen = true; }); Game.start(0, false); });
@@ -254,9 +254,9 @@ test('nagroda za podgrę: 3 prezenty tylko za pierwszą wygraną, wynik się zap
     return { a, b, c, hud: Game.miniGifts(Game.level.id), saved: Save.read().lv[Game.level.id].mini.test, totals: Game.giftTotals() };
   });
   assert.deepEqual([r.a, r.b, r.c], [false, true, false]);
-  assert.equal(r.hud, 3);
+  assert.equal(r.hud, 5);
   assert.deepEqual(r.saved, { won: true, best: 12 });
-  assert.equal(r.totals.total, 3);
+  assert.equal(r.totals.total, 5);
   assert.deepEqual(r.totals.minis, ['test']);
   assert.deepEqual(g.errors, []);
 });

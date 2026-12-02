@@ -13,8 +13,8 @@ async function start(t) {
       p: () => Game.players[0],
       room: () => Game.puz.rooms.find(r => r.id === 'glaz'),
       put(tx, ty) { const p = Game.players[0]; p.x = tx * TS + 3; p.y = (ty + 1) * TS - p.h; p.vx = p.vy = 0; p.onGround = true; },
-      hold(k) { Engine.virtualPress(k); },
-      rel(k) { Engine.virtualRelease(k); },
+      hold(k) { Engine.virtualPress(({ right: 'KeyD', left: 'KeyA', jump: 'KeyW' })[k] || k); },
+      rel(k) { Engine.virtualRelease(({ right: 'KeyD', left: 'KeyA', jump: 'KeyW' })[k] || k); },
       step(n) { Engine.step(n); },
     };
     T.step(5);
@@ -59,5 +59,43 @@ test('Głaz na płytę: kopanie pod głazem, płyta otwiera bramę, pokój rozwi
     return out;
   });
   assert.equal(r.solved, true, JSON.stringify(r));
+  assert.deepEqual(g.errors, []);
+});
+
+test('Głaz na płytę: nie do ominięcia: skoki ze wszystkich miejsc przed pokojem nie przechodzą bramy (178) przed rozwiązaniem; R wraca do początku', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const p = T.p(), room = T.room(), L = Game.level, out = { runs: 0, leaks: [] };
+    const starts = [];
+    for (let x = 150; x < 178; x++) for (let y = 1; y < L.h - 1; y++) if (L.solid(x, y + 1) && !L.solid(x, y) && !L.solid(x, y - 1)) starts.push([x, y]);
+    Game.enemies.length = 0;
+    for (const [sx, sy] of starts) for (const dir of ['right', 'left', null]) for (const sp of [false, true]) for (const [J, P] of [[6, 40], [14, 40], [26, 50], [10, 22]]) {
+      Puzzle.resetRoom(Game, room, false);
+      T.put(sx, sy); p.invuln = 1e9; p.hp = 3;
+      if (dir) T.hold(dir);
+      if (sp) T.hold('KeyV');
+      let bad = false;
+      for (let f = 0; f < 140 && !bad; f++) {
+        if (f % P === 0) T.hold('jump');
+        if (f % P === J) T.rel('jump');
+        T.step(1);
+        if (!room.solved && p.x + p.w > 178 * TS) bad = true;
+      }
+      T.rel('right'); T.rel('left'); T.rel('jump'); T.rel('KeyV'); T.step(2);
+      out.runs++;
+      if (bad) out.leaks.push([sx, sy, dir, sp, J, P]);
+    }
+    // R: dig the dirt, then reset: dirt and boulder return, nobody is stuck
+    Puzzle.resetRoom(Game, room, false);
+    T.put(171, 21); T.hold('right'); T.step(40); T.rel('right');
+    const dug = L.get(173, 22) === '.';
+    T.hold('KeyR'); T.step(60); T.rel('KeyR'); T.step(5);
+    out.reset = { dug, dirt: [L.get(173, 22), L.get(174, 22)], boulder: Game.puz.crates.filter(c => c.kind === 'boulder').map(c => [c.tx, c.ty]), dead: !!Game.puz.dead };
+    return out;
+  });
+  assert.ok(r.runs > 400, 'za mało prób: ' + r.runs);
+  assert.deepEqual(r.leaks.slice(0, 5), [], 'obejście: ' + r.leaks.length);
+  assert.equal(r.reset.dead, false);
+  assert.deepEqual(r.reset.boulder, [[174, 21]], JSON.stringify(r.reset));
   assert.deepEqual(g.errors, []);
 });

@@ -106,7 +106,7 @@ const ANALYZE = () => {
       }
       continue;
     }
-    if (t.type === 'mplat' || t.type === 'vine' || t.type === 'gate' || t.type === 'puzzle' || t.type === 'crack' || t.type === 'dirt' || t.type === 'bridge' || t.type === 'ice' || t.type === 'cannon' || t.type === 'magnet') continue; // krata stoi w murze, pokój to prostokąt
+    if (t.type === 'mplat' || t.type === 'vine' || t.type === 'gate' || t.type === 'puzzle' || t.type === 'crack' || t.type === 'dirt' || t.type === 'bridge' || t.type === 'ice' || t.type === 'cannon' || t.type === 'nutgate' || t.type === 'lock' || t.type === 'magnet') continue; // krata stoi w murze, pokój to prostokąt
     if (L.solid(tx, ty)) errors.push('wmurowany: ' + t.type + ' @' + tx + ',' + ty);
     let hit = false;
     for (const n of seen) {

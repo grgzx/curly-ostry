@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const PuzzleSolver = require('../js/actors/puzzle_solver.js');
+const PuzzleSolver = require('../js/puzzle/solver.js');
 
 // dwa puste rzędy u góry dają miejsce na głowę przy skoku; współrzędne w testach liczymy bez nich
 function room(rows0, opts = {}) {

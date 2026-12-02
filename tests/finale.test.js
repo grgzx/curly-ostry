@@ -4,9 +4,9 @@ const { launch } = require('./helper');
 
 const INFO = {
   0: { levels: 0, minis: [], total: 0 },
-  33: { levels: 24, minis: ['race', 'spelling', 'range'], total: 33 },
-  48: { levels: 39, minis: ['race', 'spelling', 'english'], total: 48 },
-  150: { levels: 141, minis: ['race', 'math', 'range'], total: 150 },
+  33: { levels: 18, minis: ['race', 'spelling', 'range'], total: 33 },
+  48: { levels: 33, minis: ['race', 'spelling', 'english'], total: 48 },
+  150: { levels: 135, minis: ['race', 'math', 'range'], total: 150 },
 };
 
 // Startuje finał i dmucha świeczki; zwraca po wejściu w etap `gifts`.
@@ -55,7 +55,7 @@ for (const key of [0, 33, 48, 150]) {
     assert.equal(sc.spawned, total, 'wszystkie prezenty spadły');
     assert.equal(sc.bodies + sc.buried, total, 'paczki na scenie = suma prezentów');
     assert.ok(sc.bodies <= 120, 'limit fizyki ok. 120 paczek');
-    assert.equal(sc.gold, INFO[key].minis.length * 3, 'złote paczki z podgier');
+    assert.equal(sc.gold, INFO[key].minis.length * 5, 'złote paczki z podgier');
     if (key === 33) { await g.page.evaluate(() => Engine.step(10)); await g.wait(100); await g.shot('14-finale-stos-prezentow'); }
     if (key === 48) { await g.page.evaluate(() => Engine.step(110)); await g.wait(100); await g.shot('15-finale-bukiet'); }
     assert.equal(await toStage(g, 'end'), 'end');

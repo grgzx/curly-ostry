@@ -170,7 +170,7 @@ test('programowanie: wygrana 4/4 w 2P, nagroda tylko raz i trwały rekord', asyn
   const first = await g.page.evaluate(() => coderSolve([1], true));
   assert.deepEqual(first.saved, { won: true, best: 3 });
   assert.equal(first.snapshot.result.first, true);
-  assert.equal(first.gifts, 3);
+  assert.equal(first.gifts, 5);
   await g.shot('coder-wygrana');
   const second = await g.page.evaluate(() => {
     Engine.step(220);
@@ -183,7 +183,7 @@ test('programowanie: wygrana 4/4 w 2P, nagroda tylko raz i trwały rekord', asyn
   assert.deepEqual(second.saved, { won: true, best: 4 });
   assert.ok(second.right.every(x => x > 0));
   assert.equal(second.snapshot.result.first, false);
-  assert.equal(second.gifts, 3);
+  assert.equal(second.gifts, 5);
   await g.page.reload();
   assert.deepEqual(await g.page.evaluate(() => Save.read().lv['jungle-3'].mini.coder), { won: true, best: 4 });
   assert.deepEqual(g.errors, []);
@@ -204,7 +204,7 @@ test('programowanie: 2/4 to przegrana bez kary, banan powtarza, a bez klawisza g
   assert.equal(retry.result, null);
   const won = await g.page.evaluate(() => coderSolve([]));
   assert.deepEqual(won.saved, { won: true, best: 4 });
-  assert.equal(won.gifts, 3, 'nagroda za wygraną w powtórce');
+  assert.equal(won.gifts, 5, 'nagroda za wygraną w powtórce');
   const hp = await g.page.evaluate(() => Game.players.map(p => p.hp));
   assert.deepEqual(hp, [3]);
   assert.deepEqual(g.errors, []);

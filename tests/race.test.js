@@ -127,7 +127,7 @@ test('wypożyczalnia: ↓ / S wchodzi do wyścigu, w 1P jest bot, Esc nic nie zm
   assert.deepEqual(g.errors, []);
 });
 
-test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje nic i da się ją powtórzyć', async (t) => {
+test('wyścig 1P: wygrana z botem daje 5 prezentów tylko raz, przegrana nie daje nic i da się ją powtórzyć', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await enter(g, false);
@@ -154,7 +154,7 @@ test('wyścig 1P: wygrana z botem daje 3 prezenty tylko raz, przegrana nie daje 
   assert.equal(r.save1.won, true);
   assert.ok(r.save1.best > 0);
   assert.equal(r.second, false, 'druga wygrana nie daje prezentów');
-  assert.equal(r.gifts, 3, 'nagroda liczona raz');
+  assert.equal(r.gifts, 5, 'nagroda liczona raz');
   assert.equal(r.save2.won, true);
   await g.page.evaluate(() => { Race.start(Game); Race.bikes[0].prog = 2 * Race.track.len + 1; for (let i = 0; i < 256; i++) Race.update(Game); Game.state = 'race'; });
   await g.shot('race-win');
@@ -237,7 +237,7 @@ test('wyścig 2P: Curly kontra Prosty, sterowanie rozdzielone, wspólna pula pre
   assert.equal(res.winner, 'p2', 'wygrać może też Prosty');
   assert.equal(res.first, true, 'w 2P wygrana któregokolwiek daje wspólną pulę');
   assert.equal(res.save.won, true);
-  assert.equal(res.gifts, 3);
+  assert.equal(res.gifts, 5);
   await g.shot('race-2p-win');
   assert.deepEqual(g.errors, []);
 });
@@ -353,7 +353,7 @@ test('wyścig 2P: limit 90 s bez mety kończy się przegraną bez nagrody, a nag
   assert.equal(r.save.won, false);
   assert.equal(r.firstWin, true, 'pierwsza wygrana daje prezenty');
   assert.equal(r.secondWin, false, 'kolejna już nie');
-  assert.equal(r.giftsAfter, 3, 'nagroda raz');
+  assert.equal(r.giftsAfter, 5, 'nagroda raz');
   assert.deepEqual(g.errors, []);
 });
 

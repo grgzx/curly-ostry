@@ -624,7 +624,7 @@ const Atlas = (() => {
     drawText(ctx, 'MAPA ŚWIATA', W / 2, 54, 16, '#ffd23f', 'center');
     drawText(ctx, 'Odpowiadaj bananem: traf we właściwy', W / 2, 78, 8, '#fff', 'center');
     drawText(ctx, 'kontynent albo w bąbel z nazwą!', W / 2, 90, 8, '#fff', 'center');
-    drawText(ctx, ROUNDS + ' pytań, ' + WIN + ' dobre = 3 prezenty', W / 2, 106, 8, '#7fff9a', 'center');
+    drawText(ctx, ROUNDS + ' pytań, ' + WIN + ' dobre = 5 prezentów', W / 2, 106, 8, '#7fff9a', 'center');
     drawText(ctx, 'P1: A D celują, C rzuca', W / 2, 124, 8, '#ffd23f', 'center');
     if (throwers.length > 1) drawText(ctx, 'P2: strzałki celują, kropka rzuca', W / 2, 136, 8, '#7fd6ff', 'center');
     drawText(ctx, 'Błąd nie kosztuje tortu. Masz dwie próby na pytanie.', W / 2, 154, 8, '#ccc', 'center');
@@ -636,7 +636,7 @@ const Atlas = (() => {
     if (won) {
       drawText(ctx, 'WYGRANA!', W / 2, 70, 16, '#7fff9a', 'center');
       drawText(ctx, 'Dobrze: ' + right + ' z ' + ROUNDS, W / 2, 98, 8, '#fff', 'center');
-      drawText(ctx, result && result.first ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
+      drawText(ctx, result && result.first ? '+5 PREZENTÓW!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
       if (end < 90) drawText(ctx, 'Za chwilę wrócisz do jaskini...', W / 2, 136, 8, '#ccc', 'center');
     } else {
       drawText(ctx, 'Spróbuj jeszcze raz!', W / 2, 70, 14, '#ff9f9f', 'center');

@@ -98,7 +98,7 @@ test('dyktando: zła platforma opada bez kary w tortach, po dwóch błędach pok
   assert.deepEqual(g.errors, []);
 });
 
-test('dyktando: 5 dobrych słów to wygrana i 3 prezenty, powtórka nagrody nie daje, platformy znikają', async t => {
+test('dyktando: 5 dobrych słów to wygrana i 5 prezentów, powtórka nagrody nie daje, platformy znikają', async t => {
   const g = await setup(t);
   const r = await g.page.evaluate(() => {
     const play = () => { toGround(); press(); Engine.step(2); for (let i = 0; i < 5; i++) solve(true); };
@@ -114,10 +114,10 @@ test('dyktando: 5 dobrych słów to wygrana i 3 prezenty, powtórka nagrody nie 
   assert.equal(r.first.phase, 'end');
   assert.equal(r.first.right, 5);
   assert.deepEqual(r.first.mini, { won: true, best: 5 });
-  assert.equal(r.first.gifts, 3);
+  assert.equal(r.first.gifts, 5);
   assert.equal(r.afterEnd, 'play');
   assert.deepEqual(r.second, { won: true, best: 5 });
-  assert.equal(r.gifts, 3, 'nagroda tylko raz');
+  assert.equal(r.gifts, 5, 'nagroda tylko raz');
   assert.equal(r.tilesLeft, true);
   await g.page.evaluate(() => { Engine.step(250); });
   await g.page.evaluate(() => { toGround(); press(); Engine.step(2); for (let i = 0; i < 5; i++) solve(true); Engine.step(2); });
@@ -137,7 +137,7 @@ test('dyktando: próg wygranej to 4 z 5 (jedno słowo można stracić)', async t
   assert.equal(r.right, 4);
   assert.equal(r.phase, 'end');
   assert.deepEqual(r.mini, { won: true, best: 4 });
-  assert.equal(r.gifts, 3);
+  assert.equal(r.gifts, 5);
   assert.deepEqual(g.errors, []);
 });
 
@@ -183,7 +183,7 @@ test('dyktando: powtórka po przegranej można wygrać, nagroda pada raz', async
   });
   assert.equal(r.phase, 'end');
   assert.deepEqual(r.mini, { won: true, best: 5 });
-  assert.equal(r.gifts, 3);
+  assert.equal(r.gifts, 5);
   assert.equal(r.state, 'play');
   assert.deepEqual(g.errors, []);
 });

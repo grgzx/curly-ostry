@@ -26,7 +26,7 @@ async function start(t) {
   return g;
 }
 
-test('Płyta pod schodkiem: dane, opcjonalny, prezent w goal, strict rozwiązywalny, obie skrzynie potrzebne', async t => {
+test('Płyta pod schodkiem: dane, obowiązkowy, prezent w goal, strict rozwiązywalny, obie skrzynie potrzebne', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const room = T.room(), L = Game.level;
@@ -42,7 +42,7 @@ test('Płyta pod schodkiem: dane, opcjonalny, prezent w goal, strict rozwiązywa
       plates: room.plates.length, gates: room.gates.length, noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room)),
     };
   });
-  assert.equal(r.main, false);
+  assert.equal(r.main, true);
   assert.ok(r.w <= 24);
   assert.deepEqual(r.crates, [[154, 26], [158, 23]]);
   assert.equal(r.full.solvable, true, 'strict: rozwiązywalny');
@@ -105,6 +105,43 @@ test('Płyta pod schodkiem: fizycznie: skrzynia na płytę A, wejście na blok, 
   assert.equal(r.solved, true, JSON.stringify(r));
   assert.ok(r.px >= 163, 'px ' + r.px);
   await g.shot('puzzle-room-07');
+  assert.deepEqual(g.errors, []);
+});
+
+test('Płyta pod schodkiem: nie da się ominąć: dach zamknięty, skoki z całego podejścia nie omijają bram', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const p = T.p(), L = Game.level, out = { onRoof: 0, past: 0, tries: 0, roofSolid: true, exitOpen: !L.solid(166, 24) && !L.solid(166, 26) };
+    for (let x = 150; x <= 166; x++) if (!L.solid(x, 20)) out.roofSolid = false;
+    for (let x = 166; x <= 166; x++) for (let y = 21; y <= 23; y++) if (!L.solid(x, y)) out.roofSolid = false;
+    const dirs = [['right'], ['left'], [], ['right', 'left']];
+    for (let tx = 130; tx <= 161; tx++) for (const ty of [26, 23, 21]) {
+      if (!L.solid(tx, ty + 1) && !(tx >= 150 && ty === 26)) continue;
+      if (L.solid(tx, ty)) continue;
+      for (const d of dirs) for (const hold of [0, 8, 14, 20, 28]) for (const f0 of [0, 6, 12]) {
+        T.put(tx, ty); p.invuln = 1e9; T.step(2); out.tries++;
+        for (const k of d.slice(0, 1)) T.hold(k);
+        for (let f = 0; f < 90; f++) {
+          if (f === f0) T.hold('jump');
+          if (f === f0 + hold) T.rel('jump');
+          T.step(1);
+          if (p.y + p.h <= 20 * TS && p.cx > 149 * TS) out.onRoof++;
+          if (p.cx > 162 * TS + 4 && !T.room().solved) out.past++;
+        }
+        for (const k of d.slice(0, 1)) T.rel(k);
+        T.rel('jump'); T.step(3);
+      }
+    }
+    // z wnętrza pokoju, ze szczytu bloku, też nie wyjdzie dachem
+    out.solved = T.room().solved;
+    return out;
+  });
+  assert.equal(r.roofSolid, true);
+  assert.equal(r.exitOpen, true);
+  assert.ok(r.tries > 500, 'prób: ' + r.tries);
+  assert.equal(r.onRoof, 0, 'dach nieosiągalny');
+  assert.equal(r.past, 0, 'bramy nie do ominięcia');
+  assert.equal(r.solved, false);
   assert.deepEqual(g.errors, []);
 });
 

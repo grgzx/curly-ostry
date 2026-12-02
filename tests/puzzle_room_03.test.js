@@ -169,3 +169,73 @@ test('poziom 3: rozwiązany pokój zostawia resztę trasy dostępną (jamniki za
   });
   assert.ok(r.xs.every(x => x >= r.end), 'jamniki poza pokojem: ' + r.xs);
 });
+
+test('poziom 3: nie da się ominąć muru: skoki, dash i spadanie z każdego miejsca przed murem bez skrzyni (obie małpy)', async t => {
+  const g = await level(t);
+  const r = await g.page.evaluate(() => {
+    Game.start(LEVELS.findIndex(l => l.id === 'jungle-1'), true); T.step(5);
+    const room = T.room(), L = Game.level, out = { trials: 0, bypass: null, best: 0 };
+    Game.puz.crates.length = 0; room.crates.length = 0; Game.enemies.length = 0;
+    const K = [{ right: 'KeyD', left: 'KeyA', jump: 'KeyW', special: 'KeyV', down: 'KeyS' }, { right: 'ArrowRight', left: 'ArrowLeft', jump: 'ArrowUp', special: 'Comma', down: 'ArrowDown' }];
+    const keys = ['right', 'left', 'jump', 'special', 'down'];
+    let seed = 777; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    const stands = [];
+    for (let x = 0; x <= 17; x++) for (let y = 20; y <= 27; y++) if (!L.solid(x, y) && !L.solid(x, y - 1) && L.solid(x, y + 1)) stands.push([x, y]);
+    for (let n = 0; n < 1500 && !out.bypass; n++) {
+      const p = Game.players[n % 2], o = Game.players[1 - n % 2];
+      const [sx, sy] = stands[Math.floor(rnd() * stands.length)];
+      for (const q of Game.players) { q.dead = false; q.hook = null; q.fall = false; q.hp = 99; q.invuln = 1e9; q.dashT = 0; q.canDash = true; }
+      p.x = sx * TS + 3; p.y = (sy + 1) * TS - p.h; p.vx = p.vy = 0; p.onGround = true;
+      if (n % 5 >= 3) { p.y -= (1 + Math.floor(rnd() * 3)) * TS; p.onGround = false; p.vx = (rnd() - 0.3) * 3; }
+      room.solved = false;
+      let f = 0, st = {}, left = 0;
+      for (; f < 260; f++) {
+        if (--left <= 0) {
+          left = 1 + Math.floor(rnd() * 25);
+          for (const k of keys) st[k] = rnd() < ({ right: 0.7, jump: 0.5, special: 0.35, left: 0.12, down: 0.03 })[k];
+        }
+        for (const k of keys) { if (st[k]) Engine.virtualPress(K[n % 2][k]); else Engine.virtualRelease(K[n % 2][k]); }
+        o.x = 2 * TS; o.y = 2 * TS; o.vx = o.vy = 0; o.hook = null; p.hp = 99; p.invuln = 1e9;
+        T.step(1);
+        out.best = Math.max(out.best, p.cx);
+        if (p.cx > 20 * TS || room.solved) { out.bypass = { n, sx, sy, x: p.x, y: p.y }; break; }
+        if (p.fall) break;
+      }
+      for (const k of Object.values(K[n % 2])) Engine.virtualRelease(k);
+      out.trials++;
+    }
+    return out;
+  });
+  assert.equal(r.bypass, null, JSON.stringify(r.bypass));
+  assert.ok(r.trials >= 1500);
+  assert.ok(r.best < 18 * 16, 'najdalej: ' + r.best);
+  assert.deepEqual(g.errors, []);
+});
+
+test('poziom 3: dash małpy 2 w apeksie skoku z ziemi nie wynosi nad mur (3 kafle)', async t => {
+  const g = await level(t);
+  const r = await g.page.evaluate(() => {
+    Game.start(LEVELS.findIndex(l => l.id === 'jungle-1'), true); T.step(5);
+    Game.puz.crates.length = 0; Game.enemies.length = 0;
+    const p = Game.players[1], o = Game.players[0];
+    let top = 0, onWall = false;
+    for (const tx of [13, 14, 15, 16, 17]) for (let df = 0; df <= 40; df += 2) for (let rj = 14; rj <= 30; rj += 4) {
+      o.x = 2 * TS; o.y = 2 * TS; o.invuln = 1e9; p.invuln = 1e9; p.hp = 99; p.dashT = 0; p.canDash = true;
+      p.x = tx * TS + 3; p.y = 28 * TS - p.h; p.vx = p.vy = 0; p.onGround = true;
+      T.step(3);
+      Engine.virtualPress('ArrowRight'); Engine.virtualPress('ArrowUp');
+      for (let f = 0; f < 90; f++) {
+        if (f === df) Engine.virtualPress('Comma'); if (f === df + 1) Engine.virtualRelease('Comma');
+        if (f === rj) Engine.virtualRelease('ArrowUp');
+        o.x = 2 * TS; o.y = 2 * TS; p.hp = 99;
+        T.step(1);
+        top = Math.max(top, 28 * TS - (p.y + p.h));
+        if (p.cx > 18 * TS && p.y + p.h <= 25 * TS) onWall = true;
+      }
+      ['ArrowRight', 'ArrowUp', 'Comma'].forEach(k => Engine.virtualRelease(k));
+    }
+    return { top, onWall };
+  });
+  assert.ok(r.top < 48 && r.top > 0, 'maks. wysokość skoku: ' + r.top);
+  assert.equal(r.onWall, false);
+});

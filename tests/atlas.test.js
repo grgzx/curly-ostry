@@ -237,7 +237,7 @@ test('atlas: wygrana 6/6, nagroda tylko raz, powrót do jaskini', async (t) => {
   assert.equal(one.end, 150, 'wygrana sama wychodzi do jaskini po 150 klatkach');
   assert.equal(one.first, true, 'pierwsza wygrana daje prezenty');
   assert.deepEqual(one.save, { atlas: { won: true, best: 6 } });
-  assert.equal(one.gifts, 3, 'trzy prezenty za wygraną');
+  assert.equal(one.gifts, 5, 'pięć prezentów za wygraną');
   const back = await g.page.evaluate(() => { Engine.step(155); return Game.state; });
   assert.equal(back, 'play', 'wygrana sama wraca do jaskini');
 
@@ -252,7 +252,7 @@ test('atlas: wygrana 6/6, nagroda tylko raz, powrót do jaskini', async (t) => {
   });
   assert.equal(two.state, 'atlas', 'ponowne wejście działa');
   assert.equal(two.first, false, 'druga wygrana nie daje prezentów');
-  assert.equal(two.gifts, 3, 'nagroda liczona raz');
+  assert.equal(two.gifts, 5, 'nagroda liczona raz');
   assert.deepEqual(two.save, { atlas: { won: true, best: 6 } });
   assert.deepEqual(g.errors, []);
 });
@@ -414,7 +414,7 @@ test('atlas: dwie małpy współpracują na wspólny wynik', async (t) => {
   assert.deepEqual(r.ctrl.p2banana, ['p2'], 'kropka rzuca bananem P2');
   assert.equal(r.right, 6, 'wspólny wynik');
   assert.deepEqual(r.save, { atlas: { won: true, best: 6 } });
-  assert.equal(r.gifts, 3, 'prezenty dla pary, raz');
+  assert.equal(r.gifts, 5, 'prezenty dla pary, raz');
   assert.deepEqual(g.errors, []);
 });
 

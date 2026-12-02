@@ -151,14 +151,14 @@ test('neon: składanie po kolei, serce za słowo, wygrana (2 z 3) i nagroda tylk
   assert.deepEqual([r.win.won, r.win.first], [true, true]);
   assert.ok(r.win.panel > 0, 'plansza wygranej');
   assert.deepEqual(r.saved, { angielski: { won: true, best: 2 } }, 'wynik w lv[city-1].mini.angielski');
-  assert.equal(r.gifts, 3, 'trzy prezenty za pierwszą wygraną');
+  assert.equal(r.gifts, 5, 'pięć prezentów za pierwszą wygraną');
   assert.deepEqual(r.closed, { panel: 0, state: 'play' }, 'plansza znika sama, bez zmiany widoku');
   assert.deepEqual(r.restart, { done: false, active: true, progress: [0, 0, 0], idle: true });
   assert.equal(r.again.score, 3);
   assert.equal(r.again.won, true);
   assert.equal(r.again.first, false, 'druga wygrana bez nowych prezentów');
   assert.deepEqual(r.again.saved, { angielski: { won: true, best: 3 } });
-  assert.equal(r.again.gifts, 3);
+  assert.equal(r.again.gifts, 5);
   await g.page.evaluate(() => window.neonTest.standUnder(window.neonTest.letters()[0]));
   await g.shot('neon-win');
   assert.deepEqual(g.errors, []);
@@ -300,7 +300,7 @@ test('neon: dwie małpy składają wspólny wynik', async t => {
   assert.equal(r.players, 2);
   assert.deepEqual(r.win, { done: true, score: 2, won: true }, 'litery obu graczy liczą się do jednego wyniku');
   assert.deepEqual(r.saved, { angielski: { won: true, best: 2 } });
-  assert.equal(r.gifts, 3);
+  assert.equal(r.gifts, 5);
   await g.page.evaluate(() => window.neonTest.standUnder(window.neonTest.letters()[0], 1));
   await g.shot('neon-coop');
   assert.deepEqual(g.errors, []);

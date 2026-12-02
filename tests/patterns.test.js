@@ -206,7 +206,7 @@ test('tablica: zła platforma opada bez kary w tortach, po dwóch błędach regu
   assert.deepEqual(g.errors, []);
 });
 
-test('tablica: wygrana (5 z 5) daje 3 prezenty tylko raz, plansza znika, platformy znikają', async t => {
+test('tablica: wygrana (5 z 5) daje 5 prezentów tylko raz, plansza znika, platformy znikają', async t => {
   const g = await setup(t);
   const r = await g.page.evaluate(() => {
     const play = (goods) => {
@@ -226,11 +226,11 @@ test('tablica: wygrana (5 z 5) daje 3 prezenty tylko raz, plansza znika, platfor
   assert.equal(r.first.phase, 'end');
   assert.equal(r.first.right, 5);
   assert.deepEqual(r.first.mini, { won: true, best: 5 });
-  assert.equal(r.gifts, 3);
+  assert.equal(r.gifts, 5);
   assert.equal(r.afterEnd, 'play');
   assert.equal(r.tilesLeft, true);
   assert.deepEqual(r.second, { won: true, best: 5 });
-  assert.equal(r.gifts2, 3, 'drugie przejście nie daje nowych prezentów');
+  assert.equal(r.gifts2, 5, 'drugie przejście nie daje nowych prezentów');
   await g.page.evaluate(() => { Engine.step(260); toGround(); press(); Engine.step(2); for (let i = 0; i < 5; i++) solve(true); Engine.step(2); });
   await g.shot('pattern-win');
   assert.deepEqual(g.errors, []);
@@ -247,7 +247,7 @@ test('tablica: próg wygranej to 4 z 5 (jedno zadanie można stracić)', async t
   assert.equal(r.right, 4);
   assert.equal(r.phase, 'end');
   assert.deepEqual(r.mini, { won: true, best: 4 });
-  assert.equal(r.gifts, 3);
+  assert.equal(r.gifts, 5);
   assert.deepEqual(g.errors, []);
 });
 

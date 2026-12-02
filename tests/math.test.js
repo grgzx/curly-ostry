@@ -94,7 +94,7 @@ test('tabliczka: zła odpowiedź nie zabiera tortu, po dwóch błędach brama po
   assert.deepEqual(g.errors, []);
 });
 
-test('tabliczka: wygrana z trzema błędami i trzy prezenty tylko raz na zapis', async t => {
+test('tabliczka: wygrana z trzema błędami i pięć prezentów tylko raz na zapis', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     mathTest.finish(3);
@@ -104,8 +104,8 @@ test('tabliczka: wygrana z trzema błędami i trzy prezenty tylko raz na zapis',
     return { first, one, gifts, second: Game.level.math.first, best: Save.read().lv['cave-1'].mini.math.best, total: Game.miniGifts('cave-1'), opened: mathTest.gates().every(t => t.open) };
   });
   assert.equal(r.first.opened, 5); assert.equal(r.first.first, true);
-  assert.deepEqual(r.one, { won: true, best: 700 }); assert.equal(r.gifts, 3);
-  assert.equal(r.second, false); assert.equal(r.best, 1000); assert.equal(r.total, 3); assert.equal(r.opened, true);
+  assert.deepEqual(r.one, { won: true, best: 700 }); assert.equal(r.gifts, 5);
+  assert.equal(r.second, false); assert.equal(r.best, 1000); assert.equal(r.total, 5); assert.equal(r.opened, true);
   await g.shot('math-win');
   assert.deepEqual(g.errors, []);
 });
@@ -179,7 +179,7 @@ test('tabliczka: własne bąble obu graczy, wspólna brama i wynik 2P', async t 
     for (const gate of mathTest.gates().slice(1)) mathTest.hit(gate, true, gate.order % 2);
     return { counts, shared, opened: Game.level.math.opened, saved: ((Save.read().lv || {})['cave-1'] || {}).mini, gifts: Game.miniGifts('cave-1') };
   });
-  assert.deepEqual(r, { counts: [3, 3], shared: true, opened: 5, saved: { math: { won: true, best: 1000 } }, gifts: 3 });
+  assert.deepEqual(r, { counts: [3, 3], shared: true, opened: 5, saved: { math: { won: true, best: 1000 } }, gifts: 5 });
   await g.shot('math-coop');
   assert.deepEqual(g.errors, []);
 });

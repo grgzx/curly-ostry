@@ -1,5 +1,5 @@
 // Puzzle module: barrels (pushable like crates, kind "barrel") and crack blocks (tile 'C').
-// Registers itself with Puzzle.register (see the hook list in js/actors/puzzle.js).
+// Registers itself with Puzzle.register (see the hook list in js/puzzle/puzzle.js).
 // Level data: L.add('barrel', tx, ty), L.add('crack', tx, ty, { w, h, tough }).
 // A plain crack breaks from a boomerang hit or a blast; a tough one only from a blast.
 const BLAST = { RADIUS: 2, FUSE: 10, LIFE: 26, HURT_T: 8 };

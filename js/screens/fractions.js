@@ -282,7 +282,7 @@ const Fractions = (() => {
     drawText(ctx, 'TORT NA UŁAMKI', W / 2, 48, 16, '#ffd23f', 'center');
     drawText(ctx, 'Rozwiąż zadania, rzucając bananem:', W / 2, 74, 8, '#fff', 'center');
     drawText(ctx, 'w kawałki tortu albo w dobrą odpowiedź!', W / 2, 85, 8, '#fff', 'center');
-    drawText(ctx, ROUNDS + ' zadań, ' + WIN + ' dobre = 3 prezenty', W / 2, 101, 8, '#7fff9a', 'center');
+    drawText(ctx, ROUNDS + ' zadań, ' + WIN + ' dobre = 5 prezentów', W / 2, 101, 8, '#7fff9a', 'center');
     drawText(ctx, 'P1: A D wybierają cel, C rzuca', W / 2, 119, 8, '#ffd23f', 'center');
     if (throwers.length > 1) drawText(ctx, 'P2: strzałki wybierają, kropka rzuca', W / 2, 130, 8, '#7fd6ff', 'center');
     drawText(ctx, 'Błąd nie kosztuje tortu. Masz dwie próby na zadanie.', W / 2, 148, 8, '#ccc', 'center');
@@ -299,7 +299,7 @@ const Fractions = (() => {
     if (won) {
       drawText(ctx, 'WYGRANA!', W / 2, 70, 16, '#7fff9a', 'center');
       drawText(ctx, 'Dobrze: ' + right + ' z ' + ROUNDS, W / 2, 98, 8, '#fff', 'center');
-      drawText(ctx, result && result.first ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
+      drawText(ctx, result && result.first ? '+5 PREZENTÓW!' : 'Prezenty już odebrane', W / 2, 112, 8, '#ffd23f', 'center');
       if (end < 90) drawText(ctx, 'Za chwilę wrócisz na wieżę...', W / 2, 136, 8, '#ccc', 'center');
     } else {
       drawText(ctx, 'Spróbuj jeszcze raz!', W / 2, 70, 14, '#ff9f9f', 'center');

@@ -44,20 +44,15 @@ defineLevel({
     L.log(139, 19, 3);
     L.log(195, 22, 3);
 
-    // opcjonalny pokój „Piętrowy mur” (151–166): trasa główna biegnie mostem nad nim (kłody 148–152, most 153–166).
+    // obowiązkowy pokój „Piętrowy mur” (151–166): jedyna droga dalej prowadzi przez mur 160–161 (bez mostu i bez kłód nad pokojem).
     // Półka (153–158) ma sufit tuż nad głową, więc sama nie daje dostępu do muru 160–161 (4 kafle); skrzynia spod półki
     // idzie pod mur (kol. 159), druga spada na nią z krawędzi półki: stos 2 skrzyń, z którego da się wskoczyć na mur.
-    L.log(148, 24, 2);
-    L.log(150, 22, 2);
-    L.log(152, 20, 1);
-    L.plat(153, 18, 14, '#');
-    L.wall(166, 19, 25);
     L.set(151, 25, '#'); // stopień przed półką
     L.plat(153, 23, 6, '#'); // półka 153–158
     L.plat(153, 20, 6, '#'); // sufit nad półką
     for (let x = 160; x <= 161; x++) L.wall(x, 22, 25); // mur
     L.set(162, 25, '#'); L.wall(163, 24, 25); // schodki w komorze: powrót na mur
-    L.add('puzzle', 151, 20, { id: 'pietrowy', w: 16, h: 6, goal: { x: 162, y: 21, w: 4, h: 5 }, main: false });
+    L.add('puzzle', 151, 20, { id: 'pietrowy', w: 16, h: 6, goal: { x: 162, y: 21, w: 4, h: 5 }, main: true });
     L.add('crate', 155, 25);
     L.add('crate', 156, 22);
     L.add('gift', 165, 25);

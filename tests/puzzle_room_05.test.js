@@ -27,7 +27,7 @@ async function start(t) {
   return g;
 }
 
-test('Piętrowy mur: dane pokoju, opcjonalny, gift w goal, strict: obie skrzynie potrzebne', async t => {
+test('Piętrowy mur: dane pokoju, obowiązkowy, gift w goal, strict: obie skrzynie potrzebne', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const room = T.room(), L = Game.level;
@@ -42,7 +42,7 @@ test('Piętrowy mur: dane pokoju, opcjonalny, gift w goal, strict: obie skrzynie
       enemies: L.things.filter(x => ENEMY_DEFS[x.type] && Math.round(x.x / TS) >= room.x && Math.round(x.x / TS) < room.x + room.w).length,
     };
   });
-  assert.equal(r.main, false);
+  assert.equal(r.main, true);
   assert.ok(r.w <= 24);
   assert.deepEqual(r.crates, [[155, 25], [156, 22]]);
   assert.equal(r.full.solvable, true, 'strict: rozwiązywalny');
@@ -129,5 +129,44 @@ test('Piętrowy mur: detektor jest łagodny (lenient dopuszcza skok o kafel wyż
   assert.equal(r.dead, false);
   assert.equal(r.lenient, true);
   assert.equal(r.strict, false, 'strict widzi tu ślepy zaułek, więc zostaje R');
+  assert.deepEqual(g.errors, []);
+});
+
+test('Piętrowy mur: nie do ominięcia: skoki ze wszystkich miejsc przed murem (i z półki) nie dają wejścia do celu ani za pokój przed rozwiązaniem', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const p = T.p(), room = T.room(), L = Game.level, out = { tried: 0, escapes: [], solid: [] };
+    const cs = T.crates().map(c => [c, c.tx, c.ty]);
+    const reset = () => { for (const [c, tx, ty] of cs) { c.tx = tx; c.ty = ty; c.x = tx * TS; c.y = ty * TS; c.state = 'rest'; c.vy = 0; c.dir = 0; c.rest = 0; } room.solved = false; };
+    // jedyne przejście: nie ma nic nad pokojem ani za jego prawą ścianą
+    for (let x = 151; x <= 167; x++) for (let y = 0; y <= 19; y++) if (L.solid(x, y)) out.solid.push([x, y]);
+    const starts = [];
+    for (let x = 134; x <= 142; x++) starts.push([x, 20]);
+    for (let x = 147; x <= 159; x++) starts.push([x, 25]);
+    starts.push([151, 24]);
+    for (let x = 153; x <= 158; x++) starts.push([x, 22]);
+    for (const [sx, sy] of starts) {
+      for (const dir of ['right', null]) for (const hold of [4, 10, 20]) for (const rf of [14, 30, 70]) {
+        reset(); T.put(sx, sy); T.step(2);
+        if (dir) T.hold(dir);
+        T.hold('jump');
+        let bad = false;
+        for (let f = 0; f < 90; f++) {
+          if (f === hold) T.rel('jump');
+          if (f === rf && dir) T.rel(dir);
+          if (f === 40 && dir) T.hold(dir);
+          T.step(1);
+          if (room.solved || p.x + p.w > 162 * TS) { bad = true; break; }
+        }
+        T.rel('jump'); if (dir) T.rel(dir); T.step(3);
+        out.tried++;
+        if (bad) { out.escapes.push([sx, sy, dir, hold, rf]); if (out.escapes.length > 3) return out; }
+      }
+    }
+    return out;
+  });
+  assert.ok(r.tried > 500);
+  assert.deepEqual(r.solid, [], 'nic nad pokojem (bez mostu)');
+  assert.deepEqual(r.escapes, [], 'żadnego obejścia');
   assert.deepEqual(g.errors, []);
 });

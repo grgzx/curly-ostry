@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { launch } = require('./helper');
 
 // Level 9 (cave-2): room "slizg" (x 229..247, ice 231..244, plate 243, gate 245, crates 233 and 236)
-// and the optional room "tratwa" (x 84..104, water 90..96, crates 88 and 86, gift 100).
+// and the main-route room "tratwa" (x 84..104, water 90..96, crates 88 and 86, gift 100).
 async function start(t) {
   const g = await launch();
   t.after(() => g.close());
@@ -21,6 +21,34 @@ async function start(t) {
       step(n) { Engine.step(n); },
       put(tx, ty) { const p = Game.players[0]; p.invuln = 1e9; p.x = tx * TS + 3; p.y = (ty + 1) * TS - p.h; p.vx = p.vy = 0; p.onGround = true; },
       walk(dir, until, max) { T.hold(dir); for (let f = 0; f < (max || 300) && !until(); f++) T.step(1); T.rel(dir); T.step(2); },
+      // brute force: every standing cell in [x0, x1] (a row 0..31), 2 directions x 3 jump styles x 2 hold lengths, 100 frames; bypass = solved or past x >= bound
+      brute(id, x0, x1, bound, skip) {
+        const L = Game.level, room = T.room(id), p = Game.players[0], out = { runs: 0, bypass: [] };
+        const stand = (x, y) => (L.solid(x, y + 1) || L.oneWay(x, y + 1)) && !L.solid(x, y) && !L.solid(x, y - 1) && !L.water(x, y);
+        for (let x = x0; x <= x1; x++) for (let y = 2; y < L.h - 2; y++) {
+          if (!stand(x, y) || (skip && skip(x, y))) continue;
+          for (const dir of [-1, 1]) for (const mode of [0, 1, 2]) for (const relDir of [0, 1]) {
+            T.put(x, y); T.step(2);
+            const dk = dir > 0 ? 'right' : 'left';
+            T.hold(dk);
+            for (let f = 0; f < 100; f++) {
+              if (mode === 2) { if (p.onGround && f % 20 === 0) T.hold('jump'); if (f % 20 === 8) T.rel('jump'); }
+              else if (f === 2) T.hold('jump');
+              else if (f === (mode ? 22 : 6)) T.rel('jump');
+              if (relDir && f === 16) T.rel(dk);
+              T.step(1);
+              if (Game.state !== 'play') break;
+              if (room.solved || p.cx >= bound * TS) { out.bypass.push([x, y, dir, mode, relDir, f]); break; }
+            }
+            T.rel(dk); T.rel('jump'); T.step(3);
+            Game.state = 'play'; p.dead = false; p.hp = Math.max(p.hp, 3);
+            Puzzle.resetRoom(Game, room, false); room.solved = false;
+            out.runs++;
+            if (out.bypass.length) return out;
+          }
+        }
+        return out;
+      },
       tap(k, n) { T.hold(k); T.step(n || 2); T.rel(k); },
     };
     T.step(5);
@@ -115,7 +143,7 @@ test('Ślizg do płyty: jedna skrzynia nie wystarcza (ślizgnie się za płytę)
   assert.deepEqual(g.errors, []);
 });
 
-test('Tratwa: dane pokoju (opcjonalny, 7 kafli wody, prezent w goal, checkpoint blisko, bez wrogów)', async t => {
+test('Tratwa: dane pokoju (trasa główna, 7 kafli wody, prezent w goal, checkpoint blisko, bez wrogów)', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const room = T.room('tratwa'), L = Game.level;
@@ -130,7 +158,7 @@ test('Tratwa: dane pokoju (opcjonalny, 7 kafli wody, prezent w goal, checkpoint 
       enemies: L.things.filter(x => ENEMY_DEFS[x.type] && Math.round(x.x / TS) >= room.x && Math.round(x.x / TS) < room.x + room.w).length,
     };
   });
-  assert.equal(r.main, false);
+  assert.equal(r.main, true);
   assert.ok(r.w <= 24);
   assert.equal(r.water, 7);
   assert.ok(r.gift);
@@ -182,5 +210,36 @@ test('Tratwa: fizycznie: bez skrzyń nie da się przejść, dwie skrzynie w wodz
   assert.deepEqual(r.c2, [90, 27]);
   assert.equal(r.solved, true, 'prezent osiągnięty: ' + r.px);
   await g.shot('puzzle-room-09b');
+  assert.deepEqual(g.errors, []);
+});
+
+test('Ślizg i Tratwa: nie do ominięcia: brute-force skoków z każdego miejsca przed pokojem nie daje przejścia bez rozwiązania', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const out = {};
+    // tratwa: all standing cells from the cellar entrance region and the shards above (x 60..104; the far bank itself is the goal, skipped), bound = mplat 106
+    out.tratwa = T.brute('tratwa', 60, 104, 106, (x, y) => x >= 97 && y >= 22);
+    // slizg: the cells before the chamber and inside it, bound = past the gate (goal x 246..247)
+    out.slizg = T.brute('slizg', 215, 244, 246);
+    return out;
+  });
+  assert.deepEqual(r.tratwa.bypass, [], 'tratwa: ' + r.tratwa.runs + ' prób');
+  assert.deepEqual(r.slizg.bypass, [], 'slizg: ' + r.slizg.runs + ' prób');
+  assert.ok(r.tratwa.runs > 100 && r.slizg.runs > 50, r.tratwa.runs + ' / ' + r.slizg.runs);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Tratwa: główna trasa prowadzi przez pokój: mur 105 sięga nieba, wyjście tylko z prawego brzegu', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const L = Game.level, room = T.room('tratwa');
+    const closed = []; for (let y = 0; y <= 24; y++) if (!L.solid(105, y)) closed.push(y);
+    const open = []; for (let y = 25; y <= 27; y++) if (!L.solid(105, y)) open.push(y);
+    return { main: room.main, closed, open, ceiling: [90, 97, 104].map(x => L.solid(x, 21)) };
+  });
+  assert.equal(r.main, true);
+  assert.deepEqual(r.closed, []);
+  assert.deepEqual(r.open, [25, 26, 27]);
+  assert.deepEqual(r.ceiling, [true, true, true]);
   assert.deepEqual(g.errors, []);
 });

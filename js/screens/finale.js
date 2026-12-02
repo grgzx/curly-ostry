@@ -151,7 +151,7 @@ const Finale = (() => {
       const ev = plan[planI];
       const x = dropX(planI);
       if (ev.mini !== undefined) {
-        for (let i = 0; i < Game.MINI_PRIZE; i++) addGift(x + (i - 1) * 22, -24 - i * 14, true, ev.mini);
+        for (let i = 0; i < Game.MINI_PRIZE; i++) addGift(x + (i - (Game.MINI_PRIZE - 1) / 2) * 22, -24 - i * 14, true, ev.mini);
         if (!fast || planI % 3 === 0) miniFanfare();
         launch(x, 52 + Engine.rand() * 36, MINI_COL[ev.mini] || GOLD, 'sphere', 10, false, 36);
       } else {

@@ -143,7 +143,7 @@ const RaceDraw = (() => {
       if (won) {
         const who = two ? (v.winner.id === 'p1' ? 'Curly' : 'Prosty') + ' wygrywa!' : 'WYGRANA!';
         drawText(ctx, who, W / 2, 78, 16, '#7fff9a', 'center');
-        drawText(ctx, v.firstPrize ? '+3 PREZENTY!' : 'Prezenty już odebrane', W / 2, 104, 8, '#ffd23f', 'center');
+        drawText(ctx, v.firstPrize ? '+5 PREZENTÓW!' : 'Prezenty już odebrane', W / 2, 104, 8, '#ffd23f', 'center');
         if (two) drawText(ctx, 'Prezenty trafiają do wspólnej puli.', W / 2, 118, 8, '#ccc', 'center');
       } else {
         drawText(ctx, 'SPRÓBUJ JESZCZE RAZ!', W / 2, 76, 12, '#ff9f9f', 'center');

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { launch } = require('./helper');
 
-// Level 8: "Zapalnik" (optional, x 135-150, barrel chain) and "Wysadzanie" (main route, x 236-249, barrel at the crack plug).
+// Level 8: "Zapalnik" (main route, x 135-150, barrel chain) and "Wysadzanie" (main route, x 236-249, barrel at the crack plug).
 async function start(t) {
   const g = await launch();
   t.after(() => g.close());
@@ -40,7 +40,7 @@ test('Pokoje 6 i 7: dane, checkpointy, brak wrogów, noDetect, twarde bloki', as
     out.gift = L.things.some(x => x.type === 'gift' && Math.round(x.x / TS) === 150 && Math.round(x.y / TS) === 12);
     return out;
   });
-  assert.deepEqual(r.rooms.map(x => x.main), [false, true]);
+  assert.deepEqual(r.rooms.map(x => x.main), [true, true]);
   assert.ok(r.rooms.every(x => x.w <= 24 && !x.solved && x.cracks > 0 && x.tough));
   assert.deepEqual(r.rooms[0].barrels, [[138, 12], [141, 12], [144, 12], [146, 12]]);
   assert.deepEqual(r.rooms[1].barrels, [[239, 19]]);
@@ -156,6 +156,8 @@ test('Zapalnik: bez dosunięcia wybucha tylko pierwsza; dwa dosunięcia i rzut: 
     out.dead = !!Game.puz.dead;
     T.walk('right', () => T.room('zapalnik').solved, 400);
     out.solved = T.room('zapalnik').solved;
+    T.walk('right', () => T.cell() >= 153 && p.onGround, 300);
+    out.exit = [T.cell(), Math.floor((p.y + p.h - 1) / TS)];
     return out;
   });
   assert.equal(r.noPush, 3, 'sam pierwszy wybuch, odstęp 3 nie podpala');
@@ -165,6 +167,70 @@ test('Zapalnik: bez dosunięcia wybucha tylko pierwsza; dwa dosunięcia i rzut: 
   assert.equal(r.hp, 3, 'bezpieczna odległość >= 3');
   assert.equal(r.dead, false);
   assert.equal(r.solved, true);
+  assert.ok(r.exit[0] >= 153 && r.exit[1] === 19, 'wyjście za pokojem na podłogę: ' + r.exit);
   await g.shot('puzzle-room-08a-zapalnik');
+  assert.deepEqual(g.errors, []);
+});
+
+// Brute force: from every standing cell before the barrier, hold right/left/none with periodic jumps (and grapple held):
+// until the room is solved nobody gets past the barrier column.
+const BREAKOUT = ([id, from, barrier]) => {
+  const p = T.p(), room = T.room(id), L = Game.level, out = { runs: 0, leaks: [] };
+  const starts = [];
+  for (let x = from; x < barrier; x++) for (let y = 1; y < L.h - 1; y++) if (L.solid(x, y + 1) && !L.solid(x, y) && !L.solid(x, y - 1)) starts.push([x, y]);
+  Game.enemies.length = 0;
+  for (const [sx, sy] of starts) for (const dir of ['right', 'left', null]) for (const sp of [false, true]) for (const [J, P] of [[6, 40], [14, 40], [26, 50], [10, 22]]) {
+    Puzzle.resetRoom(Game, room, false);
+    T.put(sx, sy); p.invuln = 1e9; p.hp = 3;
+    if (dir) T.hold(dir);
+    if (sp) T.hold('KeyV');
+    let bad = false;
+    for (let f = 0; f < 140 && !bad; f++) {
+      if (f % P === 0) T.hold('jump');
+      if (f % P === J) T.rel('jump');
+      T.step(1);
+      if (!room.solved && p.x + p.w > barrier * TS) bad = true;
+    }
+    T.rel('right'); T.rel('left'); T.rel('jump'); T.rel('KeyV'); T.step(2);
+    out.runs++;
+    if (bad) out.leaks.push([sx, sy, dir, sp, J, P]);
+  }
+  return out;
+};
+
+test('Zapalnik: nie do ominięcia: skoki ze wszystkich miejsc przed pokojem nie przechodzą kraty (148) przed rozwiązaniem', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(BREAKOUT, ['zapalnik', 116, 148]);
+  assert.ok(r.runs > 400, 'za mało prób: ' + r.runs);
+  assert.deepEqual(r.leaks.slice(0, 5), [], 'obejście: ' + r.leaks.length);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Wysadzanie: nie do ominięcia: skoki ze wszystkich miejsc przed pokojem nie przechodzą muru (246) przed rozwiązaniem', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(BREAKOUT, ['wysadzanie', 226, 246]);
+  assert.ok(r.runs > 400, 'za mało prób: ' + r.runs);
+  assert.deepEqual(r.leaks.slice(0, 5), [], 'obejście: ' + r.leaks.length);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Zapalnik i Wysadzanie: R w pokoju przywraca początek (beczki, mur) i zaułek nie blokuje', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const out = {};
+    for (const [id, x, y] of [['zapalnik', 136, 12], ['wysadzanie', 237, 19]]) {
+      const [b] = T.barrels(id);
+      const tx0 = b.tx;
+      T.put(x, y); T.walk('right', () => b.tx > tx0, 300);
+      T.hold('KeyR'); T.step(60); T.rel('KeyR'); T.step(5);
+      out[id] = { barrels: T.barrels(id).map(c => c.tx).slice(0, 1), tx0, cracks: T.room(id).blastCracks.filter(c => !c.broken).length, total: T.room(id).blastCracks.length, dead: !!Game.puz.dead, hp: T.p().hp, x: Math.round(T.p().x / TS) };
+    }
+    return out;
+  });
+  for (const id of ['zapalnik', 'wysadzanie']) {
+    assert.equal(r[id].cracks, r[id].total, id + ': mur wraca');
+    assert.deepEqual(r[id].barrels, [r[id].tx0], id + ': beczka wraca');
+    assert.equal(r[id].dead, false, JSON.stringify(r));
+  }
   assert.deepEqual(g.errors, []);
 });

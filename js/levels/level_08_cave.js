@@ -57,8 +57,6 @@ defineLevel({
     L.spikes(83, 84, 20);
     L.spikes(108, 109, 23);
     L.spikes(116, 117, 23);
-    L.spikes(139, 140, 19);
-    L.spikes(149, 150, 19);
     L.spikes(186, 187, 21);
     L.spikes(203, 204, 17);
     L.spikes(213, 214, 17);
@@ -73,7 +71,7 @@ defineLevel({
     L.add('mplat', 184, 17, { w: 3, axis: 'y', range: 5, speed: 0.5 });
     L.add('mplat', 218, 16, { w: 3, axis: 'x', range: 4, speed: 0.6 });
 
-    for (const [x, y] of [[14, 25], [38, 23], [68, 20], [77, 20], [99, 23], [132, 19], [143, 19], [164, 21], [160, 21], [198, 17], [208, 17], [229, 19], [200, 17]]) L.add('hedgehog', x, y);
+    for (const [x, y] of [[14, 25], [38, 23], [68, 20], [77, 20], [99, 23], [132, 19], [111, 23], [164, 21], [160, 21], [198, 17], [208, 17], [229, 19], [200, 17]]) L.add('hedgehog', x, y);
     for (const [x, y] of [[26, 25], [57, 23], [121, 23], [187, 21], [210, 17]]) L.add('dachshund', x, y);
     for (const [x, y] of [[86, 20], [153, 19], [218, 17]]) L.add('jrt', x, y);
 
@@ -97,7 +95,8 @@ defineLevel({
     L.add('checkpoint', 235, 19, { n: 9 });
     L.add('checkpoint', 252, 19, { n: 10 });
 
-    // Optional room "Zapalnik" (x 135-150): rock shelf above the main floor, reached by steps 129-134.
+    // Main-route room "Zapalnik" (x 135-150): rock fills the space under the shelf, so the only way on is up the steps 129-134,
+    // through the chamber and past the crack column, then out of the pocket at 151 (rows 10-12) and down to the floor at 152.
     // Barrels 138, 141, 144, 146 (gaps 3, 3, 2): push the 2nd one tile and the 1st two tiles right -> gaps of 2.
     // One tough crack column (148, rows 10-12) closes the chamber 149-150 with the gift.
     L.plat(129, 18, 3);
@@ -105,11 +104,12 @@ defineLevel({
     L.plat(133, 14, 2);
     L.plat(135, 13, 17, '#');
     L.wall(148, 0, 9);
-    L.wall(151, 0, 12);
+    L.wall(151, 0, 9);
+    for (let x = 135; x <= 151; x++) for (let y = 14; y <= 19; y++) L.set(x, y, '#');
     L.add('crack', 148, 10, { w: 1, h: 3, tough: true });
     for (const x of [138, 141, 144, 146]) L.add('barrel', x, 12);
     L.add('gift', 150, 12);
-    L.add('puzzle', 135, 8, { id: 'zapalnik', w: 16, h: 5, goal: { x: 149, y: 8, w: 2, h: 5 }, main: false });
+    L.add('puzzle', 135, 8, { id: 'zapalnik', w: 16, h: 5, goal: { x: 149, y: 8, w: 2, h: 5 }, main: true });
 
     // Main-route room "Wysadzanie" (x 236-249): rock curtain above a plug of tough cracks (246-247, rows 17-19).
     L.wall(246, 0, 16); L.wall(247, 0, 16);

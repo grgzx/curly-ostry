@@ -1,5 +1,5 @@
 // Puzzle module: boulders and diggable dirt.
-// Registers itself with Puzzle.register (see the hook list in js/actors/puzzle.js).
+// Registers itself with Puzzle.register (see the hook list in js/puzzle/puzzle.js).
 // Level data: L.add('dirt', tx, ty, { w, h }) fills a rectangle with tile 'd'; L.add('boulder', tx, ty).
 // Boulders are entries of P.crates with kind 'boulder' (gravity, plates, gates and player lift come from the crate code);
 // Puzzle.canPush refuses them. Dug dirt comes back only on room reset (R). The dead-end detector is off in rooms with

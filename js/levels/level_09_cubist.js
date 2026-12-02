@@ -116,14 +116,14 @@ defineLevel({
     L.add('checkpoint', 257, 19, { n: 9 });
     L.add('arena', 260, 19, { boss: 'rekin' });
 
-    // Optional room "Tratwa" (x 84-104; the wall at 105 closes the cellar from the mplat side): the cellar floor. Water 90-96 (7 wide) is level with the floor; crate 88 is pushed in
-    // (floats at 90), bananas move it to 94, then crate 86 is pushed to 91; the two stones are 3 tiles apart. The far bank 97-104 is sealed by a ceiling (row 21) and a wall (105).
+    // Main-route room "Tratwa" (x 84-104): the cellar floor, the only way on (the wall 105 reaches the sky, so the shards above the cellar are a dead end; the ceiling row 21 covers the water and the far bank). Water 90-96 (7 wide) is level with the floor; crate 88 is pushed in
+    // (floats at 90), bananas move it to 94, then crate 86 is pushed to 91; the two stones are 3 tiles apart. From the far bank 97-104 the way leads through the opening 105 (rows 25-27) onto the mplat 106 (lift to the plateau 109).
     L.water_(90, 96, 28);
     for (let x = 90; x <= 105; x++) L.set(x, 21, '#');
-    L.wall(105, 21, 27);
+    L.wall(105, 0, 24);
     L.add('crate', 88, 27); L.add('crate', 86, 27);
     L.add('gift', 100, 27);
-    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 97, y: 22, w: 8, h: 6 }, main: false });
+    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 97, y: 22, w: 8, h: 6 }, main: true });
 
     // Main-route room "Slizg do plyty" (x 229-247): chamber floor 231-244 is ice (pit 239-240 filled), plate 243, stopper block (245,23) under the gate 245 (rows 18-22).
     // Push the far crate (236) first: it slides to 244 against the gate, the near one (233) then stops on the plate.
@@ -136,7 +136,7 @@ defineLevel({
     L.add('puzzle', 229, 18, { id: 'slizg', w: 19, h: 6, goal: { x: 246, y: 18, w: 2, h: 6 }, main: true });
     L.add('candle', 281, 19);
 
-    // Optional room "Magnes" (x 9-32): a floating island (floor row 19, x 9-30) above the start area, reached by one-way steps at x 4-8.
+    // Main-route room "Magnes" (x 9-32): a floating island (floor row 19, x 9-30) above the start area, reached by one-way steps at x 4-8; the wall 26 (rows 0-15, gate 16-18, island 19, wall 20-24, hill 25-27) closes the whole start area, so the only way on is through the gate.
     // Iron crate (13) lies behind spikes 15-18, plate 20, magnet block (21,18) in the wall 21 (rows 13-17); the wall 26 reaches the sky, gate 26 rows 16-18.
     // Climb over the wall 21 by the platforms (rows 17, 15, 13), drop into the pocket 22-25, throw a banana left at the magnet: the crate flies onto the plate.
     L.plat(4, 25, 2); L.plat(6, 23, 2); L.plat(7, 21, 2);
@@ -144,12 +144,13 @@ defineLevel({
     L.plat(11, 17, 3); L.plat(15, 15, 2); L.plat(18, 13, 3);
     L.wall(21, 13, 17);
     L.wall(26, 0, 15);
+    L.wall(26, 20, 24);
     L.spikes(15, 18, 18);
     L.add('magnet', 21, 18, { dir: 'left', range: 8, on: false });
     L.add('crate', 13, 18, { iron: true });
     L.add('plate', 20, 18, { color: 'a' });
     L.add('gate', 26, 16, { h: 3, color: 'a' });
     L.add('gift', 29, 18);
-    L.add('puzzle', 9, 10, { id: 'magnes', w: 24, h: 12, goal: { x: 27, y: 16, w: 4, h: 3 }, main: false });
+    L.add('puzzle', 9, 10, { id: 'magnes', w: 24, h: 12, goal: { x: 27, y: 16, w: 4, h: 3 }, main: true });
   },
 });

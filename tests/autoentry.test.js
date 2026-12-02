@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { launch } = require('./helper');
 
-test('podgra wchodzi sama przy pierwszym podejściu, potem trzeba ↓ / S', async (t) => {
+test('podgra startuje tylko na żądanie: ↓ / S przy wejściu, samo stanie w wejściu nic nie włącza', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   const r = await g.page.evaluate(() => {
@@ -13,61 +13,77 @@ test('podgra wchodzi sama przy pierwszym podejściu, potem trzeba ↓ / S', asyn
     const place = () => Game.players.forEach(p => { p.invuln = 1e9; p.x = c.x + 4; p.y = c.y + 32 - p.h; p.vx = p.vy = 0; });
     place(); Engine.step(3);
     const first = Game.state;
+    place(); Engine.step(200);
+    const idle = Game.state;
+    Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
+    const pressed = Game.state;
     Game.miniT = Game.SKIP_T; Engine.virtualPress('Escape'); Engine.step(2); Engine.virtualRelease('Escape');
     const left = Game.state;
     place(); Engine.step(100);
-    const idle = Game.state;
+    const idle2 = Game.state;
     Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
-    return { first, left, idle, again: Game.state };
+    return { first, idle, pressed, left, idle2, again: Game.state };
   });
-  assert.equal(r.first, 'fractions', 'pierwszy raz wchodzi samo');
+  assert.equal(r.first, 'play', 'dojście do wejścia nic nie włącza');
+  assert.equal(r.idle, 'play', 'stanie w wejściu nic nie włącza');
+  assert.equal(r.pressed, 'fractions', 'S włącza podgrę');
   assert.equal(r.left, 'play', 'Esc po 8 s wychodzi');
-  assert.equal(r.idle, 'play', 'drugi raz samo już nie wchodzi');
-  assert.equal(r.again, 'fractions', 'drugi raz wchodzi po ↓ / S');
+  assert.equal(r.idle2, 'play', 'po wyjściu też nic nie włącza się samo');
+  assert.equal(r.again, 'fractions', 'drugi raz też po ↓ / S');
   assert.deepEqual(g.errors, []);
 });
 
-test('podgrę można ominąć skokiem nad wejściem, a po wylądowaniu na wejściu włącza się sama', async (t) => {
+test('chodzenie, bieg i skok przez wejście nie włączają podgry, a S na wejściu tak', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   const r = await g.page.evaluate(() => {
-    const cases = [['tower-1', 'caketable'], ['jungle-3', 'dictation'], ['beach-2', 'bikeshop'], ['jungle-2', 'arcade'], ['city-2', 'rangebooth']];
+    const cases = [['tower-1', 'caketable', 'fractions'], ['jungle-3', 'dictation', 'dictation'], ['beach-2', 'bikeshop', 'race'], ['jungle-2', 'arcade', 'invaders'], ['city-2', 'rangebooth', 'range'], ['city-1', 'neonword', null], ['jungle-5', 'codeboard', 'coder']];
     const out = [];
-    for (const [id, type] of cases) {
-      const jumped = [];
-      for (let lead = 0; lead <= 60; lead += 2) {
-        Engine.seed(5);
-        Game.start(LEVELS.findIndex(l => l.id === id), false);
-        Game.enemies.forEach(e => { e.dead = true; });
-        const c = Game.level.things.find(q => q.type === type);
-        const box = (THINGS[c.type].box || THING_BOX)(c);
-        const P = Game.players[0];
-        P.invuln = 1e9; P.x = box.x - lead - P.w; P.y = box.y + box.h - P.h; P.vx = P.vy = 0; P.facing = 1;
-        Engine.step(20);
-        Engine.virtualPress('KeyD'); Engine.step(2);
-        Engine.virtualPress('KeyW'); Engine.step(1);
-        let entered = false;
-        for (let i = 0; i < 60 && !entered; i++) { P.invuln = 1e9; Engine.step(1); entered = Game.state !== 'play'; }
-        Engine.virtualRelease('KeyW'); Engine.virtualRelease('KeyD');
-        jumped.push({ lead, entered, past: P.x >= box.x + box.w, seen: !!c.seen });
-      }
+    const setup = (id, type) => {
       Engine.seed(5);
       Game.start(LEVELS.findIndex(l => l.id === id), false);
       Game.enemies.forEach(e => { e.dead = true; });
       const c = Game.level.things.find(q => q.type === type);
       const box = (THINGS[c.type].box || THING_BOX)(c);
-      const P = Game.players[0];
+      return { c, box, P: Game.players[0] };
+    };
+    const started = () => Game.state !== 'play' || !!(Game.level.neon && Game.level.neon.active) || (Game.level.patterns && Game.level.patterns.active);
+    for (const [id, type] of cases) {
+      if (!LEVELS.some(l => l.id === id) || !(setup(id, type).c)) { out.push({ type, missing: true }); continue; }
+      let ran = false, jumped = false, stood = false;
+      for (let lead = 0; lead <= 60; lead += 6) {
+        const { box, P } = setup(id, type);
+        P.invuln = 1e9; P.x = box.x - lead - P.w; P.y = box.y + box.h - P.h; P.vx = P.vy = 0; P.facing = 1;
+        Engine.step(20);
+        Engine.virtualPress('KeyD'); Engine.step(2);
+        for (let i = 0; i < 90; i++) { P.invuln = 1e9; Engine.step(1); if (started()) ran = true; }
+        Engine.virtualRelease('KeyD');
+        const s2 = setup(id, type);
+        s2.P.invuln = 1e9; s2.P.x = s2.box.x - lead - s2.P.w; s2.P.y = s2.box.y + s2.box.h - s2.P.h; s2.P.vx = s2.P.vy = 0; s2.P.facing = 1;
+        Engine.step(20);
+        Engine.virtualPress('KeyD'); Engine.step(2);
+        Engine.virtualPress('KeyW'); Engine.step(1);
+        for (let i = 0; i < 60; i++) { s2.P.invuln = 1e9; Engine.step(1); if (started()) jumped = true; }
+        Engine.virtualRelease('KeyW'); Engine.virtualRelease('KeyD');
+      }
+      const { box, P } = setup(id, type);
       P.invuln = 1e9; P.x = box.x + box.w / 2 - P.w / 2; P.y = box.y + box.h - P.h; P.vx = P.vy = 0;
-      Engine.step(10);
-      out.push({ type, jumped, walked: Game.state !== 'play' });
+      Engine.step(120);
+      stood = started();
+      P.invuln = 1e9; P.x = box.x + box.w / 2 - P.w / 2; P.y = box.y + box.h - P.h; P.vx = P.vy = 0;
+      Engine.virtualPress('KeyS'); Engine.step(2); Engine.virtualRelease('KeyS');
+      out.push({ type, ran, jumped, stood, pressed: started() });
     }
     return out;
   });
   for (const e of r) {
-    assert.ok(e.walked, e.type + ': na wejściu włącza się sama');
-    assert.ok(e.jumped.some(j => !j.entered && j.past && !j.seen), e.type + ': skok pozwala ominąć wejście');
-    assert.ok(e.jumped.some(j => j.entered), e.type + ': lądowanie na wejściu je włącza');
+    if (e.missing) continue;
+    assert.ok(!e.ran, e.type + ': bieg przez wejście nic nie włącza');
+    assert.ok(!e.jumped, e.type + ': skok nad wejściem nic nie włącza');
+    assert.ok(!e.stood, e.type + ': stanie w wejściu nic nie włącza');
+    assert.ok(e.pressed, e.type + ': S na wejściu włącza podgrę');
   }
+  assert.ok(r.filter(e => !e.missing).length >= 5, 'sprawdzono co najmniej pięć wejść');
   assert.deepEqual(g.errors, []);
 });
 
@@ -81,6 +97,7 @@ test('Esc w podgrze przed 8 sekundami nic nie robi, po 8 sekundach wychodzi', as
     const c = Game.level.things.find(q => q.type === 'caketable');
     Game.players.forEach(p => { p.invuln = 1e9; p.x = c.x + 4; p.y = c.y + 32 - p.h; p.vx = p.vy = 0; });
     Engine.step(3);
+    Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
     const esc = () => { Engine.virtualPress('Escape'); Engine.step(1); Engine.virtualRelease('Escape'); };
     Engine.step(60); esc();
     const early = Game.state;
@@ -107,6 +124,9 @@ test('neony i tabliczka: Esc po 8 s przerywa podgrę bez nagrody', async (t) => 
     const s = Game.level.things.find(q => q.type === 'neonword');
     Game.players.forEach(p => { p.invuln = 1e9; p.x = s.x; p.y = s.y + 70 - p.h; p.vx = p.vy = 0; });
     Engine.step(30);
+    const idle = Game.level.neon.active;
+    Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
+    Engine.step(30);
     const active = Game.level.neon.active;
     esc();
     const early = { active: Game.level.neon.active, paused: Game.paused };
@@ -126,9 +146,10 @@ test('neony i tabliczka: Esc po 8 s przerywa podgrę bez nagrody', async (t) => 
     for (let i = 0; i < Game.SKIP_T + 5; i++) { hold(); Engine.step(1); }
     esc();
     const math = { done: Game.level.math.done, lost: Game.level.math.lost, mini: ((Save.read().lv || {})['cave-1'] || {}).mini, paused: Game.paused };
-    return { active, early, neon, mEarly, math };
+    return { idle, active, early, neon, mEarly, math };
   });
-  assert.equal(r.active, true, 'próba neonów ruszyła sama');
+  assert.equal(r.idle, false, 'próba neonów nie rusza sama');
+  assert.equal(r.active, true, 'próba neonów rusza po ↓ / S');
   assert.deepEqual(r.early, { active: true, paused: false }, 'przed 8 s Esc nic nie robi');
   assert.equal(r.neon.active, false, 'po 8 s próba przerwana');
   assert.equal(r.neon.paused, false);

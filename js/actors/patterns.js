@@ -226,7 +226,7 @@ const Patterns = (() => {
       ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillRect(48, 70, 288, 76);
       drawText(ctx, result.won ? 'WYGRANA!' : 'Spróbuj jeszcze raz!', W / 2, 78, 16, result.won ? '#7fff9a' : '#ff9f9f', 'center');
       drawText(ctx, 'Dobrze: ' + result.right + ' z ' + ROUNDS + ' (trzeba ' + WIN + ')', W / 2, 104, 8, '#fff', 'center');
-      if (result.first) drawText(ctx, '+3 PREZENTY!', W / 2, 118, 8, '#ffd23f', 'center');
+      if (result.first) drawText(ctx, '+5 PREZENTÓW!', W / 2, 118, 8, '#ffd23f', 'center');
       else if (phase === 'retry') drawText(ctx, 'Klawisz banana - jeszcze raz', W / 2, 118, 8, '#ccc', 'center');
     }
   }
