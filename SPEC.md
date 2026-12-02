@@ -208,7 +208,7 @@ Na końcu **każdego z poziomów 1–10** czeka **mini boss**: strażnik świecz
 
 **Zróżnicowanie bossów (decyzja Głównego Testera po v58):** Goryl i Jamnik zostają klasyczni (unikaj, okno, banan), a pozostałych osiem ma własną zasadę trafienia, widoczną w podpowiedzi pod paskiem zdrowia (`def.hint`). Szkielet daje haki `banana()`, `hint()` i `overlay()`.
 
-**Ostry pomaga w walkach (decyzja Głównego Testera po v59):** w każdej walce z bossem (10 mini bossów i King Kong) na lewym brzegu areny, przy wejściu, stoi Ostry (`js/actors/ostry.js`, `OstryHelper`). Nie ma ciała w grze: bez kolizji, nie można go zranić, nie liczy się do pomocników bossa i **nigdy nie zdejmuje bossowi życia** (wygrywają gracze). Pomaga na trzy sposoby: (1) dymek z podpowiedzią zgodną z zasadą bossa (na starcie, przy zmianie fazy, co ok. 12 s i po utracie życia przez gracza); (2) raz na fazę, po utracie życia, rzuca łukiem kawałek tortu temu graczowi, któremu brakuje najwięcej zdrowia (w 2P pomaga obu po równo; tort ląduje w miejscu bez ścian i kolców); (3) raz na fazę woła „Hej, ty!” i przerwa bossa przed następnym atakiem jest o 1 s dłuższa (nie u Żabiego Króla i Nietoperza, których rytm wiąże się z oknem trafienia). Po pokonaniu bossa Ostry się cieszy. Po śmierci graczy walka startuje od nowa z nowym Ostrym. Symulacje botów: bot bez uników nigdzie nie wygrywa, rozsądny wygrywa jak dotąd.
+**Ostry pomaga w walkach (decyzja Głównego Testera po v59):** w każdej walce z bossem (10 mini bossów i King Kong) na lewym brzegu areny, przy wejściu, stoi Ostry (`js/actors/ostry.js`, `OstryHelper`). Nie ma ciała w grze: bez kolizji, nie można go zranić, nie liczy się do pomocników bossa i **nigdy nie zdejmuje bossowi życia** (wygrywają gracze). Pomaga na trzy sposoby: (1) dymek z podpowiedzią zgodną z zasadą bossa (na starcie 5 s, przy zmianie fazy 4,3 s, co ok. 9 s i po utracie życia przez gracza). Dymek jest wyraźny: kremowe tło z ciemnym tekstem bez cienia, kolorowa ramka i plakietka z ikoną (banan przy podpowiedziach o bananie, wykrzyknik przy pozostałych, tort przy leczeniu), „wyskakuje” na starcie i gaśnie pod koniec. **Gdy otwiera się okno trafienia, Ostry woła „TERAZ! Rzuć banan!”** (zielona migająca ramka, wskazuje ręką, raz na 3,3 s), co zastępuje zwykłą podpowiedź w chwili, gdy liczy się reakcja; (2) raz na fazę, po utracie życia, rzuca łukiem kawałek tortu temu graczowi, któremu brakuje najwięcej zdrowia (w 2P pomaga obu po równo; tort ląduje w miejscu bez ścian i kolców); (3) raz na fazę woła „Hej, ty!” i przerwa bossa przed następnym atakiem jest o 1 s dłuższa (nie u Żabiego Króla i Nietoperza, których rytm wiąże się z oknem trafienia). Po pokonaniu bossa Ostry się cieszy. Po śmierci graczy walka startuje od nowa z nowym Ostrym. Symulacje botów: bot bez uników nigdzie nie wygrywa, rozsądny wygrywa jak dotąd.
 
 | Boss | Podpowiedź Ostrego |
 | --- | --- |
@@ -330,17 +330,18 @@ Poziom 7 ma tło w stylu „Gwiaździstej nocy” Van Gogha (wieś i przedmieśc
 Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dostają **pokoje-łamigłówki**: miejsca, gdzie trzeba chwilę pomyśleć, zanim się skoczy. Gra dalej jest platformówką czasu rzeczywistego (bez ruchów turowych), a łamigłówki są osadzone w układzie kafli, więc silnik kafli nie zmienia się zasadniczo. Wzór to Robbo (skrzynie, klucze, drzwi, teleporty, magnesy) i Boulder Dash (kamienie spadające, kopanie ziemi).
 
 **Zasady projektowe (żeby nie zepsuć zabawy):**
-- **Nie ma ślepych zaułków.** Każdy pokój ma przycisk „zacznij pokój od nowa” (klawisz R w grze, z krótkim przytrzymaniem, żeby nie kliknąć przypadkiem) i zeruje tylko elementy tego pokoju. Rozstawienie skrzyń projektujemy tak, żeby nie dało się ich zablokować na stałe, a test automatyczny sprawdza rozwiązalność każdego pokoju.
+- **Ślepy zaułek sam się naprawia.** Jeśli jakikolwiek ruch (skrzynia w kącie, zużyty klucz, beczka wysadzona za wcześnie, głaz na złym miejscu) sprawi, że pokój **nie da się już rozwiązać**, gra to wykrywa, pokazuje komunikat **„To był ślepy zaułek! Zaczynamy od nowa”**, **po 3 sekundach** przenosi gracza (w 2P obu) do ostatniego checkpointu i przywraca pokój do stanu początkowego. Bez kary w tortach, bez utraty czasu poza tymi 3 sekundami (patrz „Wykrywanie ślepego zaułka” niżej). Dodatkowo klawisz **R** (z krótkim przytrzymaniem, żeby nie kliknąć przypadkiem) zaczyna pokój od nowa na żądanie, bez czekania, i też zeruje tylko elementy tego pokoju. Rozstawienie skrzyń projektujemy tak, żeby ślepy zaułek zdarzał się rzadko, a test automatyczny sprawdza rozwiązalność każdego pokoju i działanie detektora.
 - **Wymagana logika jest prosta na trasie głównej**, np. jedna skrzynia pod murem. Trudniejsze łamigłówki są **opcjonalne** i dają **prezent** albo złoty kawałek tortu, więc kto nie lubi myśleć, kończy poziom bez nich.
 - **Banan jest narzędziem**, nie tylko bronią: trafia w przełączniki i rozbija kruche bloki. To pasuje do „serca” gry, a nie dokłada nowego przycisku.
-- **Współpraca w 2P:** wiele zagadek wymaga dwóch małp naraz (jedna trzyma przycisk, druga przechodzi). W 1P te same pokoje mają wersję z jednym graczem (np. skrzynia zastępuje drugiego gracza na przycisku).
+- **Każdy pokój da się rozwiązać jedną małpą.** Skrzynia zastępuje drugiego gracza na płycie. W 2P druga małpa tylko skraca drogę (stoi na płycie zamiast skrzyni), więc nie ma pokoi tylko dla dwóch graczy ani dla jednego.
+- **Pokój to stanowisko na trasie, nie osobny ekran:** odcinek poziomu szerokości najwyżej 24 kafli (ekran to 24 × 13,5 kafla), w którym kamera stoi w miejscu, żeby cała zagadka była widoczna (jak przy arenie minibossa, `lockCamera`). Wejście i wyjście są w poziomie ścieżki, bez ładowania.
 - Wszystko to dane poziomu (`L.add(typ, …)` i znaki kafli), logika w osobnym pliku `js/actors/puzzle.js`.
 
 **Elementy (słownik):**
 
 | Element | Zachowanie | Znak / typ |
 | --- | --- | --- |
-| **Skrzynia** (`crate`) | pchana w poziomie przez gracza (pcha się biegiem w skrzynię, prędkość połowiczna), spada pod wpływem grawitacji, **nie da się jej ciągnąć**. Można na niej stać i z niej skakać, co pozwala dostać się wyżej. Dwie skrzynie jedna na drugiej się nie przesuwają, ciężka skrzynia (`heavy`) wymaga dwóch małp | obiekt |
+| **Skrzynia** (`crate`) | pchana w poziomie przez gracza (pcha się biegiem w skrzynię, prędkość połowiczna), spada pod wpływem grawitacji, **nie da się jej ciągnąć**. Można na niej stać i z niej skakać, co pozwala dostać się wyżej. Skrzynię można ułożyć na skrzyni tylko zrzutem z półki (spada i się układa), pchnąć stos się nie da. Ciężka skrzynia (`heavy`, dwie małpy) zostaje poza pierwszą wersją, bo każdy pokój ma się dać rozwiązać jedną małpą. **Skrzynia, która wpadnie w kolce, wodę lub dziurę, wraca na swoje miejsce z obłoczkiem dymu** (to zdejmuje większość ślepych zaułków) | obiekt |
 | **Płyta naciskowa** (`plate`) | aktywna, gdy stoi na niej gracz albo skrzynia. Otwiera przypisane drzwi (kolor) | obiekt |
 | **Drzwi / krata** (`gate`) | zamknięte, dopóki płyta, dźwignia lub klucz tego koloru ich nie otworzą | obiekt / kafel `D` |
 | **Dźwignia / przełącznik** (`lever`) | przełącza się **trafieniem bananem** albo dotknięciem, zmienia stan drzwi, mostów lub platform | obiekt |
@@ -348,41 +349,119 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 | **Kruchy blok** (`crack`) | pęka od banana (nie od ciosu małpy), robi przejście. Można wysadzić też beczką | kafel `C` |
 | **Beczka z prochem / bomba** (`barrel`) | pchana jak skrzynia, wybucha od banana i niszczy kruche bloki w promieniu 2 kafli (też rani małpę, jeśli stoi blisko) | obiekt |
 | **Spadający głaz** (`boulder`) | styl Boulder Dash: spada, gdy pod nim znika kafel, miażdży wrogów (nie małpy: małpa dostaje tylko obrażenie), blokuje przejście, gdy leży | obiekt |
-| **Kopalna ziemia** (`dirt`) | kafel, który znika, gdy się go dotknie od góry (kucanie + ↓). Pozwala wydrążyć tunel i zrzucić głaz na kłodę lub wroga | kafel `d` |
+| **Kopalna ziemia** (`dirt`) | kafel, który znika, gdy się w niego **wejdzie z boku albo od góry** (jak kopanie w Boulder Dash; samo „od góry” nie wystarcza, bo głaz leży na ziemi i nie da się jej dotknąć z góry). Pozwala wydrążyć tunel i spuścić głaz | kafel `d` |
 | **Teleport** (`warp`) | parami, przerzuca gracza i skrzynię, kolorami (wzór: Robbo) | obiekt |
 | **Magnes** (`magnet`) | przyciąga skrzynie z żelaza w linii prostej. Można go włączyć dźwignią, używany w jaskini i w wieży | obiekt |
 | **Lód i ślizg** | kafle, na których skrzynia i małpa się ślizgają do zderzenia z ścianą (zagadki z pchnięciem) | kafel `i` |
 | **Zapadająca się platforma** | rozpada się po sekundzie po wejściu. Używa jej też podgra ortografii | obiekt |
+| **Działo z kremem** (`cannon`) | wzór: działka laserowe z Robbo. Co ok. 2 s strzela poziomą wstęgą kremu (zapowiedź: lufa błyska). Trafienie zabiera kawałek tortu, wstęgę zatrzymuje skrzynia, beczka i ściana | obiekt |
+| **Orzech** (`nut`) | wzór: śruby z Robbo. Kilka orzechów w pokoju, a wyjście (drzwi) otwiera się, gdy zebrane są wszystkie | obiekt |
+| **Pływanie skrzyń** | skrzynia wepchnięta do wody pływa po powierzchni jak platforma. **Banan trafiony w pływającą skrzynię popycha ją o kafel** (tylko w wodzie, na lądzie banan skrzyń nie rusza) | zasada |
 
-**Typy zagadek (wzorce do poziomów):**
-1. **Schodek ze skrzyni** — za wysoki mur (3 kafle). Skrzynię trzeba przepchnąć pod mur, wskoczyć na nią i wejść wyżej. Wersja trudniejsza: dwie skrzynie na dwa piętra, przy czym drugą trzeba najpierw zepchnąć z półki.
-2. **Płyta i drzwi** — dwie płyty daleko od siebie, drzwi otwierają się, gdy obie są wciśnięte. W 2P: jeden gracz stoi na płycie, drugi przechodzi. W 1P: skrzynia na jednej płycie, małpa na drugiej.
-3. **Most z banana** — dźwignia za przepaścią, do której nie da się dojść, ale można trafić bananem z odległości. Dźwignia wysuwa most albo platformę.
-4. **Wysadzanie** — beczka pod kruchym murem, którą trzeba zepchnąć i podpalić bananem z bezpiecznej odległości (kolce za plecami, więc wymaga celności i czasu).
-5. **Głaz na wroga** — wydrąż ziemię pod głazem, żeby spadł na jamnika blokującego wąski korytarz (Boulder Dash).
-6. **Ślizg** — kafle lodu i skrzynia: pchnięcie leci aż do ściany, więc trzeba je zaplanować (jedna pozycja do zatrzymania, jak w klasykach Sokoban).
-7. **Magnes i żelazna skrzynia** — włącz magnes dźwignią i przeciągnij skrzynię do płyty. Wersja z teleportem: skrzynia przenosi się na drugi koniec poziomu.
-8. **Klucz i kolejność** — trzy klucze i trzy zamki, tylko jedna kolejność nie zamyka drogi (łatwy odpowiednik „wieży Hanoi” bez frustracji, bo jest restart pokoju).
+**Co bierzemy z Robbo, a czego nie.** Robbo to gra z Atari 8-bit (1989, Janusz Pelc): robot zbiera śruby na ekranach pełnych skrzyń, bomb, magnesów, teleportów, kluczy i działek, a potem odlatuje kapsułą. Bierzemy to, co daje „aha!”: pchanie skrzyń, klucze i drzwi, teleporty, magnesy, bomby z reakcją łańcuchową, działka (jako cień do zasłonięcia), zbieranie wszystkich „śrub” przed wyjściem (u nas orzechy). **Nie bierzemy:** ruchów turowych (u nas czas rzeczywisty i skok), ograniczonej amunicji, wrogów-oczu i nietoperzy ani ślepych uliczek bez wyjścia.
 
-**Rozłożenie po poziomach (propozycja):**
+**Wzorce i wskazówki projektowe (liczby oparte na fizyce gry):** skok dosięga ok. 2,7 kafla w górę i ok. 3,5 kafla w dal (`JUMP_V` −4,7, `GRAV` 0,25, `RUN` 1,5). Mur 3-kafelkowy jest więc za wysoki na skok, ale z jedną skrzynią (1 + 2,7) już się da; mur 4-kafelkowy wymaga dwóch skrzyń (stosu). Pchanie skrzyni idzie z połową prędkości biegu (ok. 0,35 s na kafel). **Ruch** w opisach poniżej to jedno ciągłe pchnięcie (dowolna liczba kafli), nie jeden kafel.
 
-| Poziom | Łamigłówki |
-| --- | --- |
-| 6 Miasto: Dachy | pierwsza skrzynia (schodek), płyta i drzwi. To wprowadzenie, jeden pokój na trasie głównej |
-| 7 Miasto: Neonowy Deszcz | płyta + skrzynia w 1P / dwie małpy w 2P, dźwignia trafiana bananem, jeden pokój opcjonalny z prezentem |
-| 8 Jaskinia: Echo Kolców | kruche bloki i beczki z prochem, głazy spadające z ziemi (Boulder Dash). Pokoje na trasie głównej: 2, opcjonalnych: 1 |
-| 9 Jaskinia: Niska Woda | ślizg na lodzie, skrzynie pływające po wodzie jako platformy, magnes. Oprawa kubistyczna: „płaszczyzny” przestawiają się jak elementy zagadki |
-| 10 Wieża: Schody Torciakowe | teleporty, klucze, kolorowe drzwi, połączenie kilku technik w jednej zagadce. Pokoje opcjonalne dają złote kawałki tortu |
-| 11 Boss | bez łamigłówek (walka) |
+**Legenda szkiców** (widok z boku, jeden znak = kafel; szkice są poglądowe, dokładne wymiary wyjdą z poziomu i z testu rozwiązalności): `#` ściana, `.` pusto, `@` start małpy, `B` skrzynia, `P` płyta, `D` brama, `>` wyjście, `C` kruchy blok, `o` beczka, `O` głaz, `d` ziemia, `i` lód, `T` teleport, `^` kolce, `~` woda, `G` prezent, `K` klucz, `Z` zamek.
 
-Poziomy 1–5 zostają czystą zręcznościówką. Wyjątek: poziom 5 (plaża) może mieć opcjonalny pokój z jedną skrzynią, żeby gracz zobaczył ją wcześniej.
+#### Poziom 6 (Miasto: Neonowy Deszcz) — wprowadzenie, jedna skrzynia naraz
+
+**Pokój 1 „Schodek” (trasa główna, 1 ruch).** Mur 3 kafle, jedna skrzynia. Przepchnij ją pod mur, wejdź na nią i skocz.
+```
+.......................
+............##.........
+............##.........
+.@....B.....##....>....
+#######################
+```
+
+**Pokój 2 „Zrzut na płytę” (trasa główna, 1 ruch).** Skrzynia stoi na półce; zepchnięta z krawędzi spada na płytę i trzyma bramę otwartą. Uczy, że skrzynia ma grawitację i że płyta „trzyma”, dopóki coś na niej leży.
+```
+.......................
+.@.B........D..........
+######......D..........
+######P.....D...>......
+#######################
+```
+
+**Pokój 3 „Piętrowy mur” (opcjonalny, prezent, 3 ruchy).** Mur 4 kafle, dwie skrzynie. Pierwszą przepchnij pod mur, druga leży na półce nad nią: zepchnij ją z półki tak, żeby spadła na pierwszą (stos), wejdź po stosie i skocz. Półkę trzeba postawić tak, aby sama nie dawała dostępu do szczytu muru (inaczej stos jest zbędny; sprawdza to test).
+
+#### Poziom 7 (Miasto: Dachy)
+
+**Pokój 4 „Most z bumerangu” (trasa główna, 1 rzut).** Za przepaścią szerokości 6 kafli wisi dźwignia. Rzuć banan z krawędzi: bumerang trafia w dźwignię i wysuwa most, a potem wraca do ręki. Uczy, że banan to narzędzie.
+
+**Pokój 5 „Płyta pod schodkiem” (opcjonalny, prezent, 2 ruchy).** Półka 3 kafle wysoka stoi samotnie, na niej druga skrzynia. Obie płyty są ukryte w układzie: płyta A leży tuż pod prawą ścianą półki, płyta B pod jej lewą krawędzią, a brama otwiera się, gdy obie są wciśnięte. Pierwszą skrzynię pchasz na płytę A: ona jest jednocześnie schodkiem. Wchodzisz po niej na półkę i zrzucasz drugą skrzynię z lewej krawędzi na płytę B. Brama się otwiera. „Aha!”: schodek i płyta to jedna skrzynia.
+
+#### Poziom 8 (Jaskinia: Echo Kolców) — kruche bloki, beczki, głazy
+
+**Pokój 6 „Wysadzanie” (trasa główna, 2 ruchy + rzut).** Przejście zamyka mur z kruchych bloków (3 kafle wysokości, 2 grubości). Beczkę dopchnij do muru, cofnij się co najmniej 3 kafle (wybuch rani w promieniu 2, wsparte kolcami za plecami, żeby nie dało się stać blisko) i trafij ją bananem.
+```
+.......................
+...........CC..........
+...........CC..........
+.@....o....CC.......>..
+#######################
+```
+
+**Pokój 7 „Zapalnik” (opcjonalny, prezent, 3 ruchy + rzut).** Cztery beczki stoją co 3 kafle, a wybuch sięga na 2 i podpala sąsiada. Dosuń dwie środkowe o kafel, żeby ogień przeszedł po łańcuchu aż do muru na końcu, i podpal pierwszą z bezpiecznej półki. Wersja z ironią: jedna z beczek stoi na kruchym bloku, który ma spaść do kolców przed czasem, więc kolejność dosuwania ma znaczenie.
+
+**Pokój 8 „Głaz na płytę” (trasa główna, 2 ruchy).** Boulder Dash: głaz leży na ziemi nad szybem, na dnie szybu jest płyta zamykająca bramę. Wejdź z boku do ziemi pod głazem (kopiesz), a głaz spada na płytę i ją przygniata. Głaz zostaje na stałe, więc brama pozostaje otwarta. *Wariant ze zrzutem na wroga (jamnik w wąskim korytarzu) wymaga decyzji, patrz „Do rozstrzygnięcia”.*
+
+#### Poziom 9 (Jaskinia: Niska Woda) — lód, woda, magnes; kubizm przestawia „płaszczyzny”
+
+**Pokój 9 „Ślizg do płyty” (trasa główna, 2 ruchy).** Korytarz z lodem: skrzynia pchnięta jedzie aż do ściany. Płyta leży 2 kafle przed ścianą, więc jedna skrzynia ją mija. Najpierw wepchnij w kąt pierwszą skrzynię (ogranicznik), druga zatrzyma się na niej, czyli dokładnie na płycie. Wzór: Sokoban na lodzie.
+
+**Pokój 10 „Tratwa” (opcjonalny, prezent, 3 ruchy + 2 rzuty).** Woda 7 kafli szerokości (skok ma 3,5), na drugim brzegu leży prezent. Wepchnij skrzynię do wody, popchnij ją bananem o kilka kafli, wejdź na nią, wepchnij drugą i tak zrób drugi „kamień”. Skrzynie pływają tylko na wodzie i nie toną (patrz słownik); wepchnięta za daleko znika w kącie i wraca na miejsce.
+
+**Pokój 11 „Magnes” (opcjonalny, 1 dźwignia + 1 ruch).** Żelazna skrzynia leży za kolcami, magnes wisi nad płytą po drugiej stronie. Dźwignia (banan) włącza magnes, skrzynia leci po linii prostej nad kolcami na płytę. Gdy na drodze stoi kruchy blok, trzeba go wysadzić (zagadka z beczką jako dodatek).
+
+#### Poziom 10 (Wieża: Schody Torciakowe) — łączenie technik
+
+**Pokój 12 „Teleporty” (trasa główna, 2 ruchy).** Dwie pary teleportów (niebieska i czerwona). Skrzynia wepchnięta w niebieski wylatuje po drugiej stronie muru, na płytę. Małpa też się teleportuje, więc robi się z tego szybka droga: po wciśnięciu płyty wchodzisz w czerwony i wychodzisz za bramą. Uwaga: teleport nie przenosi dwóch skrzyń naraz.
+
+**Pokój 13 „Klucze w kolejności” (opcjonalny, złoty kawałek tortu, 3 ruchy).** Trzy klucze (żółty, czerwony, żółty), trzy zamki. Żółty klucz otwiera pierwsze drzwi, za nimi czerwony, który otwiera drugie drzwi, za nimi drugi żółty i wyjście. Trzecie, „wabikowe” drzwi żółte stoją na widoku i otwierają pustą wnękę: jeśli zużyjesz tam pierwszy klucz, pokój staje się ślepym zaułkiem i po 3 sekundach zaczyna się od nowa (patrz „Wykrywanie ślepego zaułka”). Klucz jest jednorazowy. Ten pokój pokazuje, że „błąd” to normalna część zagadki, a nie kara.
+
+**Pokój 14 „Działo z kremem” (opcjonalny, prezent, 1 ruch).** Korytarz 12 kafli, na końcu działo strzela co 2 s wstęgą kremu. Skrzynia jest tarczą: pchaj ją przed sobą (ona zasłania małpę) aż do dźwigni, której nie widać zza krawędzi. Trafienie boli (kawałek tortu), więc ruch musi być szybki i równy. Wzór: lasery z Robbo.
+
+**Pokój 15 „Pokój Torcika” (opcjonalny, złoty kawałek tortu + prezent, 6 ruchów).** Finałowa zagadka pokoju: trzy orzechy (po jednym za płytę, dźwignię i teleport), brama wyjściowa otwiera się, gdy zbierzesz wszystkie. Łączy skrzynię-schodek, płytę, dźwignię i teleport; nie wprowadza nowych elementów. To „pokój Robbo” w czystej formie.
+
+**Podsumowanie rozłożenia:** poziom 6: 3 pokoje (2 na trasie, 1 opcjonalny), 7: 2 (1 + 1), 8: 3 (2 + 1), 9: 3 (1 + 2), 10: 4 (1 + 3), razem **15 pokoi** (6 na trasie, 9 opcjonalnych). Poziomy 1–5 i 11 bez łamigłówek; wyjątek: opcjonalny pokój z jedną skrzynią na poziomie 5, żeby gracz zobaczył ją wcześniej.
+
+**Nagrody i zapis.** Pokoje opcjonalne dają **prezent** albo **złoty kawałek tortu** (jak podgry, tylko za pierwsze rozwiązanie). Zapis: `lv[id].puz[pokój] = { done, resets }`, a prezenty liczą się do tej samej sumy co z poziomów i podgier. Pokoje na trasie głównej nagrody nie dają.
+
+**Wykrywanie ślepego zaułka (automatyczny reset).**
+- **Definicja:** stan pokoju (pozycje skrzyń, beczek, głazów, stan płyt, drzwi, kluczy i dźwigni, plus pole, na którym stoi małpa), z którego **żadna sekwencja ruchów nie prowadzi do wyjścia lub nagrody**. Chodzi też o uwięzioną małpę (np. wykopała się do dołu bez drogi powrotnej) i o skrzynię zasłaniającą jedyne przejście.
+- **Jak:** każdy pokój ma w danych **graf stanów** liczony przez solver z testu rozwiązalności (`js/actors/puzzle.js`, ten sam kod w grze i w teście). Po każdej **zmianie**, która się „ustabilizowała” (skrzynia przestała spadać, beczka wybuchła, klucz użyty, głaz spadł, ziemia wykopana), gra sprawdza stan jednym przeszukaniem w głąb; nie liczy co klatkę. Solver używa tego samego modelu ruchu co `tests/level_kit.js` (skok ok. 2,7 kafla w górę i 3,5 w dal), więc „da się dojść” znaczy to samo w grze i w teście.
+- **Ostrożność:** detektor odpala **tylko wtedy, gdy ma pewność** (przeszukanie przeszło całą przestrzeń stanów i nie znalazło rozwiązania). Przy przekroczeniu limitu stanów (np. 200 tys.) gra uznaje stan za „możliwy do rozwiązania” i zostawia R. Test pilnuje, że żaden poprawny stan nie jest uznany za ślepy zaułek, a każdy ślepy jest wykryty.
+- **Kiedy tylko w pokoju:** sprawdzenie działa, gdy co najmniej jedna małpa jest w strefie pokoju (24 kafle). Jeśli gracze wyjdą z pokoju, stan zostaje; po powrocie (lub po „Spacji” po game over) pokój jest zerowany, jeśli był w ślepym zaułku, a nierozwiązany pokój wraca do stanu początkowego (reguła powyżej).
+- **Komunikat i odliczanie:** w chwili wykrycia u góry ekranu pojawia się napis **„To był ślepy zaułek! Za chwilę zaczynamy od nowa”** (kolor i ramka jak plansze podgier, bez czerwieni i bez dźwięku obrażeń). Przez **3 sekundy (180 klatek)** gra toczy się dalej, żeby gracz zobaczył, co poszło nie tak (skrzynię w kącie, zamknięte drzwi). Po 3 sekundach: **przejście do ostatniego checkpointu** jak po respawnie (`Game.respawn`), krótki efekt dymu u źródła i u celu, pokój wraca do stanu początkowego. W 2P przenoszeni są **obaj** gracze (gumka `tetherPlayers` wciąga drugiego i tak).
+- **Anulowanie:** odliczanie przerywa się, jeśli gracz sam wciśnie R albo wyjdzie z pokoju przed upływem 3 sekund. Pauza zatrzymuje licznik. Śmierć gracza w trakcie odliczania działa jak zwykły respawn (pokój i tak wraca do stanu początkowego), więc nie ma podwójnego przeniesienia.
+- **Bez kary:** brak utraty tortu, brak wpisu „porażka” w zapisie, czas poziomu nie jest cofany, prezenty i orzechy zebrane poza pokojem zostają. Licznik prób pokoju (`lv[id].puz[pokój].resets`) rośnie, ale służy tylko statystyce i ewentualnej podpowiedzi.
+- **Podpowiedź po 2 resetach:** po drugim resecie tego samego pokoju w jednej sesji gra pokazuje krótką podpowiedź („Spróbuj najpierw przepchnąć skrzynię pod mur”) pod komunikatem; po czwartym dodatkowo zaznacza miejsce, gdzie ma stanąć skrzynia (jak w podgrach „po dwóch błędach gra podpowiada”).
+- **Test:** `tests/puzzle.test.js` przechodzi wszystkie osiągalne stany każdego pokoju (przeszukanie wszerz po pchnięciach) i sprawdza trzy rzeczy: (1) rozwiązanie istnieje ze stanu początkowego, (2) stan ślepy wywołuje komunikat, a po 180 klatkach gracz jest na checkpoincie z pokojem w stanie początkowym i bez utraty tortu, (3) stan rozwiązywalny nigdy nie wywołuje komunikatu.
+
+**Etapy wdrożenia (propozycja).**
+1. `Crate` i płyta z bramą, pokoje 1–2, przycisk R, solver w teście i **detektor ślepego zaułka z odliczaniem 3 s** (musi być od pierwszego etapu, bo bez niego pokój z jedną skrzynią może zablokować grę). Dzięki temu poziom 6 ma pierwszy pokój.
+2. Dźwignia na banan i most (pokój 4), kruche bloki i beczki (6–7), głaz i ziemia (8).
+3. Lód (9), woda i pływające skrzynie (10), magnes (11).
+4. Teleporty, klucze, działo (12–14) i pokój finałowy (15).
+
+**Do rozstrzygnięcia (decyzje Głównego Testera):**
+- **Głaz a „wrogowie giną tylko od banana”:** zasada projektu zabrania skoku na głowę. Proponuję, żeby głaz **nie zabijał** (pokój 8 działa na płytę), a wersja ze zrzutem na jamnika została ewentualnie jako opcjonalny dodatek. Wcześniejszy zapis „miażdży wrogów” należy wtedy uznać za przestarzały.
+- **Ziemia z boku:** kopanie wyłącznie od góry nie działa dla głazu leżącego na ziemi, więc zmieniam na „z boku lub od góry” (patrz słownik).
+- **Skala:** 15 pokoi to dużo pracy przy jednym solverze. Pierwsza wersja może zawierać 6 pokoi na trasie i 3 opcjonalne (3, 7, 13), a reszta dojdzie, jeśli się spodoba.
+- **Komunikat i czas:** 3 sekundy odliczania to decyzja Głównego Testera. Do potwierdzenia: czy napis ma mieć licznik („3… 2… 1…”), czy sam napis, oraz czy po resecie gra ma zachować rozwiązane już elementy w pokoju (propozycja: nie, pokój wraca do początku).
+- **Czy prezenty z pokoi mają zwiększać sumę w finale** (więcej fajerwerków), czy zastępować istniejące ukryte prezenty poziomu. Propozycja: zwiększają.
 
 **Pułapki techniczne (do uwzględnienia przy implementacji):**
 - **Fizyka skrzyń** to osobny byt (`Crate`) z hitboxem na siatce kafli, ruszany po jednym kaflu, żeby nie psuć kolizji graczy (`moveBody` jest dla jednego ciała). Skrzynia na ruchomej platformie jedzie razem z nią, ale tylko w wersji pierwszej, bez łańcuchów skrzyń.
-- **Restart pokoju:** `Level` trzyma kopię początkowych pozycji elementów łamigłówki. Gra zapisuje stan pokoju w checkpoincie, żeby po śmierci nie trzeba było zaczynać zagadki od zera.
+- **Restart pokoju:** `Level` trzyma kopię początkowych pozycji elementów łamigłówki (`Puzzle.reset(room)`). Po rozwiązaniu pokój zostaje rozwiązany na stałe (otwarty most, brama, zabrany prezent). Nierozwiązany pokój wraca do stanu początkowego przy każdym powrocie do checkpointu (śmierć, ślepy zaułek, R); stanu zagadki **nie zapisujemy** w checkpoincie, bo gracz po śmierci i tak startuje przed wejściem.
 - **Test rozwiązalności:** prosty solver w teście (przeszukiwanie stanów na siatce) dla pokoi z skrzyniami. Nie rozwiązuje całej gry, tylko sprawdza, że istnieje sekwencja pchnięć prowadząca do wyjścia.
 - **Gumka 2P** (`tetherPlayers`): łamigłówki z płytami wymagają, żeby gracze mogli się rozdzielić na kilka ekranów. Trzeba zwiększyć dozwoloną odległość w pokojach z płytą albo wyłączyć gumkę w tych pokojach.
-- **Trudność dla wieku 11:** zagadki mają dawać „aha!”, a nie wymagać planowania na kilkanaście ruchów. Maksymalnie 3–4 pchnięcia do rozwiązania.
+- **Trudność dla wieku 11:** zagadki mają dawać „aha!”, a nie wymagać planowania na kilkanaście ruchów. Maksymalnie 3–4 ruchy do rozwiązania (pokój finałowy do 6).
+- **Skrzynia w wąskim przejściu:** jeśli skrzyni nie da się obejść i zasłania drogę, to jest ślepy zaułek jak każdy inny (detektor odpala reset). Skrzynia, która wpadnie w kolce, wodę lub dziurę, wraca na swoje miejsce (patrz słownik), więc to nie jest zaułek.
+- **Kamera i checkpoint:** na stanowisku kamera jest zablokowana (`lockCamera`), a **checkpoint stoi tuż przed wejściem do każdego pokoju** (test: najbliższy checkpoint na lewo od pokoju jest nie dalej niż 12 kafli i nie za nim). Dzięki temu przeniesienie z ślepego zaułka kończy się u wejścia, a nie kilka ekranów wcześniej.
+- **Pokoje a zasady podgier:** pokój nie ma limitu czasu ani Esc po 8 s, bo nie jest podgrą: można go zostawić (wyjść na trasę) w dowolnej chwili, a nagroda jest tylko za rozwiązanie.
 
 ## 10. Boss: King Kong (poziom 11)
 

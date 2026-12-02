@@ -144,6 +144,41 @@ test('Ostry: pomoc zależy od fazy, w każdej fazie jeden tort i jedna przerwa d
   assert.deepEqual(g.errors, []);
 });
 
+test('Ostry: gdy okno trafienia się otwiera, woła „TERAZ!” i dymek jest dobrze widoczny', async t => {
+  const g = await arena(t, 'city-2');
+  const r = await g.page.evaluate(() => {
+    fight();
+    const m = Game.miniboss, o = m.ostry;
+    Engine.step(400);
+    const hint = { say: o.say, kind: o.kind };
+    m.window = 60; Engine.step(2);
+    const now = { say: o.say, kind: o.kind, act: o.act, long: o.sayMax };
+    m.window = 0; Engine.step(1);
+    m.window = 60; Engine.step(1);
+    return { hint, now, again: o.say };
+  });
+  assert.equal(r.now.say, 'TERAZ! Rzuć banan!');
+  assert.equal(r.now.kind, 'now');
+  assert.equal(r.now.act, 'point');
+  assert.ok(r.hint.kind === 'hint' || r.hint.kind === '');
+  await g.page.evaluate(() => { Game.miniboss.window = 60; Engine.step(14); });
+  await g.shot('ostry-teraz');
+  assert.deepEqual(g.errors, []);
+});
+
+test('Ostry: dymek podpowiedzi trwa dłużej niż dawniej (co najmniej 4 s na starcie walki)', async t => {
+  const g = await arena(t, 'beach-1');
+  const r = await g.page.evaluate(() => {
+    fight();
+    const o = foe().ostry;
+    let max = 0;
+    for (let i = 0; i < 400; i++) { Engine.step(1); if (o.kind === 'hint') max = Math.max(max, o.sayMax); }
+    return { max };
+  });
+  assert.ok(r.max >= 240, 'dymek podpowiedzi wisi min. 4 s: ' + r.max);
+  assert.deepEqual(g.errors, []);
+});
+
 test('Ostry: po pokonaniu mini bossa cieszy się', async t => {
   const g = await arena(t, 'city-2');
   const r = await g.page.evaluate(() => {
