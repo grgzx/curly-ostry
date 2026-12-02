@@ -1,4 +1,4 @@
-// Podgra „Tabliczka mnożenia” (poziom cave-1, SPEC „Podgra 2”): kilka bram z działaniem i liczby do ustrzelenia bananem.
+// Podgra „Tabliczka mnożenia” (poziom cave-1, docs/podgry.md „Podgra 2”): kilka bram z działaniem i liczby do ustrzelenia bananem.
 // Krótka: 5 bram na trasie. Pomyłki nie kończą podgry: po 2 pomyłkach przy bramie pokazujemy wynik i brama się otwiera.
 // Każde zadanie ma limit czasu (przy bramie, gdy ktoś stoi blisko): po jego upływie liczy się jak pomyłka.
 // Wygrana: wszystkie bramy otwarte bez więcej niż 3 pomyłek ogółem. Przegrana to tylko brak prezentów:

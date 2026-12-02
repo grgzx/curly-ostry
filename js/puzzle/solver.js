@@ -1,5 +1,5 @@
 // Solver pokoi-łamigłówek (czysta logika, bez DOM, Canvas i Game).
-// PuzzleSolver.solve(model, state, opts) i PuzzleSolver.reachable(model, state, opts); kontrakt: patrz SPEC.md,
+// PuzzleSolver.solve(model, state, opts) i PuzzleSolver.reachable(model, state, opts); kontrakt: patrz docs/lamiglowki.md,
 // „Wykrywanie ślepego zaułka”. Szukanie wszerz po pchnięciach skrzyń; z każdego zestawu skrzyń liczymy
 // flood-fillem komórki, w których może stanąć małpa.
 const PuzzleSolver = (() => {

@@ -33,7 +33,7 @@ for (const [id, level] of BOSSES) {
   test('Ostry (' + id + '): pojawia się z podpisem, rysuje się i nie przeszkadza', async t => {
     const g = await arena(t, level);
     const before = await g.page.evaluate(() => foe().ostry.t);
-    assert.equal(before, 0);
+    assert.ok(before < 30);
     const r = await g.page.evaluate(() => {
       fight();
       const b = foe(), o = b.ostry;

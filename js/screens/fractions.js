@@ -1,4 +1,4 @@
-// Podgra „Tort na ułamki” (poziom 10, SPEC „Podgra 7”): okrągły tort w kawałkach i pytania z ułamkami.
+// Podgra „Tort na ułamki” (poziom 10, docs/podgry.md „Podgra 7”): okrągły tort w kawałkach i pytania z ułamkami.
 // Pytania i ich generator są w FractionData (fractions_data.js). Odpowiada się bananem:
 // A / D (P2: strzałki) przesuwają wybór po celach, C (P2: kropka) rzuca banana w wybrany cel.
 // Cele: kawałki tortu i przycisk SPRAWDŹ (zadania „zaznacz”) albo trzy talerzyki z odpowiedziami.

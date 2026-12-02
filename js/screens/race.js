@@ -1,5 +1,5 @@
 const Race = (() => {
-  // Podgra 1 (SPEC): wyścig rowerowy z góry. Tor, okrążenia, jazda roweru i bot to funkcje bez dostępu do stanu gry,
+  // Podgra 1 (docs/podgry.md): wyścig rowerowy z góry. Tor, okrążenia, jazda roweru i bot to funkcje bez dostępu do stanu gry,
   // żeby dało się je testować bez przeglądarki (zob. tests/race.test.js).
   const D = RACE_DATA;
   const ACC = 0.02, TURN = 0.052, GRIP = 0.8, BIKE_R = 4.5, SKIN_R = 6;

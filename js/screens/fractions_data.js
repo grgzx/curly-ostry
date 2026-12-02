@@ -1,4 +1,4 @@
-// Pytania podgry „Tort na ułamki” (SPEC „Podgra 7”): czysta logika bez rysowania i DOM.
+// Pytania podgry „Tort na ułamki” (docs/podgry.md „Podgra 7”): czysta logika bez rysowania i DOM.
 // Pięć pytań rosnących w trudności (łatwe, średnie, trudne). Dwa rodzaje:
 //   pick    zaznacz k kawałków okrągłego tortu o n kawałkach (n od 2 do 12)
 //   choice  wybierz jedną z trzech odpowiedzi (porównanie, dodawanie, procenty, zadania słowne)

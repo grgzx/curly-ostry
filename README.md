@@ -72,7 +72,7 @@ Gra to czysty HTML, JS i Canvas, bez zależności i bez budowania. Szczegóły p
 ```sh
 npm install      # tylko narzędzia do testów
 npm run check    # sprawdza składnię plików JS
-npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome), ok. 340 testów
+npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome), ok. 610 testów w 68 plikach
 ```
 
 Testy uruchamiają Chrome'a przez `playwright-core` i zapisują zrzuty ekranu do `tests/out/`. Ścieżkę do innej przeglądarki podaje zmienna `CHROME_PATH`.

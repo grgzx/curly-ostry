@@ -1,4 +1,4 @@
-// Podgra „Który to kontynent” (poziom 9, SPEC „Podgra 9”): na ścianie jaskini wisi
+// Podgra „Który to kontynent” (poziom 9, docs/podgry.md „Podgra 9”): na ścianie jaskini wisi
 // mapa świata. Kontynenty to kątowe płaszczyzny o płaskich wypełnieniach (kubizm
 // jak tło poziomu 9). Odpowiada się rzutem bananem: w kontynent (pytania o zwierzęta,
 // kraje i miejsca) albo w bąbel z nazwą (stolice). 6 pytań, wygrana przy co najmniej 4.

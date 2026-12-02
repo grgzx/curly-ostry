@@ -1,5 +1,5 @@
 const Invaders = (() => {
-  // Podgra 5 (SPEC): kokosowa inwazja na automacie arkadowym (styl Space Invaders), wektorowo w kodzie.
+  // Podgra 5 (docs/podgry.md): kokosowa inwazja na automacie arkadowym (styl Space Invaders), wektorowo w kodzie.
   // Czysta logika (siatka wrogów, osłony, punktacja, warunek wygranej) jest w osobnych funkcjach,
   // żeby dało się ją testować bez przeglądarki. Podgra nie ma wyjścia w środku: kończy się sama.
   const ROWS = 3, COLS = 6, SX = 26, SY = 17, FOE_HW = 8, FOE_HH = 6;
