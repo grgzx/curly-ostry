@@ -23,7 +23,7 @@ function makeRand(seed) {
 
 function loadAtlas(randFn) {
   const sandbox = { Engine: { rand: randFn }, W: 384, H: 216 };
-  const src = read('js/geo_data.js') + '\n' + read('js/screens/atlas.js') + '\n;({ Atlas, GEO_QUESTIONS })';
+  const src = read('js/geo_data.js') + '\n' + read('js/screens/atlas_draw.js') + '\n' + read('js/screens/atlas.js') + '\n;({ Atlas, GEO_QUESTIONS })';
   return vm.runInNewContext(src, sandbox, { filename: 'atlas-test.js' });
 }
 
