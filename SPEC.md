@@ -170,7 +170,7 @@ Rozkład trudności: jamnik od poziomu 1 (łatwy start), papuga i jeż od 2, ża
 | # | Nazwa robocza | Tileset | Wprowadza |
 | --- | --- | --- | --- |
 | 1 | Dżungla: Ogonowe Huśtawki | dżungla | huśtanie na lianach i ogonie, dash (P2), jamnik, automat arkadowy (kokosowa inwazja) |
-| 2 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż, **podgry: ortografia, programowanie małpy** (w `docs/podgry.md` programowanie jest przypisane do poziomu 3, ale obiekt `codeboard` stoi na poziomie 2) |
+| 2 | Dżungla: Skrzeczy i Kolce | dżungla | papuga, jeż, **podgry: ortografia, programowanie małpy** |
 | 3 | Dżungla: Prosta Ścieżka | dżungla | ruch, skok, banan, jamnik, liany, kłody, wodospady, ruchome platformy (najdłuższa i najtrudniejsza dżungla, 29 jamników, automaty „jednoręki bandyta”) |
 | 4 | Plaża: Bananowa Zatoka | plaża | żaba, **podgra: ciągi i wzory** |
 | 5 | Plaża: Fala za Falą | plaża | żaba + jamnik na przewrotkach, **podgra: wyścig rowerowy** |

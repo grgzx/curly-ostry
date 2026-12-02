@@ -57,7 +57,7 @@ Legenda: ✔ zrobione i sprawdzone testem lub zrzutem, ◐ zrobione, ale wymaga 
 | Podgra: ortografia, papuga dyktuje (poziom 2) | ◐ | `js/screens/spelling.js`, dane `js/words_pl.js` |
 | Podgra: angielskie słówka, neonowe litery (poziom 7) | ◐ | `js/actors/neon.js`, `js/words_en.js` |
 | Podgra: tabliczka mnożenia do 100, bramy i banan (poziom 8) | ◐ | `js/actors/math.js` |
-| Podgra: tort na ułamki (poziom 10), programowanie małpy (3), który kontynent (9), ciągi i wzory (4) | ◐ | SPEC „Podgra 7–10”, pliki `js/screens/fractions.js`, `coder.js`, `atlas.js`, `js/actors/patterns.js` |
+| Podgra: tort na ułamki (poziom 10), programowanie małpy (2), który kontynent (9), ciągi i wzory (4) | ◐ | SPEC „Podgra 7–10”, pliki `js/screens/fractions.js`, `coder.js`, `atlas.js`, `js/actors/patterns.js` |
 | Podgra: kokosowa inwazja (styl Space Invaders) na automacie arkadowym (poziom 1) | ◐ | `js/screens/invaders.js`, SPEC „Podgra 5” |
 | Podgra: strzelnica w wesołym miasteczku, widok FPS (poziom 6) | ◐ | `js/screens/range.js`, dane `range_data.js`, obiekt `rangebooth`; wygląd i dźwięk niesprawdzone ręcznie |
 | Nagrody za podgry (5 prezentów, raz na zapis; wejście tylko po ↓ / S) i wielki wysyp prezentów w finale | ◐ | strzelnica zapisuje `lv[id].mini.range`; wysyp w finale gotowy (złote trójki z podgier), wszystkie 10 podgier istnieje; Esc po 8 s (`Game.SKIP_T`) wychodzi z nich bez nagrody i kary, a małpy stają po prawej wejścia (`Game.exitMini`) |

@@ -53,7 +53,7 @@ Część specyfikacji przeniesiona z `SPEC.md` §18 bez zmian treści. W `SPEC.m
 | ✔ | Refaktor 8: `Level` kopiuje pola definicji przez `Object.assign` (poza `build`, `things`, `grid`); test struktury |
 | ✔ | Refaktor 9: `tests/browser.test.js` podzielony na `core`, `gameplay`, `screens`, `sw` |
 | ✔ | Refaktor 10: usunięty martwy kod, poprawione rozjazdy w dokumentach |
-| ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (3), kontynenty (9), ciągi i wzory (4); w każdej Esc (po 8 s) wychodzi bez nagrody i kary, a małpy stają po prawej wejścia; wejście włącza się samo za pierwszym razem |
+| ✔ | Podgry: wyścig rowerowy (5), ortografia (2), angielski (7), tabliczka (8), strzelnica (6), kokosowa inwazja (1), ułamki (10), programowanie (2), kontynenty (9), ciągi i wzory (4); w każdej Esc (po 8 s) wychodzi bez nagrody i kary, a małpy stają po prawej wejścia; wejście włącza się samo za pierwszym razem |
 | ✔ | Intro przy każdej nowej grze; animacja Ostrego (cieszy się, jest zdeterminowany, biegnie) |
 | ✔ | Czytelność: ciemny pas pod HUD, panele przegranej ułamków i pasków ciągów, szyldy miasta, kolce-gwiazdki, organy kolejkowe, celebracja strzelnicy |
 | ✔ | Nowe tła plaży (wyspa z latarnią, żaglówka, fale, mewy) i jaskini (kryształy, kurz, mgła); poprawka `cave-2` kol. 30–33 |
