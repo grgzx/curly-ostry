@@ -46,13 +46,13 @@ async function room(t) {
   return g;
 }
 
-test('dane: dwa ciepłe portale w parze, pokój bez detektora, krata zamknięta', async t => {
+test('dane: dwa ciepłe portale w parze, detektor ślepego zaułka włączony, krata zamknięta', async t => {
   const g = await room(t);
   const r = await g.page.evaluate(() => {
     const P = Game.puz;
     return { n: P.warps.length, linked: P.warps[0].partner === P.warps[1] && P.warps[1].partner === P.warps[0], noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, T.room())), gate: Game.level.solid(24, 11), wall: Game.level.solid(16, 13) };
   });
-  assert.equal(r.n, 2); assert.equal(r.linked, true); assert.equal(r.noDetect, true); assert.equal(r.gate, true); assert.equal(r.wall, true);
+  assert.equal(r.n, 2); assert.equal(r.linked, true); assert.equal(r.noDetect, false); assert.equal(r.gate, true); assert.equal(r.wall, true);
   assert.deepEqual(g.errors, []);
 });
 

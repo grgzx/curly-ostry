@@ -25,8 +25,14 @@ const PuzzleSolver = (() => {
     };
     const lenient = !!(opts && opts.lenient);
     const o = opts || {};
+    // model.warps = [[[x, y], [x, y]], ...]: paired cells; wmap[cell] = partner cell (or -1)
+    const wmap = new Int32Array(n).fill(-1);
+    for (const [a, b] of model.warps || []) {
+      const ia = idx(a[0], a[1]), ib = idx(b[0], b[1]);
+      if (ia >= 0 && ib >= 0) { wmap[ia] = ib; wmap[ib] = ia; }
+    }
     return {
-      W, H, n, ox, oy, solid, haz, ins, idx, lenient,
+      W, H, n, ox, oy, solid, haz, ins, idx, lenient, wmap,
       extraH: lenient ? (o.lenientH != null ? o.lenientH : 1) : 0,
       extraDx: lenient ? (o.lenientDx != null ? o.lenientDx : 1) : 0,
       plates: (model.plates || []).map(p => ({ i: idx(p.x, p.y), color: p.color })).filter(p => p.i >= 0),
@@ -119,6 +125,11 @@ const PuzzleSolver = (() => {
           }
         }
       }
+      const wp = c.wmap[cur];
+      if (wp >= 0 && !e.occ[wp] && fits(c, e, wp % W, (wp / W) | 0)) {
+        const ny = fall(c, e, wp % W, (wp / W) | 0);
+        if (ny >= 0 && !seen[ny * W + (wp % W)]) { seen[ny * W + (wp % W)] = 1; stack.push(ny * W + (wp % W)); }
+      }
     }
     return { seen, cells };
   }
@@ -192,8 +203,16 @@ const PuzzleSolver = (() => {
           if (!fl.seen[ci - dir]) continue;
           const to = ci + dir;
           if (!c.ins[to] || c.solid[to] || e.closed[to] || e.occ[to] || c.haz[to]) continue;
+          let land = to;
+          if (c.wmap[to] >= 0) {
+            const q = c.wmap[to];
+            if (e.occ[q]) continue;
+            land = q;
+            const q2 = q + dir;
+            if (c.ins[q2] && !c.solid[q2] && !e.closed[q2] && !e.occ[q2] && !c.haz[q2]) land = q2;
+          }
           const nc = node.crates.slice();
-          nc[i] = to;
+          nc[i] = land;
           const settled = settle(c, nc);
           if (!settled) continue;
           const e2 = prepare(c, settled);

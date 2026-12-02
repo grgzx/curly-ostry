@@ -70,10 +70,6 @@
       for (const p of game.players) p.warpCd = 0;
     },
 
-    noDetect(game, room) {
-      return !!game.puz.warps && game.puz.warps.some(w => w.room === room);
-    },
-
     draw(ctx, game, P) {
       for (const w of P.warps) PuzzleArt.warp(ctx, w.tx * TS - Camera.x, w.ty * TS - Camera.y, COLOR[w.pair] || 'a', game.time);
     },

@@ -312,3 +312,19 @@ test('wydajność: pełne przeszukanie 3 skrzyń bez wyjścia mieści się w lim
   assert.equal(res.solvable, true);
   assert.ok(Date.now() - t < 200);
 });
+
+test('solver: teleport przenosi skrzynię (z poślizgiem o kafel) i małpę', () => {
+  const model = {
+    solid: (x, y) => y >= 14 || x === 16,
+    bounds: { x0: 4, y0: 5, x1: 27, y1: 13 },
+    goal: { x0: 25, y0: 10, x1: 27, y1: 13 },
+    warps: [[[10, 13], [20, 13]]],
+    plates: [{ x: 21, y: 13, color: 'a' }],
+    gates: [{ color: 'a', cells: [[24, 10], [24, 11], [24, 12], [24, 13]] }],
+  };
+  const ok = PuzzleSolver.solve(model, { crates: [[7, 13]], player: { x: 4, y: 13 } });
+  assert.equal(ok.solvable, true);
+  assert.equal(ok.pushes, 3);
+  const dead = PuzzleSolver.solve(model, { crates: [[23, 13]], player: { x: 12, y: 13 } });
+  assert.equal(dead.solvable, false);
+});

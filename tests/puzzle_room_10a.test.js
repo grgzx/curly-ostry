@@ -200,3 +200,25 @@ test('Działo z kremem: korytarz pod areną nie budzi Cukiernika ani nie przeska
   assert.notEqual(r.onArena, 'sleep', 'na arenie boss nadal się budzi');
   assert.deepEqual(g.errors, []);
 });
+
+test('Teleporty: skrzynia przepchnięta pod kratę to ślepy zaułek, po 3 s pokój wraca do początku', async t => {
+  const g = await launch();
+  t.after(() => g.close());
+  const r = await g.page.evaluate(() => {
+    Engine.seed(5);
+    Game.start(LEVELS.findIndex(l => l.id === 'tower-1'), false);
+    const room = Game.puz.rooms.find(r => r.id === 'portal'), c = room.crates[0], p = Game.players[0];
+    const noDetect = Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room));
+    c.tx = 23; c.ty = 115; c.x = 23 * TS; c.y = 115 * TS; c.state = 'rest'; c.rest = 99;
+    p.invuln = 1e9; p.x = 12 * TS; p.y = 116 * TS - p.h; p.vx = p.vy = 0; p.onGround = true;
+    Engine.step(30);
+    const flagged = !!Game.puz.dead;
+    Engine.step(200);
+    return { noDetect, flagged, crate: [c.tx, c.ty], resets: Game.puzState.resets.portal || 0, solved: room.solved };
+  });
+  assert.equal(r.noDetect, false);
+  assert.equal(r.flagged, true);
+  assert.deepEqual(r.crate, [7, 115]);
+  assert.equal(r.solved, false);
+  assert.deepEqual(g.errors, []);
+});

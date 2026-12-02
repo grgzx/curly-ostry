@@ -248,6 +248,7 @@ Object.assign(Puzzle, {
       hazard: (x, y) => L.hazard(x, y) || L.water(x, y),
       bounds: { x0: room.x, y0: room.y, x1: room.x + room.w - 1, y1: room.y + room.h - 1 },
       goal: { x0: room.goal.x, y0: room.goal.y, x1: room.goal.x + room.goal.w - 1, y1: room.goal.y + room.goal.h - 1 },
+      warps: (game.puz.warps || []).filter(w => w.room === room && w.partner && w.partner.room === room && (w.tx < w.partner.tx || (w.tx === w.partner.tx && w.ty < w.partner.ty))).map(w => [[w.tx, w.ty], [w.partner.tx, w.partner.ty]]),
       plates: room.plates.map(p => ({ x: p.tx, y: p.ty, color: p.color })),
       gates: room.gates.map(g => ({ color: g.color, cells: Array.from({ length: g.h }, (_, i) => [g.tx, g.ty + i]) })),
     };

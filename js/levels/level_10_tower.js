@@ -94,7 +94,7 @@ defineLevel({
     L.add('warp', 20, 115, { pair: 'blue' });
     L.add('crate', 7, 115);
     L.add('plate', 21, 115, { color: 'a' });
-    L.add('gate', 24, 112, { h: 4, color: 'a' });
+    L.add('gate', 24, 111, { h: 5, color: 'a' });
     L.add('puzzle', 4, 107, { id: 'portal', w: 24, h: 9, goal: { x: 25, y: 112, w: 3, h: 4 }, main: true });
     // pokój 14 "Działo z kremem" (obowiązkowy): korytarz w skale na prawo od półki 80; z celu schodki z lukru
     // prowadzą szybem w górę do tunelu (wiersze 69-71, podłoga 72), który wraca do wieży na kładkę nad półką
