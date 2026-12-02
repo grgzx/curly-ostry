@@ -180,3 +180,23 @@ test('dzialo: po rozwiązaniu: szyb nad celem i tunel prowadzą na schody wyżej
   assert.ok(r.cell[0] <= 45 && r.cell[1] <= 72, JSON.stringify(r));
   assert.deepEqual(g.errors, []);
 });
+
+test('Działo z kremem: korytarz pod areną nie budzi Cukiernika ani nie przeskakuje kamery', async t => {
+  const g = await launch();
+  t.after(() => g.close());
+  const r = await g.page.evaluate(() => {
+    Engine.seed(5);
+    Game.start(LEVELS.findIndex(l => l.id === 'tower-1'), false);
+    const p = Game.players[0]; p.invuln = 1e9;
+    p.x = 52 * TS; p.y = 79 * TS - p.h; p.vx = p.vy = 0;
+    Engine.step(60);
+    const below = { mode: Game.miniboss.mode, camY: Camera.y, py: p.y };
+    p.x = 50 * TS; p.y = 7 * TS - p.h; p.vx = p.vy = 0; p.onGround = true;
+    Engine.virtualPress('KeyD'); Engine.step(40); Engine.virtualRelease('KeyD');
+    return { below, onArena: Game.miniboss.mode };
+  });
+  assert.equal(r.below.mode, 'sleep');
+  assert.ok(Math.abs(r.below.camY - (r.below.py - 216 * 0.6)) < 40, 'kamera przy małpie: ' + r.below.camY);
+  assert.notEqual(r.onArena, 'sleep', 'na arenie boss nadal się budzi');
+  assert.deepEqual(g.errors, []);
+});

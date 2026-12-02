@@ -129,7 +129,8 @@ class MiniBoss {
     if (this.mode !== 'sleep') this.ostry.update(game, this);
     if (this.mode === 'done') { this.endT++; return; }
     if (this.mode === 'sleep') {
-      if (game.players.some(p => !p.dead && p.x + p.w > this.zx + 2)) this.start(game);
+      // The trigger also needs the player on the arena's rows: the tower has rooms under the arena at the same x.
+      if (game.players.some(p => !p.dead && p.x + p.w > this.zx + 2 && p.y + p.h > this.gy - 10 * TS && p.y + p.h < this.gy + 4 * TS)) this.start(game);
       return;
     }
     this.mt++; this.t++;
