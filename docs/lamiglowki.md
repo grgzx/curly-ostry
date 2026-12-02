@@ -2,7 +2,7 @@
 
 Część specyfikacji przeniesiona z `SPEC.md` bez zmian treści (indeks: `SPEC.md` §9–10).
 
-### Łamigłówki w stylu Boulder Dash / Robbo (etap 1 zrobiony, reszta do zrobienia)
+### Łamigłówki w stylu Boulder Dash / Robbo (etapy 1–4 zrobione: 15 obowiązkowych pokoi)
 
 Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dostają **pokoje-łamigłówki**: miejsca, gdzie trzeba chwilę pomyśleć, zanim się skoczy. Gra dalej jest platformówką czasu rzeczywistego (bez ruchów turowych), a łamigłówki są osadzone w układzie kafli, więc silnik kafli nie zmienia się zasadniczo. Wzór to Robbo (skrzynie, klucze, drzwi, teleporty, magnesy) i Boulder Dash (kamienie spadające, kopanie ziemi).
 
@@ -63,9 +63,9 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 #######################
 ```
 
-#### Poziom 5 (Plaża: Fala za Falą) — pierwszy pokój opcjonalny
+#### Poziom 5 (Plaża: Fala za Falą)
 
-**Pokój 3 „Piętrowy mur” (opcjonalny, prezent, 3 ruchy).** Mur 4 kafle, dwie skrzynie. Pierwszą przepchnij pod mur, druga leży na półce nad nią: zepchnij ją z półki tak, żeby spadła na pierwszą (stos), wejdź po stosie i skocz. Półkę trzeba postawić tak, aby sama nie dawała dostępu do szczytu muru (inaczej stos jest zbędny; sprawdza to test).
+**Pokój 3 „Piętrowy mur” (trasa główna, 3 ruchy).** Mur 4 kafle, dwie skrzynie. Pierwszą przepchnij pod mur, druga leży na półce nad nią: zepchnij ją z półki tak, żeby spadła na pierwszą (stos), wejdź po stosie i skocz. Półkę trzeba postawić tak, aby sama nie dawała dostępu do szczytu muru (inaczej stos jest zbędny; sprawdza to test).
 
 #### Poziom 6 (Miasto: Neonowy Deszcz) — banan jako narzędzie
 
@@ -73,7 +73,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 
 #### Poziom 7 (Miasto: Dachy)
 
-**Pokój 5 „Płyta pod schodkiem” (opcjonalny, prezent, 2 ruchy).** Półka 3 kafle wysoka stoi samotnie, na niej druga skrzynia. Obie płyty są ukryte w układzie: płyta A leży tuż pod prawą ścianą półki, płyta B pod jej lewą krawędzią, a brama otwiera się, gdy obie są wciśnięte. Pierwszą skrzynię pchasz na płytę A: ona jest jednocześnie schodkiem. Wchodzisz po niej na półkę i zrzucasz drugą skrzynię z lewej krawędzi na płytę B. Brama się otwiera. „Aha!”: schodek i płyta to jedna skrzynia.
+**Pokój 5 „Płyta pod schodkiem” (trasa główna, 2 ruchy).** Półka 3 kafle wysoka stoi samotnie, na niej druga skrzynia. Obie płyty są ukryte w układzie: płyta A leży tuż pod prawą ścianą półki, płyta B pod jej lewą krawędzią, a brama otwiera się, gdy obie są wciśnięte. Pierwszą skrzynię pchasz na płytę A: ona jest jednocześnie schodkiem. Wchodzisz po niej na półkę i zrzucasz drugą skrzynię z lewej krawędzi na płytę B. Brama się otwiera. „Aha!”: schodek i płyta to jedna skrzynia.
 
 #### Poziom 8 (Jaskinia: Echo Kolców) — kruche bloki, beczki, głazy
 
@@ -86,7 +86,7 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 #######################
 ```
 
-**Pokój 7 „Zapalnik” (opcjonalny, prezent, 3 ruchy + rzut).** Cztery beczki stoją co 3 kafle, a wybuch sięga na 2 i podpala sąsiada. Dosuń dwie środkowe o kafel, żeby ogień przeszedł po łańcuchu aż do muru na końcu, i podpal pierwszą z bezpiecznej półki. Wersja z ironią: jedna z beczek stoi na kruchym bloku, który ma spaść do kolców przed czasem, więc kolejność dosuwania ma znaczenie.
+**Pokój 7 „Zapalnik” (trasa główna, 3 ruchy + rzut).** Cztery beczki stoją co 3 kafle, a wybuch sięga na 2 i podpala sąsiada. Dosuń dwie środkowe o kafel, żeby ogień przeszedł po łańcuchu aż do muru na końcu, i podpal pierwszą z bezpiecznej półki. Wersja z ironią: jedna z beczek stoi na kruchym bloku, który ma spaść do kolców przed czasem, więc kolejność dosuwania ma znaczenie.
 
 **Pokój 8 „Głaz na płytę” (trasa główna, 2 ruchy).** Boulder Dash: głaz leży na ziemi nad szybem, na dnie szybu jest płyta zamykająca bramę. Wejdź z boku do ziemi pod głazem (kopiesz), a głaz spada na płytę i ją przygniata. Głaz zostaje na stałe, więc brama pozostaje otwarta. *Wariant ze zrzutem na wroga (jamnik w wąskim korytarzu) wymaga decyzji, patrz „Do rozstrzygnięcia”.*
 
@@ -94,21 +94,21 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 
 **Pokój 9 „Ślizg do płyty” (trasa główna, 2 ruchy).** Korytarz z lodem: skrzynia pchnięta jedzie aż do ściany. Płyta leży 2 kafle przed ścianą, więc jedna skrzynia ją mija. Najpierw wepchnij w kąt pierwszą skrzynię (ogranicznik), druga zatrzyma się na niej, czyli dokładnie na płycie. Wzór: Sokoban na lodzie.
 
-**Pokój 10 „Tratwa” (opcjonalny, prezent, 3 ruchy + 2 rzuty).** Woda 7 kafli szerokości (skok ma 3,5), na drugim brzegu leży prezent. Wepchnij skrzynię do wody, popchnij ją bananem o kilka kafli, wejdź na nią, wepchnij drugą i tak zrób drugi „kamień”. Skrzynie pływają tylko na wodzie i nie toną (patrz słownik); wepchnięta za daleko znika w kącie i wraca na miejsce.
+**Pokój 10 „Tratwa” (trasa główna, 3 ruchy + 2 rzuty).** Woda 7 kafli szerokości (skok ma 3,5), na drugim brzegu leży prezent. Wepchnij skrzynię do wody, popchnij ją bananem o kilka kafli, wejdź na nią, wepchnij drugą i tak zrób drugi „kamień”. Skrzynie pływają tylko na wodzie i nie toną (patrz słownik); wepchnięta za daleko znika w kącie i wraca na miejsce.
 
-**Pokój 11 „Magnes” (opcjonalny, 1 dźwignia + 1 ruch).** Żelazna skrzynia leży za kolcami, magnes wisi nad płytą po drugiej stronie. Dźwignia (banan) włącza magnes, skrzynia leci po linii prostej nad kolcami na płytę. Gdy na drodze stoi kruchy blok, trzeba go wysadzić (zagadka z beczką jako dodatek).
+**Pokój 11 „Magnes” (trasa główna, 1 dźwignia + 1 ruch).** Żelazna skrzynia leży za kolcami, magnes wisi nad płytą po drugiej stronie. Dźwignia (banan) włącza magnes, skrzynia leci po linii prostej nad kolcami na płytę. Gdy na drodze stoi kruchy blok, trzeba go wysadzić (zagadka z beczką jako dodatek).
 
 #### Poziom 10 (Wieża: Schody Torciakowe) — łączenie technik
 
-**Pokój 12 „Teleporty” (trasa główna, 2 ruchy).** Dwie pary teleportów (niebieska i czerwona). Skrzynia wepchnięta w niebieski wylatuje po drugiej stronie muru, na płytę. Małpa też się teleportuje, więc robi się z tego szybka droga: po wciśnięciu płyty wchodzisz w czerwony i wychodzisz za bramą. Uwaga: teleport nie przenosi dwóch skrzyń naraz.
+**Pokój 12 „Teleporty” (trasa główna, 2 ruchy).** Dwie pary teleportów (niebieska i czerwona). Skrzynia wepchnięta w niebieski wylatuje po drugiej stronie muru, na płytę. Małpa też się teleportuje, więc robi się z tego szybka droga: po wciśnięciu płyty wchodzisz w czerwony i wychodisz za bramą. Uwaga: teleport nie przenosi dwóch skrzyń naraz.
 
-**Pokój 13 „Klucze w kolejności” (opcjonalny, złoty kawałek tortu, 3 ruchy).** Trzy klucze (żółty, czerwony, żółty), trzy zamki. Żółty klucz otwiera pierwsze drzwi, za nimi czerwony, który otwiera drugie drzwi, za nimi drugi żółty i wyjście. Trzecie, „wabikowe” drzwi żółte stoją na widoku i otwierają pustą wnękę: jeśli zużyjesz tam pierwszy klucz, pokój staje się ślepym zaułkiem i po 3 sekundach zaczyna się od nowa (patrz „Wykrywanie ślepego zaułka”). Klucz jest jednorazowy. Ten pokój pokazuje, że „błąd” to normalna część zagadki, a nie kara.
+**Pokój 13 „Klucze w kolejności” (trasa główna, złoty kawałek tortu, 3 ruchy).** Trzy klucze (żółty, czerwony, żółty), trzy zamki. Żółty klucz otwiera pierwsze drzwi, za nimi czerwony, który otwiera drugie drzwi, za nimi drugi żółty i wyjście. Trzecie, „wabikowe” drzwi żółte stoją na widoku i otwierają pustą wnękę: jeśli zużyjesz tam pierwszy klucz, pokój staje się ślepym zaułkiem i po 3 sekundach zaczyna się od nowa (patrz „Wykrywanie ślepego zaułka”). Klucz jest jednorazowy. Ten pokój pokazuje, że „błąd” to normalna część zagadki, a nie kara.
 
-**Pokój 14 „Działo z kremem” (opcjonalny, prezent, 1 ruch).** Korytarz 12 kafli, na końcu działo strzela co 2 s wstęgą kremu. Skrzynia jest tarczą: pchaj ją przed sobą (ona zasłania małpę) aż do dźwigni, której nie widać zza krawędzi. Trafienie boli (kawałek tortu), więc ruch musi być szybki i równy. Wzór: lasery z Robbo.
+**Pokój 14 „Działo z kremem” (trasa główna, prezent, 1 ruch).** Korytarz 12 kafli, na końcu działo strzela co 2 s wstęgą kremu. Skrzynia jest tarczą: pchaj ją przed sobą (ona zasłania małpę) aż do dźwigni, której nie widać zza krawędzi. Trafienie boli (kawałek tortu), więc ruch musi być szybki i równy. Wzór: lasery z Robbo.
 
-**Pokój 15 „Pokój Torcika” (opcjonalny, złoty kawałek tortu + prezent, 6 ruchów).** Finałowa zagadka pokoju: trzy orzechy (po jednym za płytę, dźwignię i teleport), brama wyjściowa otwiera się, gdy zbierzesz wszystkie. Łączy skrzynię-schodek, płytę, dźwignię i teleport; nie wprowadza nowych elementów. To „pokój Robbo” w czystej formie.
+**Pokój 15 „Pokój Torcika” (trasa główna, złoty kawałek tortu + prezent, 6 ruchów).** Finałowa zagadka pokoju: trzy orzechy (po jednym za płytę, dźwignię i teleport), brama wyjściowa otwiera się, gdy zbierzesz wszystkie. Łączy skrzynię-schodek, płytę, dźwignię i teleport; nie wprowadza nowych elementów. To „pokój Robbo” w czystej formie.
 
-**Podsumowanie rozłożenia (łamigłówki zaczynają się od poziomu 3):** poziom 3: 1 pokój (trasa), 4: 1 (trasa), 5: 1 (opcjonalny), 6: 1 (trasa), 7: 1 (opcjonalny), 8: 3 (2 + 1), 9: 3 (1 + 2), 10: 4 (1 + 3), razem **15 pokoi**, wszystkie na trasie głównej (nie ma pokoi opcjonalnych; oznaczenia „opcjonalny” w opisach poniżej są nieaktualne). Poziomy 1–2 i 11 (boss) bez łamigłówek. **Stopniowanie:** poziomy 3–5 używają wyłącznie skrzyni, płyty i kraty (gracz uczy się pchać, spadać i stawiać skrzynię na płycie), 6–7 dokładają dźwignię na banan, 8 kruche bloki, beczki, głaz i ziemię, 9 lód, wodę i magnes, 10 teleporty, klucze i działo. Pierwsza skrzynia pojawia się więc już w trzecim poziomie, na trasie głównej, w pokoju, który da się przejść w kilka sekund, żeby nikt nie utknął na początku.
+**Podsumowanie rozłożenia (łamigłówki zaczynają się od poziomu 3):** poziom 3: 1 pokój (`schodek`), 4: 1 (`zrzut`), 5: 1 (`pietrowy`), 6: 1 (`most`), 7: 1 (`schodek2`), 8: 3 (`zapalnik`, `wysadzanie`, `glaz`), 9: 3 (`tratwa`, `slizg`, `magnes`), 10: 4 (`portal`, `dzialo`, `klucze`, `torcik`), razem **15 pokoi**, wszystkie obowiązkowe na trasie głównej. Poziomy 1–2 i 11 (boss) bez łamigłówek. **Stopniowanie:** poziomy 3–5 używają wyłącznie skrzyni, płyty i kraty (gracz uczy się pchać, spadać i stawiać skrzynię na płycie), 6–7 dokładają dźwignię na banan, 8 kruche bloki, beczki, głaz i ziemię, 9 lód, wodę i magnes, 10 teleporty, klucze i działo. Pierwsza skrzynia pojawia się więc już w trzecim poziomie, na trasie głównej, w pokoju, który da się przejść w kilka sekund, żeby nikt nie utknął na początku.
 
 **Podpowiedź o klawiszu R.** Gdy gracz spędzi ok. 40 s (2400 klatek) w pokoju albo do 5 kafli przed nim, a pokój nie jest rozwiązany i gracz jeszcze nie użył R, na 7 s pojawia się plansza „Zacięło się? Przytrzymaj klawisz R: pokój od nowa” (na dotyku: „przycisk R”). Podpowiedź wraca co minutę pobytu. Na dotyku w nierozwiązanym pokoju widać przycisk **R** (lewy bok ekranu).
 

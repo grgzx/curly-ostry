@@ -2,7 +2,7 @@
 
 Platformówka 2D w stylu 8-bit na **11. urodziny Ostrego**. Gramy małpami Curly i Prosty, które pomagają Ostremu odzyskać urodzinowy tort porwany przez King Konga. Można grać w jedną lub dwie osoby na jednej klawiaturze.
 
-Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), a na końcu **walka z King Kongiem i finał „Sto lat”**. W mieście można też wejść do budki **STRZELNICA**: trafiaj metalowe kaczki przez 30 sekund, aby zdobyć 3 prezenty. Szczegóły i plany są w [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md).
+Gra jest w trakcie powstawania. Działa 11 poziomów (dżungla, plaża, miasto, jaskinie, wieża), 10 podgier (każda za 5 prezentów, wejście klawiszem `↓` / `S`), 15 pokoi łamigłówek i 10 mini bossów, a na końcu **walka z King Kongiem i finał „Sto lat”**. Szczegóły i plany są w [SPEC.md](SPEC.md) i [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Jak zagrać
 
@@ -53,7 +53,7 @@ Pozostałe klawisze:
 - **Curly** ma ogon do huśtania. W powietrzu trzymaj **V** blisko haczyka, a ogon się zaczepi i pozwoli się huśtać. Puść klawisz albo skocz, żeby wylecieć z pędem.
 - **Prosty** robi krótki dash (`,`), a w powietrzu blisko liany `,` łapie się jej.
 - Skakanie po wrogach ich **nie** pokonuje, a dotyk boli. Trzeba trafić bananem.
-- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się w powietrzu, trzymając przycisk huśtawki: **`** (Curly, ogonem) albo **/** (Prosty, rękami). Puść albo skocz, żeby się wyrwać.
+- Zbieraj **kawałki tortu** (leczą) i ukryte **prezenty**. Na górze ekranu leci czas poziomu, a po wygranej zobaczysz rekord i ostatnie wyniki. Na końcu poziomu czeka **świeczka**. Poziomy są wielopiętrowe, więc trzeba się wspinać po kłodach, lianach i ruchomych platformach. Na liany (podwieszone gałęzie) łapie się w powietrzu, trzymając przycisk huśtawki: **V** (Curly, ogonem) albo **`,`** (Prosty, rękami). Puść albo skocz, żeby się wyrwać.
 - **Automaty na poziomie 3:** wystarczy obok nich przejść. W trybie dla dwóch graczy są dwa automaty i wyścig, kto wyciągnie więcej małp w 10 ciągnięciach (C / `.`). Zwycięzca dostaje pełny tort.
 - **Walka z King Kongiem** (poziom 11): trzeba go nakarmić bananami, pięć trafień i trzy fazy. **Poczekaj na gwiazdki i zielony kapelusz — wtedy rzuć bananem!** Okazje pojawiają się po mega-skoku lub rzucie; poza nimi tarcza odbija banana. Wskok działa tylko w oknie pierwszej fazy, później kolce odbijają i zabierają tort. Unikaj zapowiadanych prezentów, przeskakuj fale, rozbijaj paczki i odpędzaj jamniki bananem. Po drugim i czwartym śmiechu spada leczenie. Finał pozostaje ten sam: „Sto lat”, dmuchanie 11 świeczek (W / ↑ / Spacja, pomaga każdy gracz) i fajerwerki zależne od prezentów. Pomiar sprawnego bota: około minuty; trudność dla człowieka wymaga oceny podczas gry.
 - **Ostry pomaga w walkach z bossami**: stoi z boku areny, podpowiada, jak trafić bossa, i raz na fazę rzuca kawałek tortu, gdy komuś brakuje zdrowia.
@@ -77,4 +77,4 @@ npm test         # testy w prawdziwej przeglądarce (wymaga Google Chrome), ok. 
 
 Testy uruchamiają Chrome'a przez `playwright-core` i zapisują zrzuty ekranu do `tests/out/`. Ścieżkę do innej przeglądarki podaje zmienna `CHROME_PATH`.
 
-Publikacja: każdy push na `master` wdraża się na GitHub Pages automatycznie. Po dodaniu nowego pliku JS dopisz go do `js/files.js` (z tej listy korzysta też `sw.js`) i podbij nazwę cache (`CACHE`), żeby gra działała offline w najnowszej wersji. Więcej o naszym procesie pracy jest w [DEVELOPMENT.md](DEVELOPMENT.md).
+Publikacja: każdy push na `master` wdraża się na GitHub Pages automatycznie. Po dodaniu nowego pliku JS dopisz go do `js/files.js` (z tej listy korzysta też `sw.js`) i podbij nazwę cache (`npm run bump`), żeby gra działała offline w najnowszej wersji. Więcej o naszym procesie pracy jest w [DEVELOPMENT.md](DEVELOPMENT.md) i [AGENTS.md](AGENTS.md).
