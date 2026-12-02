@@ -3,7 +3,7 @@
 // Stan rozwiązanych pokoi trzyma Game.puzState (bez zapisu w save); reszta żyje w Game.puz.
 // Dane poziomu: L.add('crate', tx, ty), L.add('plate', tx, ty, { color }), L.add('gate', tx, ty, { h, color }),
 // L.add('puzzle', tx, ty, { id, w, h, goal: { x, y, w, h }, main }).
-const PUZ = { PUSH_FRAMES: 20, PUSH_SPEED: 0.8, CONTACT: 6, RESET_HOLD: 40, STILL: 15, COUNTDOWN: 180 };
+const PUZ = { PUSH_FRAMES: 20, PUSH_SPEED: 0.8, CONTACT: 6, RESET_HOLD: 40, STILL: 15, COUNTDOWN: 180, HINT_AFTER: 2400, HINT_SHOW: 420, HINT_EVERY: 3600, HINT_MARGIN: 5 };
 
 const Puzzle = {
   init(game, keep) {
@@ -289,6 +289,32 @@ Object.assign(Puzzle, {
     }
     this.updateReset(game);
     this.updateDead(game);
+    this.updateHint(game);
+  },
+
+  // Player stands in the room or within HINT_MARGIN tiles of it (before the entrance)
+  nearRoom(game, room) {
+    const m = PUZ.HINT_MARGIN;
+    return game.players.some(p => !p.dead && p.cx >= (room.x - m) * TS && p.cx < (room.x + room.w + m) * TS &&
+      p.y + p.h - 1 >= (room.y - m) * TS && p.y + p.h - 1 < (room.y + room.h + m) * TS);
+  },
+
+  // After a long stay near an unsolved room the game reminds about the R key (once per HINT_EVERY frames of presence).
+  // Rooms where the player has already used R are skipped.
+  updateHint(game) {
+    const P = game.puz;
+    if (P.hint > 0) P.hint--;
+    for (const r of P.rooms) {
+      if (r.solved || game.puzState.resets[r.id] || !this.nearRoom(game, r)) continue;
+      r.stayT = (r.stayT || 0) + 1;
+      if (r.stayT >= PUZ.HINT_AFTER) { r.stayT = PUZ.HINT_AFTER - PUZ.HINT_EVERY; P.hint = PUZ.HINT_SHOW; }
+    }
+  },
+
+  // Touch UI: the R button is shown while a player is in an unsolved room
+  canReset(game) {
+    const P = game.puz;
+    return !!P && game.state === 'play' && P.rooms.some(r => !r.solved && this.playersIn(game, r).length);
   },
 
   updateReset(game) {
@@ -368,6 +394,10 @@ Object.assign(Puzzle, {
     const P = game.puz;
     if (!P || game.state !== 'play') return;
     if (P.dead) PuzzleArt.banner(ctx, ['To był ślepy zaułek!', 'Za chwilę zaczynamy od nowa'], '#f2a31b', P.dead.t / PUZ.COUNTDOWN);
+    if (P.hint > 0 && !P.dead && !(P.holdT > 0)) {
+      const touch = typeof TouchUI !== 'undefined' && TouchUI.active;
+      PuzzleArt.banner(ctx, ['Zacięło się?', touch ? 'Przytrzymaj przycisk R: pokój od nowa' : 'Przytrzymaj klawisz R: pokój od nowa'], '#3b8ae8');
+    }
     if (P.holdT > 0 && P.holdRoom) {
       const p = this.playersIn(game, P.holdRoom)[0];
       if (p) PuzzleArt.progress(ctx, p.cx - 10 - Camera.x, p.y - 8 - Camera.y, 20, P.holdT / PUZ.RESET_HOLD, '#3b8ae8');

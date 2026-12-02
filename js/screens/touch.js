@@ -100,6 +100,7 @@ const TouchUI = (() => {
       list.push(...CONTROLS);
       if (s === 'play' || g.canSkip()) list.push({ id: 'pause', x: 366, y: 27, w: 16, h: 16, code: 'Escape', once: true, icon: s === 'play' ? 'pause' : 'exit' });
     }
+    if (s === 'play' && g.puz && Puzzle.canReset(g)) list.push({ id: 'reset', x: 6, y: 150, w: B, h: B, code: 'KeyR', label: 'R' });
     const e = escButton(g);
     if (e) list.push(e);
     if (s === 'title') list.push(...titleButtons(g));

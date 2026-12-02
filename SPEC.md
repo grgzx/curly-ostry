@@ -434,6 +434,8 @@ Pomysł: od środka gry zręcznościówka miesza się z **logiką**. Poziomy dos
 
 **Podsumowanie rozłożenia (łamigłówki zaczynają się od poziomu 3):** poziom 3: 1 pokój (trasa), 4: 1 (trasa), 5: 1 (opcjonalny), 6: 1 (trasa), 7: 1 (opcjonalny), 8: 3 (2 + 1), 9: 3 (1 + 2), 10: 4 (1 + 3), razem **15 pokoi**, wszystkie na trasie głównej (nie ma pokoi opcjonalnych; oznaczenia „opcjonalny” w opisach poniżej są nieaktualne). Poziomy 1–2 i 11 (boss) bez łamigłówek. **Stopniowanie:** poziomy 3–5 używają wyłącznie skrzyni, płyty i kraty (gracz uczy się pchać, spadać i stawiać skrzynię na płycie), 6–7 dokładają dźwignię na banan, 8 kruche bloki, beczki, głaz i ziemię, 9 lód, wodę i magnes, 10 teleporty, klucze i działo. Pierwsza skrzynia pojawia się więc już w trzecim poziomie, na trasie głównej, w pokoju, który da się przejść w kilka sekund, żeby nikt nie utknął na początku.
 
+**Podpowiedź o klawiszu R.** Gdy gracz spędzi ok. 40 s (2400 klatek) w pokoju albo do 5 kafli przed nim, a pokój nie jest rozwiązany i gracz jeszcze nie użył R, na 7 s pojawia się plansza „Zacięło się? Przytrzymaj klawisz R: pokój od nowa” (na dotyku: „przycisk R”). Podpowiedź wraca co minutę pobytu. Na dotyku w nierozwiązanym pokoju widać przycisk **R** (lewy bok ekranu).
+
 **Nagrody i zapis.** Pokoje nie dają osobnej nagrody (nie ma już pokoi opcjonalnych); prezent stojący w pokoju to zwykły prezent poziomu. Zapis: `lv[id].puz[pokój] = { done, resets }`, a prezenty liczą się do tej samej sumy co z poziomów i podgier. Pokoje na trasie głównej nagrody nie dają.
 
 **Wykrywanie ślepego zaułka (automatyczny reset).**
