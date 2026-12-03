@@ -21,8 +21,16 @@ if (argv.includes('--bump')) {
   if (next === swSrc) { console.log('✖ Nie udało się podbić CACHE w sw.js'); process.exit(1); }
   swSrc = next;
   fs.writeFileSync(swPath, swSrc);
+  const filesPath = path.join(root, 'js', 'files.js');
+  const filesSrc = fs.readFileSync(filesPath, 'utf8');
+  const nextFiles = filesSrc.replace(/var GAME_VERSION = (\d+);/, (_, n) => `var GAME_VERSION = ${Number(n) + 1};`);
+  if (nextFiles === filesSrc) { console.log('✖ Nie udało się podbić GAME_VERSION w js/files.js'); process.exit(1); }
+  fs.writeFileSync(filesPath, nextFiles);
 }
 const sw = /const CACHE = '([^']+)'/.exec(swSrc)[1];
+
+const verMatch = /var GAME_VERSION = (\d+);/.exec(fs.readFileSync(path.join(root, 'js', 'files.js'), 'utf8'));
+say(!!verMatch && 'curly-ostry-v' + verMatch[1] === sw, 'numer wersji na ekranie startowym (GAME_VERSION w js/files.js) zgodny z cache' + (verMatch && 'curly-ostry-v' + verMatch[1] === sw ? '' : ': ' + (verMatch ? 'v' + verMatch[1] : 'brak') + ' ≠ ' + sw));
 
 const check = spawnSync('npm', ['run', 'check', '--silent'], { cwd: root, encoding: 'utf8' });
 say(check.status === 0, 'składnia (npm run check)' + (check.status ? '\n' + (check.stderr || check.stdout).slice(0, 600) : ''));

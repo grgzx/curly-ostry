@@ -140,7 +140,8 @@ const TitleScreen = {
     if (!this.confirmReset) drawText(ctx, info, W / 2, 164, 8, '#ffd23f', 'center');
     if (!this.confirmReset) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
     drawText(ctx, 'P1: A D W S, C - banan, V - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
-    drawText(ctx, 'P2: strzałki, . - banan, , - huśtawka i dash', W / 2, H - 12, 8, '#fff', 'center');
+    drawText(ctx, 'P2: strzałki, . - banan, , - huśtawka', W / 2, H - 12, 8, '#fff', 'center');
+    drawText(ctx, 'v' + GAME_VERSION, W - 4, H - 10, 7, '#c9c0e0', 'right');
     if (this.confirmReset) {
       ctx.fillStyle = 'rgba(0,0,0,0.92)'; ctx.fillRect(40, 70, W - 80, 76);
       drawText(ctx, 'Skasować cały postęp?', W / 2, 84, 16, '#fff', 'center');

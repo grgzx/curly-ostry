@@ -55,7 +55,7 @@ Statusy prac i lista zadań do zrobienia: `DEVELOPMENT.md` (szczegóły w `docs/
 | `npm run check` | składnia wszystkich plików JS (sekundy) |
 | `npm run t -- <fragment nazwy>` | wybrane pliki testowe + szczegóły asercji przy błędzie (`npm run t -- ostry puzzle`) |
 | `npm run fast` | składnia, cache, `js/files.js`, `structure.test.js` + testy dopasowane do `git status` |
-| `npm run bump` | automatycznie podbija `CACHE` w `sw.js` o +1 (bez edycji dokumentacji) |
+| `npm run bump` | podbija `CACHE` w `sw.js` i `GAME_VERSION` w `js/files.js` o +1 (numer na ekranie startowym; bez edycji dokumentacji) |
 | `npm run done` | składnia, zgodność cache, kompletność `js/files.js`, **pełne testy** (kilkanaście minut); `-- --bump` podbija cache, `-- --fast` tylko zmienione, `-- --skip-tests` pomija testy |
 | `node tools/count.js [poziom]` | liczba wrogów i obiektów na poziomach z uruchomionej gry |
 | `node tools/eval.js <poziom> "<kod z return>" [--step=N] [--two]` | sprawdza stan gry **liczbami** (zamiast zrzutu) |
@@ -73,7 +73,7 @@ Poziom to id (`jungle-1`, `city-2`, `boss`…) albo numer 1–11.
 
 ## Po zmianie w grze (lista kontrolna)
 
-1. Jeśli zmieniłeś kod w `js/` lub `index.html`: `npm run bump` (podbija `CACHE` w `sw.js`).
+1. Jeśli zmieniłeś kod w `js/` lub `index.html`: `npm run bump` (podbija `CACHE` w `sw.js` i numer wersji `GAME_VERSION` w `js/files.js`, widoczny w prawym dolnym rogu ekranu startowego). Podbijaj raz na istotną zmianę, nie przy zmianach samej dokumentacji.
 2. `npm run fast` (lub `npm run done` przed pushem).
 3. Dokumentację aktualizuj **tylko wtedy, gdy zmienia się zachowanie dla gracza lub stan zadania**: opis dla gracza w `README.md`, statusy niezrobionych/częściowych zadań w `DEVELOPMENT.md`. Nie duplikuj wpisów w kilku plikach `.md`.
 4. Commit po polsku, krótki, jedna sprawa na commit. Push na `master` dopiero przy zielonych testach.
