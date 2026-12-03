@@ -144,14 +144,14 @@ async function enter(t, two = false, seed = 7) {
       const wait = () => { let n = 0; while ((Fractions.phase === 'bad' || Fractions.phase === 'good' || Fractions.phase === 'reveal') && n++ < 600) Engine.step(1); };
       for (let m = 0; m < missPerQ; m++) {
         if (Fractions.phase !== 'ask') break;
-        if (q.kind === 'pick') aim(T[q.n]);
+        if (q.kind === 'pick') aim(T[0]);
         else aim(T[(q.answer + 1) % 3]);
         wait();
       }
       if (Fractions.phase === 'ask' && Fractions.q === q) {
         if (q.kind === 'pick') {
-          for (let i = 0; i < q.k; i++) aim(T[i]);
-          aim(T[q.n]);
+          for (let i = 0; i < q.k; i++) Fractions.navigate(th, 'right');
+          aim(T[0]);
         } else aim(T[q.answer]);
         wait();
       }
@@ -263,7 +263,7 @@ test('ułamki: jedna pomyłka na pytanie (podpowiedź, druga próba) nadal wygry
       const q = Fractions.q;
       const th = Fractions.throwers[0];
       // jedna zła próba: SPRAWDŹ bez zaznaczenia albo zły talerzyk
-      th.cur = q.kind === 'pick' ? q.n : (q.answer + 1) % 3;
+      th.cur = q.kind === 'pick' ? 0 : (q.answer + 1) % 3;
       Fractions.throwBanana(th);
       let n = 0; while (Fractions.bananas.length && n++ < 200) Engine.step(1);
       out.hint.push(Fractions.hintOn); out.tries.push(Fractions.tries);
@@ -291,7 +291,7 @@ test('ułamki: dwie błędne próby pokazują rozwiązanie i idą dalej; przegra
       if (i < 2) { // dwa pytania do pary błędnych prób
         const q = Fractions.q, th = Fractions.throwers[0];
         for (let m = 0; m < 2; m++) {
-          th.cur = q.kind === 'pick' ? q.n : (q.answer + 1) % 3;
+          th.cur = q.kind === 'pick' ? 0 : (q.answer + 1) % 3;
           Fractions.throwBanana(th);
           let n = 0; while (Fractions.bananas.length && n++ < 200) Engine.step(1);
           if (m === 0) { let k = 0; while (Fractions.phase === 'bad' && k++ < 200) Engine.step(1); }
@@ -360,7 +360,7 @@ test('ułamki: dwie błędne próby pokazują rozwiązanie i idą dalej; przegra
       // zawsze źle, dwa razy: gracz nic nie wie
       const q = Fractions.q, th = Fractions.throwers[0];
       for (let m = 0; m < 2; m++) {
-        th.cur = q.kind === 'pick' ? q.n : (q.answer + 1) % 3;
+        th.cur = q.kind === 'pick' ? 0 : (q.answer + 1) % 3;
         Fractions.throwBanana(th);
         let n = 0; while (Fractions.bananas.length && n++ < 200) Engine.step(1);
         let k = 0; while (Fractions.phase === 'bad' && k++ < 200) Engine.step(1);
@@ -416,12 +416,20 @@ test('ułamki: 2P współpracują na wspólny wynik', async t => {
     out.throwers = Fractions.throwers.map(th => ({ kind: th.kind, x: th.x }));
     const [p1, p2] = Fractions.throwers;
     // P2: strzałka w prawo przesuwa tylko jego wybór, kropka rzuca
-    const c1 = p1.cur, c2 = p2.cur;
-    Engine.virtualPress('ArrowRight'); Engine.step(1); Engine.virtualRelease('ArrowRight');
-    out.p2moved = p2.cur !== c2; out.p1still = p1.cur === c1;
-    Engine.virtualPress('KeyD'); Engine.step(1); Engine.virtualRelease('KeyD');
-    out.p1moved = p1.cur !== c1;
-    p2.cur = Fractions.q.kind === 'pick' ? Fractions.q.n : (Fractions.q.answer + 1) % 3;
+    const pickQ = Fractions.q.kind === 'pick';
+    if (pickQ) {
+      Engine.virtualPress('ArrowRight'); Engine.step(1); Engine.virtualRelease('ArrowRight');
+      out.p2moved = Fractions.sel.size === 1; out.p1still = true;
+      Engine.virtualPress('KeyD'); Engine.step(1); Engine.virtualRelease('KeyD');
+      out.p1moved = Fractions.sel.size === 2;
+    } else {
+      const c1 = p1.cur, c2 = p2.cur;
+      Engine.virtualPress('ArrowDown'); Engine.step(1); Engine.virtualRelease('ArrowDown');
+      out.p2moved = p2.cur !== c2; out.p1still = p1.cur === c1;
+      Engine.virtualPress('KeyS'); Engine.step(1); Engine.virtualRelease('KeyS');
+      out.p1moved = p1.cur !== c1;
+    }
+    p2.cur = Fractions.q.kind === 'pick' ? 0 : (Fractions.q.answer + 1) % 3;
     Engine.virtualPress('Period'); Engine.step(1); Engine.virtualRelease('Period');
     out.p2banana = Fractions.bananas.map(b => b.owner.id);
     let n = 0; while (Fractions.bananas.length && n++ < 200) Engine.step(1);
@@ -431,7 +439,7 @@ test('ułamki: 2P współpracują na wspólny wynik', async t => {
     for (let i = 0; i < Fractions.ROUNDS; i++) {
       const th = Fractions.throwers[i % 2], q = Fractions.q, T = Fractions.targets;
       const hit = tg => { th.cur = T.indexOf(tg); Fractions.throwBanana(th); let k = 0; while (Fractions.bananas.length && k++ < 200) Engine.step(1); };
-      if (q.kind === 'pick') { for (let s = 0; s < q.k; s++) hit(T[s]); hit(T[q.n]); } else hit(T[q.answer]);
+      if (q.kind === 'pick') { for (let s = 0; s < q.k; s++) Fractions.navigate(th, 'right'); hit(T[0]); } else hit(T[q.answer]);
       let k = 0; while (['bad', 'good', 'reveal'].includes(Fractions.phase) && k++ < 600) Engine.step(1);
     }
     out.right = Fractions.right; out.first = Fractions.firstPrize;
@@ -450,6 +458,60 @@ test('ułamki: 2P współpracują na wspólny wynik', async t => {
   assert.deepEqual(g.errors, []);
 });
 
+test('ułamki: A/D dokładają i zdejmują kawałki, C sprawdza, przycisk bez podpowiedzi; W/S po talerzykach', async t => {
+  const g = await enter(t, true, 7);
+  await begin(g);
+  const r = await g.page.evaluate(() => {
+    const out = {}, q = Fractions.q, [p1, p2] = Fractions.throwers;
+    out.kind = q.kind; out.targets = Fractions.targets.length;
+    press('KeyD'); out.d1 = [...Fractions.sel];
+    press('KeyD'); out.d2 = [...Fractions.sel];
+    press('KeyA'); out.a1 = [...Fractions.sel];
+    press('KeyA'); press('KeyA'); out.a0 = [...Fractions.sel];
+    press('ArrowRight'); out.p2d = [...Fractions.sel];
+    press('ArrowLeft'); out.p2a = [...Fractions.sel];
+    const ctx = Engine.canvas.getContext('2d'), B = Fractions.BTN;
+    const sx = Engine.canvas.width / W, sy = Engine.canvas.height / H;
+    const btn = () => { Fractions.draw(ctx); return Array.from(ctx.getImageData(Math.round((B.x + 4) * sx), Math.round((B.y + 3) * sy), 1, 1).data.slice(0, 3)); };
+    const btn0 = btn();
+    for (let i = 0; i < q.n + 3; i++) press('KeyD');
+    out.max = Fractions.sel.size; out.n = q.n;
+    while (Fractions.sel.size > q.k) press('KeyA');
+    while (Fractions.sel.size < q.k) press('KeyD');
+    out.selOk = Fractions.sel.size === q.k;
+    out.btn = btn(); out.btn0 = btn0;
+    Engine.virtualPress('Period'); Engine.step(1); Engine.virtualRelease('Period');
+    let n = 0; while (Fractions.bananas.length && n++ < 200) Engine.step(1);
+    out.phase = Fractions.phase; out.right = Fractions.right;
+    return out;
+  });
+  assert.equal(r.kind, 'pick');
+  assert.equal(r.targets, 1, 'jedyny cel to SPRAWDŹ');
+  assert.deepEqual(r.d1, [0]);
+  assert.deepEqual(r.d2, [0, 1]);
+  assert.deepEqual(r.a1, [0], 'A zdejmuje ostatni kawałek');
+  assert.deepEqual(r.a0, [], 'A nie schodzi poniżej zera');
+  assert.deepEqual(r.p2d, [0], 'strzałka w prawo dokłada (P2)');
+  assert.deepEqual(r.p2a, [], 'strzałka w lewo zdejmuje (P2)');
+  assert.equal(r.max, r.n, 'D nie dokłada ponad cały tort');
+  assert.equal(r.selOk, true);
+  assert.deepEqual(r.btn, r.btn0, 'SPRAWDŹ wygląda tak samo przy dobrej liczbie kawałków');
+  assert.equal(r.phase, 'good', 'C sprawdza');
+  assert.equal(r.right, 1);
+  const c = await g.page.evaluate(() => {
+    Engine.step(200);
+    let guard = 0; while (Fractions.q.kind !== 'choice' && guard++ < 10) { Fractions.apply(); Fractions.apply(); Engine.step(700); }
+    const th = Fractions.throwers[0], out = { kind: Fractions.q.kind, a: th.cur };
+    press('KeyS'); out.s = th.cur;
+    press('KeyW'); out.w = th.cur;
+    press('KeyW'); out.wrap = th.cur;
+    return out;
+  });
+  assert.equal(c.kind, 'choice');
+  assert.deepEqual([c.a, c.s, c.w, c.wrap], [0, 1, 0, 2], 'W/S po talerzykach z zawijaniem');
+  assert.deepEqual(g.errors, []);
+});
+
 test('ułamki: rysowanie wszystkich pytań bez błędów konsoli', async t => {
   const g = await enter(t, false, 2);
   await begin(g);
@@ -463,7 +525,7 @@ test('ułamki: rysowanie wszystkich pytań bez błędów konsoli', async t => {
       for (let i = 0; i < Fractions.ROUNDS; i++) {
         Fractions.draw(ctx);
         const th = Fractions.throwers[0], q = Fractions.q;
-        th.cur = q.kind === 'pick' ? q.n : (q.answer + 1) % 3;
+        th.cur = q.kind === 'pick' ? 0 : (q.answer + 1) % 3;
         Fractions.throwBanana(th);
         let n = 0; while (Fractions.bananas.length && n++ < 200) Engine.step(1);
         Fractions.draw(ctx);
