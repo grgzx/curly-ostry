@@ -47,6 +47,7 @@ const Game = {
   begin(twoPlayers, replayIntro = false) {
     this.twoPlayers = twoPlayers;
     Engine.setSolo(!twoPlayers);
+    Track.event('game_begin', () => ({ players: twoPlayers ? 2 : 1, has_progress: this.hasProgress(), replay_intro: replayIntro }));
     if (Save.read().introSeen && !replayIntro) return CakeMap.open(this);
     this.state = 'intro';
     Intro.start(() => {
@@ -91,9 +92,16 @@ const Game = {
     Camera.x = 0; Camera.y = 0;
     this.state = 'play';
     this.paused = false;
+    if (!this.retrying) Track.level('level_start', this);
   },
 
   retry() {
+    Track.level('level_retry', this, () => ({ checkpoint: this.checkpointX !== null }));
+    this.retrying = true;
+    try { this.retryStart(); } finally { this.retrying = false; }
+  },
+
+  retryStart() {
     const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, time: this.time, taken: this.level.things.map(t => t.taken) };
     this.start(this.levelIndex, this.twoPlayers, keep.cx === null ? null : this.puzState);
     if (keep.cx === null) return;
@@ -156,7 +164,10 @@ const Game = {
     if (Engine.keyHit('Escape') && this.state === 'play' && !Neon.skip(this) && !MathGates.skip(this) && !Neon.escape(this)) this.paused = !this.paused;
     if (Engine.keyHit('KeyM')) Audio_.toggleMute();
     if (this.paused) {
-      if (Engine.keyHit('KeyQ')) { this.paused = false; this.state = 'title'; }
+      if (Engine.keyHit('KeyQ')) {
+        Track.level('level_quit', this, () => ({ time_s: Math.round(this.time / 60), x_tile: Math.round(this.players[0].x / TS) }));
+        this.paused = false; this.state = 'title';
+      }
       return;
     }
 
@@ -191,7 +202,10 @@ const Game = {
     Puzzle.update(this);
 
     if (this.players.every(p => p.dead)) {
-      if (++this.deadT > 70) { this.state = 'gameover'; this.overT = 40; }
+      if (++this.deadT > 70) {
+        this.state = 'gameover'; this.overT = 40;
+        Track.level('level_fail', this, () => ({ time_s: Math.round(this.time / 60), gifts: this.gifts, x_tile: Math.round(this.players[0].x / TS) }));
+      }
     } else this.deadT = 0;
 
     for (const e of this.enemies) if (!e.dead) e.update(L, this);
@@ -318,6 +332,7 @@ const Game = {
       if (score > r.best) r.best = score;
       if (won && !r.won) { r.won = true; first = true; }
     });
+    Track.level('minigame_end', this, { minigame: name, score, won: !!won, first_win: first });
     if (first) {
       Audio_.play('gift');
       const p = this.players[0];
@@ -341,6 +356,7 @@ const Game = {
     this.saveProgress();
     this.recordTime();
     const g = this.giftTotals();
+    Track.level('game_finished', this, () => ({ time_s: Math.round(this.time / 60), gifts_total: g.total }));
     this.state = 'finale';
     Finale.start(g.total, () => { this.state = 'title'; }, g);
   },

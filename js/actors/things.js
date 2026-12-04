@@ -101,6 +101,7 @@ const THINGS = {
       game.state = 'done'; game.doneT = 90;
       game.saveProgress();
       game.recordTime();
+      Track.level('level_complete', game, () => ({ time_s: Math.round(game.time / 60), gifts: game.gifts, cake: !!game.cakeGot, hp: game.maxHp }));
     },
     draw(ctx, t, game) { drawThingSprite(false)(ctx, t); drawDome(ctx, t, game); },
   },

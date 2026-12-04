@@ -10,6 +10,22 @@
   body { display: flex; align-items: center; justify-content: center; }
   canvas { image-rendering: crisp-edges; image-rendering: pixelated; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 </style>
+<script>
+  (function () {
+    try {
+      var h = location.hostname;
+      if (!/^https?:$/.test(location.protocol) || h === 'localhost' || h === '127.0.0.1') return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-8X34FWFZ78');
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-8X34FWFZ78';
+      document.head.appendChild(s);
+    } catch (e) {}
+  })();
+</script>
 </head>
 <body>
 <canvas id="game" width="384" height="216"></canvas>
