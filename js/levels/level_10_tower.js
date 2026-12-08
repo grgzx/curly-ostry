@@ -118,18 +118,25 @@ defineLevel({
     L.add('cannon', 63, 79, { dir: -1, period: 120 });
     L.add('gift', 61, 79);
     L.add('puzzle', 46, 75, { id: 'dzialo', w: 18, h: 5, goal: { x: 61, y: 76, w: 2, h: 4 }, main: true });
-    // pokój 13 "Klucze w kolejności" (obowiązkowy): korytarz na półce 44 pod dachem z lity, kraty zamykają go na całą wysokość;
-    // kieszeń w dachu (x23) z żółtą kłódką (x24) to pułapka (zużyty klucz = ślepy zaułek)
+    // pokój 13 "Klucze w kolejności" (obowiązkowy): korytarz na półce 44 pod dachem z lity; każdy klucz trzeba zdobyć:
+    // 1) żółty leży w kieszeni dachu (22-23) tuż przy zamku, schodkiem jest skrzynia z lewej, którą zatrzymuje zamek; 2) czerwony stoi za twardą zatyczką (29), którą wysadza beczka;
+    // 3) drugi żółty leży w kieszeni (34-35), schodkiem jest skrzynia, która staje na płycie (blok 36 nie pozwala jej zjechać) i otwiera kratę (37) przed zamkiem 3
     for (let x = 19; x <= 41; x++) for (let y = 37; y <= 40; y++) L.set(x, y, '#');
-    for (let y = 38; y <= 40; y++) L.set(23, y, '.');
-    L.add('key', 21, 43, { color: 'a' });
-    L.add('lock', 24, 38, { color: 'a', h: 3, decoy: true });
-    L.add('lock', 25, 41, { color: 'a', h: 3, id: 'l1' });
-    L.add('key', 28, 43, { color: 'b', after: 'l1' });
-    L.add('lock', 31, 41, { color: 'b', h: 3, id: 'l2', after: 'l1' });
-    L.add('key', 34, 43, { color: 'a', after: 'l2' });
-    L.add('lock', 37, 41, { color: 'a', h: 3, id: 'l3', after: 'l2' });
-    L.add('puzzle', 20, 38, { id: 'klucze', w: 22, h: 6, goal: { x: 38, y: 41, w: 4, h: 3 }, main: true, keyRoom: true });
+    for (const x of [22, 23, 34, 35]) for (let y = 38; y <= 40; y++) L.set(x, y, '.');
+    L.add('crate', 20, 43);
+    L.add('key', 23, 38, { color: 'a' });
+    L.add('lock', 24, 41, { color: 'a', h: 3, id: 'l1' });
+    L.add('barrel', 26, 43);
+    L.add('crack', 29, 41, { w: 1, h: 3, tough: true });
+    L.add('key', 30, 43, { color: 'b', after: 'l1' });
+    L.add('lock', 32, 41, { color: 'b', h: 3, id: 'l2', after: 'l1' });
+    L.add('crate', 33, 43);
+    L.add('plate', 35, 43, { color: 'a' });
+    block(36, 43);
+    L.add('gate', 37, 41, { h: 3, color: 'a' });
+    L.add('key', 35, 38, { color: 'a', after: 'l2' });
+    L.add('lock', 39, 41, { color: 'a', h: 3, id: 'l3', after: 'l2' });
+    L.add('puzzle', 20, 38, { id: 'klucze', w: 22, h: 6, goal: { x: 40, y: 41, w: 2, h: 3 }, main: true, keyRoom: true });
     // pokój 15 "Pokój Torcika" (obowiązkowy): tunel na półce 62, wejście z prawej (x31), wyjście do windy z lewej; dach z lity
     for (let x = 9; x <= 30; x++) L.set(x, 54, '#');
     L.wall(24, 59, 61); L.wall(25, 59, 61); L.wall(26, 59, 61);
