@@ -122,36 +122,59 @@ defineLevel({
     for (let x = 90; x <= 105; x++) L.set(x, 21, '#');
     L.wall(105, 0, 24);
     L.add('crate', 88, 27); L.add('crate', 86, 27);
-    L.add('gift', 100, 27);
-    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 97, y: 22, w: 8, h: 6 }, main: true });
+    // The far bank is closed by a tough crack plug (103, under the ceiling): barrel 99 is pushed to 102, the player steps back to 99 and throws a banana.
+    L.wall(103, 22, 24);
+    L.add('crack', 103, 25, { w: 1, h: 3, tough: true });
+    L.add('barrel', 99, 27);
+    L.add('gift', 104, 27);
+    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 104, y: 22, w: 1, h: 6 }, main: true });
 
-    // Main-route room "Slizg do plyty" (x 229-247): chamber floor 231-244 is ice (pit 239-240 filled), plate 243, stopper block (245,23) under the gate 245 (rows 18-22).
-    // Push the far crate (236) first: it slides to 244 against the gate, the near one (233) then stops on the plate.
+    // Main-route room "Slizg do plyty" (x 229-249): a rock curtain with a tough crack plug (232, rows 22-23) closes the chamber; barrel 229 is pushed to 231 and blown up from 228.
+    // Then the floor 233-244 is ice: the crates (235, 237, 240) slide right until they hit something. Three gates (245-247) are closed by plates 244 (gate 245), 243 (gate 246), 242 (gate 247):
+    // the far crate goes first (slides to 244), then the next (243), then the last (242). The wrong order jams the crates (R restarts).
     L.ground(239, 240, 24);
-    L.add('ice', 231, 24, { w: 14, h: 1 });
-    L.add('crate', 233, 23); L.add('crate', 236, 23);
-    L.add('plate', 243, 23, { color: 'a' });
-    L.set(245, 23, '#');
-    L.add('gate', 245, 18, { h: 5, color: 'a' });
-    L.add('puzzle', 229, 18, { id: 'slizg', w: 19, h: 6, goal: { x: 246, y: 18, w: 2, h: 6 }, main: true });
+    L.ground(247, 248, 24);
+    L.wall(232, 18, 21);
+    L.add('crack', 232, 22, { w: 1, h: 2, tough: true });
+    L.add('barrel', 229, 23);
+    L.add('ice', 233, 24, { w: 12, h: 1 });
+    for (const x of [235, 237, 240]) L.add('crate', x, 23);
+    L.add('plate', 244, 23, { color: 'c' });
+    L.add('plate', 243, 23, { color: 'b' });
+    L.add('plate', 242, 23, { color: 'a' });
+    L.add('gate', 245, 18, { h: 6, color: 'c' });
+    L.add('gate', 246, 18, { h: 6, color: 'b' });
+    L.add('gate', 247, 18, { h: 6, color: 'a' });
+    L.add('puzzle', 229, 18, { id: 'slizg', w: 21, h: 6, goal: { x: 248, y: 18, w: 1, h: 6 }, main: true });
     L.add('candle', 281, 19);
 
-    // Main-route room "Magnes" (x 9-32): a floating island (floor row 19, x 9-30) above the start area, reached by one-way steps at x 4-8; the wall 26 (rows 0-15, gate 16-18, island 19, wall 20-24, hill 25-27) closes the whole start area, so the only way on is through the gate.
-    // Iron crate (13) lies behind spikes 15-18, plate 20, magnet block (21,18) in the wall 21 (rows 13-17); the wall 26 reaches the sky, gate 26 rows 16-18.
-    // Climb over the wall 21 by the platforms (rows 17, 15, 13), drop into the pocket 22-25, throw a banana left at the magnet: the crate flies onto the plate.
+    // Main-route room "Magnes" (x 9-32): a floating island (floor row 19, x 9-32) above the start area, reached by one-way steps at x 4-8; the wall 26 (rows 0-15, gate 16-18, island 19, wall 20-24, hill 25-27) closes the whole start area, so the only way on is through the gates.
+    // 1) barrel 10 is pushed to 12 and blown up from 9: the plug 13 (rows 16-18, wall above) breaks. 2) Iron crate (15) lies behind spikes 16-19, plate a 20, magnet block (21,18) in the wall 21 (rows 13-17):
+    // climb over the wall by the platforms (15-16 row 17, 17-18 row 15, 19-20 row 13), drop into the pocket 22-25, throw a banana left at the magnet: the crate flies onto plate a (gate 26). 3) crate 23 onto plate b (24) opens gate b (27).
+    // 4) barrel 28 is pushed to 29 and blown up from 26: the plug 30 breaks, the gift waits on 31.
     L.plat(4, 25, 2); L.plat(6, 23, 2); L.plat(7, 21, 2);
-    L.plat(9, 19, 22, 'G');
-    L.plat(11, 17, 3); L.plat(15, 15, 2); L.plat(18, 13, 3);
+    L.plat(9, 19, 24, 'G');
+    L.plat(15, 17, 2); L.plat(17, 15, 2); L.plat(19, 13, 2);
+    L.wall(13, 0, 15);
+    L.add('crack', 13, 16, { w: 1, h: 3, tough: true });
     L.wall(21, 13, 17);
     L.wall(26, 0, 15);
     L.wall(26, 20, 24);
-    L.spikes(15, 18, 18);
+    L.wall(27, 0, 15);
+    L.wall(30, 0, 15);
+    L.add('crack', 30, 16, { w: 1, h: 3, tough: true });
+    L.spikes(16, 19, 18);
+    L.add('barrel', 10, 18);
     L.add('magnet', 21, 18, { dir: 'left', range: 8, on: false });
-    L.add('crate', 13, 18, { iron: true });
+    L.add('crate', 15, 18, { iron: true });
     L.add('plate', 20, 18, { color: 'a' });
+    L.add('crate', 23, 18);
+    L.add('plate', 24, 18, { color: 'b' });
     L.add('gate', 26, 16, { h: 3, color: 'a' });
-    L.add('gift', 29, 18);
-    L.add('puzzle', 9, 10, { id: 'magnes', w: 24, h: 12, goal: { x: 27, y: 16, w: 4, h: 3 }, main: true });
+    L.add('gate', 27, 16, { h: 3, color: 'b' });
+    L.add('barrel', 28, 18);
+    L.add('gift', 31, 18);
+    L.add('puzzle', 9, 10, { id: 'magnes', w: 24, h: 12, goal: { x: 31, y: 16, w: 2, h: 3 }, main: true });
   },
   coins(L) {
     [
