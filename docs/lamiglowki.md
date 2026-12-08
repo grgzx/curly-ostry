@@ -60,7 +60,7 @@ Szkice poniżej pokazują układy pokoi; po przebudowie v0.6 aktualny układ i l
 
 #### Poziom 3 (Dżungla: Prosta Ścieżka, `jungle-1`) — wprowadzenie: jedna skrzynia
 
-**Pokój 1 „Schodek” (trasa główna, 1 ruch).** Mur 3 kafle, jedna skrzynia. Przepchnij ją pod mur, wejdź na nią i skocz.
+**Pokój 1 „Schodek” (trasa główna, 1 ruch, zostaje wprowadzeniem; obejścia zamknięte testem losowych skoków).** Mur 3 kafle, jedna skrzynia. Przepchnij ją pod mur, wejdź na nią i skocz.
 ```
 .......................
 ............##.........
@@ -82,15 +82,45 @@ Szkice poniżej pokazują układy pokoi; po przebudowie v0.6 aktualny układ i l
 
 #### Poziom 5 (Plaża: Fala za Falą)
 
-**Pokój 3 „Piętrowy mur” (trasa główna, 3 ruchy).** Mur 4 kafle, dwie skrzynie. Pierwszą przepchnij pod mur, druga leży na półce nad nią: zepchnij ją z półki tak, żeby spadła na pierwszą (stos), wejdź po stosie i skocz. Półkę trzeba postawić tak, aby sama nie dawała dostępu do szczytu muru (inaczej stos jest zbędny; sprawdza to test).
+**Pokój 3 „Piętrowy mur” (trasa główna, 6 ruchów, 10 pchnięć).** Pokój ma zamknięty sufit i szerokość 21 kafli. Trzy kraty stoją szeregowo, płyty leżą przed każdą z nich, więc trzy pierwsze skrzynie otwierają je po kolei (każda krata puszcza dopiero po wciśnięciu swojej płyty). Dalej jest półka z niskim sufitem i mur 4 kafle. Dwie ostatnie skrzynie (jedna na podłodze, jedna na półce) trzeba złożyć w stos pod murem: półka sama nie dosięga szczytu. Pięć skrzyń, każda potrzebna (sprawdza to test).
+```
+#####################
+...D..E..F..####.....
+...D..E..F...........
+...D..E..F...B...##..
+...D..E..F..####.##..
+...D..E..F.......##>>
+@BPDBQEBRF#.B....##>>
+#####################
+```
 
 #### Poziom 6 (Miasto: Neonowy Deszcz) — banan jako narzędzie
 
-**Pokój 4 „Most z bumerangu” (trasa główna, 1 rzut).** Za przepaścią szerokości 6 kafli wisi dźwignia. Rzuć banan z krawędzi: bumerang trafia w dźwignię i wysuwa most, a potem wraca do ręki. Uczy, że banan to narzędzie.
+**Pokój 4 „Most z bumerangu” (trasa główna, rzut + 9 pchnięć).** Przepaść 6 kafli leży pod niskim sufitem (skok ani balon jej nie pokonają), dźwignia wisi na drugim brzegu. Rzuć banan z krawędzi: most się wysuwa, potem wraca do ręki. Za mostem są dwie skrzynie i dwie płyty obok muru 3 kafle, krata po jednej i po drugiej stronie muru: skrzynie trzeba pchać na zmianę (jedna przed drugą), a kraty trzymają je w środku. Detektor ślepego zaułku jest wyłączony, dopóki most jest schowany, a po wysunięciu działa.
+```
+#############
+........E.D..
+........E.D..
+........E.D..
+........E#D..
+........E#D>>
+@B.B..QPE#D>>
+#############
+```
 
 #### Poziom 7 (Miasto: Dachy)
 
-**Pokój 5 „Płyta pod schodkiem” (trasa główna, 2 ruchy).** Półka 3 kafle wysoka stoi samotnie, na niej druga skrzynia. Obie płyty są ukryte w układzie: płyta A leży tuż pod prawą ścianą półki, płyta B pod jej lewą krawędzią, a brama otwiera się, gdy obie są wciśnięte. Pierwszą skrzynię pchasz na płytę A: ona jest jednocześnie schodkiem. Wchodzisz po niej na półkę i zrzucasz drugą skrzynię z lewej krawędzi na płytę B. Brama się otwiera. „Aha!”: schodek i płyta to jedna skrzynia.
+**Pokój 5 „Płyta pod schodkiem” (trasa główna, 8 pchnięć).** Zamknięty dach, szerokość 21 kafli. Dwie kraty szeregowo (płyty przed każdą), dalej półka z niskim sufitem i mur 4 kafle. Pierwsze dwie skrzynie otwierają kraty, trzecia (na podłodze) i czwarta (na półce) składają się w stos pod murem. Każda skrzynia jest potrzebna.
+```
+#####################
+.....D..E..####......
+.....D..E............
+.....D..E...B...##...
+.....D..E..####.##...
+.....D..E.......##.>>
+@BP.QDB.E#...B..##.>>
+#####################
+```
 
 #### Poziom 8 (Jaskinia: Echo Kolców) — kruche bloki, beczki, głazy
 

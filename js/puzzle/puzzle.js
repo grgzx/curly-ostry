@@ -221,7 +221,7 @@ Object.assign(Puzzle, {
     const snap = { crates: room.crates.map(c => [c.tx, c.ty]) };
     for (const m of this.modules) if (m.solved) m.solved(game, room, snap);
     game.puzState.solved[room.id] = snap;
-    if (game.puz.dead === room) game.puz.dead = null;
+    if (game.puz.dead && game.puz.dead.room === room) game.puz.dead = null;
     if (game.puz.holdRoom === room) { game.puz.holdT = 0; game.puz.holdRoom = null; }
     Audio_.play('ding');
   },
@@ -243,8 +243,9 @@ Object.assign(Puzzle, {
   // model dla PuzzleSolver: kraty osobno, solid bez znaków 'D'
   model(game, room) {
     const L = game.level;
+    const bridges = game.puz.bridges.filter(b => b.room === room && b.n >= b.w);
     return {
-      solid: (x, y) => L.solid(x, y) && L.get(x, y) !== 'D',
+      solid: (x, y) => (L.solid(x, y) && L.get(x, y) !== 'D') || bridges.some(b => y === b.ty && x >= b.tx && x < b.tx + b.w),
       hazard: (x, y) => L.hazard(x, y) || L.water(x, y),
       bounds: { x0: room.x, y0: room.y, x1: room.x + room.w - 1, y1: room.y + room.h - 1 },
       goal: { x0: room.goal.x, y0: room.goal.y, x1: room.goal.x + room.goal.w - 1, y1: room.goal.y + room.goal.h - 1 },
@@ -325,7 +326,7 @@ Object.assign(Puzzle, {
     if (P.holdRoom !== room) { P.holdRoom = room; P.holdT = 0; }
     if (++P.holdT >= PUZ.RESET_HOLD) {
       this.resetRoom(game, room, true);
-      if (P.dead === room) P.dead = null;
+      if (P.dead && P.dead.room === room) P.dead = null;
       P.holdT = 0; P.holdRoom = null;
       game.puzState.resets[room.id] = (game.puzState.resets[room.id] || 0) + 1;
       Audio_.play('respawn');

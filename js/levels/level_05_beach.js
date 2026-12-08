@@ -44,18 +44,18 @@ defineLevel({
     L.log(139, 19, 3);
     L.log(195, 22, 3);
 
-    // obowiązkowy pokój „Piętrowy mur” (151–166): jedyna droga dalej prowadzi przez mur 160–161 (bez mostu i bez kłód nad pokojem).
-    // Półka (153–158) ma sufit tuż nad głową, więc sama nie daje dostępu do muru 160–161 (4 kafle); skrzynia spod półki
-    // idzie pod mur (kol. 159), druga spada na nią z krawędzi półki: stos 2 skrzyń, z którego da się wskoczyć na mur.
-    L.set(151, 25, '#'); // stopień przed półką
-    L.plat(153, 23, 6, '#'); // półka 153–158
-    L.plat(153, 20, 6, '#'); // sufit nad półką
-    for (let x = 160; x <= 161; x++) L.wall(x, 22, 25); // mur
-    L.set(162, 25, '#'); L.wall(163, 24, 25); // schodki w komorze: powrót na mur
-    L.add('puzzle', 151, 20, { id: 'pietrowy', w: 16, h: 6, goal: { x: 162, y: 21, w: 4, h: 5 }, main: true });
-    L.add('crate', 155, 25);
-    L.add('crate', 156, 22);
-    L.add('gift', 165, 25);
+    // Mandatory room 'pietrowy' (148-168, under a closed ceiling): three gates in series (plates 150/153/156), then a 4-high wall (165-166).
+    // Crates 149/152/155 open the gates one by one; the last two (160 on the floor, 161 on the shelf 160-163) must be stacked against the wall.
+    L.plat(148, 19, 21, '#'); // ceiling
+    L.plat(160, 20, 4, '#'); // low ceiling over the shelf (the shelf alone cannot reach the wall top)
+    L.plat(160, 23, 4, '#'); // shelf 160-163
+    L.set(158, 25, '#'); // step to the shelf
+    for (let x = 165; x <= 166; x++) L.wall(x, 22, 25); // wall
+    L.add('puzzle', 148, 20, { id: 'pietrowy', w: 21, h: 6, goal: { x: 167, y: 21, w: 2, h: 5 }, main: true });
+    for (const [x, y] of [[149, 25], [152, 25], [155, 25], [160, 25], [161, 22]]) L.add('crate', x, y);
+    [[150, 'a'], [153, 'b'], [156, 'c']].forEach(([x, color]) => L.add('plate', x, 25, { color }));
+    [[151, 'a'], [154, 'b'], [157, 'c']].forEach(([x, color]) => L.add('gate', x, 20, { h: 6, color }));
+    L.add('gift', 167, 25);
 
     L.spikes(24, 25, 27);
     L.spikes(37, 38, 27);
@@ -75,7 +75,7 @@ defineLevel({
     L.add('heart', 64, 25);
     L.add('heart', 101, 24);
     L.add('heart', 127, 20);
-    L.add('heart', 149, 25);
+    L.add('heart', 147, 25);
     L.add('heart', 183, 23);
     L.add('heart', 209, 20);
     L.add('gift', 82, 23);

@@ -1,168 +1,128 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { launch } = require('./helper');
+const { start, BYPASS } = require('./puzzle_kit');
 
-// Pokój „Płyta pod schodkiem” (poziom 7, city-1): dach 150–166 (rząd 20), blok 157–158 (3 kafle), skrzynie [154,26] i [158,23].
-async function start(t) {
-  const g = await launch();
-  t.after(() => g.close());
-  await g.page.evaluate(() => {
-    Engine.seed(5);
-    Game.start(LEVELS.findIndex(l => l.id === 'city-1'), false);
-    const keys = { right: 'KeyD', left: 'KeyA', jump: 'KeyW' };
-    window.T = {
-      p: () => Game.players[0],
-      crates: () => Game.puz.crates.filter(c => c.room === T.room()),
-      room: () => Game.puz.rooms.find(r => r.id === 'schodek2'),
-      hold(k) { Engine.virtualPress(keys[k] || k); },
-      rel(k) { Engine.virtualRelease(keys[k] || k); },
-      step(n) { Engine.step(n); },
-      put(tx, ty) { const p = Game.players[0]; p.x = tx * TS + 3; p.y = (ty + 1) * TS - p.h; p.vx = p.vy = 0; p.onGround = true; },
-      walk(dir, until, max) { T.hold(dir); for (let f = 0; f < (max || 300) && !until(); f++) T.step(1); T.rel(dir); T.step(2); },
-      jumpAt(dir, f0, hold, n) { T.hold(dir); for (let f = 0; f < (n || 60); f++) { if (f === f0) T.hold('jump'); if (f === f0 + hold) T.rel('jump'); T.step(1); } T.rel(dir); T.rel('jump'); T.step(5); },
-    };
-    T.step(5);
-  });
-  return g;
-}
+// Pokój „Płyta pod schodkiem” (poziom 7, city-1): x 146..166 pod zamkniętym dachem (rząd 20), dwie kraty szeregowo (płyty 148 i 150),
+// półka 157–160 z niskim sufitem, mur 162–163 (4 kafle), cztery skrzynie. Minimum solvera: 8 pchnięć.
+const go = t => start(t, 'city-1', 'schodek2');
 
-test('Płyta pod schodkiem: dane, obowiązkowy, prezent w goal, strict rozwiązywalny, obie skrzynie potrzebne', async t => {
-  const g = await start(t);
+test('Płyta pod schodkiem: dane pokoju, obowiązkowy, prezent w goal, minimum co najmniej 5 ruchów solvera (pchnięć), każda skrzynia potrzebna', async t => {
+  const g = await go(t);
   const r = await g.page.evaluate(() => {
     const room = T.room(), L = Game.level;
-    const model = Puzzle.model(Game, room), crates = room.crates.map(c => [c.tx, c.ty]);
-    const solve = (cr, x) => PuzzleSolver.solve(model, { crates: cr, player: { x: x || 150, y: 26 } }, { maxStates: 200000 });
-    const gift = L.things.filter(x => x.type === 'gift').find(x => Math.round(x.x / TS) >= room.goal.x && Math.round(x.x / TS) < room.goal.x + room.goal.w);
+    const crates = room.crates.map(c => [c.tx, c.ty]);
+    const moves = path => path.reduce((n, m, i) => n + (i === 0 || path[i - 1].crate !== m.crate || path[i - 1].dir !== m.dir ? 1 : 0), 0);
+    const full = T.solve(146, 26);
+    const without = crates.map((_, i) => PuzzleSolver.solve(Puzzle.model(Game, room), { crates: crates.filter((_, j) => j !== i), player: { x: 146, y: 26 } }, {}).solvable);
+    const none = PuzzleSolver.solve(Puzzle.model(Game, room), { crates: [], player: { x: 146, y: 26 } }, { lenient: true }).solvable;
+    const gift = L.things.find(x => x.type === 'gift' && Math.round(x.x / TS) >= room.goal.x && Math.round(x.x / TS) < room.goal.x + room.goal.w);
     const cps = L.things.filter(x => x.type === 'checkpoint').map(c => Math.round(c.x / TS)).sort((a, b) => a - b);
     return {
-      main: room.main, w: room.w, crates, full: solve(crates), one: [0, 1].map(i => solve([crates[i]]).solvable),
-      gift: !!gift, giftSolid: gift && L.solid(Math.round(gift.x / TS), Math.round(gift.y / TS)),
-      nearCp: cps.filter(x => x < room.x).pop(), roomX: room.x, nums: L.things.filter(x => x.type === 'checkpoint').map(c => c.n).sort((a, b) => a - b),
+      main: room.main, w: room.w, crates, solvable: full.solvable, moves: full.path ? moves(full.path) : 0, pushes: full.pushes, without, none,
+      plates: room.plates.length, gates: room.gates.length, gift: !!gift, giftSolid: gift && L.solid(Math.round(gift.x / TS), Math.round(gift.y / TS)),
+      near: cps.filter(x => x < room.x).pop(), roomX: room.x, nums: L.things.filter(x => x.type === 'checkpoint').map(c => c.n).sort((a, b) => a - b),
       enemies: L.things.filter(x => ENEMY_DEFS[x.type] && Math.round(x.x / TS) >= room.x && Math.round(x.x / TS) < room.x + room.w && Math.round(x.y / TS) >= room.y).length,
-      plates: room.plates.length, gates: room.gates.length, noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room)),
+      noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room)),
     };
   });
   assert.equal(r.main, true);
   assert.ok(r.w <= 24);
-  assert.deepEqual(r.crates, [[154, 26], [158, 23]]);
-  assert.equal(r.full.solvable, true, 'strict: rozwiązywalny');
-  assert.ok(r.full.pushes <= 4, 'pchnięcia: ' + r.full.pushes);
-  assert.deepEqual(r.one, [false, false], 'jedna skrzynia nie wystarcza');
-  assert.ok(r.gift && !r.giftSolid, 'prezent w goal');
-  assert.ok(r.roomX - r.nearCp <= 12, 'checkpoint blisko: ' + (r.roomX - r.nearCp));
-  assert.deepEqual(r.nums, [1, 2, 3, 4, 5, 6, 7]);
-  assert.equal(r.enemies, 0);
+  assert.deepEqual(r.crates, [[147, 26], [152, 26], [159, 26], [158, 23]]);
+  assert.equal(r.solvable, true);
+  assert.ok(r.moves >= 4, 'serii pchnięć: ' + r.moves);
+  assert.ok(r.pushes >= 8, 'pchnięć: ' + r.pushes);
+  assert.deepEqual(r.without, [false, false, false, false], 'każda skrzynia jest potrzebna');
+  assert.equal(r.none, false);
   assert.equal(r.plates, 2);
   assert.equal(r.gates, 2);
-  assert.equal(r.noDetect, false, 'detektor działa w tym pokoju');
+  assert.ok(r.gift && !r.giftSolid);
+  assert.ok(r.roomX - r.near <= 12 && r.roomX - r.near >= 0, 'checkpoint: ' + (r.roomX - r.near));
+  assert.deepEqual(r.nums, [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(r.enemies, 0);
+  assert.equal(r.noDetect, false);
   assert.deepEqual(g.errors, []);
 });
 
-test('Płyta pod schodkiem: fizycznie: skrzynia na płytę A, wejście na blok, zrzut drugiej na płytę B, prezent', async t => {
-  const g = await start(t);
+test('Płyta pod schodkiem: rozwiązanie w grze: pchnięcia wg solvera, potem skok po stosie na mur i do prezentu', async t => {
+  const g = await go(t);
   const r = await g.page.evaluate(() => {
-    const [c1, c2] = T.crates(), p = T.p(), out = {};
-    const onBlock = () => p.onGround && p.cx > 157 * TS && p.cx < 158 * TS + 4 && Math.abs(p.y + p.h - 24 * TS) < 1;
-    // bez skrzyni blok (3 kafle) jest nie do wejścia
-    out.noStep = true;
-    for (let jf = 0; jf < 6; jf++) { T.put(155, 26); T.jumpAt('right', jf, 14, 45); if (onBlock()) out.noStep = false; }
-    T.put(151, 26);
-    T.walk('right', () => c1.tx === 156 && c1.state === 'rest', 400);
-    out.c1 = [c1.tx, c1.ty];
-    T.step(10);
-    out.plates = Game.puz.plates.map(q => q.pressed);
-    out.gates = Game.puz.gates.map(g => g.closed);
-    // ze skrzyni 1 na blok: skok w prawo ladowaniem na skrzyni 2, potem krok w lewo na blok
-    T.put(155, 26);
+    Game.enemies.length = 0;
+    const sol = T.solve(146, 26);
+    const out = { path: sol.path.length };
+    out.replay = T.replay(sol.path);
+    out.cr = T.crates().map(c => [c.tx, c.ty]);
+    out.gates = Game.puz.gates.map(q => q.closed);
+    out.dead = !!Game.puz.dead;
+    // z góry stosu: stań na skrzyni przy murze i skocz w prawo
+    const top = T.crates().reduce((a, c) => (c.ty < a.ty ? c : a));
+    T.put(top.tx - 1, top.ty - 0); T.p().y = top.y - T.p().h; T.p().x = top.x + 3; T.p().vy = 0; T.step(6);
     T.hold('right');
-    for (let f = 0; f < 200 && !(p.onCrate === c2); f++) {
-      if (p.onGround) { T.rel('jump'); T.step(1); T.hold('jump'); }
+    for (let f = 0; f < 240 && !T.room().solved; f++) {
+      if (f % 40 === 0) T.hold('jump');
+      if (f % 40 === 14) T.rel('jump');
       T.step(1);
     }
-    T.rel('right'); T.rel('jump'); T.step(5);
-    out.onCrate2 = p.onCrate === c2;
-    for (let k = 0; k < 40 && !(p.onGround && !p.onCrate); k++) { T.hold('left'); T.step(2); T.rel('left'); T.step(4); }
-    T.step(10);
-    out.onBlock = onBlock(); out.at = [p.x / TS, (p.y + p.h) / TS];
-    // zepchnięcie drugiej skrzyni z prawej krawędzi
-    T.walk('right', () => c2.tx === 159 && c2.ty === 26 && c2.state === 'rest', 300);
-    out.c2 = [c2.tx, c2.ty]; out.afterPush = [Math.round(p.x / TS), Math.round((p.y + p.h) / TS), p.onGround];
-    T.step(10);
-    out.plates2 = Game.puz.plates.map(q => q.pressed);
-    out.gates2 = Game.puz.gates.map(g => g.closed);
-    T.hold('right'); out.trace = []; for (let f = 0; f < 400 && !T.room().solved; f++) { T.step(1); if (f % 20 === 0) out.trace.push([Math.round(p.x), Math.round(p.y), Game.puz.gates.map(q => +q.closed).join(''), !!Game.puz.dead]); } T.rel('right');
-    out.solved = T.room().solved; out.px = p.x / TS; out.py = p.y / TS; out.g = Game.puz.gates.map(q => q.closed); out.pl = Game.puz.plates.map(q => q.pressed); out.cr = [[c1.tx, c1.ty], [c2.tx, c2.ty]];
+    T.rel('right'); T.rel('jump');
+    out.solved = T.room().solved; out.hp = T.p().hp;
     return out;
   });
-  assert.equal(r.noStep, true, 'blok 3 kafle bez skrzyni jest nie do wejścia');
-  assert.deepEqual(r.c1, [156, 26]);
-  assert.deepEqual(r.plates, [true, false]);
-  assert.deepEqual(r.gates, [false, true], 'brama a otwarta, b zamknięta');
-  assert.equal(r.onBlock, true, 'wejście na blok ze skrzyni: ' + JSON.stringify(r.at));
-  assert.deepEqual(r.c2, [159, 26]);
-  assert.deepEqual(r.plates2, [true, true]);
-  assert.deepEqual(r.gates2, [false, false]);
+  assert.equal(r.replay.failed, null, JSON.stringify(r.replay));
+  assert.equal(r.replay.pushed, r.path);
+  assert.equal(r.dead, false);
   assert.equal(r.solved, true, JSON.stringify(r));
-  assert.ok(r.px >= 163, 'px ' + r.px);
   await g.shot('puzzle-room-07');
   assert.deepEqual(g.errors, []);
 });
 
-test('Płyta pod schodkiem: nie da się ominąć: dach zamknięty, skoki z całego podejścia nie omijają bram', async t => {
-  const g = await start(t);
+test('Płyta pod schodkiem: R przywraca skrzynie, detektor wykrywa skrzynię zamkniętą za kratą', async t => {
+  const g = await go(t);
   const r = await g.page.evaluate(() => {
-    const p = T.p(), L = Game.level, out = { onRoof: 0, past: 0, tries: 0, roofSolid: true, exitOpen: !L.solid(166, 24) && !L.solid(166, 26) };
-    for (let x = 150; x <= 166; x++) if (!L.solid(x, 20)) out.roofSolid = false;
-    for (let x = 166; x <= 166; x++) for (let y = 21; y <= 23; y++) if (!L.solid(x, y)) out.roofSolid = false;
-    const dirs = [['right'], ['left'], [], ['right', 'left']];
-    for (let tx = 130; tx <= 161; tx++) for (const ty of [26, 23, 21]) {
-      if (!L.solid(tx, ty + 1) && !(tx >= 150 && ty === 26)) continue;
-      if (L.solid(tx, ty)) continue;
-      for (const d of dirs) for (const hold of [0, 8, 14, 20, 28]) for (const f0 of [0, 6, 12]) {
-        T.put(tx, ty); p.invuln = 1e9; T.step(2); out.tries++;
-        for (const k of d.slice(0, 1)) T.hold(k);
-        for (let f = 0; f < 90; f++) {
-          if (f === f0) T.hold('jump');
-          if (f === f0 + hold) T.rel('jump');
-          T.step(1);
-          if (p.y + p.h <= 20 * TS && p.cx > 149 * TS) out.onRoof++;
-          if (p.cx > 162 * TS + 4 && !T.room().solved) out.past++;
-        }
-        for (const k of d.slice(0, 1)) T.rel(k);
-        T.rel('jump'); T.step(3);
-      }
-    }
-    // z wnętrza pokoju, ze szczytu bloku, też nie wyjdzie dachem
-    out.solved = T.room().solved;
+    const cs = T.crates(), out = {};
+    cs[0].tx = 149; cs[0].x = 149 * TS; cs[1].tx = 156; cs[1].x = 156 * TS;
+    T.put(146, 26); T.hold('KeyR'); T.step(50); T.rel('KeyR'); T.step(5);
+    out.after = T.crates().map(c => [c.tx, c.ty]);
+    out.resets = Game.puzState.resets.schodek2;
+    T.put(146, 26); T.step(80);
+    out.deadStart = !!Game.puz.dead;
+    // skrzynie 0 i 1 pchnięte w prawo za kratę b, a skrzynia 0 zepchnięta z płyty w lewo: nie ma jak otworzyć kraty a
+    cs[0].tx = 153; cs[0].x = 153 * TS; cs[1].tx = 153; cs[1].ty = 25; cs[1].y = 25 * TS;
+    T.put(146, 26); cs.forEach(c => { c.rest = 0; c.state = 'rest'; }); T.step(90);
+    out.deadCorner = !!Game.puz.dead;
     return out;
   });
-  assert.equal(r.roofSolid, true);
-  assert.equal(r.exitOpen, true);
-  assert.ok(r.tries > 500, 'prób: ' + r.tries);
-  assert.equal(r.onRoof, 0, 'dach nieosiągalny');
-  assert.equal(r.past, 0, 'bramy nie do ominięcia');
-  assert.equal(r.solved, false);
+  assert.deepEqual(r.after, [[147, 26], [152, 26], [159, 26], [158, 23]]);
+  assert.equal(r.resets, 1);
+  assert.equal(r.deadStart, false);
+  assert.equal(r.deadCorner, true, 'detektor wykrywa ślepy zaułek');
   assert.deepEqual(g.errors, []);
 });
 
-test('Płyta pod schodkiem: nie da się pominąć (bramy), R przywraca skrzynie, detektor łapie ślepy zaułek', async t => {
-  const g = await start(t);
+test('Płyta pod schodkiem: bez skrzyń nie da się przejść: dach i kraty zamykają pokój (solver i fizyka)', async t => {
+  const g = await go(t);
   const r = await g.page.evaluate(() => {
-    const [c1, c2] = T.crates(), p = T.p(), out = {};
-    T.put(151, 26);
-    T.walk('right', () => p.x > 162 * TS - 2, 200);
-    out.blockedX = p.x / TS; out.solved0 = T.room().solved;
-    // skrzynia 1 wepchnięta na lewo od bloku, a potem pod ścianę: nic się nie psuje, R wraca
-    T.put(155, 26);
-    T.hold('KeyR'); T.step(50); T.rel('KeyR'); T.step(5);
-    out.crates = [[c1.tx, c1.ty], [c2.tx, c2.ty]];
-    // skrzynia 1 pchnięta pod sam blok bez płyty? stoi na płycie A; pchnięcie dalej jest niemożliwe (blok)
-    out.dead0 = !!Game.puz.dead;
+    const room = T.room(), L = Game.level, out = { roof: true, floor: true };
+    for (let x = 146; x <= 166; x++) { if (!L.solid(x, 20)) out.roof = false; if (!L.solid(x, 27)) out.floor = false; }
+    const m = Puzzle.model(Game, room);
+    const reach = PuzzleSolver.reachable(m, { crates: [], player: { x: 146, y: 26 } }, { lenient: true });
+    out.lenientNone = PuzzleSolver.solve(m, { crates: [], player: { x: 146, y: 26 } }, { lenient: true }).solvable;
+    out.maxX = Math.max(...[...reach].map(k => +k.split(',')[0]));
+    Game.enemies.length = 0;
+    out.run = T.runRight(146, 26, 600);
     return out;
   });
-  assert.ok(r.blockedX < 162, 'brama blokuje: ' + r.blockedX);
-  assert.equal(r.solved0, false);
-  assert.deepEqual(r.crates, [[154, 26], [158, 23]]);
-  assert.equal(r.dead0, false);
+  assert.equal(r.roof, true);
+  assert.equal(r.floor, true);
+  assert.equal(r.lenientNone, false);
+  assert.ok(r.maxX <= 150, 'osiągalne bez skrzyń do x ' + r.maxX);
+  assert.equal(r.run.solved, false);
+  assert.ok(r.run.x < 151.2, 'zatrzymana przed kratą a: ' + r.run.x);
+  assert.deepEqual(g.errors, []);
+});
+
+test('Płyta pod schodkiem: nie da się ominąć: losowe skoki, dash, hak i balon z całego odcinka przed pokojem i z jego wnętrza (obie małpy)', async t => {
+  const g = await go(t);
+  const r = await g.page.evaluate(BYPASS, [128, 150, 20, 27, 152, 1500, 778]);
+  assert.equal(r.bypass, null, JSON.stringify(r.bypass));
+  assert.ok(r.trials >= 1500);
   assert.deepEqual(g.errors, []);
 });

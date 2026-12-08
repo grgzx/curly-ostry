@@ -85,7 +85,8 @@
 
     noDetect(game, room) {
       const P = game.puz;
-      return P.levers.some(l => l.room === room) || P.bridges.some(b => b.room === room);
+      const bridges = P.bridges.filter(b => b.room === room);
+      return (P.levers.some(l => l.room === room) || bridges.length > 0) && !(bridges.length && bridges.every(b => b.n >= b.w));
     },
 
     draw(ctx, game, P) {

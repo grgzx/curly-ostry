@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { launch } = require('./helper');
+const { start: kitStart, BYPASS } = require('./puzzle_kit');
 
 // Poziom 3 (jungle-1): pokój „Schodek” (x 4..27, mur 3 kafle x 18..19, skrzynia na x 10).
 // Skrzynię da się zawsze wrócić (małpa przeskakuje ją i pcha z lewej, także z x 3 przed pokojem), więc ślepego zaułka nie ma.
@@ -238,4 +239,12 @@ test('poziom 3: dash małpy 2 w apeksie skoku z ziemi nie wynosi nad mur (3 kafl
   });
   assert.ok(r.top < 48 && r.top > 0, 'maks. wysokość skoku: ' + r.top);
   assert.equal(r.onWall, false);
+});
+
+test('poziom 3: mur 3 kafli: losowe skoki, dash, hak i akcja z odcinka przed murem (bez balonu: na poziomie 3 go nie ma, obie małpy)', async t => {
+  const g = await kitStart(t, 'jungle-1', 'schodek');
+  const r = await g.page.evaluate(BYPASS, [2, 17, 20, 28, 21, 1500, 5, true]);
+  assert.equal(r.bypass, null, JSON.stringify(r.bypass));
+  assert.ok(r.trials >= 1500);
+  assert.deepEqual(g.errors, []);
 });
