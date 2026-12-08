@@ -299,3 +299,20 @@ test('Teleporty: skrzynia przepchnięta pod kratę to ślepy zaułek, po 3 s pok
   assert.equal(r.solved, false);
   assert.deepEqual(g.errors, []);
 });
+
+test('portal: solver liczy co najmniej 5 pchnięć, a bez skrzyń albo bez portali pokoju nie da się przejść', async t => {
+  const g = await start(t);
+  const r = await g.page.evaluate(() => {
+    const room = T.room('portal'), model = Puzzle.model(Game, room);
+    const start = { crates: room.crates.map(c => [c.tx, c.ty]), player: { x: 4, y: 115 } };
+    const full = PuzzleSolver.solve(model, start, { maxStates: 400000 });
+    const noCrates = PuzzleSolver.solve(model, { crates: [], player: start.player }, { maxStates: 400000 });
+    const noWarps = PuzzleSolver.solve(Object.assign({}, model, { warps: [] }), start, { maxStates: 400000 });
+    return { full: [full.solvable, full.pushes], noCrates: noCrates.solvable, noWarps: noWarps.solvable };
+  });
+  assert.equal(r.full[0], true);
+  assert.ok(r.full[1] >= 5, 'pchnięć: ' + r.full[1]);
+  assert.equal(r.noCrates, false);
+  assert.equal(r.noWarps, false);
+  assert.deepEqual(g.errors, []);
+});
