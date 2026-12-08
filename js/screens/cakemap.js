@@ -5,6 +5,7 @@ const CakeMap = (() => {
   const MINI_THINGS = ['slot1', 'arcade', 'dictation', 'pattern', 'rangebooth', 'bikeshop', 'worldmap', 'caketable', 'codeboard', 'neonword', 'mathgate'];
   const BASE_Y = 112;
   const RESET_BTN = { x: 6, y: 194, w: 112, h: 14 };
+  const SHOP_BTN = { x: W - 62, y: 4, w: 56, h: 14 };
   const YES_BTN = { x: 112, y: 128, w: 70, h: 14 };
   const NO_BTN = { x: 202, y: 128, w: 70, h: 14 };
 
@@ -47,6 +48,12 @@ const CakeMap = (() => {
     }
   }
 
+  function openShop() {
+    active = false;
+    const back = sel;
+    Shop.open(game, () => open(game, back));
+  }
+
   function doReset() {
     game.resetProgress();
     sel = firstOpen(); confirm = false;
@@ -75,6 +82,7 @@ const CakeMap = (() => {
     }
     if (Engine.keyHit('Escape')) { active = false; game.state = 'title'; return; }
     if (Engine.keyHit('KeyR')) { confirm = true; return; }
+    if (Engine.keyHit('KeyK')) { Audio_.play('checkpoint'); return openShop(); }
     if (Engine.keyHit('ArrowLeft') || Engine.keyHit('KeyA')) move(-1);
     if (Engine.keyHit('ArrowRight') || Engine.keyHit('KeyD')) move(1);
     if (Engine.keyHit('Space') || Engine.keyHit('Enter') || Engine.keyHit('KeyC') || Engine.keyHit('Period')) {
@@ -82,6 +90,7 @@ const CakeMap = (() => {
     }
     if (t) {
       if (inside(RESET_BTN, t)) confirm = true;
+      else if (inside(SHOP_BTN, t)) { Audio_.play('checkpoint'); return openShop(); }
       else { const i = candleAt(t); if (i >= 0) pick(i); }
     }
   }
@@ -174,6 +183,7 @@ const CakeMap = (() => {
     const doneCount = LEVELS.filter((l, i) => done(i)).length;
     ink(ctx, 'A D / ← →  wybór      Spacja - wejdź', W / 2, 162, '#7a3a5a');
     button(ctx, RESET_BTN, 'R - zacznij od nowa', '#7a3a5a');
+    button(ctx, SHOP_BTN, 'K - Sklep', '#3a5a8a');
     drawText(ctx, 'Świeczki ' + doneCount + '/' + N, W / 2, 197, 8, '#ffeaa8', 'center');
     drawText(ctx, 'Esc - tytuł', W - 6, 197, 8, '#ccc', 'right');
     if (msgT > 0) drawText(ctx, 'Najpierw odzyskaj poprzednią świeczkę!', W / 2, 51, 8, '#ff7fb0', 'center');
@@ -196,7 +206,7 @@ const CakeMap = (() => {
 
   return {
     open, update, draw, unlocked, done, firstOpen, candleX: cx,
-    RESET_BTN, YES_BTN, NO_BTN,
+    RESET_BTN, SHOP_BTN, YES_BTN, NO_BTN,
     get sel() { return sel; }, set sel(v) { sel = v; },
     get confirm() { return confirm; },
     get active() { return active; },

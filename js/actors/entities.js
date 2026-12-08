@@ -4,6 +4,7 @@ const GRAPPLE_RANGE = 96;
 class Player {
   constructor(id, kind, x, y) {
     this.id = id; this.kind = kind;
+    refreshSkins();
     this.x = x; this.y = y; this.w = 10; this.h = 20;
     this.vx = 0; this.vy = 0; this.facing = 1;
     this.hp = Game.maxHp; this.invuln = 0; this.dead = false; this.respawnT = 0;
@@ -16,7 +17,7 @@ class Player {
     this.tauntT = 0;
   }
 
-  get sprites() { return this.kind === 'curly' ? Sprites.curly : Sprites.prosty; }
+  get sprites() { return skinSprites(this.kind); }
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
 

@@ -6,6 +6,7 @@ const STATES = {
   title: { update: g => g.updateTitle(), draw: (g, ctx) => g.drawTitle(ctx) },
   intro: { update: () => Intro.update(), draw: (g, ctx) => Intro.draw(ctx) },
   cakemap: { update: () => CakeMap.update(), draw: (g, ctx) => CakeMap.draw(ctx) },
+  shop: { update: g => Shop.update(g), draw: (g, ctx) => Shop.draw(ctx) },
   card: { update: () => Card.update(), draw: (g, ctx) => Card.draw(ctx) },
   play: {
     update: g => g.updatePlay(),

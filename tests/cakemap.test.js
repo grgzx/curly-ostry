@@ -184,6 +184,8 @@ test('przepływ: poziom → kartka → mapa → kolejny poziom (1P i 2P)', async
     await g.shot('karta-' + (two ? '2p' : '1p'));
     await g.step(Card_LOCK);
     await g.tap('KeyX');
+    assert.equal(await g.page.evaluate(() => Game.state), 'shop', 'po kartce sklep');
+    await g.tap('Escape');
     assert.equal(await g.page.evaluate(() => Game.state), 'cakemap');
     assert.equal(await sel(g), 'jungle-3', 'zaznaczony następny poziom');
     await g.tap('Space');
