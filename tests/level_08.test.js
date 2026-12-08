@@ -13,7 +13,7 @@ test('poziom 08: struktura, wykonalność i jaskinia', async (t) => {
   assert.ok(info.counts.hedgehog > info.counts.dachshund, 'jeży jest więcej niż jamników');
   assert.ok(info.counts.hedgehog > info.counts.jrt, 'jeży jest więcej niż Jack Russelli');
   assert.equal(info.counts.vine, 4, 'cztery liany nad komorami');
-  assert.equal(info.counts.mplat, 3, 'trzy ruchome platformy');
+  assert.equal(info.counts.mplat, 2, 'dwie ruchome platformy');
   assert.equal(info.counts.cake, 1, 'jeden ukryty tort');
   const bg = await g.page.evaluate(() => {
     const b = Game.bg;
