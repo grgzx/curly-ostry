@@ -15,8 +15,9 @@
 | Poziomy (tabela, tilesety, rozmiary), automaty | §9 |
 | Mini bossy 1–10 i King Kong (poziom 11) | [bossowie.md](bossowie.md) |
 | Podgry i oprawy (wyścig, ortografia, angielski, tabliczka, strzelnica, inwazja, ułamki, kod, kontynenty, wzory, kubizm) | [podgry.md](podgry.md) |
-| Łamigłówki w stylu Boulder Dash / Robbo | [lamiglowki.md](lamiglowki.md) |
-| Monety i sklep ze strojami, święta w grudniu, trudniejsze łamigłówki (v0.6) | [sklep-swieta-lamiglowki.md](sklep-swieta-lamiglowki.md) |
+| Łamigłówki w stylu Boulder Dash / Robbo, ich trudność i zamknięte obejścia | [lamiglowki.md](lamiglowki.md) |
+| Monety i sklep ze strojami (v0.6) | [sklep.md](sklep.md) |
+| Święta w grudniu (v0.6) | [swieta.md](swieta.md) |
 | Mapa-tort, ekrany, intro, HUD, finał | §11 |
 | Pixel art | §12 |
 | Audio | §13 |
@@ -124,6 +125,7 @@ Różnica P1/P2 sprawia, że dwaj gracze nie konkurują o to samo miejsce — Cu
 
 ### Zbieranie
 - **Kawałki tortu na trasie** (w kodzie: `heart`) — podniesienie odnawia 1 kawałek (do aktualnego maksimum, 3–5). Wyglądają jak kawałek tortu, nie jak serce.
+- **Monety** (w kodzie: `coin`) — osobna znajdźka za stroje w sklepie, 20–30 na poziom 1–10, nie liczą się do prezentów. Szczegóły: [sklep.md](sklep.md).
 - **Banany to broń** (pocisk-bumerang), **nie znajdźki** — nie ma ich na trasie ani w liczniku.
 - **Świece (11)** — cel fabularny, po jednej na koniec poziomu.
 - **Prezenty** — ukryte; im więcej zebranych w całej grze, tym mocniejsze fajerwerki w finale (suma z zapisu). Pierwotny plan to 3 × 11 = 33 ukryte prezenty plus 15 za podgry. Dziś (zliczone w uruchomionej grze) poziomy 1–10 mają po kolei 5, 5, 5, 5, 6, 8, 6, 9, 9 i 10 prezentów, czyli 68, a 10 podgier po 5 daje 50 (patrz [podgry.md](podgry.md), „Nagrody za podgry”), razem 118. Docelową liczbę nadal ustalimy przy doszlifowaniu.

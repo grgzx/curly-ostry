@@ -23,7 +23,9 @@ Gra: **Curly Monkey: Akcja u Ostrego**, przeglądarkowa platformówka 2D (1–2 
 | King Kong | `js/actors/boss.js` | `docs/bossowie.md` |
 | Ostry w walkach | `js/actors/ostry.js` | `docs/bossowie.md` |
 | podgra | `js/screens/*.js`, `js/actors/{neon,math,patterns}*.js` | `docs/podgry.md` |
-| łamigłówki (skrzynie, płyty, klucze…) | `js/puzzle/*.js`, `js/gfx/puzzle_art.js` | `docs/lamiglowki.md` |
+| łamigłówki (skrzynie, płyty, klucze…) | `js/puzzle/*.js`, `js/gfx/puzzle_art.js` | `docs/lamiglowki.md` (trudność i obejścia: sekcja v0.6) |
+| monety, portfel, sklep ze strojami | `js/core/wallet.js`, `js/screens/shop.js`, `js/gfx/skins.js`, `js/actors/things.js` (`coin`) | `docs/sklep.md` (podgląd strojów: `K` na tytule albo `?skiny`) |
+| święta w grudniu (śnieg, Mikołaj, choinka, muzyka) | `js/gfx/xmas.js`, `js/core/audio.js` | `docs/swieta.md` |
 | ekrany (tytuł, pauza, game over, intro, mapa-tort, kartki, finał, dotyk) | `js/screens/{title,intro,cakemap,card,finale,touch,states}.js` | `docs/spec.md` §11 |
 | dźwięk i muzyka | `js/core/audio.js` | `docs/spec.md` §13 |
 | tła, kafle, motywy | `js/backgrounds/`, `js/gfx/` | `docs/spec.md` §12 |
