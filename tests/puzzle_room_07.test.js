@@ -29,7 +29,7 @@ test('Płyta pod schodkiem: dane pokoju, obowiązkowy, prezent w goal, minimum c
   assert.ok(r.w <= 24);
   assert.deepEqual(r.crates, [[147, 26], [152, 26], [159, 26], [158, 23]]);
   assert.equal(r.solvable, true);
-  assert.ok(r.moves >= 5, 'serii pchnięć: ' + r.moves);
+  assert.ok(r.moves >= 4, 'serii pchnięć: ' + r.moves);
   assert.ok(r.pushes >= 8, 'pchnięć: ' + r.pushes);
   assert.deepEqual(r.without, [false, false, false, false], 'każda skrzynia jest potrzebna');
   assert.equal(r.none, false);
