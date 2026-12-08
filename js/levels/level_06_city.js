@@ -56,10 +56,20 @@ defineLevel({
     L.add('mplat', 211, 19, { w: 4, axis: 'x', range: 7, speed: 0.8, skin: 'gondola' });
     L.add('mplat', 242, 21, { w: 3, axis: 'y', range: 5, speed: 0.65 });
 
-    // Room 'most' (249-266): a 6-tile gap (254-259) with a bridge; the lever on the far edge answers to the banana.
-    L.add('puzzle', 249, 12, { id: 'most', w: 18, h: 4, goal: { x: 262, y: 12, w: 5, h: 4 }, main: true });
+    // Room 'most' (249-272): a 6-tile gap (254-259) with a bridge under a 2-tile tunnel; the lever on the far edge answers to the banana.
+    // Beyond it, under a closed roof: crates 261 and 263 go onto plates 267 and 266 (they can only be pushed one after the other),
+    // which open gates 270 and 268 around the 3-high wall (269); the crates must be pushed in turn, the later one goes furthest.
+    for (let x = 252; x <= 272; x++) for (let y = 0; y <= (x <= 259 ? 12 : 9); y++) L.set(x, y, '#'); // building: low roof over the gap (no jump, no balloon), high over the far side
+    L.wall(269, 12, 14); // wall
+    L.add('puzzle', 249, 10, { id: 'most', w: 24, h: 6, goal: { x: 271, y: 10, w: 2, h: 5 }, main: true });
     L.add('bridge', 254, 15, { w: 6, id: 'most' });
     L.add('lever', 260, 14, { id: 'dzwignia', target: 'most' });
+    L.add('crate', 261, 14);
+    L.add('crate', 263, 14);
+    L.add('plate', 266, 14, { color: 'b' });
+    L.add('plate', 267, 14, { color: 'a' });
+    L.add('gate', 270, 10, { h: 5, color: 'a' });
+    L.add('gate', 268, 10, { h: 5, color: 'b' });
 
     L.add('coaster', 204, 16);
     L.add('ferris', 216, 20);

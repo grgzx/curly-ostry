@@ -58,7 +58,7 @@ defineLevel({
     L.add('heart', 65, 25);
     L.add('heart', 93, 21);
     L.add('heart', 123, 23);
-    L.add('heart', 149, 26);
+    L.add('heart', 145, 26);
     L.add('heart', 183, 18);
     L.add('heart', 207, 20);
     L.add('gift', 42, 23);
@@ -66,19 +66,20 @@ defineLevel({
     L.add('gift', 78, 23);
     L.add('gift', 136, 21);
     L.add('gift', 194, 16);
-    // Mandatory room 'schodek2' (150-166, under a closed roof; the only way on is through it and out at the right end).
-    // Crate 1 -> plate A next to the 3-high block (also a step up onto it); crate 2 is pushed off the block onto plate B.
-    // Gates a and b (in series) guard the gift and the exit.
-    L.plat(150, 20, 17, '#');
+    // Mandatory room 'schodek2' (146-166, under a closed roof): gate a (plate 148) and gate b (plate 150) in series, then a 4-high wall (162-163).
+    // Crates 147 and 152 serve the plates; the shelf (157-160, low ceiling above it) crate and crate 159 must be stacked against the wall.
+    L.plat(146, 20, 21, '#'); // roof
+    L.plat(157, 21, 4, '#'); // low ceiling over the shelf
+    L.plat(157, 24, 4, '#'); // shelf 157-160
+    L.set(155, 26, '#'); // step to the shelf
+    for (let x = 162; x <= 163; x++) L.wall(x, 23, 26); // wall
     L.wall(166, 21, 23); // exit at 166 rows 24-26 leads out to the stairs 168+
-    L.wall(157, 24, 26); L.wall(158, 24, 26);
-    L.add('puzzle', 150, 21, { id: 'schodek2', w: 17, h: 6, goal: { x: 164, y: 22, w: 2, h: 5 }, main: true });
-    L.add('crate', 154, 26);
-    L.add('crate', 158, 23);
-    L.add('plate', 156, 26, { color: 'a' });
-    L.add('plate', 159, 26, { color: 'b' });
-    L.add('gate', 162, 22, { h: 5, color: 'a' });
-    L.add('gate', 163, 22, { h: 5, color: 'b' });
+    L.add('puzzle', 146, 21, { id: 'schodek2', w: 21, h: 6, goal: { x: 164, y: 21, w: 3, h: 6 }, main: true });
+    for (const [x, y] of [[147, 26], [152, 26], [159, 26], [158, 23]]) L.add('crate', x, y);
+    L.add('plate', 148, 26, { color: 'a' });
+    L.add('plate', 150, 26, { color: 'b' });
+    L.add('gate', 151, 21, { h: 6, color: 'a' });
+    L.add('gate', 154, 21, { h: 6, color: 'b' });
     L.add('gift', 165, 26);
     L.add('cake', 112, 28); // ukryty na balkonie pod trasą ruchomej platformy
     L.add('balloon', 94, 21);
