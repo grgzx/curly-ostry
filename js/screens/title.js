@@ -1,4 +1,4 @@
-// Ekran tytułowy, menu wyboru graczy, ukryty start (L + poziom + 1/2), pauza oraz ekrany końca poziomu i game over.
+// Ekran tytułowy, menu wyboru graczy, ukryty start (L + poziom + 1/2), przymierzalnia strojów (K), pauza oraz ekrany końca poziomu i game over.
 // Dołączany do obiektu Game przez Object.assign w js/game.js (metody używają this jako Game).
 const TitleScreen = {
   updateTitle() {
@@ -41,6 +41,7 @@ const TitleScreen = {
     const hit = i => Engine.keyHit(keys[i]) || Engine.keyHit(alt[i]);
     if (m.hidden === null) {
       if (Engine.keyHit('KeyL')) { m.hidden = 'level'; Audio_.play('checkpoint'); return true; }
+      if (Engine.keyHit('KeyK')) { Wallet.setUnlockAll(true); Audio_.play('checkpoint'); Shop.open(this, () => { this.state = 'title'; }); return true; }
       return false;
     }
     if (Engine.keyHit('Escape')) { m.hidden = null; return true; }

@@ -143,6 +143,7 @@ const Shop = (() => {
     drawText(ctx, 'A D / ← →  wybór      Spacja/Enter - kup lub załóż', W / 2, 156, 8, '#ffeaa8', 'center');
     drawText(ctx, 'Tab - zmiana małpy (teraz: ' + NAMES[kind()] + ')   Esc - dalej', W / 2, 167, 8, '#ffeaa8', 'center');
     if (game && game.twoPlayers) drawText(ctx, '2P: kropka zakłada strój Prostemu', W / 2, 177, 8, '#9fe0ff', 'center');
+    if (Wallet.unlockAll) drawText(ctx, 'TRYB TESTOWY: wszystkie stroje odblokowane', W / 2, 187, 8, '#7fff9a', 'center');
     if (msgT > 0) drawText(ctx, msg, W / 2, 41, 8, msg.startsWith('Brakuje') ? '#ff7fb0' : '#7fff9a', 'center');
     button(ctx, WHO_BTN, 'Zakładasz: ' + NAMES[kind()], '#3a5a8a');
     button(ctx, NEXT_BTN, 'Dalej', '#7a3a5a');

@@ -32,6 +32,7 @@ Trzy nowe funkcje z decyzjami Głównego Testera. Indeks: [spec.md](spec.md). Rz
 - Sklep dostępny jest też z **mapy-tortu** (klawisz `K` lub przycisk „Sklep”), żeby można było wrócić do zakupów później. **Założenie.**
 - Wyjście do mapy-tortu przez `CakeMap.open(game, levelIndex + 1)` (jak dotąd po kartce).
 - Kod: `js/screens/shop.js` (stan `shop` w `js/screens/states.js`), rysowanie skinów w `js/gfx/skins.js`, logika portfela w `js/core/wallet.js`. Nowe pliki wpisujemy w `js/files.js`.
+- **Przymierzalnia (tryb testowy):** na ekranie tytułowym klawisz `K` otwiera sklep z odblokowanymi wszystkimi strojami (bez monet, bez zapisu zakupów; w sklepie widać napis „TRYB TESTOWY”). To samo daje adres z `?skiny` (też na telefonie). Tryb trwa do odświeżenia strony i działa w grze, więc stroje można obejrzeć w poziomie. Założony strój zapisuje się w `look`, ale bez zakupu po wyjściu z trybu wraca klasyczny. Test: `tests/shop_tester.test.js`.
 - Testy: `tests/shop.test.js` (zakup, brak środków, zapis, założenie per małpa, 2P, dotyk), `tests/coins.test.js` (zbieranie, drop z wrogów, bonus, brak farmienia, brak monet na bossie), test sprite'ów (każdy strój ma pełny komplet klatek, bez wyjątku przy rysowaniu).
 
 ## 2. Święta w grudniu

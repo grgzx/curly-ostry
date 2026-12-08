@@ -14,9 +14,14 @@ const Wallet = (() => {
 
   const find = id => SKINS.find(s => s.id === id);
 
+  // Tester mode: every outfit counts as owned (in memory only, never saved).
+  let unlockAll = typeof location !== 'undefined' && /[?&]skiny(&|=|$)/.test(location.search || '');
+  function setUnlockAll(v) { unlockAll = !!v; }
+
   function balance() { return Math.max(0, Math.floor(Save.read().coins || 0)); }
 
   function owned() {
+    if (unlockAll) return SKINS.map(s => s.id);
     const list = Save.read().skins;
     const set = new Set(Array.isArray(list) ? list.filter(find) : []);
     set.add('classic');
@@ -76,5 +81,5 @@ const Wallet = (() => {
     return { earned, total };
   }
 
-  return { SKINS, KINDS, LEVEL_BONUS_PER_HP, find, balance, owned, has, equipped, equip, buy, add, levelBonus, settle };
+  return { get unlockAll() { return unlockAll; }, setUnlockAll, SKINS, KINDS, LEVEL_BONUS_PER_HP, find, balance, owned, has, equipped, equip, buy, add, levelBonus, settle };
 })();
