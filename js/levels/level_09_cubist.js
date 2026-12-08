@@ -122,8 +122,12 @@ defineLevel({
     for (let x = 90; x <= 105; x++) L.set(x, 21, '#');
     L.wall(105, 0, 24);
     L.add('crate', 88, 27); L.add('crate', 86, 27);
-    L.add('gift', 100, 27);
-    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 97, y: 22, w: 8, h: 6 }, main: true });
+    // The far bank is closed by a tough crack plug (103, under the ceiling): barrel 99 is pushed to 102, the player steps back to 99 and throws a banana.
+    L.wall(103, 22, 24);
+    L.add('crack', 103, 25, { w: 1, h: 3, tough: true });
+    L.add('barrel', 99, 27);
+    L.add('gift', 104, 27);
+    L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 104, y: 22, w: 1, h: 6 }, main: true });
 
     // Main-route room "Slizg do plyty" (x 229-249): a rock curtain with a tough crack plug (232, rows 22-23) closes the chamber; barrel 229 is pushed to 231 and blown up from 228.
     // Then the floor 233-244 is ice: the crates (235, 237, 240) slide right until they hit something. Three gates (245-247) are closed by plates 244 (gate 245), 243 (gate 246), 242 (gate 247):

@@ -157,7 +157,7 @@ test('Tratwa: dane pokoju (trasa główna, 7 kafli wody, prezent w goal, checkpo
     let water = 0;
     for (let x = room.x; x < room.x + room.w; x++) if (L.water(x, 28)) water++;
     return {
-      main: room.main, w: room.w, crates: room.crates.map(c => [c.tx, c.ty]), water, gift: !!gift,
+      main: room.main, w: room.w, crates: room.crates.map(c => [c.kind, c.tx, c.ty]), water, gift: !!gift, plug: room.blastCracks.map(c => [c.tx, c.ty, c.tough]),
       noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room)),
       nearCp: cps.filter(x => x < room.x).pop(), roomX: room.x,
       enemies: L.things.filter(x => ENEMY_DEFS[x.type] && Math.round(x.x / TS) >= room.x && Math.round(x.x / TS) < room.x + room.w).length,
@@ -166,6 +166,8 @@ test('Tratwa: dane pokoju (trasa główna, 7 kafli wody, prezent w goal, checkpo
   assert.equal(r.main, true);
   assert.ok(r.w <= 24);
   assert.equal(r.water, 7);
+  assert.deepEqual(r.crates, [['crate', 88, 27], ['crate', 86, 27], ['barrel', 99, 27]]);
+  assert.deepEqual(r.plug, [[103, 25, true], [103, 26, true], [103, 27, true]]);
   assert.ok(r.gift);
   assert.equal(r.noDetect, true);
   assert.ok(r.roomX - r.nearCp <= 12, 'checkpoint: ' + (r.roomX - r.nearCp));
@@ -176,7 +178,7 @@ test('Tratwa: dane pokoju (trasa główna, 7 kafli wody, prezent w goal, checkpo
 test('Tratwa: fizycznie: bez skrzyń nie da się przejść, dwie skrzynie w wodzie i banany dają przeprawę do prezentu', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
-    const [c1, c2] = T.crates('tratwa'), p = T.p(), room = T.room('tratwa'), out = {};
+    const [c1, c2, barrel] = T.crates('tratwa'), p = T.p(), room = T.room('tratwa'), out = {};
     // 1. sam skok z brzegu nie wystarcza
     T.put(89, 27); T.hold('right'); T.hold('jump');
     for (let f = 0; f < 70; f++) { T.step(1); if (f === 20) T.rel('jump'); }
@@ -205,15 +207,28 @@ test('Tratwa: fizycznie: bez skrzyń nie da się przejść, dwie skrzynie w wodz
       T.step(1);
     }
     T.rel('right'); T.rel('jump');
-    out.solved = room.solved;
+    out.solvedEarly = room.solved;
+    // 6) far bank: barrel 99 -> 102 against the plug, back to 99, banana, through the gap to the gift
     out.px = Math.floor(p.x / TS);
+    T.put(98, 27);
+    T.walk('right', () => barrel.tx === 102 && barrel.state === 'rest', 300);
+    T.walk('left', () => Math.floor(p.cx / TS) <= 99, 100);
+    T.hold('right'); T.step(2); T.rel('right'); T.step(2);
+    p.hp = 3; T.tap('throw', 2); T.step(90);
+    out.hp = p.hp; out.plug = room.blastCracks.filter(c => !c.broken).length;
+    T.walk('right', () => room.solved, 300);
+    out.solved = room.solved;
     return out;
   });
   assert.equal(r.jumpAlone, false, 'skok bez skrzyń nie przeskakuje 7 kafli');
   assert.deepEqual(r.c1, [90, 27, 'rest'], 'skrzynia pływa w komórce nad wodą');
   assert.deepEqual(r.c1b, [94, 27, 'rest'], 'banany przesunęły skrzynię na 94');
   assert.deepEqual(r.c2, [90, 27]);
-  assert.equal(r.solved, true, 'prezent osiągnięty: ' + r.px);
+  assert.equal(r.solvedEarly, false, 'sama przeprawa nie kończy pokoju');
+  assert.ok(r.px >= 97, 'prawy brzeg: ' + r.px);
+  assert.equal(r.hp, 3);
+  assert.equal(r.plug, 0);
+  assert.equal(r.solved, true, 'prezent osiągnięty');
   await g.shot('puzzle-room-09b');
   assert.deepEqual(g.errors, []);
 });
@@ -222,8 +237,8 @@ test('Ślizg i Tratwa: nie do ominięcia: brute-force skoków z każdego miejsca
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const out = {};
-    // tratwa: all standing cells from the cellar entrance region and the shards above (x 60..104; the far bank itself is the goal, skipped), bound = mplat 106
-    out.tratwa = T.brute('tratwa', 60, 104, 106, (x, y) => x >= 97 && y >= 22);
+    // tratwa: all standing cells from the cellar entrance region and the shards above (x 60..104; the far bank itself is the goal, skipped), bound = the exit 105 behind the plug
+    out.tratwa = T.brute('tratwa', 60, 104, 105, (x, y) => x >= 97 && y >= 22);
     // slizg: the cells before the chamber and inside it (also with the plug blown up), bound = past the gates (goal x 248)
     out.slizg = T.brute('slizg', 215, 244, 248);
     for (const cr of T.room('slizg').blastCracks) { cr.broken = true; Game.level.set(cr.tx, cr.ty, '.'); }
