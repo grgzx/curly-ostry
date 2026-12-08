@@ -88,6 +88,7 @@ const ANALYZE = () => {
   // rzeczy: w granicach, nie wmurowane, osiągalne (stojąc albo w locie)
   const reach = {};
   const giftIdx = new Map();
+  const coinIdx = new Map();
   for (const t of L.things) {
     const tx = Math.round(t.x / TS), ty = Math.round(t.y / TS);
     if (t.x < 0 || t.y < 0 || t.x >= L.w * TS - 12 || t.y >= L.h * TS - 14) {
@@ -125,6 +126,7 @@ const ANALYZE = () => {
     let key = t.type;
     if (t.type === 'checkpoint') key += t.n;
     if (t.type === 'gift') { giftIdx.set(t, giftIdx.size); key += giftIdx.get(t); }
+    if (t.type === 'coin') { coinIdx.set(t, coinIdx.size); key += coinIdx.get(t); }
     reach[key] = hit;
   }
 

@@ -24,6 +24,9 @@ const Game = {
   overT: 0,
   result: null,
   gifts: 0,
+  coins: 0,
+  respawns: 0,
+  coinResult: null,
   checkpointX: null,
   paused: false,
   miniT: 0,
@@ -72,7 +75,7 @@ const Game = {
     this.bg = this.bgCache[ts];
     this.bgKey = ts;
     this.twoPlayers = twoPlayers;
-    this.time = 0; this.deadT = 0; this.gifts = 0; this.cakeGot = false; this.result = null;
+    this.time = 0; this.deadT = 0; this.gifts = 0; this.coins = 0; this.respawns = 0; this.coinResult = null; this.cakeGot = false; this.result = null;
     this.checkpointX = null;
     this.enemies = []; this.shots = []; this.boomerangs = []; this.fx = [];
     const s = this.level.start;
@@ -102,13 +105,13 @@ const Game = {
   },
 
   retryStart() {
-    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, time: this.time, taken: this.level.things.map(t => t.taken) };
+    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, coins: this.coins, respawns: this.respawns, time: this.time, taken: this.level.things.map(t => t.taken) };
     this.start(this.levelIndex, this.twoPlayers, keep.cx === null ? null : this.puzState);
     if (keep.cx === null) return;
     this.maxHp = keep.maxHp; this.cakeGot = keep.cakeGot;
     for (const p of this.players) p.hp = this.maxHp;
     this.checkpointX = keep.cx; this.checkpointY = keep.cy;
-    this.gifts = keep.gifts; this.time = keep.time;
+    this.gifts = keep.gifts; this.coins = keep.coins; this.respawns = keep.respawns + 1; this.time = keep.time;
     this.level.things.forEach((t, i) => { if (keep.taken[i]) t.taken = true; });
     for (const p of this.players) { p.x = keep.cx; p.y = keep.cy; p.invuln = 120; }
     Camera.x = Math.max(0, Math.min(this.level.w * TS - W, keep.cx - W / 2));
@@ -123,6 +126,7 @@ const Game = {
     else if (fromFall && p.safeX !== undefined) { x = p.safeX; y = p.safeY - 4; }
     else if (this.checkpointX !== null) { x = this.checkpointX; y = this.checkpointY; }
     else { x = this.level.start.x * TS; y = this.level.start.y * TS; }
+    this.respawns++;
     p.x = x; p.y = y; p.vx = 0; p.vy = 0;
     if (p.dead) p.hp = Game.maxHp;
     p.dead = false; p.invuln = 120; p.hook = null;
@@ -397,8 +401,27 @@ const Game = {
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '.' + String(c).padStart(2, '0');
   },
 
+  // Coins pop out of a defeated enemy and fall to the ground (level 11 has none).
+  dropCoins(x, y, n) {
+    if (this.level.boss) return;
+    for (let i = 0; i < n; i++) {
+      const spread = n > 1 ? (i - (n - 1) / 2) * 0.8 : (Engine.rand() - 0.5) * 1.2;
+      this.level.things.push({ type: 'coin', x: x - 8, y: y - 8, vx: spread, vy: -2.6 - (i % 2) * 0.8, drop: true, grace: 14, taken: false });
+    }
+  },
+
+  settleCoins() {
+    const alive = this.players.filter(p => !p.dead);
+    const minHp = Math.min(...(alive.length ? alive : this.players).map(p => p.hp));
+    const bonus = Wallet.levelBonus(minHp, this.respawns);
+    const r = Wallet.settle(this.level.id, this.coins, bonus);
+    this.coinResult = { collected: this.coins, bonus, total: r.total, earned: r.earned, balance: Wallet.balance() };
+    if (bonus > 0) Audio_.play('coinbonus');
+  },
+
   killEnemy(e) {
     e.dead = true;
+    if (!e.helper && Engine.rand() < 1 / 3) this.dropCoins(e.x + e.w / 2, e.y + e.h / 2, 1);
     this.spawnFx('conf', e.x + e.w / 2, e.y);
     Audio_.play('stomp');
   },
@@ -454,6 +477,7 @@ const Game = {
     drawText(ctx, 'Poziom ' + (this.levelIndex + 1) + '/' + LEVELS.length + '  Świeczki ' + candles + '/' + LEVELS.length, W - 4, 16, 8, '#ffeaa8', 'right');
     if (this.miniboss) this.miniboss.drawHUD(ctx, this);
     drawText(ctx, 'Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), 4, 16, 8, '#ffd23f');
+    if (!this.level.boss) drawCoinHUD(ctx, this.coins, 84, 16);
     MathGates.drawHUD(ctx, this);
     Neon.drawHUD(ctx, this);
     Puzzle.drawHud(ctx, this);

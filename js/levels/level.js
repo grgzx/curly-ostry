@@ -2,7 +2,7 @@ const ROWS = 14;
 
 class Level {
   constructor(def) {
-    const { build, things, grid, ...flags } = def;
+    const { build, coins, things, grid, ...flags } = def;
     Object.assign(this, flags);
     this.h = def.h || ROWS;
     this.boss = !!def.boss;
@@ -12,6 +12,7 @@ class Level {
     this.things = [];
     this.start = def.start || { x: 2, y: 8 };
     build(this);
+    if (def.coins) def.coins(this);
   }
   set(x, y, ch) { if (x >= 0 && x < this.w && y >= 0 && y < this.h) this.grid[y][x] = ch; }
   get(x, y) {
