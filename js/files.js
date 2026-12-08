@@ -9,6 +9,7 @@ var GAME_FILES = [
   'js/gfx/puzzle_art.js',
   'js/levels/level.js',
   'js/gfx/render.js',
+  'js/gfx/xmas.js',
   'js/gfx/world.js',
   'js/gfx/themes.js',
   'js/backgrounds/bg_beach.js',

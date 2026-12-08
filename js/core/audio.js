@@ -50,6 +50,7 @@ const Audio_ = (() => {
     puff: () => tone(900, 0.18, 'triangle', 0.06, 200),
     respawn: () => tone(300, 0.25, 'triangle', 0.07, 900),
     cheer: () => { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i > 5 ? 0.35 : 0.11, 'square', 0.06, null, i * 0.09)); tone(262, 0.5, 'triangle', 0.08); },
+    bells: () => { [2093, 2637, 3136, 2637].forEach((f, i) => { tone(f, 0.22, 'sine', 0.04, null, i * 0.07); tone(f * 2, 0.1, 'triangle', 0.012, null, i * 0.07); }); },
     ding: () => { tone(1568, 0.12, 'triangle', 0.07); tone(2352, 0.18, 'sine', 0.05, null, 0.04); },
   };
 
@@ -69,6 +70,16 @@ const Audio_ = (() => {
     city: { bpm: 156, shift: -2, wave: 'square', arp: ARP.map(a => a.slice().reverse()) },
     cave: { bpm: 120, shift: -5, wave: 'square', arp: [[0, 7, 12], [0, 7, 12], [0, 7, 12], [0, 7, 12]] },
     tower: { bpm: 140, shift: 3, wave: 'square', arp: [[0, 7, 12], [0, 7, 12], [0, 7, 12], [0, 7, 12]] },
+    // December event: traditional "Jingle Bells" refrain (public domain) with its own lead line and chord roots.
+    xmas: {
+      bpm: 132, shift: 0, wave: 'square', arp: ARP.map(() => [0, 4, 7]), roots: [48, 43, 48, 48], arpOff: [0, -5, 0, 0],
+      lead: [
+        [76, 0, 0, 0, 76, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0],
+        [76, 0, 0, 0, 76, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0],
+        [76, 0, 0, 0, 79, 0, 0, 0, 72, 0, 0, 0, 74, 0, 0, 0],
+        [76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      ],
+    },
   };
   // i = krok w takcie (0..15); wartość [półtony od pierwiastka akordu, długość w krokach]
   const MOTIFS = {
@@ -128,10 +139,11 @@ const Audio_ = (() => {
   function playStep(n, t0) {
     const bar = Math.floor(n / 16) % 4, i = n % 16;
     const w = WORLDS[scene.world], sh = w.shift, dens = densityOf(scene.k);
-    const lead = LEAD[bar][i];
-    if (lead) voice(hz(lead + sh), t0, stepS * 1.7, w.wave, 0.05);
-    if (i % 2 === 0) voice(hz(ROOTS[bar] + sh + (i % 4 === 2 ? 12 : 0)), t0, stepS * 1.6, 'triangle', 0.16);
-    if (i % 2 === 1) voice(hz(60 + sh + w.arp[bar][((i - 1) / 2) % 3] + [0, -3, -7, -5][bar]), t0, stepS * 0.9, 'square', 0.018);
+    const roots = w.roots || ROOTS, off = (w.arpOff || [0, -3, -7, -5])[bar];
+    const lead = (w.lead || LEAD)[bar][i];
+    if (lead) voice(hz(lead + sh), t0, stepS * (w.lead ? 3.2 : 1.7), w.wave, 0.05);
+    if (i % 2 === 0) voice(hz(roots[bar] + sh + (i % 4 === 2 ? 12 : 0)), t0, stepS * 1.6, 'triangle', 0.16);
+    if (i % 2 === 1) voice(hz(60 + sh + w.arp[bar][((i - 1) / 2) % 3] + off), t0, stepS * 0.9, 'square', 0.018);
     if (i % 8 === 0 || i === 6 || i === 14) {
       const k = ac.createOscillator(), g = ac.createGain();
       k.frequency.setValueAtTime(160, t0); k.frequency.exponentialRampToValueAtTime(40, t0 + 0.1);
@@ -141,14 +153,14 @@ const Audio_ = (() => {
     if (i === 4 || i === 12) noise(t0, 0.1, 0.12, 1200);
     else if (i % 2 === 0) noise(t0, 0.03, 0.04, 7000);
     if (dens >= 1 && i % 2 === 1) noise(t0, 0.025, 0.025, 8000);
-    if (dens >= 2 && i % 2 === 0) voice(hz(72 + sh + w.arp[bar][(i / 2) % 3] + [0, -3, -7, -5][bar]), t0, stepS * 0.7, 'square', 0.012);
+    if (dens >= 2 && i % 2 === 0) voice(hz(72 + sh + w.arp[bar][(i / 2) % 3] + off), t0, stepS * 0.7, 'square', 0.012);
     if (dens >= 3) {
       if (i === 10) noise(t0, 0.07, 0.06, 2000);
-      if (i % 4 === 3) voice(hz(ROOTS[bar] + sh - 12), t0, stepS * 0.8, 'triangle', 0.05);
+      if (i % 4 === 3) voice(hz(roots[bar] + sh - 12), t0, stepS * 0.8, 'triangle', 0.05);
     }
     for (const type of scene.motifs) {
       const m = motifNote(type, i);
-      if (m) voice(hz(ROOTS[bar] + sh + m[0]), t0, stepS * m[1], MOTIFS[type].wave, MOTIFS[type].vol);
+      if (m) voice(hz(roots[bar] + sh + m[0]), t0, stepS * m[1], MOTIFS[type].wave, MOTIFS[type].vol);
     }
   }
 
