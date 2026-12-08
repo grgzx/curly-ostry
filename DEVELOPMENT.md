@@ -85,6 +85,7 @@ Pełna tabela wszystkich pozycji (w tym 45 pozycji ukończonych `✔`): [docs/st
 | Mapa-tort (`cakemap.js`) i kartki między poziomami (`card.js`) | ◐ | testy w `cakemap.test.js`; wygląd, dotyk i teksty kartek do oceny |
 | Tryb dotyku (`js/screens/touch.js`, tylko 1P) | ◐ | 12 testów w `tests/touch.test.js`; niesprawdzone na prawdziwym telefonie |
 | Łamigłówki Robbo / Boulder Dash (15 pokoi na poz. 3–10, `js/puzzle/`) | ◐ | etapy 1–4 + podpowiedź o R zrobione; zostaje zapis `lv[id].puz`, blokada kamery w pokoju, skrzynia na ruchomej platformie |
+| Monety, sklep ze strojami, święta w grudniu, trudniejsze łamigłówki (v0.6) | ◐ | kod i testy gotowe ([sklep](docs/sklep.md), [święta](docs/swieta.md)); wygląd strojów i Mikołaja, dźwięk, osiągalność monet i trudność pokoi niesprawdzone ręcznie |
 | Podgry (10 podgier, po 5 prezentów, wejście `↓` / `S`) | ◐ | wszystkie 10 działa i ma testy; do oceny trudności i wyglądu przez testera |
 | Testy na tablecie i telefonie, balans trudności | ○ | |
 

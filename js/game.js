@@ -370,9 +370,10 @@ const Game = {
     const mute = Audio_.isMuted();
     const keep = Save.read();
     Save.reset();
-    Save.update(s => {
+    const kept = ['coins', 'coinsEarned', 'skins', 'look'].filter(k => keep[k] !== undefined);
+    if (mute || kept.length) Save.update(s => {
       if (mute) s.mute = true;
-      for (const k of ['coins', 'coinsEarned', 'skins', 'look']) if (keep[k] !== undefined) s[k] = keep[k];
+      for (const k of kept) s[k] = keep[k];
     });
     this.maxHp = 3;
     this.confirmReset = false;

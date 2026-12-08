@@ -1,4 +1,4 @@
-var GAME_VERSION = 78;
+var GAME_VERSION = 79;
 var GAME_FILES = [
   'js/core/engine.js',
   'js/core/save.js',
