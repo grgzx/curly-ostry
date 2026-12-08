@@ -55,8 +55,7 @@ defineLevel({
     L.spikes(83, 84, 20);
     L.spikes(108, 109, 23);
     L.spikes(116, 117, 23);
-    L.spikes(188, 188, 21);
-    L.spikes(203, 204, 17);
+        L.spikes(203, 204, 17);
     L.spikes(213, 214, 17);
     L.spikes(232, 233, 19);
     L.spikes(253, 253, 19);
@@ -111,8 +110,9 @@ defineLevel({
     for (const x of [239, 244, 249]) { L.wall(x, 0, 16); L.add('crack', x, 17, { w: 1, h: 3, tough: true }); }
     for (const x of [237, 241, 246]) L.add('barrel', x, 19);
     L.add('puzzle', 236, 12, { id: 'wysadzanie', w: 15, h: 8, goal: { x: 250, y: 12, w: 1, h: 8 }, main: true });
-    // Main-route room "Glaz na plyte" (x 164-187): five moves. 1) barrel 165 -> 167 and a banana break the plug 169; 2) dig the dirt (174-175), the boulder
-    // drops onto plate a in the shaft (175) and opens gate a (178); 3) crate 180 onto plate b (182) opens gate b (183); 4) crate 184 onto plate c (185) opens gate c (186).
+    // Main-route room "Glaz na plyte" (x 165-188): five moves. 1) barrel 165 -> 167 and a banana break the plug 169; 2) dig the dirt (174-175), the boulder
+    // drops onto plate a in the shaft (175) and opens gate a (178); 3) crate 179 onto plate b (181) opens gate b (183); 4) crate 184 onto plate c (185) opens gate c (187).
+    // A plate is never next to its gate (a monkey running off the plate would be inside the gate cell before it closes).
     for (let x = 170; x <= 174; x++) { L.set(x, 22, '.'); L.set(x, 23, 'G'); }
     L.set(175, 23, '.'); L.set(175, 24, '.');
     L.wall(169, 0, 19);
@@ -123,15 +123,15 @@ defineLevel({
     L.add('plate', 175, 24, { color: 'a' });
     L.wall(178, 0, 18);
     L.add('gate', 178, 19, { h: 3, color: 'a' });
-    L.add('crate', 180, 21);
-    L.add('plate', 182, 21, { color: 'b' });
+    L.add('crate', 179, 21);
+    L.add('plate', 181, 21, { color: 'b' });
     L.wall(183, 0, 18);
     L.add('gate', 183, 19, { h: 3, color: 'b' });
     L.add('crate', 184, 21);
     L.add('plate', 185, 21, { color: 'c' });
-    L.wall(186, 0, 18);
-    L.add('gate', 186, 19, { h: 3, color: 'c' });
-    L.add('puzzle', 164, 15, { id: 'glaz', w: 24, h: 12, goal: { x: 187, y: 18, w: 1, h: 4 }, main: true });
+    L.wall(187, 0, 18);
+    L.add('gate', 187, 19, { h: 3, color: 'c' });
+    L.add('puzzle', 165, 15, { id: 'glaz', w: 24, h: 12, goal: { x: 188, y: 18, w: 1, h: 4 }, main: true });
     L.add('arena', 254, 19, { boss: 'nietoperz' });
     L.add('candle', 275, 19);
   },
