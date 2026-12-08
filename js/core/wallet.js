@@ -1,7 +1,7 @@
-// Portfel i garderoba: monety, kupione stroje i stroje założone. Dane w zapisie (Save), bez stanu w pamięci.
-// Monety z poziomu trafiają do portfela dopiero po jego ukończeniu (Wallet.settle), jak prezenty.
+// Wallet and wardrobe: coins, bought outfits and worn outfits. All data lives in the save, no in-memory state.
+// Coins from a level reach the wallet only after the level is finished (Wallet.settle), like gifts.
 const Wallet = (() => {
-  // Cztery stroje, wspólne dla obu małp (kupiony strój odblokowuje się dla Curly'ego i Prostego).
+  // Outfits are shared by both monkeys (a bought outfit unlocks for Curly and Prosty).
   const SKINS = [
     { id: 'classic', name: 'Klasyczny', price: 0 },
     { id: 'pirate', name: 'Pirat', price: 100 },
@@ -42,7 +42,7 @@ const Wallet = (() => {
     return true;
   }
 
-  // Kupuje strój (zawsze dla obu małp). Zwraca true tylko przy udanym zakupie.
+  // Buys an outfit (for both monkeys). Returns true only on a successful purchase.
   function buy(id) {
     const skin = find(id);
     if (!skin || has(id) || balance() < skin.price) return false;
@@ -59,14 +59,14 @@ const Wallet = (() => {
     return v;
   }
 
-  // Bonus za ukończony poziom: LEVEL_BONUS_PER_HP za każdy kawałek tortu najsłabszego gracza,
-  // tylko gdy nikt nie wrócił do checkpointu (respawns === 0).
+  // Level bonus: LEVEL_BONUS_PER_HP per cake piece of the weakest player,
+  // only when nobody went back to a checkpoint (respawns === 0).
   function levelBonus(minHp, respawns) {
     return respawns > 0 ? 0 : Math.max(0, Math.floor(minHp)) * LEVEL_BONUS_PER_HP;
   }
 
-  // Rozlicza poziom: do portfela idzie tylko to, co ponad dotychczasowy rekord poziomu (brak farmienia przez powtórki).
-  // Zwraca { earned, total } (total = zebrane + bonus z tego przejścia).
+  // Settles a level: only what exceeds the level's previous best goes to the wallet (no farming by replays).
+  // Returns { earned, total } (total = collected + bonus of this run).
   function settle(levelId, collected, bonus) {
     const total = Math.max(0, Math.floor(collected) || 0) + Math.max(0, Math.floor(bonus) || 0);
     let earned = 0;

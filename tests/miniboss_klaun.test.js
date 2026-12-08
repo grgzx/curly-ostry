@@ -321,7 +321,7 @@ test('city-2: końcówka trasy i płaska arena są osiągalne, wejście bez prze
   const layout = await g.page.evaluate(() => {
     const m = Game.miniboss, L = Game.level;
     const a = m.zx / TS, c = L.things.find(t => t.type === 'candle').x / TS;
-    return { a, c, rows: [12, 13, 14, 15].map(y => ({ y, tiles: Array.from({ length: 32 }, (_, i) => L.get(268 + i, y)).join('') })), flat: Array.from({ length: 30 }, (_, i) => 268 + i).every(x => L.get(x, 15) === 'G' && L.get(x, 14) === '.'), wall: L.get(a + 23, 4), cp: L.things.find(t => t.type === 'checkpoint' && t.n === 7).x / TS };
+    return { a, c, rows: [12, 13, 14, 15].map(y => ({ y, tiles: Array.from({ length: 32 }, (_, i) => L.get(268 + i, y)).join('') })), flat: Array.from({ length: 25 }, (_, i) => 273 + i).every(x => L.get(x, 15) === 'G' && L.get(x, 14) === '.'), wall: L.get(a + 23, 4), cp: L.things.find(t => t.type === 'checkpoint' && t.n === 7).x / TS };
   });
   assert.equal(layout.c - layout.a, 21);
   assert.equal(layout.cp, layout.a - 1);

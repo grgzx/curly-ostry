@@ -225,3 +225,48 @@ test('HUD i ekran końca poziomu rysują się bez błędów, poziom 11 bez liczn
   await g.wait(150);
   assert.deepEqual(g.errors, []);
 });
+
+test('wróg po respawnie z checkpointu nie daje monety drugi raz', async t => {
+  const g = await game(t);
+  const r = await g.page.evaluate(() => {
+    const e = Game.enemies.find(x => !x.dead && !x.helper);
+    const key = e.spawnKey;
+    const cp = Game.level.things.find(x => x.type === 'checkpoint');
+    Game.checkpointX = cp.x; Game.checkpointY = cp.y;
+    let first = null;
+    for (let s = 1; s < 200 && first === null; s++) {
+      Game.start(Game.levelIndex, false); Game.checkpointX = null;
+      const en = Game.enemies.find(x => x.spawnKey === key);
+      Engine.seed(s);
+      const before = Game.level.things.filter(x => x.type === 'coin').length;
+      Game.killEnemy(en);
+      if (Game.level.things.filter(x => x.type === 'coin').length > before) first = s;
+    }
+    const en = Game.enemies.find(x => x.spawnKey === key);
+    const set = Game.coinDrops;
+    Game.checkpointX = cp.x; Game.checkpointY = cp.y;
+    Game.retry();
+    const again = Game.enemies.find(x => x.spawnKey === key);
+    Engine.seed(first);
+    const before = Game.level.things.filter(x => x.type === 'coin').length;
+    Game.killEnemy(again);
+    return { first, kept: set.has(key), dropped: Game.level.things.filter(x => x.type === 'coin').length - before };
+  });
+  assert.ok(r.first !== null);
+  assert.equal(r.kept, true);
+  assert.equal(r.dropped, 0);
+});
+
+test('reset zapisu (R, nowa gra) zachowuje monety, stroje i założone stroje', async t => {
+  const g = await game(t);
+  const r = await g.page.evaluate(() => {
+    Save.update(s => { s.coins = 120; s.skins = ['classic', 'pirate']; s.look = { curly: 'pirate' }; s.lv = { 'jungle-2': { done: true } }; });
+    Game.resetProgress();
+    const s = Save.read();
+    return { coins: s.coins, skins: s.skins, look: s.look, lv: s.lv || null };
+  });
+  assert.equal(r.coins, 120);
+  assert.deepEqual(r.skins, ['classic', 'pirate']);
+  assert.deepEqual(r.look, { curly: 'pirate' });
+  assert.equal(r.lv, null);
+});

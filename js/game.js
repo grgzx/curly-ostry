@@ -75,7 +75,7 @@ const Game = {
     this.bg = this.bgCache[ts];
     this.bgKey = ts;
     this.twoPlayers = twoPlayers;
-    this.time = 0; this.deadT = 0; this.gifts = 0; this.coins = 0; this.respawns = 0; this.coinResult = null; this.cakeGot = false; this.result = null;
+    this.time = 0; this.deadT = 0; this.gifts = 0; this.coins = 0; this.coinDrops = new Set(); this.respawns = 0; this.coinResult = null; this.cakeGot = false; this.result = null;
     this.checkpointX = null;
     this.enemies = []; this.shots = []; this.boomerangs = []; this.fx = [];
     const s = this.level.start;
@@ -86,7 +86,7 @@ const Game = {
     this.miniboss = null;
     this.shakeT = 0;
     for (const t of this.level.things) {
-      if (ENEMY_DEFS[t.type]) this.enemies.push(new Enemy(t.type, t.x, t.y));
+      if (ENEMY_DEFS[t.type]) { const en = new Enemy(t.type, t.x, t.y); en.spawnKey = t.type + ':' + t.x + ',' + t.y; this.enemies.push(en); }
       t.taken = false; t.used = false;
       const def = THINGS[t.type];
       if (def && def.init) def.init(this, t);
@@ -105,13 +105,13 @@ const Game = {
   },
 
   retryStart() {
-    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, coins: this.coins, respawns: this.respawns, time: this.time, taken: this.level.things.map(t => t.taken) };
+    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, coins: this.coins, coinDrops: this.coinDrops, respawns: this.respawns, time: this.time, taken: this.level.things.map(t => t.taken) };
     this.start(this.levelIndex, this.twoPlayers, keep.cx === null ? null : this.puzState);
     if (keep.cx === null) return;
     this.maxHp = keep.maxHp; this.cakeGot = keep.cakeGot;
     for (const p of this.players) p.hp = this.maxHp;
     this.checkpointX = keep.cx; this.checkpointY = keep.cy;
-    this.gifts = keep.gifts; this.coins = keep.coins; this.respawns = keep.respawns + 1; this.time = keep.time;
+    this.gifts = keep.gifts; this.coins = keep.coins; this.coinDrops = keep.coinDrops; this.respawns = keep.respawns + 1; this.time = keep.time;
     this.level.things.forEach((t, i) => { if (keep.taken[i]) t.taken = true; });
     for (const p of this.players) { p.x = keep.cx; p.y = keep.cy; p.invuln = 120; }
     Camera.x = Math.max(0, Math.min(this.level.w * TS - W, keep.cx - W / 2));
@@ -368,8 +368,12 @@ const Game = {
 
   resetProgress() {
     const mute = Audio_.isMuted();
+    const keep = Save.read();
     Save.reset();
-    if (mute) Save.update(s => { s.mute = true; });
+    Save.update(s => {
+      if (mute) s.mute = true;
+      for (const k of ['coins', 'coinsEarned', 'skins', 'look']) if (keep[k] !== undefined) s[k] = keep[k];
+    });
     this.maxHp = 3;
     this.confirmReset = false;
     Audio_.play('respawn');
@@ -422,7 +426,10 @@ const Game = {
 
   killEnemy(e) {
     e.dead = true;
-    if (!e.helper && Engine.rand() < 1 / 3) this.dropCoins(e.x + e.w / 2, e.y + e.h / 2, 1);
+    if (!e.helper && !this.level.boss && !(this.coinDrops && this.coinDrops.has(e.spawnKey))) {
+      if (e.spawnKey) this.coinDrops.add(e.spawnKey);
+      if (Engine.rand() < 1 / 3) this.dropCoins(e.x + e.w / 2, e.y + e.h / 2, 1);
+    }
     this.spawnFx('conf', e.x + e.w / 2, e.y);
     Audio_.play('stomp');
   },

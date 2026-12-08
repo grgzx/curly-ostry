@@ -1,4 +1,4 @@
-// December event: snow, Santa's sleigh dropping coins, a lit tree. Visual only, no effect on physics or tiles.
+// December event: snow, Santa's sleigh dropping coins, a lit tree. No effect on physics or tiles; Santa's coins go straight to the wallet.
 const Xmas = (() => {
   const MIN_WAIT = 18000, MAX_WAIT = 28800, DURATION = 3600, RAMP = 240, FADE = 240;
   const SANTA_FROM = 420, SANTA_LEN = 720, COIN_FALL = 50, MAX_FLAKES = 110;
@@ -60,7 +60,7 @@ const Xmas = (() => {
   }
 
   function award(game, v) {
-    if (typeof game.coins === 'number') game.coins += v; else Wallet.add(v);
+    Wallet.add(v);
     st.earned += v;
   }
 
@@ -143,7 +143,7 @@ const Xmas = (() => {
         if (st.clock >= st.due) start();
         return;
       }
-      if (stop) st.t = Math.max(st.t, DURATION - FADE);
+      if (stop && st.t < DURATION - FADE) st.t = DURATION - Math.min(FADE, st.t * FADE / RAMP);
       st.t++;
       if (st.t >= DURATION) return end();
       if (!st.tree && st.t >= 90 && st.t < DURATION / 2 && st.t % 15 === 0) { st.treeTry++; placeTree(game); }

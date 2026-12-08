@@ -29,6 +29,7 @@ async function launch(opts = {}) {
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
   await page.goto(url);
   await page.waitForFunction(() => typeof Game !== 'undefined');
+  if (opts.xmas !== true) await page.evaluate(() => { Xmas.forceMonth = 0; });
   if (opts.skipIntro !== false) await page.evaluate(() => {
     Save.update(s => { s.introSeen = true; });
     const begin = Game.begin.bind(Game);

@@ -1,5 +1,5 @@
-// Stroje małp: nakładki rysowane na gotowych klatkach z Sprites.curly / Sprites.prosty (ten sam rozmiar 20×24, ten sam hitbox).
-// Współrzędne dotyczą klatki zwróconej w prawo (R); wersja L to jej odbicie.
+// Monkey outfits: overlays drawn on the ready frames of Sprites.curly / Sprites.prosty (same 20x24 size, same hitbox).
+// Coordinates refer to the right-facing frame (R); the L version is its mirror.
 const SKIN_FRAMES = ['stand', 'run1', 'run2', 'run3', 'jump'];
 const SKIN_SWING = { stand: 0, run1: 1, run2: 0, run3: -1, jump: 0 };
 
@@ -89,7 +89,7 @@ function buildSkinFrame(id, kind, frame) {
   return c;
 }
 
-// Zestaw klatek stroju dla małpy: { standR, standL, run1R, ... }, budowany przy pierwszym użyciu.
+// Frame set of an outfit for a monkey: { standR, standL, run1R, ... }, built on first use.
 function skinSet(id, kind) {
   if (!Sprites.skin) Sprites.skin = {};
   const all = Sprites.skin[id] || (Sprites.skin[id] = {});
@@ -107,7 +107,7 @@ function skinSet(id, kind) {
 
 const skinLook = {};
 
-// Zapamiętane stroje założone (odświeżane przez refreshSkins), żeby nie czytać zapisu co klatkę.
+// Cached worn outfits (refreshed by refreshSkins) so the save is not read every frame.
 function refreshSkins() {
   for (const k of ['curly', 'prosty']) skinLook[k] = Wallet.equipped(k);
 }

@@ -1,5 +1,5 @@
-// Sklep ze strojami: saldo, siatka 5 strojów, podglądy Curly'ego i Prostego. Otwierany po poziomach 1-10 i z mapy-tortu (K).
-// Shop.open(game, nextFn): nextFn wywołuje się przy zamknięciu (Esc, „Dalej”).
+// Outfit shop: balance, grid of 5 outfits, previews of Curly and Prosty. Opens after levels 1-10 and from the cake map (K).
+// Shop.open(game, nextFn): nextFn runs on close (Esc, "Dalej").
 const Shop = (() => {
   const KINDS = Wallet.KINDS;
   const NAMES = { curly: 'Curly', prosty: 'Prosty' };
@@ -89,9 +89,17 @@ const Shop = (() => {
     drawText(ctx, label, b.x + b.w / 2, b.y + 4, 8, '#fff', 'center');
   }
 
+  // Wallet reads parse the save each call, so draw works from one snapshot per frame.
+  let snap = null;
+  function takeSnap() {
+    snap = { bal: Wallet.balance(), has: {}, eq: {} };
+    for (const sk of Wallet.SKINS) snap.has[sk.id] = Wallet.has(sk.id);
+    for (const q of KINDS) snap.eq[q] = Wallet.equipped(q);
+  }
+
   function drawCell(ctx, i, bob) {
     const skin = Wallet.SKINS[i], x = cellX(i), k = kind();
-    const has = Wallet.has(skin.id), worn = Wallet.equipped(k) === skin.id;
+    const has = snap.has[skin.id], worn = snap.eq[k] === skin.id;
     const sel = i === cur;
     ctx.fillStyle = sel ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.25)';
     ctx.fillRect(x + 2, CELL.y, CELL.w - 4, CELL.h);
@@ -104,14 +112,14 @@ const Shop = (() => {
     let label, col;
     if (worn) { label = 'Założony'; col = '#7fff9a'; }
     else if (has) { label = 'Kupione'; col = '#fff'; }
-    else { label = skin.price + ' monet'; col = Wallet.balance() >= skin.price ? '#ffd23f' : '#ff7fb0'; }
+    else { label = skin.price + ' monet'; col = snap.bal >= skin.price ? '#ffd23f' : '#ff7fb0'; }
     drawText(ctx, label, x + CELL.w / 2, CELL.y + 74, 8, col, 'center');
-    const wearers = KINDS.filter(q => Wallet.equipped(q) === skin.id).map(q => NAMES[q][0]).join(' ');
+    const wearers = KINDS.filter(q => snap.eq[q] === skin.id).map(q => NAMES[q][0]).join(' ');
     if (wearers) drawText(ctx, wearers, x + CELL.w / 2, CELL.y + 86, 8, '#9fe0ff', 'center');
   }
 
   function drawMonkey(ctx, q, x, bob) {
-    const mine = kind() === q, set = skinSet(Wallet.equipped(q), q);
+    const mine = kind() === q, set = skinSet(snap.eq[q], q);
     const img = q === 'curly' ? set.standR : set.standL;
     const pad = footPad(img) * 3;
     ctx.fillStyle = mine ? 'rgba(255,210,63,0.18)' : 'rgba(0,0,0,0.2)';
@@ -123,6 +131,7 @@ const Shop = (() => {
   }
 
   function draw(ctx) {
+    takeSnap();
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#2a1a5a'); g.addColorStop(1, '#5a2a7a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -132,7 +141,7 @@ const Shop = (() => {
     ctx.fillStyle = '#7a4a1a'; ctx.fillRect(0, 184, W, H - 184);
     ctx.fillStyle = '#9a6a2a'; ctx.fillRect(0, 184, W, 2);
     drawText(ctx, 'Sklep ze strojami', W / 2, 6, 16, '#ffd23f', 'center');
-    const bal = String(Wallet.balance());
+    const bal = String(snap.bal);
     const bw = bal.length * 5 + 52;
     coin(ctx, Math.round(W / 2 - bw / 2), 27);
     drawText(ctx, 'Monety: ' + bal, Math.round(W / 2 - bw / 2) + 12, 27, 8, '#fff');

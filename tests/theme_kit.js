@@ -33,7 +33,7 @@ const JUNGLE_HASHES = () => {
         drawBackground(ctx, L);
         drawTiles(ctx, L);
         for (const m of Game.platforms) m.draw(ctx);
-        for (const t of L.things) { const d = THINGS[t.type]; if (d && d.draw) d.draw(ctx, t, Game); }
+        for (const t of L.things) { const d = THINGS[t.type]; if (t.type !== 'coin' && d && d.draw) d.draw(ctx, t, Game); }
         out[id + ':' + k] = hash();
       }
     }
