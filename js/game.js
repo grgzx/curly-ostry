@@ -143,7 +143,7 @@ const Game = {
       }
     }
     return {
-      world: this.level.tileset, enemies,
+      world: Xmas.musicWorld(this) || this.level.tileset, enemies,
       boss: !!(this.boss && !this.boss.over),
       mini: !!(this.miniboss && this.miniboss.active && !this.miniboss.over),
     };
@@ -154,6 +154,7 @@ const Game = {
     Audio_.music(playing);
     if (playing) Audio_.adapt(this.musicInput());
     this.miniT = MINI_STATES.includes(this.state) ? this.miniT + 1 : 0;
+    Xmas.update(this);
     STATES[this.state].update(this);
   },
 
@@ -437,6 +438,7 @@ const Game = {
       if (!t.taken && def && def.draw) def.draw(ctx, t, this);
     }
     Puzzle.draw(ctx, this);
+    Xmas.drawWorld(ctx, this);
     for (const e of this.enemies) if (!e.dead) e.draw(ctx);
     if (this.boss) this.boss.draw(ctx);
     if (this.miniboss) this.miniboss.draw(ctx);
@@ -448,6 +450,7 @@ const Game = {
       ctx.fillRect(Math.round(f.x - Camera.x), Math.round(f.y - Camera.y), 2, 2);
     }
     ctx.restore();
+    Xmas.drawOverlay(ctx, this);
     drawHUD(ctx, this.players, this.time);
     if (this.boss) this.boss.drawHUD(ctx);
     const candles = Object.values(Save.read().lv || {}).filter(v => v.done).length;
