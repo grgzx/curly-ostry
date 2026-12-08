@@ -94,6 +94,7 @@ class MiniBoss {
     if (this.hp <= 0) {
       this.mode = 'dying'; this.mt = 0; this.vx = 0;
       for (const e of game.enemies) if (e.helper && !e.dead) game.killEnemy(e);
+      game.dropCoins(this.cx, this.y + this.h / 2, 5);
       Audio_.play('laugh');
     } else {
       this.state = 'hurt'; this.hurtT = 36; this.vx = 0;

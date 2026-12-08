@@ -63,7 +63,48 @@ const slotThing = {
   },
 };
 
+const COIN_BOX = t => ({ x: t.x, y: t.y, w: 16, h: 16 });
+
+function drawCoin(ctx, t) {
+  const phase = Date.now() / 160 + t.x * 0.37;
+  const w = Math.max(1, Math.round(Math.abs(Math.cos(phase)) * 6));
+  const cx = Math.round(t.x + 8 - Camera.x), cy = Math.round(t.y + 8 - Camera.y + Math.sin(phase / 2) * 1);
+  ctx.fillStyle = '#1a0f1f'; ctx.fillRect(cx - w - 1, cy - 4, 2 * w + 2, 8); ctx.fillRect(cx - w, cy - 5, 2 * w, 10);
+  ctx.fillStyle = '#c9951c'; ctx.fillRect(cx - w, cy - 4, 2 * w, 8);
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(cx - w + 1, cy - 3, Math.max(0, 2 * w - 2), 6);
+  if (w > 2) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(cx - w + 2, cy - 2, 1, 3); }
+}
+
+// Dropped coins (t.drop) hop out of a defeated enemy and fall until they land.
+function updateCoinDrop(game, t) {
+  if (t.grace > 0) t.grace--;
+  if (!t.drop) return;
+  const L = game.level;
+  const prevBottom = t.y + 16;
+  t.vy = Math.min(4, t.vy + 0.2);
+  t.y += t.vy;
+  const cx = Math.floor((t.x + 8) / TS), by = Math.floor((t.y + 16) / TS);
+  if (t.vy > 0 && (L.solid(cx, by) || (L.oneWay(cx, by) && prevBottom <= by * TS + 1))) {
+    t.y = by * TS - 16;
+    if (t.bounced || t.vy < 1.5) { t.drop = false; t.vx = 0; } else { t.vy = -t.vy * 0.45; t.bounced = true; }
+  } else if (t.vy < 0 && L.solid(cx, Math.floor(t.y / TS))) t.vy = 0;
+  const nx = t.x + t.vx;
+  if (L.solid(Math.floor((nx + (t.vx > 0 ? 15 : 0)) / TS), Math.floor((t.y + 8) / TS))) t.vx = -t.vx * 0.5; else t.x = nx;
+  t.vx *= 0.97;
+  if (t.y > L.h * TS + 32) t.taken = true;
+}
+
 const THINGS = {
+  coin: {
+    box: COIN_BOX,
+    update: updateCoinDrop,
+    onTouch(game, p, t) {
+      if (t.grace > 0) return;
+      t.taken = true; game.coins++; Audio_.play('coin');
+      for (let i = 0; i < 4; i++) game.fx.push({ x: t.x + 8, y: t.y + 8, vx: (i - 1.5) * 0.7, vy: -1 - (i % 2), life: 14, c: '#ffd23f' });
+    },
+    draw: drawCoin,
+  },
   heart: {
     onTouch(game, p, t) { if (p.hp < game.maxHp) { t.taken = true; p.hp++; Audio_.play('heart'); } },
     draw: drawThingSprite(true),
@@ -101,7 +142,8 @@ const THINGS = {
       game.state = 'done'; game.doneT = 90;
       game.saveProgress();
       game.recordTime();
-      Track.level('level_complete', game, () => ({ time_s: Math.round(game.time / 60), gifts: game.gifts, cake: !!game.cakeGot, hp: game.maxHp }));
+      game.settleCoins();
+      Track.level('level_complete', game, () => ({ time_s: Math.round(game.time / 60), gifts: game.gifts, cake: !!game.cakeGot, hp: game.maxHp, coins: game.coins }));
     },
     draw(ctx, t, game) { drawThingSprite(false)(ctx, t); drawDome(ctx, t, game); },
   },

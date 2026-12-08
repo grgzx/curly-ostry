@@ -40,6 +40,8 @@ const Audio_ = (() => {
     dash: () => tone(150, 0.15, 'sawtooth', 0.06, 500),
     checkpoint: () => { tone(523, 0.1, 'square', 0.06); tone(784, 0.15, 'square', 0.06, null, 0.1); },
     candle: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'square', 0.07, null, i * 0.12)); },
+    coin: () => { tone(988, 0.06, 'square', 0.05); tone(1319, 0.14, 'square', 0.05, null, 0.05); },
+    coinbonus: () => { tone(1319, 0.08, 'square', 0.05); tone(1760, 0.1, 'square', 0.05, null, 0.07); tone(2349, 0.22, 'triangle', 0.06, null, 0.14); },
     gift: () => { tone(784, 0.1, 'triangle', 0.07); tone(1175, 0.2, 'triangle', 0.07, null, 0.1); },
     spin: () => { for (let i = 0; i < 6; i++) tone(300 + i * 90, 0.05, 'square', 0.04, null, i * 0.05); },
     slotstop: () => tone(180, 0.08, 'square', 0.07, 120),

@@ -362,6 +362,7 @@ Object.assign(Puzzle, {
       this.smoke(game, p.cx, p.y + p.h - 4);
     }
     this.resetRoom(game, room, true);
+    game.respawns++;
     P.dead = null;
     game.puzState.resets[room.id] = (game.puzState.resets[room.id] || 0) + 1;
     Camera.x = Math.max(0, Math.min(L.w * TS - W, x - W / 2));

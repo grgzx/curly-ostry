@@ -80,6 +80,15 @@ function drawHUD(ctx, players, time) {
   drawText(ctx, Game.fmtTime(Math.round(time * 1000 / 60)), W / 2, 4, 8, '#fff', 'center');
 }
 
+// Coin icon and the number collected in this attempt, under the hearts next to the gift counter.
+function drawCoinHUD(ctx, n, x, y) {
+  ctx.fillStyle = '#1a0f1f'; ctx.fillRect(x + 1, y, 6, 8); ctx.fillRect(x, y + 1, 8, 6);
+  ctx.fillStyle = '#c9951c'; ctx.fillRect(x + 1, y + 1, 6, 6);
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 2, y + 1, 4, 5);
+  ctx.fillStyle = '#fff6b0'; ctx.fillRect(x + 2, y + 2, 1, 2);
+  drawText(ctx, String(n), x + 11, y, 8, '#ffd23f');
+}
+
 function drawText(ctx, text, x, y, size, color, align) {
   ctx.font = 'bold ' + (size || 8) + 'px monospace';
   ctx.textAlign = align || 'left';

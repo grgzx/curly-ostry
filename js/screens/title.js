@@ -82,8 +82,14 @@ const TitleScreen = {
     if (r) {
       drawText(ctx, 'Czas: ' + this.fmtTime(r.ms) + (r.ms === r.best ? '  NOWY REKORD!' : ''), W / 2, 74, 8, r.ms === r.best ? '#7fff9a' : '#fff', 'center');
       drawText(ctx, 'Rekord: ' + this.fmtTime(r.best) + '   Prezenty: ' + (this.gifts + this.miniGifts(this.level.id)), W / 2, 90, 8, '#fff', 'center');
-      drawText(ctx, 'Ostatnie wyniki:', W / 2, 110, 8, '#aaa', 'center');
-      r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, 124 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
+      const c = this.coinResult;
+      if (c) {
+        drawText(ctx, 'Monety: ' + c.collected + ' + bonus ' + c.bonus + ' = ' + c.total, W / 2, 102, 8, '#ffd23f', 'center');
+        drawText(ctx, 'Razem w portfelu: ' + c.balance, W / 2, 114, 8, '#fff', 'center');
+      }
+      const hy = c ? 130 : 110;
+      drawText(ctx, 'Ostatnie wyniki:', W / 2, hy, 8, '#aaa', 'center');
+      r.history.slice().reverse().forEach((ms, i) => drawText(ctx, (i + 1) + '. ' + this.fmtTime(ms), W / 2, hy + 14 + i * 10, 8, i === 0 ? '#fff' : '#aaa', 'center'));
     }
     if (this.doneT <= 0) {
       const more = this.levelIndex + 1 < LEVELS.length;
