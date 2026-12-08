@@ -16,6 +16,7 @@
 | Mini bossy 1–10 i King Kong (poziom 11) | [bossowie.md](bossowie.md) |
 | Podgry i oprawy (wyścig, ortografia, angielski, tabliczka, strzelnica, inwazja, ułamki, kod, kontynenty, wzory, kubizm) | [podgry.md](podgry.md) |
 | Łamigłówki w stylu Boulder Dash / Robbo | [lamiglowki.md](lamiglowki.md) |
+| Monety i sklep ze strojami, święta w grudniu, trudniejsze łamigłówki (v0.6) | [sklep-swieta-lamiglowki.md](sklep-swieta-lamiglowki.md) |
 | Mapa-tort, ekrany, intro, HUD, finał | §11 |
 | Pixel art | §12 |
 | Audio | §13 |

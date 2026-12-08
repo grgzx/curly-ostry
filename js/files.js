@@ -2,6 +2,7 @@ var GAME_VERSION = 76;
 var GAME_FILES = [
   'js/core/engine.js',
   'js/core/save.js',
+  'js/core/wallet.js',
   'js/core/analytics.js',
   'js/gfx/sprites.js',
   'js/gfx/puzzle_art.js',
