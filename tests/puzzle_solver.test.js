@@ -328,3 +328,82 @@ test('solver: teleport przenosi skrzynię (z poślizgiem o kafel) i małpę', ()
   const dead = PuzzleSolver.solve(model, { crates: [[23, 13]], player: { x: 12, y: 13 } });
   assert.equal(dead.solvable, false);
 });
+
+// Układy pokoi 5-7 (poziomy beach-2, city-2, city-1), litera po literze: D/E/F kraty a/b/c, P/Q/R płyty a/b/c.
+function multi(rows0) {
+  const rows = ['.'.repeat(rows0[0].length), ...rows0];
+  const H = rows.length, W = rows[0].length;
+  const at = (x, y) => (rows[y] && rows[y][x]) || '#';
+  const crates = [], plates = [], gates = {};
+  let player = null, g = null;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = at(x, y);
+    if (ch === 'B') crates.push([x, y]);
+    else if (ch === '@') player = { x, y };
+    else if ('PQR'.includes(ch)) plates.push({ x, y, color: 'abc'['PQR'.indexOf(ch)] });
+    else if ('DEF'.includes(ch)) (gates['abc'['DEF'.indexOf(ch)]] = gates['abc'['DEF'.indexOf(ch)]] || []).push([x, y]);
+    else if (ch === '>') g = g ? { x0: Math.min(g.x0, x), y0: Math.min(g.y0, y), x1: Math.max(g.x1, x), y1: Math.max(g.y1, y) } : { x0: x, y0: y, x1: x, y1: y };
+  }
+  const model = {
+    solid: (x, y) => at(x, y) === '#', hazard: () => false, bounds: { x0: 0, y0: 0, x1: W - 1, y1: H - 1 }, goal: g, plates,
+    gates: Object.entries(gates).map(([color, cells]) => ({ color, cells })),
+  };
+  return { model, state: { crates, player } };
+}
+const moves = path => path.reduce((n, m, i) => n + (i === 0 || path[i - 1].crate !== m.crate || path[i - 1].dir !== m.dir ? 1 : 0), 0);
+const PIETROWY = [
+  '#####################',
+  '...D..E..F..####.....',
+  '...D..E..F...........',
+  '...D..E..F...B...##..',
+  '...D..E..F..####.##..',
+  '...D..E..F.......##>>',
+  '@BPDBQEBRF#.B....##>>',
+  '#####################',
+];
+const MOST = [
+  '#############',
+  '........E.D..',
+  '........E.D..',
+  '........E.D..',
+  '........E#D..',
+  '........E#D>>',
+  '@B.B..QPE#D>>',
+  '#############',
+];
+const SCHODEK2 = [
+  '#####################',
+  '.....D..E..####......',
+  '.....D..E............',
+  '.....D..E...B...##...',
+  '.....D..E..####.##...',
+  '.....D..E.......##.>>',
+  '@BP.QDB.E#...B..##.>>',
+  '#####################',
+];
+
+test('Piętrowy mur: trzy kraty szeregowo, pięć skrzyń: min. 5 ruchów, każda skrzynia potrzebna, bez skrzyń nie', () => {
+  const r = multi(PIETROWY);
+  const s = run(r);
+  assert.equal(s.solvable, true);
+  assert.ok(moves(s.path) >= 5, 'ruchów ' + moves(s.path));
+  for (let i = 0; i < r.state.crates.length; i++) assert.equal(PuzzleSolver.solve(r.model, { ...r.state, crates: r.state.crates.filter((_, j) => j !== i) }).solvable, false);
+  assert.equal(PuzzleSolver.solve(r.model, { ...r.state, crates: [] }, { lenient: true }).solvable, false);
+});
+
+test('Most: część skrzyniowa za mostem: dwie skrzynie, dwie płyty, krata po obu stronach muru: min. 5 pchnięć', () => {
+  const r = multi(MOST);
+  const s = run(r);
+  assert.equal(s.solvable, true);
+  assert.ok(s.pushes >= 5, 'pchnięć ' + s.pushes);
+  assert.ok(moves(s.path) >= 2);
+  for (let i = 0; i < 2; i++) assert.equal(PuzzleSolver.solve(r.model, { ...r.state, crates: r.state.crates.filter((_, j) => j !== i) }).solvable, false);
+});
+
+test('Płyta pod schodkiem: dwie kraty szeregowo, mur 4 kafle: min. 5 pchnięć wg solvera, każda skrzynia potrzebna', () => {
+  const r = multi(SCHODEK2);
+  const s = run(r);
+  assert.equal(s.solvable, true);
+  assert.ok(s.pushes >= 5, 'pchnięć ' + s.pushes);
+  for (let i = 0; i < r.state.crates.length; i++) assert.equal(PuzzleSolver.solve(r.model, { ...r.state, crates: r.state.crates.filter((_, j) => j !== i) }).solvable, false);
+});

@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { launch } = require('./helper');
+const { start: kitStart, BYPASS } = require('./puzzle_kit');
 const { ANALYZE } = require('./level_kit');
 
 // Poziom 4 (beach-1): pokój „Zrzut na płytę” (x 43..63): półka x 47..50, skrzynia (50,22), płyta (51,25), krata x 58.
@@ -229,4 +230,12 @@ test('poziom 4: nie da się ominąć kraty: skoki, dash, liany i spadanie z każ
   assert.equal(r.bypass, null, JSON.stringify(r.bypass));
   assert.ok(r.trials >= 1500);
     assert.deepEqual(g.errors, []);
+});
+
+test('poziom 4: krata i mur do nieba: losowe skoki, dash, hak i balon z odcinka przed pokojem (obie małpy)', async t => {
+  const g = await kitStart(t, 'beach-1', 'zrzut');
+  const r = await g.page.evaluate(BYPASS, [30, 57, 14, 26, 59, 1500, 5]);
+  assert.equal(r.bypass, null, JSON.stringify(r.bypass));
+  assert.ok(r.trials >= 1500);
+  assert.deepEqual(g.errors, []);
 });

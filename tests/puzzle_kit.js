@@ -62,7 +62,7 @@ async function start(t, levelId, roomId, opts = {}) {
 }
 
 // Random-input bypass hunt: no crate, plate or lever is used. Returns the first escape or null.
-const BYPASS = ([x0, x1, y0, y1, limitX, trials, seed0]) => {
+const BYPASS = ([x0, x1, y0, y1, limitX, trials, seed0, noBalloon]) => {
   const room = T.room(), L = Game.level, out = { trials: 0, bypass: null, best: 0 };
   Game.enemies.length = 0;
   Game.puz.crates.length = 0; room.crates.length = 0;
@@ -77,9 +77,9 @@ const BYPASS = ([x0, x1, y0, y1, limitX, trials, seed0]) => {
   for (let n = 0; n < trials && !out.bypass; n++) {
     const p = Game.players[n % 2], o = Game.players[1 - n % 2];
     const [sx, sy] = stands[Math.floor(rnd() * stands.length)];
-    for (const q of Game.players) { q.dead = false; q.hook = null; q.fall = false; q.hp = 99; q.invuln = 1e9; q.dashT = 0; q.canDash = true; q.balloon = n % 3 === 0; }
+    for (const q of Game.players) { q.dead = false; q.hook = null; q.fall = false; q.hp = 99; q.invuln = 1e9; q.dashT = 0; q.canDash = true; q.balloon = !noBalloon && n % 3 === 0; }
     p.x = sx * TS + 3; p.y = (sy + 1) * TS - p.h; p.vx = p.vy = 0; p.onGround = true;
-    if (n % 5 >= 3) { p.y -= (1 + Math.floor(rnd() * 3)) * TS; p.onGround = false; p.vx = (rnd() - 0.3) * 3; }
+    if (n % 5 >= 3) { p.y -= (1 + Math.floor(rnd() * 2)) * TS; p.onGround = false; p.vx = (rnd() - 0.3) * 3; }
     room2.solved = false;
     let st = {}, left = 0;
     for (let f = 0; f < 260; f++) {
