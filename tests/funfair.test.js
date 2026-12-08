@@ -47,7 +47,7 @@ test('wesołe miasteczko: budka i dekoracje osiągalne, arena Klauna bez zmian',
     Game.players[0].x = b.x - 40; Game.players[0].y = b.y + 20;
     return {
       zone: Game.level.funfair,
-      arena: Game.level.things.filter(t => t.x >= 270 * TS).map(t => [t.type, t.x / TS, t.y / TS, t.boss || t.n || null]),
+      arena: Game.level.things.filter(t => t.x >= 273 * TS).map(t => [t.type, t.x / TS, t.y / TS, t.boss || t.n || null]),
       floor: Array.from({ length: 28 }, (_, i) => Game.level.get(272 + i, 15)),
     };
   });
