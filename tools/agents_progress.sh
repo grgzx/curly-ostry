@@ -1,11 +1,11 @@
 #!/bin/zsh
 # Postęp prac w osobnych worktree: commity ponad master, zmienione pliki, niezacommitowane zmiany, ostatni commit.
-# Użycie: npm run postep [-- --graf] [--live]   (--graf dopisuje wykres gałęzi, --live odświeża co 10 s, Ctrl+C kończy)
+# Użycie: npm run agents_progress [-- --graf] [--live]   (--graf dopisuje wykres gałęzi, --live odświeża co 10 s, Ctrl+C kończy)
 cd "$(dirname "$0")/.." || exit 1
 if (( ${@[(Ie)--live]} )); then
   args=(${@:#--live})
   while true; do
-    out=$(tools/postep.sh $args 2>&1)
+    out=$(tools/agents_progress.sh $args 2>&1)
     clear; print -r -- "$out"; echo; echo "Odświeżanie co 10 s, Ctrl+C kończy ($(date +%H:%M:%S))"
     sleep 10
   done

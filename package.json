@@ -10,7 +10,7 @@
     "done": "node tools/done.js",
     "fast": "node tools/done.js --fast",
     "bump": "node tools/done.js --bump --skip-tests",
-    "postep": "tools/postep.sh"
+    "agents_progress": "tools/agents_progress.sh"
   },
   "devDependencies": {
     "playwright-core": "^1.50.0"
