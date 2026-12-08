@@ -29,6 +29,8 @@ defineLevel({
     L.plat(153, 18, 3);
     L.plat(156, 20, 3);
     L.plat(189, 18, 3);
+    L.plat(191, 14, 3);
+    L.plat(189, 11, 3);
     L.plat(219, 16, 3);
     L.plat(222, 18, 3);
     L.plat(236, 16, 4);
