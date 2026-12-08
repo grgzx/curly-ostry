@@ -148,7 +148,7 @@ test('poziom 1: samo bieganie i skakanie w prawo nie wystarcza', async (t) => {
   assert.deepEqual(g.errors, []);
 });
 
-test('po zaliczeniu poziomu 1 Spacja prowadzi przez kartkę i mapę-tort do poziomu 2', async (t) => {
+test('po zaliczeniu poziomu 1 Spacja prowadzi przez kartkę, sklep i mapę-tort do poziomu 2', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.tap('Digit1'); await g.tap('Space');
@@ -158,6 +158,8 @@ test('po zaliczeniu poziomu 1 Spacja prowadzi przez kartkę i mapę-tort do pozi
   assert.equal((await g.state()).state, 'card');
   await g.step(70);
   await g.tap('Space');
+  assert.equal((await g.state()).state, 'shop');
+  await g.tap('Escape');
   assert.equal((await g.state()).state, 'cakemap');
   await g.tap('Space');
   await g.wait(200);

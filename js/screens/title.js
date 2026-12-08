@@ -94,7 +94,7 @@ const TitleScreen = {
   updateDone() {
     if (--this.doneT > 0) return;
     if (Engine.keyHit('Space') || Engine.keyHit('Enter')) {
-      if (this.levelIndex + 1 < LEVELS.length) Card.show(this, this.levelIndex, () => CakeMap.open(this, this.levelIndex + 1));
+      if (this.levelIndex + 1 < LEVELS.length) Card.show(this, this.levelIndex, () => Shop.open(this, () => CakeMap.open(this, this.levelIndex + 1)));
       else this.state = 'title';
     } else if (Engine.keyHit('Escape')) CakeMap.open(this, this.levelIndex);
   },

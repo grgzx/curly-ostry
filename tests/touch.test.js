@@ -143,7 +143,11 @@ test('dotyk: tytuł → wybór liczby graczy → intro → mapa → poziom → k
   await g.step(Card_LOCK);
   await tap(g, 190, 100);
   await g.step(2);
-  assert.equal((await g.state()).state, 'cakemap', 'kartka zamknięta dotykiem');
+  assert.equal((await g.state()).state, 'shop', 'kartka zamknięta dotykiem, dalej sklep');
+  const nb = await g.page.evaluate(() => Shop.NEXT_BTN);
+  await tap(g, nb.x + 5, nb.y + 5);
+  await g.step(2);
+  assert.equal((await g.state()).state, 'cakemap', 'sklep zamknięty przyciskiem Dalej');
   assert.deepEqual(g.errors, []);
 });
 const Card_LOCK = 65;
