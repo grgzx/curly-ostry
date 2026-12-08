@@ -9,7 +9,8 @@
     "t": "node tools/t.js",
     "done": "node tools/done.js",
     "fast": "node tools/done.js --fast",
-    "bump": "node tools/done.js --bump --skip-tests"
+    "bump": "node tools/done.js --bump --skip-tests",
+    "postep": "tools/postep.sh"
   },
   "devDependencies": {
     "playwright-core": "^1.50.0"
