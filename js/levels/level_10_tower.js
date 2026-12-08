@@ -88,21 +88,33 @@ defineLevel({
     L.add('checkpoint', 24, 6, { n: 6 });
     L.add('checkpoint', 47, 6, { n: 7 });
 
-    // pokój 12 "Teleporty" (trasa główna): mur sięga spodu półki 98, więc tylko portal go omija
+    // pokój 12 "Teleporty" (trasa główna): mur sięga spodu półki 98, więc tylko portal go omija.
+    // Dwie skrzynie z lewej wpychamy w portal po kolei: pierwsza ślizga się na płytę b (22), druga zostaje na płycie a (21);
+    // dwie kraty (23, 24) zamykają wyjście aż do dwóch płyt naraz. Odwrotna kolejność zakleszcza skrzynie na portalu.
     L.wall(16, 99, 115);
     L.add('warp', 10, 115, { pair: 'blue' });
     L.add('warp', 20, 115, { pair: 'blue' });
-    L.add('crate', 7, 115);
+    L.add('crate', 9, 115);
+    L.add('crate', 6, 115);
     L.add('plate', 21, 115, { color: 'a' });
+    L.add('plate', 22, 115, { color: 'b' });
     L.add('gate', 24, 111, { h: 5, color: 'a' });
-    L.add('puzzle', 4, 107, { id: 'portal', w: 24, h: 9, goal: { x: 25, y: 112, w: 3, h: 4 }, main: true });
+    L.add('gate', 25, 111, { h: 5, color: 'b' });
+    L.add('puzzle', 4, 107, { id: 'portal', w: 24, h: 9, goal: { x: 26, y: 112, w: 2, h: 4 }, main: true });
     // pokój 14 "Działo z kremem" (obowiązkowy): korytarz w skale na prawo od półki 80; z celu schodki z lukru
     // prowadzą szybem w górę do tunelu (wiersze 69-71, podłoga 72), który wraca do wieży na kładkę nad półką
     for (let x = 46; x <= 63; x++) for (let y = 75; y <= 79; y++) L.set(x, y, '.');
     for (let x = 46; x <= 62; x++) for (let y = 69; y <= 71; y++) L.set(x, y, '.');
     for (let x = 61; x <= 62; x++) for (let y = 73; y <= 74; y++) L.set(x, y, '.');
     for (const y of [78, 76, 74, 72]) L.plat(61, y, 2);
-    L.add('crate', 49, 79);
+    // dwa mury (52-53 i 57-58) dzielą korytarz na całą wysokość: skrzynia i małpa przechodzą tylko dwoma portalami,
+    // a za drugim skrzynia jest tarczą przed działem
+    L.wall(52, 75, 79); L.wall(53, 75, 79); L.wall(57, 75, 79); L.wall(58, 75, 79);
+    L.add('warp', 51, 79, { pair: 'red' });
+    L.add('warp', 54, 79, { pair: 'red' });
+    L.add('warp', 56, 79, { pair: 'yellow' });
+    L.add('warp', 60, 79, { pair: 'yellow' });
+    L.add('crate', 48, 79);
     L.add('cannon', 63, 79, { dir: -1, period: 120 });
     L.add('gift', 61, 79);
     L.add('puzzle', 46, 75, { id: 'dzialo', w: 18, h: 5, goal: { x: 61, y: 76, w: 2, h: 4 }, main: true });
