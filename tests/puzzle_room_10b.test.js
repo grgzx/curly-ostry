@@ -86,7 +86,7 @@ test('klucze: pełne rozwiązanie (10 ruchów): skrzynia-schodek, żółty klucz
     const out = {};
     const p = T.p(), room = T.room('klucze'), crates = Game.puz.crates.filter(c => c.room === room);
     const cx = () => T.cell()[0];
-    const locks = () => Game.puz.locks.map(l => l.open ? 1 : 0).join('');
+    const locks = () => Game.puz.locks.filter(l => l.room === T.room('klucze')).map(l => l.open ? 1 : 0).join('');
     const P = Game.puz;
     T.put(19, 43); T.step(3);
     // 1) crate 20 -> 23 (stopped by the closed lock), climb it, jump for the yellow key in the pocket
@@ -133,8 +133,8 @@ test('klucze: żaden klucz nie leży na ziemi tuż przed swoją kratą: żółte
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const L = Game.level, P = Game.puz, out = { keys: [], locks: [], decoy: P.locks.some(l => l.decoy) };
-    for (const k of P.keys) out.keys.push([k.tx, k.ty, k.color, !!k.after, L.solid(k.tx, k.ty + 1)]);
-    for (const l of P.locks) out.locks.push([l.tx, l.ty, l.h, L.solid(l.tx, l.ty + l.h)]);
+    for (const k of P.keys.filter(k => k.room === T.room('klucze'))) out.keys.push([k.tx, k.ty, k.color, !!k.after, L.solid(k.tx, k.ty + 1)]);
+    for (const l of P.locks.filter(l => l.room === T.room('klucze'))) out.locks.push([l.tx, l.ty, l.h, L.solid(l.tx, l.ty + l.h)]);
     // every lock stands on the floor (row 44 is the shelf)
     return out;
   });
@@ -158,7 +158,7 @@ test('klucze: bez skrzyni-schodka żółtego klucza nie da się sięgnąć z pod
       if (p.key) { p.key.state = 'floor'; p.key.holder = null; p.key = null; }
     }
     // the red key is not reachable before lock 1 is open (key.after)
-    out.locks = Game.puz.locks.map(l => l.open ? 1 : 0).join('');
+    out.locks = Game.puz.locks.filter(l => l.room === T.room('klucze')).map(l => l.open ? 1 : 0).join('');
     return out;
   });
   assert.deepEqual(r.got, [false, false]);
@@ -170,7 +170,7 @@ test('klucze: nie da się ominąć: z każdego odcinka kraty, zatyczka i kratka 
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const out = { max: 0, tried: 0 };
-    for (const k of Game.puz.keys) k.state = 'used';
+    for (const k of Game.puz.keys) if (k.room === T.room('klucze')) k.state = 'used';
     // locks x24, x32, x39; plug x29; gate x37 (closed without the plate)
     const stops = [[19, 23], [25, 28], [30, 31], [33, 36]];
     for (const [a, b] of stops) for (let x = a; x <= b; x++) for (const per of [20, 35, 60]) {
@@ -189,8 +189,9 @@ test('klucze: nie da się ominąć: z każdego odcinka kraty, zatyczka i kratka 
 test('klucze: detektor ślepego zaułka (deadKeys) zna kolejność after: poprawne etapy nie są zaułkiem, zmarnowany klucz jest', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
-    const P = Game.puz, rm = T.room('klucze'), out = [];
-    const K = Puzzle.modules.find(m => m.deadKeys).deadKeys;
+    const rm = T.room('klucze'), out = [], P = { keys: Game.puz.keys.filter(k => k.room === rm), locks: Game.puz.locks.filter(l => l.room === rm) };
+    const KK = Puzzle.modules.find(m => m.deadKeys).deadKeys;
+    const K = (_, room) => KK({ keys: Game.puz.keys, locks: Game.puz.locks }, room);
     out.push(K(P, rm));
     P.keys[0].state = 'held'; out.push(K(P, rm));
     P.keys[0].state = 'used'; P.locks[0].open = true; out.push(K(P, rm));
@@ -219,15 +220,15 @@ test('klucze: R przywraca klucze, beczkę i skrzynie; pokój można przejść od
   });
   assert.deepEqual(r.moved, [23, 43]);
   assert.deepEqual(r.after, [[20, 43], [26, 43], [33, 43]]);
-  assert.equal(r.keys, 'floor,floor,floor');
+  assert.equal(r.keys, 'floor,floor,floor,floor');
   assert.deepEqual(g.errors, []);
 });
 
-test('torcik: pełne przejście: skrzynia-schodek, orzech 1, skrzynia na płytę, uniki przed kremem, orzechy 2 i 3, brama, cel', async t => {
+test('torcik: pełne przejście: skrzynia-schodek, orzech 1 i klucz, skrzynia na płytę, zamek, uniki przed kremem, orzechy 2 i 3, brama, cel', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const p = T.p(), out = {};
-    const A = Game.puz.crates.find(c => c.sx === 28), B = Game.puz.crates.find(c => c.sx === 20), c = Game.puz.cannons.find(c => c.room === T.room('torcik'));
+    const A = Game.puz.crates.find(c => c.sx === 28 && c.sy === 61), B = Game.puz.crates.find(c => c.sx === 20 && c.sy === 61), c = Game.puz.cannons.find(c => c.room === T.room('torcik'));
     const nuts = () => Game.puz.nuts.filter(n => n.room === T.room('torcik')).map(n => n.taken);
     T.put(31, 61); T.step(3);
     T.hold('left'); T.until(() => A.tx === 27 && A.state === 'rest', 400); T.rel('left'); T.step(5);
@@ -236,7 +237,7 @@ test('torcik: pełne przejście: skrzynia-schodek, orzech 1, skrzynia na płytę
     const jump = n => { T.hold('jump'); T.step(n); T.rel('jump'); };
     jump(12); T.until(() => p.onCrate === A, 40); out.onA = p.onCrate === A;
     jump(12); T.until(() => p.onGround, 60);
-    T.until(() => nuts()[0], 120); out.nut1 = nuts()[0];
+    T.until(() => nuts()[0], 120); out.nut1 = nuts()[0]; T.until(() => T.p().key, 60); out.key = T.p().key && T.p().key.color;
     T.until(() => p.x <= 24 * 16 - 6, 200);
     T.until(() => p.onGround && p.y > 61 * 16 + 16 - p.h - 4, 120); T.rel('left'); T.step(3);
     T.hold('left'); T.until(() => B.tx === 18 && B.state === 'rest', 400); T.rel('left'); T.step(25);
@@ -251,7 +252,7 @@ test('torcik: pełne przejście: skrzynia-schodek, orzech 1, skrzynia na płytę
       T.step(1);
     }
     T.rel('jump');
-    out.nuts = nuts();
+    out.nuts = nuts(); out.lock = Game.puz.locks.find(l => l.room === T.room('torcik')).open;
     for (let f = 0; f < 400 && !T.room('torcik').solved; f++) { if (f % 30 === 0) T.hold('jump'); else if (f % 30 === 16) T.rel('jump'); T.step(1); }
     T.rel('left'); T.rel('jump');
     out.solved = T.room('torcik').solved; out.at = T.cell();
@@ -259,6 +260,7 @@ test('torcik: pełne przejście: skrzynia-schodek, orzech 1, skrzynia na płytę
   });
   assert.equal(r.plate, true, JSON.stringify(r));
   assert.deepEqual(r.a, [27, 61]); assert.equal(r.onA, true); assert.equal(r.nut1, true); assert.equal(r.plate, true);
+  assert.equal(r.key, 'a', JSON.stringify(r)); assert.equal(r.lock, true);
   assert.deepEqual(r.nuts, [true, true, true]);
   assert.equal(r.solved, true, JSON.stringify(r));
   assert.ok(r.at[0] <= 9, JSON.stringify(r.at));

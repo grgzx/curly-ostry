@@ -140,12 +140,16 @@ defineLevel({
     // pokój 15 "Pokój Torcika" (obowiązkowy): tunel na półce 62, wejście z prawej (x31), wyjście do windy z lewej; dach z lity
     for (let x = 9; x <= 30; x++) L.set(x, 54, '#');
     L.wall(24, 59, 61); L.wall(25, 59, 61); L.wall(26, 59, 61);
+    // skrzynia-schodek (28) na blok, orzech i żółty klucz na bloku, skrzynia na płytę (krata 16), klucz otwiera zamek (13) między orzechami,
+    // a krem z działa pilnuje ostatniego odcinka
     L.add('crate', 28, 61);
     L.add('nut', 25, 58);
+    L.add('key', 24, 58, { color: 'a' });
     L.add('crate', 20, 61);
     L.add('plate', 18, 61, { color: 'a' });
     L.add('gate', 16, 59, { h: 3, color: 'a' });
     L.add('nut', 14, 61);
+    L.add('lock', 13, 59, { color: 'a', h: 3 });
     L.add('nut', 12, 61);
     L.add('cannon', 10, 61, { dir: 1, period: 120 });
     L.add('nutgate', 9, 55, { h: 7, need: 3 });
