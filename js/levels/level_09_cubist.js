@@ -125,15 +125,23 @@ defineLevel({
     L.add('gift', 100, 27);
     L.add('puzzle', 84, 22, { id: 'tratwa', w: 21, h: 7, goal: { x: 97, y: 22, w: 8, h: 6 }, main: true });
 
-    // Main-route room "Slizg do plyty" (x 229-247): chamber floor 231-244 is ice (pit 239-240 filled), plate 243, stopper block (245,23) under the gate 245 (rows 18-22).
-    // Push the far crate (236) first: it slides to 244 against the gate, the near one (233) then stops on the plate.
+    // Main-route room "Slizg do plyty" (x 229-249): a rock curtain with a tough crack plug (232, rows 22-23) closes the chamber; barrel 229 is pushed to 231 and blown up from 228.
+    // Then the floor 233-244 is ice: the crates (235, 237, 240) slide right until they hit something. Three gates (245-247) are closed by plates 244 (gate 245), 243 (gate 246), 242 (gate 247):
+    // the far crate goes first (slides to 244), then the next (243), then the last (242). The wrong order jams the crates (R restarts).
     L.ground(239, 240, 24);
-    L.add('ice', 231, 24, { w: 14, h: 1 });
-    L.add('crate', 233, 23); L.add('crate', 236, 23);
-    L.add('plate', 243, 23, { color: 'a' });
-    L.set(245, 23, '#');
-    L.add('gate', 245, 18, { h: 5, color: 'a' });
-    L.add('puzzle', 229, 18, { id: 'slizg', w: 19, h: 6, goal: { x: 246, y: 18, w: 2, h: 6 }, main: true });
+    L.ground(247, 248, 24);
+    L.wall(232, 18, 21);
+    L.add('crack', 232, 22, { w: 1, h: 2, tough: true });
+    L.add('barrel', 229, 23);
+    L.add('ice', 233, 24, { w: 12, h: 1 });
+    for (const x of [235, 237, 240]) L.add('crate', x, 23);
+    L.add('plate', 244, 23, { color: 'c' });
+    L.add('plate', 243, 23, { color: 'b' });
+    L.add('plate', 242, 23, { color: 'a' });
+    L.add('gate', 245, 18, { h: 6, color: 'c' });
+    L.add('gate', 246, 18, { h: 6, color: 'b' });
+    L.add('gate', 247, 18, { h: 6, color: 'a' });
+    L.add('puzzle', 229, 18, { id: 'slizg', w: 21, h: 6, goal: { x: 248, y: 18, w: 1, h: 6 }, main: true });
     L.add('candle', 281, 19);
 
     // Main-route room "Magnes" (x 9-32): a floating island (floor row 19, x 9-30) above the start area, reached by one-way steps at x 4-8; the wall 26 (rows 0-15, gate 16-18, island 19, wall 20-24, hill 25-27) closes the whole start area, so the only way on is through the gate.

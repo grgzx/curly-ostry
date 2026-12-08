@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { launch } = require('./helper');
 
-// Level 9 (cave-2): room "slizg" (x 229..247, ice 231..244, plate 243, gate 245, crates 233 and 236)
+// Level 9 (cave-2): room "slizg" (x 229..249, barrel + plug 232, ice 233..244, three crates, plates 242..244, gates 245..247)
 // and the main-route room "tratwa" (x 84..104, water 90..96, crates 88 and 86, gift 100).
 async function start(t) {
   const g = await launch();
@@ -56,22 +56,26 @@ async function start(t) {
   return g;
 }
 
-test('Ślizg do płyty: dane pokoju (trasa główna, <= 24 szer., checkpoint blisko, bez wrogów, noDetect)', async t => {
+test('Ślizg do płyty: dane pokoju (trasa główna, <= 24 szer., beczka i zatyczka, trzy skrzynie, trzy płyty i bramy, checkpoint blisko, bez wrogów)', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
     const room = T.room('slizg'), L = Game.level;
     const cps = L.things.filter(x => x.type === 'checkpoint').map(c => Math.round(c.x / TS)).sort((a, b) => a - b);
     return {
-      main: room.main, w: room.w, crates: room.crates.map(c => [c.tx, c.ty]), plates: room.plates.length, gates: room.gates.length,
-      ice: L.get(231, 24) + L.get(244, 24), noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room)),
+      main: room.main, w: room.w, crates: room.crates.map(c => [c.kind, c.tx, c.ty]), plates: room.plates.map(p => [p.tx, p.color]), gates: room.gates.map(q => [q.tx, q.color, q.h]),
+      plugs: room.blastCracks.map(c => [c.tx, c.ty, c.tough]),
+      ice: L.get(233, 24) + L.get(244, 24) + L.get(239, 24), noDetect: Puzzle.modules.some(m => m.noDetect && m.noDetect(Game, room)),
       nearCp: cps.filter(x => x < room.x).pop(), roomX: room.x, nums: L.things.filter(x => x.type === 'checkpoint').map(c => c.n).sort((a, b) => a - b),
       enemies: L.things.filter(x => ENEMY_DEFS[x.type] && Math.round(x.x / TS) >= room.x && Math.round(x.x / TS) < room.x + room.w).length,
     };
   });
   assert.equal(r.main, true);
   assert.ok(r.w <= 24);
-  assert.deepEqual(r.crates, [[233, 23], [236, 23]]);
-  assert.equal(r.ice, 'ii');
+  assert.deepEqual(r.crates, [['barrel', 229, 23], ['crate', 235, 23], ['crate', 237, 23], ['crate', 240, 23]]);
+  assert.deepEqual(r.plates, [[244, 'c'], [243, 'b'], [242, 'a']]);
+  assert.deepEqual(r.gates, [[245, 'c', 6], [246, 'b', 6], [247, 'a', 6]]);
+  assert.deepEqual(r.plugs, [[232, 22, true], [232, 23, true]]);
+  assert.equal(r.ice, 'iii');
   assert.equal(r.noDetect, true);
   assert.ok(r.roomX - r.nearCp <= 12, 'checkpoint: ' + (r.roomX - r.nearCp));
   assert.deepEqual(r.nums, r.nums.map((_, i) => i + 1), 'checkpointy kolejno');
@@ -79,66 +83,67 @@ test('Ślizg do płyty: dane pokoju (trasa główna, <= 24 szer., checkpoint bli
   assert.deepEqual(g.errors, []);
 });
 
-test('Ślizg do płyty: fizycznie: dalsza skrzynia do bramy, bliższa na płytę, brama otwarta, pokój rozwiązany', async t => {
+test('Ślizg do płyty: pełne rozwiązanie: beczka i banan, trzy skrzynie w kolejności 240, 237, 235 na płyty 244, 243, 242, pokój rozwiązany', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
-    const [near, far] = T.crates('slizg'), p = T.p(), room = T.room('slizg'), out = {};
-    T.put(232, 23);
-    // sama bliższa skrzynia: jedzie do bramy i płyta zostaje wolna
-    out.gateClosedAtStart = Game.puz.gates[0].closed;
-    // skok przez bliższą skrzynię
-    T.hold('right'); T.hold('jump');
-    for (let f = 0; f < 80 && !(p.x > 236 * TS - 4 || p.x > 235 * TS); f++) { T.step(1); if (f === 14) T.rel('jump'); }
-    T.rel('right'); T.rel('jump'); T.step(10);
-    out.afterJump = [Math.floor(p.x / TS), p.onGround];
-    // pchnij dalszą skrzynię
-    T.walk('right', () => far.tx > 236 && far.state === 'rest' && far.tx === 244, 400);
-    T.step(30);
-    out.far = [far.tx, far.state];
-    out.solvedEarly = room.solved;
-    // wróć na lewo (skok przez bliższą) i pchnij bliższą
-    T.hold('left'); T.hold('jump');
-    for (let f = 0; f < 80 && p.x > 232 * TS - 8; f++) { T.step(1); if (f === 14) T.rel('jump'); }
-    T.rel('left'); T.rel('jump'); T.step(15);
-    out.back = Math.floor(p.x / TS);
-    T.put(232, 23); T.step(3);
-    T.walk('right', () => near.tx >= 243 && near.state === 'rest', 400);
-    T.step(30);
-    out.near = [near.tx, near.state];
-    out.gateOpen = !Game.puz.gates[0].closed;
-    // over the two crates (1 tile each), through the open gate
+    const [barrel, c35, c37, c40] = T.crates('slizg'), p = T.p(), room = T.room('slizg'), out = {};
+    const closed = () => room.gates.map(q => q.closed);
+    out.start = closed();
+    // 1) barrel to 231 (against the plug), back to 228, banana
+    T.put(228, 23);
+    T.walk('right', () => barrel.tx === 231 && barrel.state === 'rest', 400);
+    T.walk('left', () => Math.floor(p.cx / TS) <= 228, 100);
+    T.hold('right'); T.step(2); T.rel('right'); T.step(2);
+    p.hp = 3; T.tap('throw', 2); T.step(90);
+    out.plug = room.blastCracks.filter(c => !c.broken).length;
+    // 2) over the near crates onto the ice behind them, push 240 right: it slides to 244
+    T.put(239, 23);
+    T.walk('right', () => c40.tx === 244 && c40.state === 'rest', 400);
+    T.step(40);
+    out.c40 = [c40.tx, c40.state]; out.g1 = closed().slice(0, 1);
+    // 3) push 237: slides to 243
+    T.put(236, 23);
+    T.walk('right', () => c37.tx === 243 && c37.state === 'rest', 400);
+    T.step(40);
+    out.c37 = [c37.tx, c37.state]; out.g2 = closed().slice(0, 2);
+    // 4) push 235: slides to 242
+    T.put(234, 23);
+    T.walk('right', () => c35.tx === 242 && c35.state === 'rest', 400);
+    T.step(40);
+    out.c35 = [c35.tx, c35.state]; out.g3 = closed();
+    // 5) over the three crates, through the open gates
     T.hold('right');
-    for (let f = 0; f < 300 && !room.solved; f++) { if (p.onGround && f % 10 === 0) T.hold('jump'); if (f % 10 === 5) T.rel('jump'); T.step(1); }
+    for (let f = 0; f < 500 && !room.solved; f++) { if (p.onGround && f % 10 === 0) T.hold('jump'); if (f % 10 === 5) T.rel('jump'); T.step(1); }
     T.rel('right'); T.rel('jump');
     out.solved = room.solved;
     return out;
   });
-  assert.equal(r.gateClosedAtStart, true);
-  assert.deepEqual(r.far, [244, 'rest'], 'dalsza skrzynia ślizga się do bramy');
-  assert.equal(r.solvedEarly, false);
-  assert.deepEqual(r.near, [243, 'rest'], 'bliższa zatrzymuje się na płycie');
-  assert.equal(r.gateOpen, true);
+  assert.deepEqual(r.start, [true, true, true]);
+  assert.equal(r.plug, 0, 'zatyczka pęka od beczki');
+  assert.deepEqual(r.c40, [244, 'rest']); assert.deepEqual(r.g1, [false]);
+  assert.deepEqual(r.c37, [243, 'rest']); assert.deepEqual(r.g2, [false, false]);
+  assert.deepEqual(r.c35, [242, 'rest']); assert.deepEqual(r.g3, [false, false, false]);
   assert.equal(r.solved, true);
   await g.shot('puzzle-room-09');
   assert.deepEqual(g.errors, []);
 });
 
-test('Ślizg do płyty: jedna skrzynia nie wystarcza (ślizgnie się za płytę), R wraca do początku', async t => {
+test('Ślizg do płyty: zła kolejność zacina skrzynie, a R wraca do początku (beczka, zatyczka, skrzynie)', async t => {
   const g = await start(t);
   const r = await g.page.evaluate(() => {
-    const [near, far] = T.crates('slizg'), room = T.room('slizg');
-    // pchnięcie dalszej: do bramy; potem bliższej: na płytę (dwie skrzynie). Samo bliższe pchnięcie ląduje przy bramie.
-    far.tx = 244; far.x = 244 * TS; far.ty = 23; far.y = 23 * TS;
-    far.tx = far.sx; far.x = far.sx * TS;
-    T.put(232, 23);
-    T.walk('right', () => near.tx >= 234 && near.state === 'rest', 100);
-    T.step(120);
-    const one = [near.tx, Game.puz.gates[0].closed];
-    T.put(232, 23); T.hold('KeyR'); T.step(50); T.rel('KeyR'); T.step(5);
-    return { one, reset: [near.tx, far.tx], resets: Game.puzState.resets.slizg };
+    const room = T.room('slizg'), [barrel, c35, c37, c40] = T.crates('slizg');
+    // remove the plug (as if blown up), push the middle crate first: it jams against 240
+    for (const cr of room.blastCracks) { cr.broken = true; Game.level.set(cr.tx, cr.ty, '.'); }
+    T.put(236, 23);
+    T.walk('right', () => c37.tx >= 239 && c37.state === 'rest', 300);
+    T.step(40);
+    const jam = [c37.tx, c40.tx, room.gates.map(q => q.closed)];
+    T.put(238, 23); T.hold('KeyR'); T.step(60); T.rel('KeyR'); T.step(5);
+    return { jam, reset: T.crates('slizg').map(c => c.tx), plugs: room.blastCracks.filter(c => !c.broken).length, resets: Game.puzState.resets.slizg };
   });
-  assert.equal(r.one[1], true, 'brama zamknięta, gdy skrzynia jest za płytą albo przed nią');
-  assert.deepEqual(r.reset, [233, 236]);
+  assert.deepEqual(r.jam, [239, 240, [true, true, true]]);
+  assert.deepEqual(r.reset, [229, 235, 237, 240]);
+  assert.equal(r.plugs, 2);
   assert.equal(r.resets, 1);
   assert.deepEqual(g.errors, []);
 });
@@ -219,12 +224,15 @@ test('Ślizg i Tratwa: nie do ominięcia: brute-force skoków z każdego miejsca
     const out = {};
     // tratwa: all standing cells from the cellar entrance region and the shards above (x 60..104; the far bank itself is the goal, skipped), bound = mplat 106
     out.tratwa = T.brute('tratwa', 60, 104, 106, (x, y) => x >= 97 && y >= 22);
-    // slizg: the cells before the chamber and inside it, bound = past the gate (goal x 246..247)
-    out.slizg = T.brute('slizg', 215, 244, 246);
+    // slizg: the cells before the chamber and inside it (also with the plug blown up), bound = past the gates (goal x 248)
+    out.slizg = T.brute('slizg', 215, 244, 248);
+    for (const cr of T.room('slizg').blastCracks) { cr.broken = true; Game.level.set(cr.tx, cr.ty, '.'); }
+    out.slizg2 = T.brute('slizg', 230, 244, 248);
     return out;
   });
   assert.deepEqual(r.tratwa.bypass, [], 'tratwa: ' + r.tratwa.runs + ' prób');
   assert.deepEqual(r.slizg.bypass, [], 'slizg: ' + r.slizg.runs + ' prób');
+  assert.deepEqual(r.slizg2.bypass, [], 'slizg po wybuchu: ' + r.slizg2.runs + ' prób');
   assert.ok(r.tratwa.runs > 100 && r.slizg.runs > 50, r.tratwa.runs + ' / ' + r.slizg.runs);
   assert.deepEqual(g.errors, []);
 });
