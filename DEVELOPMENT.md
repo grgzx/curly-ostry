@@ -9,6 +9,7 @@ Jedyny dokument dla osoby (lub sesji), która przejmuje projekt. **Zacznij od se
 - [docs/bossowie.md](docs/bossowie.md), [docs/podgry.md](docs/podgry.md), [docs/lamiglowki.md](docs/lamiglowki.md): pełne opisy mini bossów, podgier i łamigłówek (wydzielone ze specu).
 - [docs/stan-prac.md](docs/stan-prac.md): pełna tabela „Stan prac” (wyniki botów, liczby testów); tu są tylko skróty.
 - [docs/testy.md](docs/testy.md): co sprawdzają testy; [docs/historia.md](docs/historia.md): zrobione zadania, stare commity, dawny układ plików.
+- [docs/historia-wersji.md](docs/historia-wersji.md): numery wersji gry (`CACHE`, `GAME_VERSION`) z datą, commitem i opisem; dopisuj wiersz przy `npm run bump`.
 - [AGENTS.md](AGENTS.md): instrukcje dla sesji pracujących nad repo.
 
 ## Projekt w skrócie

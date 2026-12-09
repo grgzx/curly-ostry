@@ -2,7 +2,7 @@
 
 Numer wersji to `CACHE` w `sw.js` (`curly-ostry-vNN`), a od v75 także `GAME_VERSION` w `js/files.js`, widoczny w prawym dolnym rogu ekranu startowego. Podbija go `npm run bump`, raz na istotną zmianę w `js/` lub `index.html`.
 
-Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numerem, a opis to temat tego commita. Numery mają luki (np. v2, v6), bo część podbić weszła razem z innymi zmianami i nie ma własnego commita. Nowe wiersze dopisuj przy każdym `npm run bump`.
+Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numerem, a opis to temat tego commita. Numery mają luki (np. v2, v13, v17), bo część podbić weszła razem z innymi zmianami i nie ma własnego commita. Nowe wiersze dopisuj przy każdym `npm run bump`.
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
