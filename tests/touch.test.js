@@ -285,6 +285,12 @@ test('dotyk: joystick w dół kuca, przeciągnięcie przez środek zmienia kieru
   const g = await launch();
   t.after(() => g.close());
   await startPlay(g);
+  await g.page.evaluate(() => {});
+  const [ux, uy] = await g.page.evaluate(() => { const s = TouchUI.layout(Game).stick; return [s.x, s.y - s.r * 0.7]; });
+  await fireWin(g, 'pointerdown', 3, ux, uy);
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), true, 'joystick w górę skacze');
+  await up(g, 3);
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), false);
   await downC(g, 1, 'duck');
   assert.equal(await g.page.evaluate(() => Engine.held('p1', 'down')), true);
   await moveC(g, 1, 'right');
@@ -297,5 +303,25 @@ test('dotyk: joystick w dół kuca, przeciągnięcie przez środek zmienia kieru
     return L.controls.every(inW) && L.stick.x - L.stick.r >= 0 && L.stick.y + L.stick.r <= vh;
   });
   assert.equal(fits, true);
+  assert.deepEqual(g.errors, []);
+});
+
+test('dotyk: puszczenie joysticka nie przerywa skoku trzymanego przyciskiem', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await startPlay(g);
+  const [ux, uy] = await g.page.evaluate(() => { const s = TouchUI.layout(Game).stick; return [s.x, s.y - s.r * 0.7]; });
+  await fireWin(g, 'pointerdown', 3, ux, uy);
+  await downC(g, 4, 'jump');
+  await up(g, 3);
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), true, 'skok trzymany przyciskiem');
+  await up(g, 4);
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), false);
+  await fireWin(g, 'pointerdown', 4, ...(await ctl(g, 'jump')));
+  await fireWin(g, 'pointerdown', 3, ux, uy);
+  await up(g, 4);
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), true, 'skok trzymany joystickiem');
+  await up(g, 3);
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), false);
   assert.deepEqual(g.errors, []);
 });

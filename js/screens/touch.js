@@ -169,12 +169,12 @@ const TouchUI = (() => {
 
   function release(id) {
     const b = held.get(id);
-    if (b) Engine.virtualRelease(b.code);
     held.delete(id);
+    if (b && !stick.codes.has(b.code)) Engine.virtualRelease(b.code);
   }
 
   function stickSet(want) {
-    for (const c of stick.codes) if (!want.has(c)) Engine.virtualRelease(c);
+    for (const c of stick.codes) if (!want.has(c) && ![...held.values()].some(b => b.code === c)) Engine.virtualRelease(c);
     for (const c of want) if (!stick.codes.has(c)) Engine.virtualPress(c);
     stick.codes = want;
   }
@@ -186,7 +186,7 @@ const TouchUI = (() => {
     stick.dx = dx * k; stick.dy = dy * k;
     const want = new Set();
     if (dx < -st.r * 0.25) want.add('KeyA'); else if (dx > st.r * 0.25) want.add('KeyD');
-    if (dy > st.r * 0.45) want.add('KeyS');
+    if (dy > st.r * 0.45) want.add('KeyS'); else if (dy < -st.r * 0.45) want.add('KeyW');
     stickSet(want);
   }
 
