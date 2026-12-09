@@ -1,19 +1,18 @@
-// Tryb dotyku: przyciski rysowane na canvasie, widoczne dopiero po pierwszym dotknięciu ekranu.
+// Tryb dotyku, widoczny dopiero po pierwszym dotknięciu ekranu. Dwie warstwy:
+//  - sterowanie (joystick, skok, banan, huśtawka, drwina, pauza, R) na osobnym canvasie przez całe okno, w pikselach okna,
+//    przy krawędziach (w marginesach obok gry, a gdy ich nie ma, na rogach gry);
+//  - przyciski menu i napisów w układzie gry (384×216), rysowane na canvasie gry.
 // Wciskają klawisze P1 przez Engine.virtualPress/virtualRelease (wielodotyk: każdy palec ma własny pointerId).
 // Dotknięcie poza przyciskami = Spacja na ekranach bez własnej obsługi dotyku (mapa-tort i kartka mają własną).
 const TouchUI = (() => {
   const CTRL_STATES = ['play', 'dictation', 'pattern', 'slots', 'coder', 'range', 'race', 'invaders', 'atlas', 'fractions'];
   const PAUSABLE = ['play'];
   const SPACE_STATES = ['intro', 'done', 'gameover', 'finale', 'slots'];
-  const B = 28;
-  const CONTROLS = [
-    { id: 'left', x: 6, y: 182, w: B, h: B, code: 'KeyA', icon: 'left', slide: true },
-    { id: 'right', x: 40, y: 182, w: B, h: B, code: 'KeyD', icon: 'right', slide: true },
-    { id: 'jump', x: 352, y: 182, w: B, h: B, code: 'KeyW', icon: 'up' },
-    { id: 'banana', x: 318, y: 182, w: B, h: B, code: 'KeyC', icon: 'banana' },
-    { id: 'swing', x: 352, y: 150, w: B, h: B, code: 'KeyV', icon: 'swing' },
-    { id: 'duck', x: 318, y: 150, w: B, h: B, code: 'KeyS', icon: 'down' },
-    { id: 'taunt', x: 298, y: 194, w: 16, h: 16, code: 'KeyT', icon: 'taunt', once: true },
+  const ACTIONS = [
+    { id: 'jump', code: 'KeyW', icon: 'up' },
+    { id: 'banana', code: 'KeyC', icon: 'banana' },
+    { id: 'swing', code: 'KeyV', icon: 'swing' },
+    { id: 'taunt', code: 'KeyT', icon: 'taunt', once: true, small: true },
   ];
   const PAUSE_BTNS = [
     { id: 'resume', x: 52, y: 170, w: 88, h: 20, code: 'Escape', once: true, label: 'Wróć' },
@@ -26,6 +25,7 @@ const TouchUI = (() => {
     swing: ['..wwww...', '.w....w..', '.w....w..', '......w..', '.....w...', '....w....', '...w.....', '..w......', '.w.......'],
     taunt: ['..wwwww..', '.w.....w.', 'w.w...w.w', 'w.......w', 'w.w...w.w', 'w..www..w', '.w.....w.', '..wwwww..'],
     pause: ['.........', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '.........'],
+    full: ['ww.....ww', 'w.......w', '.........', '.........', '.........', '.........', '.........', 'w.......w', 'ww.....ww'],
     exit: ['w.......w', '.w.....w.', '..w...w..', '...w.w...', '....w....', '...w.w...', '..w...w..', '.w.....w.', 'w.......w'],
   };
   ICONS.right = ICONS.left.map(r => [...r].reverse().join(''));
@@ -33,6 +33,11 @@ const TouchUI = (() => {
 
   let active = false;
   const held = new Map();
+  const stick = { pid: null, dx: 0, dy: 0, codes: new Set() };
+  const over = document.createElement('canvas');
+  over.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;background:transparent';
+  document.body.appendChild(over);
+  const octx = over.getContext('2d');
   let icons = null;
 
   function iconImg(name) {
@@ -94,27 +99,66 @@ const TouchUI = (() => {
     return g.hasProgress() ? [mode, row(0), row(1)] : [mode, row(1)];
   }
 
-  function buttons(g) {
+  const gameKeys = g => g.paused && PAUSABLE.includes(g.state);
+
+  function gameButtons(g) {
     const s = g.state;
-    if (g.paused && PAUSABLE.includes(s)) return PAUSE_BTNS;
+    if (gameKeys(g)) return PAUSE_BTNS;
     const list = [];
-    if (CTRL_STATES.includes(s)) {
-      list.push(...CONTROLS);
-      if (s === 'play' || g.canSkip()) list.push({ id: 'pause', x: 366, y: 27, w: 16, h: 16, code: 'Escape', once: true, icon: s === 'play' ? 'pause' : 'exit' });
-    }
-    if (s === 'play' && g.puz && Puzzle.canReset(g)) list.push({ id: 'reset', x: 6, y: 150, w: B, h: B, code: 'KeyR', label: 'R' });
     const e = escButton(g);
     if (e) list.push(e);
     if (s === 'title') list.push(...titleButtons(g));
     return list;
   }
 
+  // Window-space geometry (CSS pixels): stick plus round buttons, sized from the window height.
+  function layout(g) {
+    const r = Engine.canvas.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, k = r.width / W;
+    const u = Math.max(48, Math.min(84, Math.round(vh * 0.17)));
+    const gap = Math.round(u * 0.18), pad = Math.round(u * 0.2), R = Math.round(u * 1.05);
+    const st = { x: pad + R, y: vh - pad - R, r: R };
+    if (r.left >= 2 * R + 2 * pad) st.x = Math.round(r.left / 2);
+    const cw = 2 * u + gap, rm = vw - r.right;
+    const rx = rm >= cw + 2 * pad ? vw - Math.round((rm - cw) / 2) : vw - pad;
+    const by = vh - pad - u, small = Math.round(u * 0.6), ps = Math.max(40, Math.round(18 * k));
+    const pos = {
+      jump: { x: rx - u, y: by, w: u, h: u },
+      banana: { x: rx - 2 * u - gap, y: by, w: u, h: u },
+      swing: { x: rx - u, y: by - u - gap, w: u, h: u },
+      taunt: { x: rx - 2 * u - gap + Math.round((u - small) / 2), y: by - gap - small - 2, w: small, h: small },
+    };
+    const controls = [];
+    const s = g.state, play = CTRL_STATES.includes(s) && !gameKeys(g);
+    if (play) {
+      for (const a of ACTIONS) controls.push({ ...a, ...pos[a.id], win: true });
+      if (s === 'play' || g.canSkip()) controls.push({ id: 'pause', x: Math.round(r.right - ps - 4 * k), y: Math.round(r.top + 22 * k), w: ps, h: ps, code: 'Escape', once: true, win: true, icon: s === 'play' ? 'pause' : 'exit' });
+      if (s === 'play' && g.puz && Puzzle.canReset(g)) controls.push({ id: 'reset', x: st.x - st.r, y: st.y - st.r - ps - gap, w: ps, h: ps, code: 'KeyR', win: true, label: 'R' });
+    }
+    if ((s === 'title' || gameKeys(g)) && document.fullscreenEnabled) {
+      controls.push({ id: 'full', x: 6, y: 6, w: 44, h: 44, win: true, icon: 'full', fn: toggleFullscreen });
+    }
+    return { stick: st, controls, play };
+  }
+
+  function toggleFullscreen() {
+    const d = document;
+    if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(() => {});
+  }
+
+  function buttons(g) { return [...gameButtons(g), ...layout(g).controls]; }
+
   const inside = (b, p) => p.x >= b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h;
   const find = (list, p) => list.find(b => inside(b, p));
+  const hitWin = (b, p) => Math.hypot(p.x - b.x - b.w / 2, p.y - b.y - b.h / 2) <= Math.max(b.w, b.h) * 0.58;
 
   function pos(e) {
     const r = Engine.canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+  }
+
+  function inCanvas(e) {
+    const r = Engine.canvas.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
   }
 
   function press(g, b, id) {
@@ -129,11 +173,40 @@ const TouchUI = (() => {
     held.delete(id);
   }
 
+  function stickSet(want) {
+    for (const c of stick.codes) if (!want.has(c)) Engine.virtualRelease(c);
+    for (const c of want) if (!stick.codes.has(c)) Engine.virtualPress(c);
+    stick.codes = want;
+  }
+
+  function stickMove(e) {
+    const st = layout(Game).stick;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y, d = Math.hypot(dx, dy), m = st.r * 0.6;
+    const k = d > m ? m / d : 1;
+    stick.dx = dx * k; stick.dy = dy * k;
+    const want = new Set();
+    if (dx < -st.r * 0.25) want.add('KeyA'); else if (dx > st.r * 0.25) want.add('KeyD');
+    if (dy > st.r * 0.45) want.add('KeyS');
+    stickSet(want);
+  }
+
+  function stickRelease() {
+    stickSet(new Set());
+    stick.pid = null; stick.dx = stick.dy = 0;
+  }
+
   function onDown(e) {
     if (e.pointerType !== 'touch') return;
     e.preventDefault();
     active = true;
-    const g = Game, b = find(buttons(g), pos(e));
+    const g = Game, L = layout(g), p = { x: e.clientX, y: e.clientY };
+    if (L.play && stick.pid === null && Math.hypot(p.x - L.stick.x, p.y - L.stick.y) <= L.stick.r * 1.35) {
+      stick.pid = e.pointerId; stickMove(e); return;
+    }
+    const w = L.controls.find(b => hitWin(b, p));
+    if (w) return press(g, w, e.pointerId);
+    if (!inCanvas(e)) return;
+    const b = find(gameButtons(g), pos(e));
     if (b) return press(g, b, e.pointerId);
     if (g.paused) return;
     if (SPACE_STATES.includes(g.state)) Engine.virtualTap('Space');
@@ -141,39 +214,77 @@ const TouchUI = (() => {
   }
 
   function onMove(e) {
-    const cur = held.get(e.pointerId);
-    if (!cur || !cur.slide) return;
-    const b = find(buttons(Game), pos(e));
-    if (b && b !== cur && b.slide) { release(e.pointerId); press(Game, b, e.pointerId); }
+    if (e.pointerId === stick.pid) stickMove(e);
   }
 
-  function onUp(e) { release(e.pointerId); }
+  function onUp(e) {
+    if (e.pointerId === stick.pid) stickRelease();
+    release(e.pointerId);
+  }
 
-  function releaseAll() { for (const id of [...held.keys()]) release(id); }
+  function releaseAll() { stickRelease(); for (const id of [...held.keys()]) release(id); }
 
-  Engine.canvas.addEventListener('pointerdown', onDown);
-  Engine.canvas.addEventListener('pointermove', onMove);
-  Engine.canvas.addEventListener('pointerup', onUp);
-  Engine.canvas.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointerdown', onDown, true);
+  window.addEventListener('pointermove', onMove, true);
+  window.addEventListener('pointerup', onUp, true);
+  window.addEventListener('pointercancel', onUp, true);
   Engine.canvas.addEventListener('contextmenu', e => e.preventDefault());
-  window.addEventListener('pointerup', onUp);
   window.addEventListener('blur', releaseAll);
 
   function drawButton(ctx, b) {
-    const down = [...held.values()].includes(b);
+    const down = [...held.values()].some(h => h.id === b.id);
     ctx.fillStyle = down ? 'rgba(255,210,63,0.6)' : 'rgba(20,10,40,0.42)';
     ctx.fillRect(b.x, b.y, b.w, b.h);
     ctx.fillStyle = down ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.5)';
     ctx.fillRect(b.x + 1, b.y, b.w - 2, 1); ctx.fillRect(b.x + 1, b.y + b.h - 1, b.w - 2, 1);
     ctx.fillRect(b.x, b.y + 1, 1, b.h - 2); ctx.fillRect(b.x + b.w - 1, b.y + 1, 1, b.h - 2);
-    if (b.label) { drawText(ctx, b.label, b.x + b.w / 2, b.y + Math.round((b.h - 8) / 2), 8, '#fff', 'center'); return; }
-    if (b.icon === 'banana') {
-      const s = Sprites.banana;
-      ctx.drawImage(s, Math.round(b.x + b.w / 2 - s.width), Math.round(b.y + b.h / 2 - s.height), s.width * 2, s.height * 2);
-      return;
+    if (b.label) drawText(ctx, b.label, b.x + b.w / 2, b.y + Math.round((b.h - 8) / 2), 8, '#fff', 'center');
+  }
+
+  function drawWinButton(c, b) {
+    const down = [...held.values()].some(h => h.id === b.id);
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, r = Math.min(b.w, b.h) / 2;
+    c.fillStyle = down ? 'rgba(255,210,63,0.7)' : 'rgba(20,10,40,0.45)';
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+    c.lineWidth = Math.max(2, r / 14); c.strokeStyle = down ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.55)'; c.stroke();
+    if (b.label) {
+      c.fillStyle = '#fff'; c.font = 'bold ' + Math.round(r * 0.9) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(b.label, cx, cy + 1); return;
     }
-    const img = iconImg(b.icon), k = b.w >= B ? 2 : 1;
-    ctx.drawImage(img, Math.round(b.x + (b.w - 9 * k) / 2), Math.round(b.y + (b.h - 9 * k) / 2), 9 * k, 9 * k);
+    c.imageSmoothingEnabled = false;
+    const src = b.icon === 'banana' ? Sprites.banana : iconImg(b.icon);
+    const k = Math.max(1, Math.floor(r * (b.icon === 'banana' ? 1.5 : 1.1) / Math.max(src.width, src.height)));
+    c.drawImage(src, Math.round(cx - src.width * k / 2), Math.round(cy - src.height * k / 2), src.width * k, src.height * k);
+  }
+
+  function drawStick(c, st) {
+    c.fillStyle = 'rgba(20,10,40,0.35)';
+    c.beginPath(); c.arc(st.x, st.y, st.r, 0, Math.PI * 2); c.fill();
+    c.lineWidth = Math.max(2, st.r / 24); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    const a = st.r * 0.78, q = st.r * 0.12;
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) {
+      c.beginPath();
+      c.moveTo(st.x + dx * a + (dx ? -dx * q : -q), st.y + dy * a + (dy ? -dy * q : -q));
+      c.lineTo(st.x + dx * a + (dx ? -dx * q : q), st.y + dy * a + (dy ? -dy * q : q));
+      c.lineTo(st.x + dx * (a + q * 1.4), st.y + dy * (a + q * 1.4));
+      c.fill();
+    }
+    const on = stick.pid !== null;
+    c.fillStyle = on ? 'rgba(255,210,63,0.8)' : 'rgba(255,255,255,0.45)';
+    c.beginPath(); c.arc(st.x + stick.dx, st.y + stick.dy, st.r * 0.38, 0, Math.PI * 2); c.fill();
+  }
+
+  function drawOverlay(g) {
+    const dpr = window.devicePixelRatio || 1, w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+    if (over.width !== w || over.height !== h) { over.width = w; over.height = h; }
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, w, h);
+    if (!active) return;
+    octx.scale(dpr, dpr);
+    const L = layout(g);
+    if (L.play) drawStick(octx, L.stick);
+    for (const b of L.controls) drawWinButton(octx, b);
   }
 
   function drawPlayersHint(ctx) {
@@ -184,15 +295,16 @@ const TouchUI = (() => {
   }
 
   function draw(ctx, g) {
+    drawOverlay(g);
     if (!active) return;
     ctx.save();
     if (g.state === 'title' && !g.confirmReset && g.menu.step === 'players') drawPlayersHint(ctx);
-    for (const b of buttons(g)) if (!b.hidden) drawButton(ctx, b);
+    for (const b of gameButtons(g)) if (!b.hidden) drawButton(ctx, b);
     ctx.restore();
   }
 
   return {
-    draw, buttons, find, retrying, CONTROLS, PAUSE_BTNS,
+    draw, buttons, find, retrying, layout, PAUSE_BTNS,
     get active() { return active; },
     get held() { return [...held.values()].map(b => b.id); },
   };

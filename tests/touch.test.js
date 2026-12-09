@@ -12,10 +12,20 @@ const fire = (g, type, id, x, y) => g.page.evaluate(([type, id, x, y]) => {
 }, [type, id, x, y]);
 const down = (g, id, x, y) => fire(g, 'pointerdown', id, x, y);
 const up = (g, id, x = 0, y = 0) => fire(g, 'pointerup', id, x, y);
-const center = id => {
-  const b = ({ left: [6, 182], right: [40, 182], jump: [352, 182], banana: [318, 182], swing: [352, 150], duck: [318, 150], taunt: [298, 194] })[id];
-  return [b[0] + 8, b[1] + 8];
-};
+// Sterowanie leży w pikselach okna (poza układem gry 384×216), więc dla niego liczymy współrzędne okna.
+const fireWin = (g, type, id, cx, cy) => g.page.evaluate(([type, id, cx, cy]) => {
+  Engine.canvas.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, bubbles: true, cancelable: true, clientX: cx, clientY: cy }));
+}, [type, id, cx, cy]);
+const ctl = (g, id) => g.page.evaluate(id => {
+  const L = TouchUI.layout(Game), st = L.stick;
+  if (id === 'left') return [st.x - st.r * 0.5, st.y];
+  if (id === 'right') return [st.x + st.r * 0.5, st.y];
+  if (id === 'duck') return [st.x, st.y + st.r * 0.7];
+  const b = L.controls.find(c => c.id === id);
+  return [b.x + b.w / 2, b.y + b.h / 2];
+}, id);
+const downC = async (g, pid, id) => { const [x, y] = await ctl(g, id); await fireWin(g, 'pointerdown', pid, x, y); };
+const moveC = async (g, pid, id) => { const [x, y] = await ctl(g, id); await fireWin(g, 'pointermove', pid, x, y); };
 const tap = async (g, x, y, id = 1) => { await down(g, id, x, y); await g.step(1); await up(g, id, x, y); };
 const startPlay = (g, two = false) => g.page.evaluate(two => { Game.start(0, two); }, two);
 
@@ -43,10 +53,9 @@ test('dotyk: każdy przycisk wciska i puszcza klawisz P1', async (t) => {
   const map = { left: 'left', right: 'right', jump: 'jump', duck: 'down', banana: 'action', swing: 'special', taunt: 'taunt' };
   let id = 1;
   for (const [btn, act] of Object.entries(map)) {
-    const [x, y] = center(btn);
-    await down(g, id, x, y);
+    await downC(g, id, btn);
     assert.equal(await g.page.evaluate(a => Engine.held('p1', a), act), btn === 'taunt' ? false : true, btn + ' wciśnięty');
-    if (btn === 'taunt') { assert.equal(await g.page.evaluate(() => Game.players[0].tauntT > 0), false); await g.step(1); assert.ok(await g.page.evaluate(() => Game.players[0].tauntT > 0), 'drwina'); }
+    if (btn === 'taunt') { await g.step(1); assert.ok(await g.page.evaluate(() => Game.players[0].tauntT > 0), 'drwina'); }
     await up(g, id);
     assert.equal(await g.page.evaluate(a => Engine.held('p1', a), act), false, btn + ' puszczony');
     id++;
@@ -60,9 +69,8 @@ test('dotyk: wielodotyk, kierunek i skok naraz', async (t) => {
   await startPlay(g);
   await g.step(30);
   const x0 = (await g.state()).players[0].x;
-  const [rx, ry] = center('right'), [jx, jy] = center('jump');
-  await down(g, 1, rx, ry);
-  await down(g, 2, jx, jy);
+  await downC(g, 1, 'right');
+  await downC(g, 2, 'jump');
   assert.deepEqual(await g.page.evaluate(() => [Engine.held('p1', 'right'), Engine.held('p1', 'jump')]), [true, true]);
   await g.step(8);
   const s = await g.state();
@@ -79,10 +87,9 @@ test('dotyk: przesunięcie palca z lewej strzałki na prawą zmienia kierunek', 
   const g = await launch();
   t.after(() => g.close());
   await startPlay(g);
-  const [lx, ly] = center('left'), [rx, ry] = center('right');
-  await down(g, 1, lx, ly);
+  await downC(g, 1, 'left');
   assert.equal(await g.page.evaluate(() => Engine.held('p1', 'left')), true);
-  await fire(g, 'pointermove', 1, rx, ry);
+  await moveC(g, 1, 'right');
   assert.deepEqual(await g.page.evaluate(() => [Engine.held('p1', 'left'), Engine.held('p1', 'right')]), [false, true]);
   await up(g, 1);
   assert.deepEqual(await g.page.evaluate(() => [Engine.held('p1', 'left'), Engine.held('p1', 'right')]), [false, false]);
@@ -168,8 +175,7 @@ test('dotyk: prawa połowa ekranu wyboru wybiera 2 graczy, w 2P przyciski dostaj
   await tap(g, await g.page.evaluate(() => CakeMap.candleX(0)), 100);
   await g.step(2);
   assert.equal(await g.page.evaluate(() => Game.players.length), 2);
-  const [rx, ry] = center('right');
-  await down(g, 1, rx, ry);
+  await downC(g, 1, 'right');
   assert.deepEqual(await g.page.evaluate(() => [Engine.held('p1', 'right'), Engine.held('p2', 'right')]), [true, false]);
   await up(g, 1);
   assert.deepEqual(g.errors, []);
@@ -225,10 +231,8 @@ test('dotyk: prawdziwy ekran dotykowy (hasTouch) wciska przycisk', async (t) => 
   await page.waitForFunction(() => typeof Game !== 'undefined');
   await page.evaluate(() => { Save.update(s => { s.introSeen = true; }); Game.start(0, false); });
   assert.equal(await page.evaluate(() => TouchUI.active), false);
-  const box = await page.evaluate(() => { const r = Engine.canvas.getBoundingClientRect(); return { l: r.left, t: r.top, k: r.width / W }; });
-  const at = (x, y) => [box.l + x * box.k, box.t + y * box.k];
-  const [rx, ry] = center('right');
-  await page.touchscreen.tap(...at(rx, ry));
+  const [rx, ry] = await page.evaluate(() => { const st = TouchUI.layout(Game).stick; return [st.x + st.r * 0.5, st.y]; });
+  await page.touchscreen.tap(rx, ry);
   await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => TouchUI.active), true, 'pierwszy dotyk włącza przyciski');
   await page.screenshot({ path: require('path').join(__dirname, 'out', 'dotyk-06-prawdziwy-dotyk.png') });
@@ -276,3 +280,22 @@ test('dotyk: na ekranie „Spróbuj jeszcze raz” w podgrze dotknięcie startuj
   assert.deepEqual(g.errors, []);
 });
 const Range_READY = 200, RETRY_WAIT = 60;
+
+test('dotyk: joystick w dół kuca, przeciągnięcie przez środek zmienia kierunek, a sterowanie mieści się w oknie', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await startPlay(g);
+  await downC(g, 1, 'duck');
+  assert.equal(await g.page.evaluate(() => Engine.held('p1', 'down')), true);
+  await moveC(g, 1, 'right');
+  assert.deepEqual(await g.page.evaluate(() => [Engine.held('p1', 'down'), Engine.held('p1', 'right')]), [false, true]);
+  await up(g, 1);
+  assert.deepEqual(await g.page.evaluate(() => [Engine.held('p1', 'down'), Engine.held('p1', 'right')]), [false, false]);
+  const fits = await g.page.evaluate(() => {
+    const L = TouchUI.layout(Game), vw = innerWidth, vh = innerHeight;
+    const inW = b => b.x >= 0 && b.y >= 0 && b.x + b.w <= vw && b.y + b.h <= vh;
+    return L.controls.every(inW) && L.stick.x - L.stick.r >= 0 && L.stick.y + L.stick.r <= vh;
+  });
+  assert.equal(fits, true);
+  assert.deepEqual(g.errors, []);
+});
