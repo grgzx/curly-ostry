@@ -26,6 +26,8 @@ const TouchUI = (() => {
     taunt: ['..wwwww..', '.w.....w.', 'w.w...w.w', 'w.......w', 'w.w...w.w', 'w..www..w', '.w.....w.', '..wwwww..'],
     pause: ['.........', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '..ww.ww..', '.........'],
     full: ['ww.....ww', 'w.......w', '.........', '.........', '.........', '.........', '.........', 'w.......w', 'ww.....ww'],
+    sound: ['....w....', '...ww..w.', 'wwwww...w', 'wwwww.w.w', 'wwwww...w', '...ww..w.', '....w....'],
+    mute: ['....w....', '...ww....', 'wwwww.w.w', 'wwwww..w.', 'wwwww.w.w', '...ww....', '....w....'],
     exit: ['w.......w', '.w.....w.', '..w...w..', '...w.w...', '....w....', '...w.w...', '..w...w..', '.w.....w.', 'w.......w'],
   };
   ICONS.right = ICONS.left.map(r => [...r].reverse().join(''));
@@ -155,6 +157,7 @@ const TouchUI = (() => {
     if (play) {
       for (const a of ACTIONS) controls.push({ ...a, ...pos[a.id], win: true });
       if (s === 'play' || g.canSkip()) controls.push({ id: 'pause', x: Math.round(r.right - ps - 4 * k), y: Math.round(r.top + 22 * k), w: ps, h: ps, code: 'Escape', once: true, win: true, icon: s === 'play' ? 'pause' : 'exit' });
+      if (s === 'play') controls.push({ id: 'sound', x: Math.round(r.right - ps - 4 * k), y: Math.round(r.top + 22 * k) + ps + gap, w: ps, h: ps, code: 'KeyM', once: true, win: true, icon: Audio_.isMuted() ? 'mute' : 'sound' });
       if (s === 'play' && g.puz && Puzzle.canReset(g)) controls.push({ id: 'reset', x: st.x - st.r, y: st.y - st.r - ps - gap, w: ps, h: ps, code: 'KeyR', win: true, label: 'R' });
     }
     if ((s === 'title' || gameKeys(g)) && document.fullscreenEnabled && !standalone()) {

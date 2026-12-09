@@ -229,9 +229,27 @@ const Audio_ = (() => {
   function stab(chord, dur) { chord.forEach(m => tone(hz(m), dur, 'square', 0.022)); }
   function pad(chord, dur) { chord.forEach(m => tone(hz(m), dur, 'triangle', 0.035)); }
 
+  // Mobile browsers start audio only from a gesture: create/resume the context on the first touch release or key press,
+  // and again when the tab comes back (Android suspends it in the background).
+  function unlock() {
+    if (ac && ac.state === 'running') return;
+    const a = ctx();
+    if (!a) return;
+    try {
+      const s = a.createBufferSource();
+      s.buffer = a.createBuffer(1, 1, 22050);
+      s.connect(a.destination);
+      s.start(0);
+    } catch (e) { /* ignore */ }
+  }
+  if (typeof window.addEventListener === 'function') {
+    for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, true);
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+
   function play(name) { if (sfx[name]) sfx[name](); }
   function toggleMute() { muted = !muted; Save.update(s => { s.mute = muted; }); return muted; }
   function isMuted() { return muted; }
 
-  return { play, note, hit, bass, stab, pad, toggleMute, isMuted, music, adapt, musicParams, motifNote, ease, scene, get musicOn() { return musicOn; }, get musicStep() { return step; } };
+  return { play, unlock, get state() { return ac ? ac.state : 'none'; }, note, hit, bass, stab, pad, toggleMute, isMuted, music, adapt, musicParams, motifNote, ease, scene, get musicOn() { return musicOn; }, get musicStep() { return step; } };
 })();

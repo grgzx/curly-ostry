@@ -495,7 +495,7 @@ const Game = {
     MathGates.drawHUD(ctx, this);
     Neon.drawHUD(ctx, this);
     Puzzle.drawHud(ctx, this);
-    if (Audio_.isMuted()) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
+    if (Audio_.isMuted() && (!TouchUI.active || this.paused)) drawText(ctx, 'MUTE', W - 30, H - 12, 8, '#ff7fb0');
     if (this.paused) this.drawPause(ctx);
   },
 };

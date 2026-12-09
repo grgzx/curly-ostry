@@ -6,6 +6,7 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
+| v88 | 2026-12-09 | (ten commit) | Dźwięk na telefonie: odblokowanie audio przy pierwszym puszczeniu palca i po powrocie do karty; okrągły przycisk dźwięku pod pauzą (napis MUTE był pod przyciskami banana i huśtawki) |
 | v87 | 2026-12-09 | `750f0ad` | Dotyk: własny gest pociągnięcia w dół na tytule odświeża grę (zamiast gestu przeglądarki), plik historii przemianowany na historia-zmian.md |
 | v86 | 2026-12-09 | `10c2b72` | Tytuł w dotyku: przycisk „Odśwież grę” i odświeżanie pociągnięciem w dół (tylko na tytule) |
 | v85 | 2026-12-09 | `688a5d6` | Telefon: instalacja na ekranie głównym (manifest, ikony), pełny ekran po pierwszym dotknięciu |

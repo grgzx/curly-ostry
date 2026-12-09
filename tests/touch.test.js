@@ -420,3 +420,24 @@ test('dotyk: przycisk „Odśwież grę” jest tylko na tytule i przeładowuje 
   assert.equal(await g.page.evaluate(() => window.__marker), undefined, 'strona została przeładowana');
   assert.equal(await g.page.evaluate(() => Save.read().lv && !!Save.read().lv['jungle-1'].done), true, 'zapis przetrwał');
 });
+
+test('dotyk: przycisk dźwięku jest w grze pod pauzą i przełącza wyciszenie', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await startPlay(g);
+  const btn = await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'sound'));
+  assert.ok(btn, 'przycisk dźwięku w trakcie gry');
+  const geo = await g.page.evaluate(() => {
+    const c = TouchUI.layout(Game).controls, by = id => c.find(b => b.id === id);
+    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    return { overlap: c.filter(b => b.id !== 'sound').some(b => hit(by('sound'), b)), belowPause: by('sound').y > by('pause').y };
+  });
+  assert.equal(geo.overlap, false, 'nie zasłania innych przycisków');
+  assert.equal(geo.belowPause, true, 'pod pauzą');
+  const before = await g.page.evaluate(() => Audio_.isMuted());
+  await downC(g, 1, 'sound');
+  await g.step(2);
+  assert.equal(await g.page.evaluate(() => Audio_.isMuted()), !before, 'dotknięcie przełącza dźwięk');
+  assert.equal(await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'sound').icon), before ? 'sound' : 'mute');
+  assert.deepEqual(g.errors, []);
+});
