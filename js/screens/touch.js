@@ -80,7 +80,9 @@ const TouchUI = (() => {
       { id: 'yes', x: 112, y: 150, w: 70, h: 14, code: 'KeyT', once: true, label: 'Tak' },
       { id: 'no', x: 202, y: 150, w: 70, h: 14, code: 'Escape', once: true, label: 'Nie' },
     ];
+    const mode = { id: 'mode', x: 60, y: 114, w: W - 120, h: 14, code: 'KeyH', once: true, hidden: true };
     if (m.step === 'players') return [
+      mode,
       { id: 'back', x: 4, y: 194, w: 48, h: 16, code: 'Escape', once: true, label: '< Wstecz' },
       { id: 'one', x: 0, y: 0, w: W / 2, h: H, code: 'Digit1', once: true, hidden: true },
       { id: 'two', x: W / 2, y: 0, w: W / 2, h: H, code: 'Digit2', once: true, hidden: true },
@@ -89,7 +91,7 @@ const TouchUI = (() => {
       id: 'row' + i, x: 40, y: 128 + i * 14, w: W - 80, h: 14, once: true, hidden: true,
       fn: () => { m.sel = i; m.moved = true; Engine.virtualTap('Enter'); },
     });
-    return g.hasProgress() ? [row(0), row(1)] : [row(1)];
+    return g.hasProgress() ? [mode, row(0), row(1)] : [mode, row(1)];
   }
 
   function buttons(g) {

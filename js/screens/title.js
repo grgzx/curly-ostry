@@ -10,6 +10,7 @@ const TitleScreen = {
       } else if (Engine.keyHit('KeyN') || Engine.keyHit('Escape')) this.confirmReset = false;
       return;
     }
+    if (Engine.keyHit('KeyH')) { this.toggleHard(); return; }
     const can = this.hasProgress();
     if (m.step === 'main' && !m.moved) m.sel = can ? 0 : 1;
     const up = Engine.keyHit('ArrowUp') || Engine.keyHit('KeyW');
@@ -31,6 +32,11 @@ const TitleScreen = {
       if (Engine.keyHit('Escape')) { m.step = 'main'; m.sel = can ? 0 : 1; m.moved = false; return; }
       if (ok) this.begin(m.sel === 1, !can || !!m.newGame);
     }
+  },
+
+  toggleHard() {
+    Save.update(s => { if (s.hard) delete s.hard; else s.hard = true; });
+    Audio_.play('checkpoint');
   },
 
   // Ukryty start od wybranego poziomu: L, potem 1…9 / 0 (poziom 10) / - (poziom 11), potem 1 lub 2 graczy. Pomija intro; działa też z klawiatury numerycznej.
@@ -71,7 +77,7 @@ const TitleScreen = {
     drawText(ctx, 'GAME OVER', W / 2, 70, 24, '#ff5a5a', 'center');
     drawText(ctx, 'Czas: ' + this.fmtTime(Math.round(this.time * 1000 / 60)), W / 2, 104, 8, '#fff', 'center');
     if (this.overT <= 0) {
-      drawText(ctx, this.checkpointX !== null ? 'Spacja - od ostatniego checkpointu' : 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
+      drawText(ctx, this.hard ? 'Tryb trudny: Spacja - poziom od początku' : this.checkpointX !== null ? 'Spacja - od ostatniego checkpointu' : 'Spacja - jeszcze raz', W / 2, 128, 8, '#ffd23f', 'center');
       drawText(ctx, 'Esc - menu', W / 2, 142, 8, '#ccc', 'center');
     }
   },
@@ -139,6 +145,7 @@ const TitleScreen = {
       drawText(ctx, r.t, W / 2, y, 8, col, 'center');
     });
     const save = Save.read();
+    if (!this.confirmReset) drawText(ctx, 'Tryb (H): ' + (save.hard ? 'TRUDNY - bez checkpointu po game over' : 'normalny'), W / 2, 118, 8, save.hard ? '#ffb0b0' : '#9fe0ff', 'center');
     const done = Object.values(save.lv || {}).filter(v => v.done).length;
     let info = 'Esc - wstecz';
     if (m.step === 'main') {

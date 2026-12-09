@@ -78,8 +78,8 @@ const Shop = (() => {
   }
 
   function coin(ctx, x, y) {
-    ctx.fillStyle = '#9a6a10'; ctx.fillRect(x, y + 1, 8, 6); ctx.fillRect(x + 1, y, 6, 8);
-    ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 1, y + 1, 6, 6); ctx.fillRect(x + 2, y, 4, 8);
+    const disc = (r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x + 4, y + 4, r, 0, Math.PI * 2); ctx.fill(); };
+    disc(4.5, '#9a6a10'); disc(3.6, '#ffd23f');
     ctx.fillStyle = '#fff3a0'; ctx.fillRect(x + 2, y + 2, 1, 3);
   }
 

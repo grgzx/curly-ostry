@@ -18,6 +18,7 @@
 | Łamigłówki w stylu Boulder Dash / Robbo, ich trudność i zamknięte obejścia | [lamiglowki.md](lamiglowki.md) |
 | Monety i sklep ze strojami (v0.6) | [sklep.md](sklep.md) |
 | Święta w grudniu (v0.6) | [swieta.md](swieta.md) |
+| Tryb trudny: bez checkpointu po game over | [tryb-trudny.md](tryb-trudny.md) |
 | Mapa-tort, ekrany, intro, HUD, finał | §11 |
 | Pixel art | §12 |
 | Audio | §13 |

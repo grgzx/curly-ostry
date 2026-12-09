@@ -82,9 +82,8 @@ function drawHUD(ctx, players, time) {
 
 // Coin icon and the number collected in this attempt, under the hearts next to the gift counter.
 function drawCoinHUD(ctx, n, x, y) {
-  ctx.fillStyle = '#1a0f1f'; ctx.fillRect(x + 1, y, 6, 8); ctx.fillRect(x, y + 1, 8, 6);
-  ctx.fillStyle = '#c9951c'; ctx.fillRect(x + 1, y + 1, 6, 6);
-  ctx.fillStyle = '#ffd23f'; ctx.fillRect(x + 2, y + 1, 4, 5);
+  const disc = (r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x + 4, y + 4, r, 0, Math.PI * 2); ctx.fill(); };
+  disc(4.5, '#1a0f1f'); disc(3.7, '#c9951c'); disc(2.8, '#ffd23f');
   ctx.fillStyle = '#fff6b0'; ctx.fillRect(x + 2, y + 2, 1, 2);
   drawText(ctx, String(n), x + 11, y, 8, '#ffd23f');
 }

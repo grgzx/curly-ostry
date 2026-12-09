@@ -67,12 +67,13 @@ const COIN_BOX = t => ({ x: t.x, y: t.y, w: 16, h: 16 });
 
 function drawCoin(ctx, t) {
   const phase = Date.now() / 160 + t.x * 0.37;
-  const w = Math.max(1, Math.round(Math.abs(Math.cos(phase)) * 6));
+  const w = Math.max(0.8, Math.abs(Math.cos(phase)) * 5);
   const cx = Math.round(t.x + 8 - Camera.x), cy = Math.round(t.y + 8 - Camera.y + Math.sin(phase / 2) * 1);
-  ctx.fillStyle = '#1a0f1f'; ctx.fillRect(cx - w - 1, cy - 4, 2 * w + 2, 8); ctx.fillRect(cx - w, cy - 5, 2 * w, 10);
-  ctx.fillStyle = '#c9951c'; ctx.fillRect(cx - w, cy - 4, 2 * w, 8);
-  ctx.fillStyle = '#ffd23f'; ctx.fillRect(cx - w + 1, cy - 3, Math.max(0, 2 * w - 2), 6);
-  if (w > 2) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(cx - w + 2, cy - 2, 1, 3); }
+  const disc = (rx, ry, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+  disc(w + 1, 6, '#1a0f1f');
+  disc(w, 5, '#c9951c');
+  disc(Math.max(0.4, w - 1), 4, '#ffd23f');
+  if (w > 2.5) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(Math.round(cx - w * 0.5), cy - 2, 1, 3); }
 }
 
 // Dropped coins (t.drop) hop out of a defeated enemy and fall until they land.

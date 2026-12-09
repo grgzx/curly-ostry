@@ -6,6 +6,7 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
+| v80 | 2026-12-09 | (ten commit) | Okrągłe monety, tryb trudny (bez checkpointu po game over), klawisz H na tytule |
 | v79 | 2026-12-08 | `3240b0f` | Reset zapisu bez pustego wpisu, status v0.6 w README i DEVELOPMENT |
 | v78 | 2026-12-08 | `f1b4ee4` | Poprawki po review: monety Mikołaja do portfela, brak farmienia z wrogów, reset zachowuje stroje, poziom 8 i arena klauna, szybszy sklep |
 | v77 | 2026-12-08 | `7594f3e` | Podbicie wersji: sklep, monety, święta, trudniejsze łamigłówki |

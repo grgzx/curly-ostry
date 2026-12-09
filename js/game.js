@@ -75,6 +75,7 @@ const Game = {
     this.bg = this.bgCache[ts];
     this.bgKey = ts;
     this.twoPlayers = twoPlayers;
+    this.hard = !!Save.read().hard;
     this.time = 0; this.deadT = 0; this.gifts = 0; this.coins = 0; this.coinDrops = new Set(); this.respawns = 0; this.coinResult = null; this.cakeGot = false; this.result = null;
     this.checkpointX = null;
     this.enemies = []; this.shots = []; this.boomerangs = []; this.fx = [];
@@ -99,13 +100,14 @@ const Game = {
   },
 
   retry() {
-    Track.level('level_retry', this, () => ({ checkpoint: this.checkpointX !== null }));
+    Track.level('level_retry', this, () => ({ checkpoint: !this.hard && this.checkpointX !== null, hard: !!this.hard }));
     this.retrying = true;
     try { this.retryStart(); } finally { this.retrying = false; }
   },
 
   retryStart() {
-    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.checkpointX, cy: this.checkpointY, gifts: this.gifts, coins: this.coins, coinDrops: this.coinDrops, respawns: this.respawns, time: this.time, taken: this.level.things.map(t => t.taken) };
+    // Hard mode: no checkpoint restart after game over, the level starts from the beginning.
+    const keep = { maxHp: this.maxHp, cakeGot: this.cakeGot, cx: this.hard ? null : this.checkpointX, cy: this.checkpointY, gifts: this.gifts, coins: this.coins, coinDrops: this.coinDrops, respawns: this.respawns, time: this.time, taken: this.level.things.map(t => t.taken) };
     this.start(this.levelIndex, this.twoPlayers, keep.cx === null ? null : this.puzState);
     if (keep.cx === null) return;
     this.maxHp = keep.maxHp; this.cakeGot = keep.cakeGot;
@@ -370,7 +372,7 @@ const Game = {
     const mute = Audio_.isMuted();
     const keep = Save.read();
     Save.reset();
-    const kept = ['coins', 'coinsEarned', 'skins', 'look'].filter(k => keep[k] !== undefined);
+    const kept = ['coins', 'coinsEarned', 'skins', 'look', 'hard'].filter(k => keep[k] !== undefined);
     if (mute || kept.length) Save.update(s => {
       if (mute) s.mute = true;
       for (const k of kept) s[k] = keep[k];
