@@ -365,20 +365,36 @@ test('dotyk: tytuł ma widoczne, nienakładające się przyciski, a przycisk try
   assert.deepEqual(g.errors, []);
 });
 
-test('dotyk: na tytule przeglądarka może obsłużyć przeciągnięcie w dół, w grze gesty są zablokowane', async (t) => {
+test('dotyk: pociągnięcie palcem w dół na tytule odświeża grę, w grze i na przyciskach nie', async (t) => {
   const g = await launch();
   t.after(() => g.close());
-  const ta = () => g.page.evaluate(() => [document.documentElement, document.body, Engine.canvas].map(e => e.style.touchAction));
   await g.page.evaluate(() => { Game.state = 'title'; });
-  await g.page.waitForFunction(() => Engine.canvas.style.touchAction === 'pan-y');
-  assert.deepEqual(await ta(), ['pan-y', 'pan-y', 'pan-y'], 'tytuł: pociągnięcie w dół dozwolone');
+  const swipe = (x, y0, y1, id) => g.page.evaluate(([x, y0, y1, id]) => {
+    const ev = (type, y) => Engine.canvas.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    ev('pointerdown', y0); ev('pointermove', (y0 + y1) / 2); ev('pointermove', y1); ev('pointerup', y1);
+  }, [x, y0, y1, id]);
+  await g.page.evaluate(() => { window.__fired = 0; const o = Track.event.bind(Track); Track.event = (n, p) => { if (n === 'game_refresh') window.__fired++; o(n, p); }; });
+  const count = () => g.page.evaluate(() => window.__fired);
   await g.page.evaluate(() => { Game.confirmReset = true; });
-  await g.page.waitForFunction(() => Engine.canvas.style.touchAction === 'none');
+  await swipe(60, 20, 200, 5);
+  assert.equal(await count(), 0, 'okno kasowania: bez odświeżania');
   await g.page.evaluate(() => { Game.confirmReset = false; });
+  await swipe(60, 20, 40, 6);
+  assert.equal(await count(), 0, 'krótki ruch nie odświeża');
   await startPlay(g);
-  await g.page.waitForFunction(() => Engine.canvas.style.touchAction === 'none');
-  assert.deepEqual(await ta(), ['none', 'none', 'none'], 'gra: gesty zablokowane');
-  assert.deepEqual(g.errors, []);
+  await swipe(60, 20, 200, 7);
+  assert.equal(await count(), 0, 'w grze bez odświeżania');
+});
+
+test('dotyk: pociągnięcie w dół na tytule wywołuje odświeżenie', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => { Game.state = 'title'; window.__fired = 0; Track.event = n => { if (n === 'game_refresh') window.__fired++; }; });
+  await g.page.evaluate(() => {
+    const ev = (type, y) => Engine.canvas.dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: 60, clientY: y }));
+    ev('pointerdown', 20); ev('pointermove', 80); ev('pointermove', 180);
+  });
+  assert.equal(await g.page.evaluate(() => window.__fired), 1, 'odświeżenie po pociągnięciu w dół');
 });
 
 test('dotyk: przycisk „Odśwież grę” jest tylko na tytule i przeładowuje stronę, zachowując zapis', async (t) => {

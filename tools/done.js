@@ -26,11 +26,26 @@ if (argv.includes('--bump')) {
   const nextFiles = filesSrc.replace(/var GAME_VERSION = (\d+);/, (_, n) => `var GAME_VERSION = ${Number(n) + 1};`);
   if (nextFiles === filesSrc) { console.log('✖ Nie udało się podbić GAME_VERSION w js/files.js'); process.exit(1); }
   fs.writeFileSync(filesPath, nextFiles);
+  const histPath = path.join(root, 'docs', 'historia-zmian.md');
+  const hist = fs.readFileSync(histPath, 'utf8');
+  const ver = /curly-ostry-v(\d+)/.exec(swSrc)[1];
+  if (!hist.includes('| v' + ver + ' |')) {
+    const head = '| --- | --- | --- | --- |\n';
+    fs.writeFileSync(histPath, hist.replace(head, head + '| v' + ver + ' | ' + new Date().toISOString().slice(0, 10) + ' | (ten commit) | DOPISZ OPIS |\n'));
+  }
 }
 const sw = /const CACHE = '([^']+)'/.exec(swSrc)[1];
 
 const verMatch = /var GAME_VERSION = (\d+);/.exec(fs.readFileSync(path.join(root, 'js', 'files.js'), 'utf8'));
 say(!!verMatch && 'curly-ostry-v' + verMatch[1] === sw, 'numer wersji na ekranie startowym (GAME_VERSION w js/files.js) zgodny z cache' + (verMatch && 'curly-ostry-v' + verMatch[1] === sw ? '' : ': ' + (verMatch ? 'v' + verMatch[1] : 'brak') + ' ≠ ' + sw));
+
+{
+  const hist = fs.readFileSync(path.join(root, 'docs', 'historia-zmian.md'), 'utf8');
+  const v = /curly-ostry-v(\d+)/.exec(swSrc)[1];
+  const row = hist.split('\n').find(l => l.startsWith('| v' + v + ' |'));
+  const ok = !!row && !row.includes('DOPISZ OPIS');
+  say(ok, 'wiersz v' + v + ' w docs/historia-zmian.md' + (ok ? '' : row ? ': uzupełnij opis (DOPISZ OPIS)' : ': brak, dopisz wiersz (npm run bump dodaje go sam)'));
+}
 
 const check = spawnSync('npm', ['run', 'check', '--silent'], { cwd: root, encoding: 'utf8' });
 say(check.status === 0, 'składnia (npm run check)' + (check.status ? '\n' + (check.stderr || check.stdout).slice(0, 600) : ''));

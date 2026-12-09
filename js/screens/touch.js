@@ -32,6 +32,7 @@ const TouchUI = (() => {
   ICONS.down = ICONS.up.slice().reverse();
 
   let active = false;
+  let swipe = null;
   const held = new Map();
   const stick = { pid: null, dx: 0, dy: 0, codes: new Set() };
   const over = document.createElement('canvas');
@@ -243,8 +244,12 @@ const TouchUI = (() => {
     const first = !active;
     active = true;
     if (first) { Track.event('input_touch'); Track.syncUser(); }
-    if (first && Game.state === 'title') return;
     const g = Game, L = layout(g), p = { x: e.clientX, y: e.clientY };
+    if (g.state === 'title' && !g.confirmReset) {
+      const onButton = L.controls.some(b => hitWin(b, p)) || (inCanvas(e) && find(gameButtons(g), pos(e)));
+      swipe = onButton ? null : { pid: e.pointerId, x: p.x, y: p.y };
+    }
+    if (first && g.state === 'title') return;
     if (L.play && stick.pid === null && Math.hypot(p.x - L.stick.x, p.y - L.stick.y) <= L.stick.r * 1.35) {
       stick.pid = e.pointerId; stickMove(e); return;
     }
@@ -259,10 +264,15 @@ const TouchUI = (() => {
   }
 
   function onMove(e) {
+    if (swipe && swipe.pid === e.pointerId) {
+      const dy = e.clientY - swipe.y, dx = e.clientX - swipe.x;
+      if (dy > Math.max(70, Math.abs(dx) * 1.5)) { swipe = null; reloadGame(); return; }
+    }
     if (e.pointerId === stick.pid) stickMove(e);
   }
 
   function onUp(e) {
+    if (swipe && swipe.pid === e.pointerId) swipe = null;
     if (e.pointerId === stick.pid) stickRelease();
     release(e.pointerId);
     if (e.pointerType === 'touch' && e.type === 'pointerup') autoFullscreen();
@@ -333,17 +343,7 @@ const TouchUI = (() => {
     for (const b of L.controls) drawWinButton(octx, b);
   }
 
-  // Only the title screen lets the browser handle a vertical swipe (pull to refresh); during play every gesture stays ours.
-  let gestures = null;
-  function syncGestures(g) {
-    const v = g.state === 'title' && !g.confirmReset ? 'pan-y' : 'none';
-    if (v === gestures) return;
-    gestures = v;
-    for (const el of [document.documentElement, document.body, Engine.canvas]) el.style.touchAction = v;
-  }
-
   function draw(ctx, g) {
-    syncGestures(g);
     drawOverlay(g);
     if (!active) return;
     ctx.save();
