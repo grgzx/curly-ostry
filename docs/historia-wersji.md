@@ -6,6 +6,7 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
+| v84 | 2026-12-09 | (ten commit) | Pomiar wybranego trybu gry (normalny/trudny) i urządzenia (dotyk/klawiatura) |
 | v83 | 2026-12-09 | `2fecba9` | Dotyk: czytelny ekran startowy, widoczne i rozłączne przyciski trybu oraz 1P/2P |
 | v82 | 2026-12-09 | `b0cea15` | Dotyk: skok też wychyleniem joysticka w górę |
 | v81 | 2026-12-09 | `b53ecac` | Dotyk: joystick zamiast strzałek, większe okrągłe przyciski przy krawędziach okna, pełny ekran |
@@ -13,7 +14,6 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 | v79 | 2026-12-08 | `3240b0f` | Reset zapisu bez pustego wpisu, status v0.6 w README i DEVELOPMENT |
 | v78 | 2026-12-08 | `f1b4ee4` | Poprawki po review: monety Mikołaja do portfela, brak farmienia z wrogów, reset zachowuje stroje, poziom 8 i arena klauna, szybszy sklep |
 | v77 | 2026-12-08 | `7594f3e` | Podbicie wersji: sklep, monety, święta, trudniejsze łamigłówki |
-| v76 | 2026-12-04 | `b118a83` | Google Analytics: niewidoczny pomiar wejść i zdarzeń poziomów, podgier i finału |
 | v75 | 2026-12-03 | `a131e7d` | Numer wersji w rogu ekranu startowego, bump podbija go razem z cache; bez dash w opisie klawiszy |
 | v72 | 2026-12-02 | `a2188ff` | Podział dużych plików: rysowanie atlasu i invaders oraz ekran tytułowy w osobnych plikach |
 | v71 | 2026-12-02 | `99793e5` | Łamigłówki: podpowiedź o klawiszu R po długim pobycie przy pokoju, przycisk R na dotyku; cache v71 |

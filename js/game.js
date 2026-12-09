@@ -50,6 +50,7 @@ const Game = {
   begin(twoPlayers, replayIntro = false) {
     this.twoPlayers = twoPlayers;
     Engine.setSolo(!twoPlayers);
+    Track.syncUser();
     Track.event('game_begin', () => ({ players: twoPlayers ? 2 : 1, has_progress: this.hasProgress(), replay_intro: replayIntro }));
     if (Save.read().introSeen && !replayIntro) return CakeMap.open(this);
     this.state = 'intro';

@@ -36,6 +36,8 @@ const TitleScreen = {
 
   toggleHard() {
     Save.update(s => { if (s.hard) delete s.hard; else s.hard = true; });
+    Track.event('mode_change', { to_mode: Save.read().hard ? 'hard' : 'normal' });
+    Track.syncUser();
     Audio_.play('checkpoint');
   },
 

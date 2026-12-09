@@ -208,6 +208,7 @@ const TouchUI = (() => {
     e.preventDefault();
     const first = !active;
     active = true;
+    if (first) { Track.event('input_touch'); Track.syncUser(); }
     if (first && Game.state === 'title') return;
     const g = Game, L = layout(g), p = { x: e.clientX, y: e.clientY };
     if (L.play && stick.pid === null && Math.hypot(p.x - L.stick.x, p.y - L.stick.y) <= L.stick.r * 1.35) {
