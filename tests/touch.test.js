@@ -364,3 +364,43 @@ test('dotyk: tytuł ma widoczne, nienakładające się przyciski, a przycisk try
   assert.equal(await g.page.evaluate(() => Game.twoPlayers), true, 'róg przycisku „Dwóch graczy” nie wpada w inny przycisk');
   assert.deepEqual(g.errors, []);
 });
+
+test('dotyk: na tytule przeglądarka może obsłużyć przeciągnięcie w dół, w grze gesty są zablokowane', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const ta = () => g.page.evaluate(() => [document.documentElement, document.body, Engine.canvas].map(e => e.style.touchAction));
+  await g.page.evaluate(() => { Game.state = 'title'; });
+  await g.page.waitForFunction(() => Engine.canvas.style.touchAction === 'pan-y');
+  assert.deepEqual(await ta(), ['pan-y', 'pan-y', 'pan-y'], 'tytuł: pociągnięcie w dół dozwolone');
+  await g.page.evaluate(() => { Game.confirmReset = true; });
+  await g.page.waitForFunction(() => Engine.canvas.style.touchAction === 'none');
+  await g.page.evaluate(() => { Game.confirmReset = false; });
+  await startPlay(g);
+  await g.page.waitForFunction(() => Engine.canvas.style.touchAction === 'none');
+  assert.deepEqual(await ta(), ['none', 'none', 'none'], 'gra: gesty zablokowane');
+  assert.deepEqual(g.errors, []);
+});
+
+test('dotyk: przycisk „Odśwież grę” jest tylko na tytule i przeładowuje stronę, zachowując zapis', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => { Save.update(s => { s.introSeen = true; s.lv = { 'jungle-1': { done: true } }; }); });
+  await g.step(2);
+  await tap(g, 100, 60);
+  const btn = await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'refresh'));
+  assert.ok(btn && !btn.hidden, 'przycisk widoczny na tytule');
+  await g.page.evaluate(() => { Game.menu.step = 'players'; });
+  assert.ok(await g.page.evaluate(() => TouchUI.buttons(Game).some(b => b.id === 'refresh')), 'także przy wyborze graczy');
+  await g.page.evaluate(() => { Game.menu.step = 'main'; Game.confirmReset = true; });
+  assert.equal(await g.page.evaluate(() => TouchUI.buttons(Game).some(b => b.id === 'refresh')), false, 'nie w oknie kasowania postępu');
+  await g.page.evaluate(() => { Game.confirmReset = false; });
+  await startPlay(g);
+  assert.equal(await g.page.evaluate(() => TouchUI.buttons(Game).some(b => b.id === 'refresh')), false, 'nie w trakcie gry');
+  await g.page.evaluate(() => { Game.state = 'title'; window.__marker = 1; });
+  const loaded = g.page.waitForEvent('load', { timeout: 10000 });
+  await down(g, 1, btn.x + 5, btn.y + 5).catch(() => {});
+  await loaded;
+  await g.page.waitForFunction(() => typeof Game !== 'undefined');
+  assert.equal(await g.page.evaluate(() => window.__marker), undefined, 'strona została przeładowana');
+  assert.equal(await g.page.evaluate(() => Save.read().lv && !!Save.read().lv['jungle-1'].done), true, 'zapis przetrwał');
+});

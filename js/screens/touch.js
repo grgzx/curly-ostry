@@ -83,6 +83,18 @@ const TouchUI = (() => {
   const TITLE_X = 72, TITLE_W = 240;
   const titleSlot = i => ({ x: TITLE_X, y: 134 + i * 24, w: TITLE_W, h: 20 });
 
+  // Reload with fresh files: ask the service worker to update first (it is network-first anyway), but never wait long.
+  function reloadGame() {
+    Track.event('game_refresh');
+    const go = () => location.reload();
+    const sw = navigator.serviceWorker;
+    if (!sw || !sw.getRegistration) return go();
+    Promise.race([
+      sw.getRegistration().then(r => (r ? r.update() : null)).catch(() => {}),
+      new Promise(r => setTimeout(r, 1500)),
+    ]).then(go, go);
+  }
+
   function titleButtons(g) {
     const m = g.menu;
     if (g.confirmReset) return [
@@ -90,6 +102,7 @@ const TouchUI = (() => {
       { id: 'no', x: 202, y: 150, w: 70, h: 14, code: 'Escape', once: true, label: 'Nie' },
     ];
     const hard = !!Save.read().hard;
+    const refresh = { id: 'refresh', x: W - 82, y: H - 28, w: 78, h: 14, once: true, label: 'Odśwież grę', fn: reloadGame };
     const mode = {
       id: 'mode', x: TITLE_X, y: 112, w: TITLE_W, h: 16, code: 'KeyH', once: true,
       label: hard ? 'Tryb: TRUDNY (dotknij, by zmienić)' : 'Tryb: normalny (dotknij, by zmienić)', color: hard ? '#ffb0b0' : '#9fe0ff',
@@ -99,12 +112,13 @@ const TouchUI = (() => {
       { id: 'one', ...titleSlot(0), code: 'Digit1', once: true, label: 'Jeden gracz' },
       { id: 'two', ...titleSlot(1), code: 'Digit2', once: true, label: 'Dwóch graczy' },
       { id: 'back', x: 4, y: 194, w: 48, h: 16, code: 'Escape', once: true, label: '< Wstecz' },
+      refresh,
     ];
     const row = (i, label, slot) => ({
       id: 'row' + i, ...titleSlot(slot), once: true, label,
       fn: () => { m.sel = i; m.moved = true; Engine.virtualTap('Enter'); },
     });
-    return g.hasProgress() ? [mode, row(0, 'Kontynuuj grę', 0), row(1, 'Nowa gra', 1)] : [mode, row(1, 'Nowa gra', 0)];
+    return g.hasProgress() ? [mode, row(0, 'Kontynuuj grę', 0), row(1, 'Nowa gra', 1), refresh] : [mode, row(1, 'Nowa gra', 0), refresh];
   }
 
   const gameKeys = g => g.paused && PAUSABLE.includes(g.state);
@@ -319,7 +333,17 @@ const TouchUI = (() => {
     for (const b of L.controls) drawWinButton(octx, b);
   }
 
+  // Only the title screen lets the browser handle a vertical swipe (pull to refresh); during play every gesture stays ours.
+  let gestures = null;
+  function syncGestures(g) {
+    const v = g.state === 'title' && !g.confirmReset ? 'pan-y' : 'none';
+    if (v === gestures) return;
+    gestures = v;
+    for (const el of [document.documentElement, document.body, Engine.canvas]) el.style.touchAction = v;
+  }
+
   function draw(ctx, g) {
+    syncGestures(g);
     drawOverlay(g);
     if (!active) return;
     ctx.save();
@@ -328,7 +352,7 @@ const TouchUI = (() => {
   }
 
   return {
-    draw, buttons, find, retrying, layout, PAUSE_BTNS, autoFullscreen,
+    draw, buttons, find, retrying, layout, PAUSE_BTNS, autoFullscreen, reloadGame,
     get active() { return active; },
     get held() { return [...held.values()].map(b => b.id); },
   };

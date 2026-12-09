@@ -6,6 +6,7 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
+| v86 | 2026-12-09 | (ten commit) | Tytuł w dotyku: przycisk „Odśwież grę” i odświeżanie pociągnięciem w dół (tylko na tytule) |
 | v85 | 2026-12-09 | `688a5d6` | Telefon: instalacja na ekranie głównym (manifest, ikony), pełny ekran po pierwszym dotknięciu |
 | v84 | 2026-12-09 | `7ad316d` | Pomiar wybranego trybu gry (normalny/trudny) i urządzenia (dotyk/klawiatura) |
 | v83 | 2026-12-09 | `2fecba9` | Dotyk: czytelny ekran startowy, widoczne i rozłączne przyciski trybu oraz 1P/2P |
