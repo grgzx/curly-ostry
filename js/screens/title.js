@@ -134,7 +134,8 @@ const TitleScreen = {
     const rows = m.step === 'main'
       ? [{ t: 'Kontynuuj grę', off: !can }, { t: 'Nowa gra' }]
       : [{ t: 'Jeden gracz' }, { t: 'Dwóch graczy' }];
-    if (!this.confirmReset) rows.forEach((r, i) => {
+    const touch = typeof TouchUI !== 'undefined' && TouchUI.active;
+    if (!this.confirmReset && !touch) rows.forEach((r, i) => {
       const y = 132 + i * 14, sel = i === m.sel && !r.off;
       const col = r.off ? '#777' : sel ? '#ffd23f' : '#fff';
       if (sel) {
@@ -145,22 +146,24 @@ const TitleScreen = {
       drawText(ctx, r.t, W / 2, y, 8, col, 'center');
     });
     const save = Save.read();
-    if (!this.confirmReset) drawText(ctx, 'Tryb (H): ' + (save.hard ? 'TRUDNY - bez checkpointu po game over' : 'normalny'), W / 2, 118, 8, save.hard ? '#ffb0b0' : '#9fe0ff', 'center');
+    if (!this.confirmReset && !touch) drawText(ctx, 'Tryb (H): ' + (save.hard ? 'TRUDNY - bez checkpointu po game over' : 'normalny'), W / 2, 118, 8, save.hard ? '#ffb0b0' : '#9fe0ff', 'center');
     const done = Object.values(save.lv || {}).filter(v => v.done).length;
-    let info = 'Esc - wstecz';
+    let info = touch ? '' : 'Esc - wstecz';
     if (m.step === 'main') {
       info = can ? 'Postęp: poziomy ' + done + '/' + LEVEL_ORDER.length + ', tort ' + (save.maxHp || 3) + '/5' : 'Brak zapisu - zacznij nową grę';
     }
-    if (!this.confirmReset) drawText(ctx, info, W / 2, 164, 8, '#ffd23f', 'center');
-    if (!this.confirmReset) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
-    drawText(ctx, 'P1: A D W S, C - banan, V - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
-    drawText(ctx, 'P2: strzałki, . - banan, , - huśtawka', W / 2, H - 12, 8, '#fff', 'center');
+    if (!this.confirmReset) drawText(ctx, info, W / 2, touch ? 183 : 164, 8, '#ffd23f', 'center');
+    if (!this.confirmReset && !touch) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
+    if (!touch) {
+      drawText(ctx, 'P1: A D W S, C - banan, V - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
+      drawText(ctx, 'P2: strzałki, . - banan, , - huśtawka', W / 2, H - 12, 8, '#fff', 'center');
+    }
     drawText(ctx, 'v' + GAME_VERSION, W - 4, H - 10, 7, '#c9c0e0', 'right');
     if (this.confirmReset) {
-      ctx.fillStyle = 'rgba(0,0,0,0.92)'; ctx.fillRect(40, 70, W - 80, 76);
+      ctx.fillStyle = 'rgba(0,0,0,0.92)'; ctx.fillRect(40, 70, W - 80, touch ? 102 : 76);
       drawText(ctx, 'Skasować cały postęp?', W / 2, 84, 16, '#fff', 'center');
-      drawText(ctx, 'T / Enter - tak, zacznij nową grę', W / 2, 112, 8, '#ff7fb0', 'center');
-      drawText(ctx, 'N / Esc - nie, wróć', W / 2, 126, 8, '#ccc', 'center');
+      drawText(ctx, touch ? 'Ukończone poziomy przepadną' : 'T / Enter - tak, zacznij nową grę', W / 2, 112, 8, '#ff7fb0', 'center');
+      if (!touch) drawText(ctx, 'N / Esc - nie, wróć', W / 2, 126, 8, '#ccc', 'center');
     }
   },
 };

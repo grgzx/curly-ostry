@@ -121,12 +121,14 @@ test('dotyk: tytuł → wybór liczby graczy → intro → mapa → poziom → k
   t.after(() => g.close());
   await g.step(2);
   assert.equal((await g.state()).state, 'title');
-  await tap(g, 192, 145);
+  await tap(g, 100, 60);
+  assert.equal(await g.page.evaluate(() => Game.menu.step), 'main', 'pierwszy dotyk tylko pokazuje przyciski');
+  await tap(g, 192, 144);
   await g.step(2);
   assert.equal(await g.page.evaluate(() => Game.menu.step), 'players', 'dotknięcie „Nowa gra”');
   await g.wait(100);
   await g.shot('dotyk-03-wybor-graczy');
-  await tap(g, 60, 100);
+  await tap(g, 192, 144);
   await g.step(2);
   let s = await g.state();
   assert.equal(s.state, 'intro');
@@ -159,15 +161,16 @@ test('dotyk: tytuł → wybór liczby graczy → intro → mapa → poziom → k
 });
 const Card_LOCK = 65;
 
-test('dotyk: prawa połowa ekranu wyboru wybiera 2 graczy, w 2P przyciski dostaje tylko P1', async (t) => {
+test('dotyk: przycisk „Dwóch graczy” wybiera 2 graczy, w 2P przyciski dostaje tylko P1', async (t) => {
   const g = await launch();
   t.after(() => g.close());
   await g.page.evaluate(() => { Save.update(s => { s.introSeen = true; s.lv = {}; }); });
   await g.step(2);
-  await tap(g, 192, 145);
+  await tap(g, 100, 60);
+  await tap(g, 192, 144);
   await g.step(2);
   assert.equal(await g.page.evaluate(() => Game.menu.step), 'players');
-  await tap(g, 300, 50);
+  await tap(g, 192, 168);
   await g.step(2);
   assert.equal((await g.state()).state, 'cakemap');
   assert.equal(await g.page.evaluate(() => Game.twoPlayers), true);
@@ -246,7 +249,7 @@ test('dotyk: reset postępu z tytułu przyciskami Tak/Nie', async (t) => {
   await g.page.evaluate(() => { Save.update(s => { s.introSeen = true; s.lv = { 'jungle-1': { done: true } }; }); });
   await g.step(2);
   await down(g, 1, 100, 100); await up(g, 1);
-  await tap(g, 192, 142);
+  await tap(g, 192, 168);
   await g.step(2);
   assert.equal(await g.page.evaluate(() => Game.confirmReset), true, 'dotknięcie „Nowa gra” pyta o reset');
   await g.wait(100);
@@ -255,7 +258,7 @@ test('dotyk: reset postępu z tytułu przyciskami Tak/Nie', async (t) => {
   await g.step(2);
   assert.equal(await g.page.evaluate(() => Game.confirmReset), false, 'Nie');
   assert.equal(await g.page.evaluate(() => Game.hasProgress()), true);
-  await tap(g, 192, 142);
+  await tap(g, 192, 168);
   await g.step(2);
   await tap(g, 140, 156);
   await g.step(2);
@@ -323,5 +326,41 @@ test('dotyk: puszczenie joysticka nie przerywa skoku trzymanego przyciskiem', as
   assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), true, 'skok trzymany joystickiem');
   await up(g, 3);
   assert.equal(await g.page.evaluate(() => Engine.held('p1', 'jump')), false);
+  assert.deepEqual(g.errors, []);
+});
+
+test('dotyk: tytuł ma widoczne, nienakładające się przyciski, a przycisk trybu przełącza tryb trudny', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  await g.page.evaluate(() => { Save.reset(); Save.update(s => { s.introSeen = true; s.lv = { 'jungle-1': { done: true } }; }); });
+  await g.step(2);
+  await tap(g, 100, 60);
+  for (const step of ['main', 'players']) {
+    const r = await g.page.evaluate(step => {
+      Game.menu.step = step;
+      const list = TouchUI.buttons(Game).filter(b => !b.win);
+      const hidden = list.filter(b => b.hidden).map(b => b.id);
+      const overlaps = [];
+      for (const a of list) for (const b of list) {
+        if (a.id < b.id && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) overlaps.push(a.id + '/' + b.id);
+      }
+      return { hidden, overlaps, ids: list.map(b => b.id) };
+    }, step);
+    assert.deepEqual(r.hidden, [], step + ': wszystkie przyciski widoczne');
+    assert.deepEqual(r.overlaps, [], step + ': przyciski się nie nakładają');
+  }
+  await g.page.evaluate(() => { Game.menu.step = 'main'; });
+  const hard = () => g.page.evaluate(() => !!Save.read().hard);
+  assert.equal(await hard(), false);
+  const mode = await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'mode'));
+  await tap(g, mode.x + 5, mode.y + 5);
+  assert.equal(await hard(), true, 'dotknięcie trybu włącza trudny');
+  assert.equal(await g.page.evaluate(() => Game.menu.step), 'main', 'wybór trybu nie zaczyna gry');
+  await tap(g, mode.x + 5, mode.y + 5);
+  assert.equal(await hard(), false);
+  await g.page.evaluate(() => { Game.menu.step = 'players'; });
+  const two = await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'two'));
+  await tap(g, two.x + two.w - 3, two.y + 2);
+  assert.equal(await g.page.evaluate(() => Game.twoPlayers), true, 'róg przycisku „Dwóch graczy” nie wpada w inny przycisk');
   assert.deepEqual(g.errors, []);
 });

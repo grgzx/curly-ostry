@@ -79,24 +79,32 @@ const TouchUI = (() => {
     return null;
   }
 
+  // Title buttons are visible and never overlap: mode toggle on top, then two stacked menu slots, "back" in the corner.
+  const TITLE_X = 72, TITLE_W = 240;
+  const titleSlot = i => ({ x: TITLE_X, y: 134 + i * 24, w: TITLE_W, h: 20 });
+
   function titleButtons(g) {
     const m = g.menu;
     if (g.confirmReset) return [
       { id: 'yes', x: 112, y: 150, w: 70, h: 14, code: 'KeyT', once: true, label: 'Tak' },
       { id: 'no', x: 202, y: 150, w: 70, h: 14, code: 'Escape', once: true, label: 'Nie' },
     ];
-    const mode = { id: 'mode', x: 60, y: 114, w: W - 120, h: 14, code: 'KeyH', once: true, hidden: true };
+    const hard = !!Save.read().hard;
+    const mode = {
+      id: 'mode', x: TITLE_X, y: 112, w: TITLE_W, h: 16, code: 'KeyH', once: true,
+      label: hard ? 'Tryb: TRUDNY (dotknij, by zmienić)' : 'Tryb: normalny (dotknij, by zmienić)', color: hard ? '#ffb0b0' : '#9fe0ff',
+    };
     if (m.step === 'players') return [
       mode,
+      { id: 'one', ...titleSlot(0), code: 'Digit1', once: true, label: 'Jeden gracz' },
+      { id: 'two', ...titleSlot(1), code: 'Digit2', once: true, label: 'Dwóch graczy' },
       { id: 'back', x: 4, y: 194, w: 48, h: 16, code: 'Escape', once: true, label: '< Wstecz' },
-      { id: 'one', x: 0, y: 0, w: W / 2, h: H, code: 'Digit1', once: true, hidden: true },
-      { id: 'two', x: W / 2, y: 0, w: W / 2, h: H, code: 'Digit2', once: true, hidden: true },
     ];
-    const row = i => ({
-      id: 'row' + i, x: 40, y: 128 + i * 14, w: W - 80, h: 14, once: true, hidden: true,
+    const row = (i, label, slot) => ({
+      id: 'row' + i, ...titleSlot(slot), once: true, label,
       fn: () => { m.sel = i; m.moved = true; Engine.virtualTap('Enter'); },
     });
-    return g.hasProgress() ? [mode, row(0), row(1)] : [mode, row(1)];
+    return g.hasProgress() ? [mode, row(0, 'Kontynuuj grę', 0), row(1, 'Nowa gra', 1)] : [mode, row(1, 'Nowa gra', 0)];
   }
 
   const gameKeys = g => g.paused && PAUSABLE.includes(g.state);
@@ -198,7 +206,9 @@ const TouchUI = (() => {
   function onDown(e) {
     if (e.pointerType !== 'touch') return;
     e.preventDefault();
+    const first = !active;
     active = true;
+    if (first && Game.state === 'title') return;
     const g = Game, L = layout(g), p = { x: e.clientX, y: e.clientY };
     if (L.play && stick.pid === null && Math.hypot(p.x - L.stick.x, p.y - L.stick.y) <= L.stick.r * 1.35) {
       stick.pid = e.pointerId; stickMove(e); return;
@@ -238,7 +248,7 @@ const TouchUI = (() => {
     ctx.fillStyle = down ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.5)';
     ctx.fillRect(b.x + 1, b.y, b.w - 2, 1); ctx.fillRect(b.x + 1, b.y + b.h - 1, b.w - 2, 1);
     ctx.fillRect(b.x, b.y + 1, 1, b.h - 2); ctx.fillRect(b.x + b.w - 1, b.y + 1, 1, b.h - 2);
-    if (b.label) drawText(ctx, b.label, b.x + b.w / 2, b.y + Math.round((b.h - 8) / 2), 8, '#fff', 'center');
+    if (b.label) drawText(ctx, b.label, b.x + b.w / 2, b.y + Math.round((b.h - 8) / 2), 8, b.color || '#fff', 'center');
   }
 
   function drawWinButton(c, b) {
@@ -287,18 +297,10 @@ const TouchUI = (() => {
     for (const b of L.controls) drawWinButton(octx, b);
   }
 
-  function drawPlayersHint(ctx) {
-    ctx.fillStyle = 'rgba(20,10,40,0.55)'; ctx.fillRect(40, 108, W - 80, 16);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(W / 2, 108, 1, 16);
-    drawText(ctx, 'Dotknij: 1 gracz', W / 4, 112, 8, '#ffd23f', 'center');
-    drawText(ctx, 'Dotknij: 2 graczy', W * 3 / 4, 112, 8, '#ffd23f', 'center');
-  }
-
   function draw(ctx, g) {
     drawOverlay(g);
     if (!active) return;
     ctx.save();
-    if (g.state === 'title' && !g.confirmReset && g.menu.step === 'players') drawPlayersHint(ctx);
     for (const b of gameButtons(g)) if (!b.hidden) drawButton(ctx, b);
     ctx.restore();
   }
