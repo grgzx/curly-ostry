@@ -6,7 +6,7 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
-| v84 | 2026-12-09 | (ten commit) | Pomiar wybranego trybu gry (normalny/trudny) i urządzenia (dotyk/klawiatura) |
+| v84 | 2026-12-09 | `7ad316d` | Pomiar wybranego trybu gry (normalny/trudny) i urządzenia (dotyk/klawiatura) |
 | v83 | 2026-12-09 | `2fecba9` | Dotyk: czytelny ekran startowy, widoczne i rozłączne przyciski trybu oraz 1P/2P |
 | v82 | 2026-12-09 | `b0cea15` | Dotyk: skok też wychyleniem joysticka w górę |
 | v81 | 2026-12-09 | `b53ecac` | Dotyk: joystick zamiast strzałek, większe okrągłe przyciski przy krawędziach okna, pełny ekran |
