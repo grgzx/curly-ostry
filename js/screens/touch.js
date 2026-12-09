@@ -142,16 +142,36 @@ const TouchUI = (() => {
       if (s === 'play' || g.canSkip()) controls.push({ id: 'pause', x: Math.round(r.right - ps - 4 * k), y: Math.round(r.top + 22 * k), w: ps, h: ps, code: 'Escape', once: true, win: true, icon: s === 'play' ? 'pause' : 'exit' });
       if (s === 'play' && g.puz && Puzzle.canReset(g)) controls.push({ id: 'reset', x: st.x - st.r, y: st.y - st.r - ps - gap, w: ps, h: ps, code: 'KeyR', win: true, label: 'R' });
     }
-    if ((s === 'title' || gameKeys(g)) && document.fullscreenEnabled) {
+    if ((s === 'title' || gameKeys(g)) && document.fullscreenEnabled && !standalone()) {
       controls.push({ id: 'full', x: 6, y: 6, w: 44, h: 44, win: true, icon: 'full', fn: toggleFullscreen });
     }
     return { stick: st, controls, play };
   }
 
-  function toggleFullscreen() {
-    const d = document;
-    if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(() => {});
+  // Fullscreen is requested on the first touch release (browsers allow it only after a gesture). Not when the game is
+  // installed (already fullscreen) and not again once the player has left fullscreen on purpose.
+  const standalone = () => window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let fsOptOut = false, fsTries = 0;
+
+  function enterFullscreen() {
+    const el = document.documentElement;
+    if (!el.requestFullscreen) return;
+    el.requestFullscreen().then(() => {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+    }).catch(() => {});
   }
+
+  function autoFullscreen() {
+    if (fsOptOut || fsTries >= 3 || !document.fullscreenEnabled || document.fullscreenElement || standalone()) return;
+    fsTries++;
+    enterFullscreen();
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) { fsOptOut = true; document.exitFullscreen(); } else enterFullscreen();
+  }
+
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsTries > 0) fsOptOut = true; });
 
   function buttons(g) { return [...gameButtons(g), ...layout(g).controls]; }
 
@@ -231,6 +251,7 @@ const TouchUI = (() => {
   function onUp(e) {
     if (e.pointerId === stick.pid) stickRelease();
     release(e.pointerId);
+    if (e.pointerType === 'touch' && e.type === 'pointerup') autoFullscreen();
   }
 
   function releaseAll() { stickRelease(); for (const id of [...held.keys()]) release(id); }
@@ -307,7 +328,7 @@ const TouchUI = (() => {
   }
 
   return {
-    draw, buttons, find, retrying, layout, PAUSE_BTNS,
+    draw, buttons, find, retrying, layout, PAUSE_BTNS, autoFullscreen,
     get active() { return active; },
     get held() { return [...held.values()].map(b => b.id); },
   };
