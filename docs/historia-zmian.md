@@ -6,7 +6,7 @@ Tabela powstała z historii gita: każdy wiersz to pierwszy commit z danym numer
 
 | Wersja | Data | Commit | Co się zmieniło |
 | --- | --- | --- | --- |
-| v90 | 2026-12-10 | (ten commit) | Pauza w dotyku: okrągły przycisk dźwięku w tym samym miejscu co w grze (zamiast prostokątnego „Dźwięk”) |
+| v90 | 2026-12-10 | `b1f6668` | Pauza w dotyku: okrągły przycisk dźwięku w tym samym miejscu co w grze (zamiast prostokątnego „Dźwięk”) |
 | v89 | 2026-12-10 | `dd04887` | R w łamigłówce odsyła też przed pokój (bez utraty premii); odświeżanie na telefonie nie przełącza pionu i poziomu, a tryb dotyku przetrwa przeładowanie; service worker omija cache HTTP, więc nowa wersja dociera od razu; tytuł na telefonie bez opisów klawiszy |
 | v88 | 2026-12-09 | `c8398da` | Dźwięk na telefonie: odblokowanie audio przy pierwszym puszczeniu palca i po powrocie do karty; okrągły przycisk dźwięku pod pauzą (napis MUTE był pod przyciskami banana i huśtawki) |
 | v87 | 2026-12-09 | `750f0ad` | Dotyk: własny gest pociągnięcia w dół na tytule odświeża grę (zamiast gestu przeglądarki), plik historii przemianowany na historia-zmian.md |
