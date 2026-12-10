@@ -137,6 +137,7 @@ const TitleScreen = {
       ? [{ t: 'Kontynuuj grę', off: !can }, { t: 'Nowa gra' }]
       : [{ t: 'Jeden gracz' }, { t: 'Dwóch graczy' }];
     const touch = typeof TouchUI !== 'undefined' && TouchUI.active;
+    const noKeys = touch || (typeof TouchUI !== 'undefined' && TouchUI.coarse);
     if (!this.confirmReset && !touch) rows.forEach((r, i) => {
       const y = 132 + i * 14, sel = i === m.sel && !r.off;
       const col = r.off ? '#777' : sel ? '#ffd23f' : '#fff';
@@ -148,15 +149,15 @@ const TitleScreen = {
       drawText(ctx, r.t, W / 2, y, 8, col, 'center');
     });
     const save = Save.read();
-    if (!this.confirmReset && !touch) drawText(ctx, 'Tryb (H): ' + (save.hard ? 'TRUDNY - bez checkpointu po game over' : 'normalny'), W / 2, 118, 8, save.hard ? '#ffb0b0' : '#9fe0ff', 'center');
+    if (!this.confirmReset && !touch) drawText(ctx, 'Tryb' + (noKeys ? ': ' : ' (H): ') + (save.hard ? 'TRUDNY - bez checkpointu po game over' : 'normalny'), W / 2, 118, 8, save.hard ? '#ffb0b0' : '#9fe0ff', 'center');
     const done = Object.values(save.lv || {}).filter(v => v.done).length;
-    let info = touch ? '' : 'Esc - wstecz';
+    let info = noKeys ? '' : 'Esc - wstecz';
     if (m.step === 'main') {
       info = can ? 'Postęp: poziomy ' + done + '/' + LEVEL_ORDER.length + ', tort ' + (save.maxHp || 3) + '/5' : 'Brak zapisu - zacznij nową grę';
     }
     if (!this.confirmReset) drawText(ctx, info, W / 2, touch ? 183 : 164, 8, '#ffd23f', 'center');
-    if (!this.confirmReset && !touch) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
-    if (!touch) {
+    if (!this.confirmReset && !noKeys) drawText(ctx, 'W S / strzałki - wybór, Enter - zatwierdź', W / 2, 176, 8, '#ff7fb0', 'center');
+    if (!noKeys) {
       drawText(ctx, 'P1: A D W S, C - banan, V - huśtawka', W / 2, H - 24, 8, '#fff', 'center');
       drawText(ctx, 'P2: strzałki, . - banan, , - huśtawka', W / 2, H - 12, 8, '#fff', 'center');
     }

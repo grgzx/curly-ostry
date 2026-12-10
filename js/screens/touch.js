@@ -33,7 +33,9 @@ const TouchUI = (() => {
   ICONS.right = ICONS.left.map(r => [...r].reverse().join(''));
   ICONS.down = ICONS.up.slice().reverse();
 
+  const KEEP = 'curly-touch';
   let active = false;
+  try { active = sessionStorage.getItem(KEEP) === '1'; } catch (e) { /* ignore */ }
   let swipe = null;
   const held = new Map();
   const stick = { pid: null, dx: 0, dy: 0, codes: new Set() };
@@ -87,7 +89,10 @@ const TouchUI = (() => {
   const titleSlot = i => ({ x: TITLE_X, y: 134 + i * 24, w: TITLE_W, h: 20 });
 
   // Reload with fresh files: ask the service worker to update first (it is network-first anyway), but never wait long.
+  let reloading = false;
   function reloadGame() {
+    if (reloading) return;
+    reloading = true;
     Track.event('game_refresh');
     const go = () => location.reload();
     const sw = navigator.serviceWorker;
@@ -180,7 +185,7 @@ const TouchUI = (() => {
   }
 
   function autoFullscreen() {
-    if (fsOptOut || fsTries >= 3 || !document.fullscreenEnabled || document.fullscreenElement || standalone()) return;
+    if (reloading || fsOptOut || fsTries >= 3 || !document.fullscreenEnabled || document.fullscreenElement || standalone()) return;
     fsTries++;
     enterFullscreen();
   }
@@ -246,7 +251,8 @@ const TouchUI = (() => {
     e.preventDefault();
     const first = !active;
     active = true;
-    if (first) { Track.event('input_touch'); Track.syncUser(); }
+    if (first) { try { sessionStorage.setItem(KEEP, '1'); } catch (e) { /* ignore */ }
+      Track.event('input_touch'); Track.syncUser(); }
     const g = Game, L = layout(g), p = { x: e.clientX, y: e.clientY };
     if (g.state === 'title' && !g.confirmReset) {
       const onButton = L.controls.some(b => hitWin(b, p)) || (inCanvas(e) && find(gameButtons(g), pos(e)));
@@ -357,6 +363,8 @@ const TouchUI = (() => {
   return {
     draw, buttons, find, retrying, layout, PAUSE_BTNS, autoFullscreen, reloadGame,
     get active() { return active; },
+    // Phones and tablets: the primary pointer is a finger, so keyboard hints make no sense even before the first touch.
+    get coarse() { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); },
     get held() { return [...held.values()].map(b => b.id); },
   };
 })();

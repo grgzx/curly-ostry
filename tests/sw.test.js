@@ -11,3 +11,12 @@ test('service worker rejestruje się i cache zawiera grę', async (t) => {
   const gameFiles = await g.page.evaluate(() => GAME_FILES.map(f => '/' + f));
   for (const f of ['/index.html', '/js/files.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', ...gameFiles]) assert.ok(cached.includes(f), 'w cache brakuje ' + f);
 });
+
+test('service worker pomija cache HTTP przeglądarki przy instalacji i pobieraniu (GitHub Pages trzyma pliki 10 minut)', () => {
+  const fs = require('fs'), path = require('path');
+  const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(sw, /cache: 'reload'/, 'instalacja pobiera pliki z sieci');
+  assert.match(sw, /fetch\(e\.request, \{ cache: 'no-cache' \}\)/, 'żądania są rewalidowane');
+  assert.match(html, /register\('sw\.js', \{ updateViaCache: 'none' \}\)/, 'sw.js i files.js nie z cache HTTP');
+});

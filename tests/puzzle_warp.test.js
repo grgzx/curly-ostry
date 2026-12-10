@@ -179,11 +179,13 @@ test('R/teleport na ślepy zaułek jest bezpieczny: gracz w B po R nie jest uwi�
     T.put(9, 13); T.walkTo(10); T.step(3);
     T.hold('KeyR'); T.step(50); T.rel('KeyR'); T.step(5);
     const out = { cell: T.cell(), dead: !!Game.puz.dead };
-    T.step(40); T.walkTo(21); T.step(40); T.walkTo(20); T.step(3);
+    out.sentBack = Game.players[0].x < 9 * 16;
+    T.put(9, 13); T.walkTo(10); T.step(40); T.walkTo(21); T.step(40); T.walkTo(20); T.step(3);
     out.back = T.cell();
     return out;
   });
   assert.equal(r.dead, false);
+  assert.equal(r.sentBack, true, 'R odsyła gracza do checkpointu przed pokojem');
   assert.deepEqual(r.back, [10, 13]);
   assert.deepEqual(g.errors, []);
 });

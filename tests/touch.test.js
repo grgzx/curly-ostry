@@ -418,6 +418,7 @@ test('dotyk: przycisk „Odśwież grę” jest tylko na tytule i przeładowuje 
   await loaded;
   await g.page.waitForFunction(() => typeof Game !== 'undefined');
   assert.equal(await g.page.evaluate(() => window.__marker), undefined, 'strona została przeładowana');
+  assert.equal(await g.page.evaluate(() => TouchUI.active), true, 'tryb dotyku przetrwał przeładowanie (przycisk nie znika)');
   assert.equal(await g.page.evaluate(() => Save.read().lv && !!Save.read().lv['jungle-1'].done), true, 'zapis przetrwał');
 });
 
@@ -440,4 +441,32 @@ test('dotyk: przycisk dźwięku jest w grze pod pauzą i przełącza wyciszenie'
   assert.equal(await g.page.evaluate(() => Audio_.isMuted()), !before, 'dotknięcie przełącza dźwięk');
   assert.equal(await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'sound').icon), before ? 'sound' : 'mute');
   assert.deepEqual(g.errors, []);
+});
+
+test('dotyk: na tytule telefonu nie ma opisów klawiszy, na komputerze są', async (t) => {
+  const g = await launch();
+  t.after(() => g.close());
+  const texts = async (page) => {
+    await page.evaluate(() => {
+      window.__txt = []; const d = window.drawText;
+      window.drawText = (c, s, ...r) => { window.__txt.push(String(s)); return d(c, s, ...r); };
+      Game.state = 'title'; Game.menu.step = 'main';
+    });
+    await page.waitForTimeout(250);
+    return page.evaluate(() => window.__txt.join('|'));
+  };
+  const pc = await texts(g.page);
+  assert.match(pc, /A D W S/, 'komputer: sterowanie P1');
+  assert.match(pc, /Enter - zatwierdź/, 'komputer: podpowiedź menu');
+  const ctx = await g.context.browser().newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  await page.goto(g.url);
+  await page.waitForFunction(() => typeof Game !== 'undefined');
+  assert.equal(await page.evaluate(() => TouchUI.coarse), true, 'telefon: pointer coarse');
+  const phone = await texts(page);
+  assert.doesNotMatch(phone, /A D W S|strzałki|Enter - zatwierdź|Esc - wstecz|\(H\)/, 'telefon: bez opisów klawiszy przed pierwszym dotknięciem');
+  await page.touchscreen.tap(200, 100);
+  const after = await texts(page);
+  assert.doesNotMatch(after, /A D W S|strzałki|Enter - zatwierdź|Esc - wstecz|\(H\)/, 'telefon: bez opisów klawiszy po dotknięciu');
+  await ctx.close();
 });

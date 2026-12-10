@@ -325,11 +325,8 @@ Object.assign(Puzzle, {
     if (!room) { P.holdT = 0; P.holdRoom = null; return; }
     if (P.holdRoom !== room) { P.holdRoom = room; P.holdT = 0; }
     if (++P.holdT >= PUZ.RESET_HOLD) {
-      this.resetRoom(game, room, true);
-      if (P.dead && P.dead.room === room) P.dead = null;
+      this.teleportAll(game, room, false);
       P.holdT = 0; P.holdRoom = null;
-      game.puzState.resets[room.id] = (game.puzState.resets[room.id] || 0) + 1;
-      Audio_.play('respawn');
     }
   },
 
@@ -350,7 +347,8 @@ Object.assign(Puzzle, {
     }
   },
 
-  teleportAll(game, room) {
+  // Manual reset (R) sends the players back to the checkpoint too, but does not count as a respawn (no bonus loss).
+  teleportAll(game, room, countRespawn = true) {
     const P = game.puz;
     const L = game.level;
     const x = game.checkpointX !== null ? game.checkpointX : L.start.x * TS;
@@ -363,7 +361,7 @@ Object.assign(Puzzle, {
       this.smoke(game, p.cx, p.y + p.h - 4);
     }
     this.resetRoom(game, room, true);
-    game.respawns++;
+    if (countRespawn) game.respawns++;
     P.dead = null;
     game.puzState.resets[room.id] = (game.puzState.resets[room.id] || 0) + 1;
     Camera.x = Math.max(0, Math.min(L.w * TS - W, x - W / 2));
@@ -398,7 +396,7 @@ Object.assign(Puzzle, {
     if (P.dead) PuzzleArt.banner(ctx, ['To był ślepy zaułek!', 'Za chwilę zaczynamy od nowa'], '#f2a31b', P.dead.t / PUZ.COUNTDOWN);
     if (P.hint > 0 && !P.dead && !(P.holdT > 0)) {
       const touch = typeof TouchUI !== 'undefined' && TouchUI.active;
-      PuzzleArt.banner(ctx, ['Zacięło się?', touch ? 'Przytrzymaj przycisk R: pokój od nowa' : 'Przytrzymaj klawisz R: pokój od nowa'], '#3b8ae8');
+      PuzzleArt.banner(ctx, ['Zacięło się?', touch ? 'Przytrzymaj przycisk R: wróć przed pokój' : 'Przytrzymaj klawisz R: wróć przed pokój'], '#3b8ae8');
     }
     if (P.holdT > 0 && P.holdRoom) {
       const p = this.playersIn(game, P.holdRoom)[0];
