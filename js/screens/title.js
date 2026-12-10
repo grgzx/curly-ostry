@@ -71,7 +71,7 @@ const TitleScreen = {
     drawText(ctx, 'PAUZA', W / 2, H / 2 - 6, 16, '#fff', 'center');
     drawText(ctx, 'Esc - wróć do gry', W / 2, H / 2 + 14, 8, '#ccc', 'center');
     drawText(ctx, 'Q - wyjdź do menu (postęp poziomu przepada)', W / 2, H / 2 + 28, 8, '#ff7fb0', 'center');
-    drawText(ctx, 'M - dźwięk', W / 2, H / 2 + 42, 8, '#ccc', 'center');
+    if (!(typeof TouchUI !== 'undefined' && TouchUI.active)) drawText(ctx, 'M - dźwięk', W / 2, H / 2 + 42, 8, '#ccc', 'center');
   },
 
   drawGameOver(ctx) {

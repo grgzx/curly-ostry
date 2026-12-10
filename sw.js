@@ -1,4 +1,4 @@
-const CACHE = 'curly-ostry-v89';
+const CACHE = 'curly-ostry-v90';
 importScripts('js/files.js');
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './js/files.js'].concat(GAME_FILES.map(f => './' + f));
 

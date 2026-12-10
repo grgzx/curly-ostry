@@ -110,7 +110,7 @@ test('dotyk: pauza i wyjście z poziomu przyciskami', async (t) => {
   assert.equal((await g.state()).paused, false, 'Wróć');
   await tap(g, 374, 35);
   await g.step(1);
-  await tap(g, 190, 180);
+  await tap(g, 240, 180);
   await g.step(1);
   assert.equal((await g.state()).state, 'title', 'Menu z pauzy');
   assert.deepEqual(g.errors, []);
@@ -440,6 +440,14 @@ test('dotyk: przycisk dźwięku jest w grze pod pauzą i przełącza wyciszenie'
   await g.step(2);
   assert.equal(await g.page.evaluate(() => Audio_.isMuted()), !before, 'dotknięcie przełącza dźwięk');
   assert.equal(await g.page.evaluate(() => TouchUI.buttons(Game).find(b => b.id === 'sound').icon), before ? 'sound' : 'mute');
+  const before2 = await g.page.evaluate(() => TouchUI.layout(Game).controls.find(b => b.id === 'sound'));
+  await g.page.evaluate(() => { Game.paused = true; });
+  const inPause = await g.page.evaluate(() => ({ round: TouchUI.layout(Game).controls.find(b => b.id === 'sound'), flat: TouchUI.buttons(Game).filter(b => b.id === 'sound').length }));
+  assert.deepEqual([inPause.round.x, inPause.round.y, inPause.round.w], [before2.x, before2.y, before2.w], 'w pauzie przycisk dźwięku jest w tym samym miejscu');
+  assert.equal(inPause.flat, 1, 'w pauzie nie ma drugiego, prostokątnego przycisku dźwięku');
+  const m0 = await g.page.evaluate(() => Audio_.isMuted());
+  await downC(g, 2, 'sound'); await g.step(2);
+  assert.equal(await g.page.evaluate(() => Audio_.isMuted()), !m0, 'w pauzie przycisk też przełącza dźwięk');
   assert.deepEqual(g.errors, []);
 });
 
